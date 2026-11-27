@@ -1,0 +1,257 @@
+{
+  "name": "360Web 03 — Create one approved Gmail draft",
+  "nodes": [
+    {
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "id": "36000000-0000-4000-8000-030000000000",
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Read Intake suppression",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Intake"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "id": "36000000-0000-4000-8000-030000000001",
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "name": "Read approved Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "id": "36000000-0000-4000-8000-030000000002",
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "name": "Select one approved lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cities = new Set('grand rapids|east grand rapids|middleville|byron center|caledonia|hastings|kentwood|wyoming|grandville|wayland|ada|lowell|rockford|hudsonville|zeeland|holland|allegan|jenison|dorr|cutlerville|walker|comstock park|plainwell|otsego'.split('|'));\nconst str = v => String(v ?? '').trim();\nconst yes = v => ['yes','true','1'].includes(str(v).toLowerCase());\nconst clean = v => str(v).replace(/[\\u0000-\\u001f\\u007f]/g,' ').slice(0,500);\nconst safe = v => /^[=+\\-@\\t\\r]/.test(str(v)) ? \"'\"+str(v) : str(v);\nconst url = v => /^https?:\\/\\/[^\\s]+$/i.test(str(v)) ? str(v) : '';\nconst norm = v => str(v).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();\nconst key = r => 'mi:' + norm(r.business_name) + ':' + norm(r.city);\nfunction normalize(r){\n const name=clean(r.business_name), city=clean(r.city), source=url(r.source_url);\n if (!name || !cities.has(city.toLowerCase()) || !source) return null;\n const date=str(r.registered_date), parsed=Date.parse(date+'T00:00:00Z');\n const now=Date.now(), age=(now-parsed)/86400000;\n if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !Number.isFinite(parsed) || new Date(parsed).toISOString().slice(0,10)!==date || age < -1 || age > 90) return null;\n const status=str(r.website_status).toLowerCase();\n const verified=yes(r.contact_verified); const email=verified && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(str(r.public_email)) ? str(r.public_email) : '';\n return {lead_id:key(r),business_name:name,city,registered_date:date,industry:clean(r.industry),source_url:source,operating_verified:yes(r.operating_verified)?'yes':'no',website_status:['unknown','not_found_after_review','existing'].includes(status)?status:'unknown',website_url:url(r.website_url),public_email:email,contact_url:verified?url(r.contact_url):'',contact_verified:verified?'yes':'no',do_not_contact:yes(r.do_not_contact)?'yes':'no'};\n}\nfunction qualify(r){\n const age=(Date.now()-Date.parse(r.registered_date+'T00:00:00Z'))/86400000;\n const hasSite=r.website_status==='existing' || !!r.website_url;\n const service=/lawn|landscap|clean|contract|repair|salon|barber|photograph|fitness|consult|plumb|electric|detail|painting|pet|catering|bakery|coffee|spa|roof|handyman/i.test(r.industry);\n let score=5+(age<=30?15:0)+(r.website_status==='not_found_after_review'&&!hasSite?30:0)+(r.operating_verified==='yes'?20:0)+(r.contact_verified==='yes'&&(r.public_email||r.contact_url)?15:0)+(service?15:0)-(hasSite?40:0);\n score=Math.max(0,Math.min(100,score));\n const blocked=r.do_not_contact==='yes'||hasSite||r.operating_verified!=='yes'||r.website_status!=='not_found_after_review'||r.contact_verified!=='yes'||!(r.public_email||r.contact_url);\n const offer=blocked?'hold':score>=80?'$299':score>=60?'$99':score>=40?'Free DIY':'hold';\n const status=blocked||offer==='hold'?'needs_review':'review';\n const subject='Affordable website options for '+r.business_name;\n const body='Hello,\\n\\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online with three options: free DIY, $99 assisted launch, or $299 done-for-you website launch. You own your site without a required monthly management subscription; domain and optional service fees may apply.\\n\\nIf a website for '+r.business_name+' would be useful, you can explore the options at https://onboard.360web.cloud.\\n\\n360 Web Solutions\\n[INSERT VALID BUSINESS POSTAL ADDRESS]\\nIf you prefer not to receive further messages, reply unsubscribe.';\n return {...r,score,offer,status,draft_subject:status==='review'?subject:'',draft_body:status==='review'?body:'',created_at:new Date().toISOString(),draft_id:''};\n}\nfunction sheetSafe(r){return Object.fromEntries(Object.entries(r).map(([k,v])=>[k,typeof v==='string'?safe(v):v]));}\nconst blocked=new Set($('Read Intake suppression').all().filter(i=>yes(i.json.do_not_contact)).map(i=>key(i.json)));const candidates=$input.all().map(i=>i.json).filter(r=>r.status==='approved'&&r.lead_id&&!r.draft_id&&!blocked.has(r.lead_id)&&!yes(r.do_not_contact)&&yes(r.contact_verified)&&yes(r.operating_verified)&&r.website_status==='not_found_after_review'&&!r.website_url&&['Free DIY','$99','$299'].includes(r.offer)&&/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(str(r.public_email))&&!/example\\.(invalid|com|org|net)$/i.test(str(r.public_email))&&r.draft_subject&&r.draft_body&&!String(r.draft_body).includes('[INSERT VALID BUSINESS POSTAL ADDRESS]')&&/unsubscribe/i.test(r.draft_body));return candidates.slice(0,1).map(r=>({json:r}));"
+      },
+      "id": "36000000-0000-4000-8000-030000000003",
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "name": "Create Gmail draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ $json.draft_subject }}",
+        "emailType": "text",
+        "message": "={{ $json.draft_body }}",
+        "options": {
+          "sendTo": "={{ $json.public_email }}"
+        }
+      },
+      "id": "36000000-0000-4000-8000-030000000004",
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "name": "Record draft ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const r=$('Select one approved lead').item.json;if(!$json.id)throw new Error('Draft ID missing; check Gmail before retrying');return {json:{lead_id:r.lead_id,status:'drafted',draft_id:$json.id}};"
+      },
+      "id": "36000000-0000-4000-8000-030000000005",
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "name": "Mark drafted",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $json.lead_id }}",
+            "status": "={{ $json.status }}",
+            "draft_id": "={{ $json.draft_id }}"
+          },
+          "matchingColumns": [
+            "lead_id"
+          ],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "draft_id",
+              "displayName": "draft_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "alwaysOutputData": false,
+      "id": "36000000-0000-4000-8000-030000000006",
+      "position": [
+        1440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Intake suppression",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Intake suppression": {
+      "main": [
+        [
+          {
+            "node": "Read approved Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read approved Leads": {
+      "main": [
+        [
+          {
+            "node": "Select one approved lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select one approved lead": {
+      "main": [
+        [
+          {
+            "node": "Create Gmail draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Gmail draft": {
+      "main": [
+        [
+          {
+            "node": "Record draft ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record draft ID": {
+      "main": [
+        [
+          {
+            "node": "Mark drafted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Detroit"
+  },
+  "pinData": {},
+  "versionId": "36000000-0000-4000-9000-030000000000"
+}

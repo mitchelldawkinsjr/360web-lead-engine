@@ -1,0 +1,194 @@
+{
+  "name": "360Web 04 — Requalify manually reviewed leads",
+  "nodes": [
+    {
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "id": "36000000-0000-4000-8000-040000000000",
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Read Leads for review",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "id": "36000000-0000-4000-8000-040000000001",
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "name": "Requalify reviewed rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cities = new Set('grand rapids|east grand rapids|middleville|byron center|caledonia|hastings|kentwood|wyoming|grandville|wayland|ada|lowell|rockford|hudsonville|zeeland|holland|allegan|jenison|dorr|cutlerville|walker|comstock park|plainwell|otsego'.split('|'));\nconst str = v => String(v ?? '').trim();\nconst yes = v => ['yes','true','1'].includes(str(v).toLowerCase());\nconst clean = v => str(v).replace(/[\\u0000-\\u001f\\u007f]/g,' ').slice(0,500);\nconst safe = v => /^[=+\\-@\\t\\r]/.test(str(v)) ? \"'\"+str(v) : str(v);\nconst url = v => /^https?:\\/\\/[^\\s]+$/i.test(str(v)) ? str(v) : '';\nconst norm = v => str(v).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();\nconst key = r => 'mi:' + norm(r.business_name) + ':' + norm(r.city);\nfunction normalize(r){\n const name=clean(r.business_name), city=clean(r.city), source=url(r.source_url);\n if (!name || !cities.has(city.toLowerCase()) || !source) return null;\n const date=str(r.registered_date), parsed=Date.parse(date+'T00:00:00Z');\n const now=Date.now(), age=(now-parsed)/86400000;\n if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !Number.isFinite(parsed) || new Date(parsed).toISOString().slice(0,10)!==date || age < -1 || age > 90) return null;\n const status=str(r.website_status).toLowerCase();\n const verified=yes(r.contact_verified); const email=verified && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(str(r.public_email)) ? str(r.public_email) : '';\n return {lead_id:key(r),business_name:name,city,registered_date:date,industry:clean(r.industry),source_url:source,operating_verified:yes(r.operating_verified)?'yes':'no',website_status:['unknown','not_found_after_review','existing'].includes(status)?status:'unknown',website_url:url(r.website_url),public_email:email,contact_url:verified?url(r.contact_url):'',contact_verified:verified?'yes':'no',do_not_contact:yes(r.do_not_contact)?'yes':'no'};\n}\nfunction qualify(r){\n const age=(Date.now()-Date.parse(r.registered_date+'T00:00:00Z'))/86400000;\n const hasSite=r.website_status==='existing' || !!r.website_url;\n const service=/lawn|landscap|clean|contract|repair|salon|barber|photograph|fitness|consult|plumb|electric|detail|painting|pet|catering|bakery|coffee|spa|roof|handyman/i.test(r.industry);\n let score=5+(age<=30?15:0)+(r.website_status==='not_found_after_review'&&!hasSite?30:0)+(r.operating_verified==='yes'?20:0)+(r.contact_verified==='yes'&&(r.public_email||r.contact_url)?15:0)+(service?15:0)-(hasSite?40:0);\n score=Math.max(0,Math.min(100,score));\n const blocked=r.do_not_contact==='yes'||hasSite||r.operating_verified!=='yes'||r.website_status!=='not_found_after_review'||r.contact_verified!=='yes'||!(r.public_email||r.contact_url);\n const offer=blocked?'hold':score>=80?'$299':score>=60?'$99':score>=40?'Free DIY':'hold';\n const status=blocked||offer==='hold'?'needs_review':'review';\n const subject='Affordable website options for '+r.business_name;\n const body='Hello,\\n\\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online with three options: free DIY, $99 assisted launch, or $299 done-for-you website launch. You own your site without a required monthly management subscription; domain and optional service fees may apply.\\n\\nIf a website for '+r.business_name+' would be useful, you can explore the options at https://onboard.360web.cloud.\\n\\n360 Web Solutions\\n[INSERT VALID BUSINESS POSTAL ADDRESS]\\nIf you prefer not to receive further messages, reply unsubscribe.';\n return {...r,score,offer,status,draft_subject:status==='review'?subject:'',draft_body:status==='review'?body:'',created_at:new Date().toISOString(),draft_id:''};\n}\nfunction sheetSafe(r){return Object.fromEntries(Object.entries(r).map(([k,v])=>[k,typeof v==='string'?safe(v):v]));}\nconst out=[];for(const {json:r} of $input.all()){\nif(r.status!=='needs_review'||!r.lead_id||r.draft_id||yes(r.do_not_contact))continue;\nconst original=normalize(r);if(!original||original.lead_id!==r.lead_id)continue;\nconst q=qualify(original);if(q.status!=='review')continue;\nout.push({json:sheetSafe(Object.fromEntries(['lead_id','score','offer','status','draft_subject','draft_body'].map(k=>[k,q[k]])))});\n}return out;"
+      },
+      "id": "36000000-0000-4000-8000-040000000002",
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "name": "Update qualified rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $json.lead_id }}",
+            "score": "={{ $json.score }}",
+            "offer": "={{ $json.offer }}",
+            "status": "={{ $json.status }}",
+            "draft_subject": "={{ $json.draft_subject }}",
+            "draft_body": "={{ $json.draft_body }}"
+          },
+          "matchingColumns": [
+            "lead_id"
+          ],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "offer",
+              "displayName": "offer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "draft_subject",
+              "displayName": "draft_subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "draft_body",
+              "displayName": "draft_body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "alwaysOutputData": false,
+      "id": "36000000-0000-4000-8000-040000000003",
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Leads for review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Leads for review": {
+      "main": [
+        [
+          {
+            "node": "Requalify reviewed rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Requalify reviewed rows": {
+      "main": [
+        [
+          {
+            "node": "Update qualified rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Detroit"
+  },
+  "pinData": {},
+  "versionId": "36000000-0000-4000-9000-040000000000"
+}

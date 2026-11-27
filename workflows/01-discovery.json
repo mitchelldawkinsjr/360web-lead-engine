@@ -1,0 +1,267 @@
+{
+  "name": "360Web 01 — Discover candidate sources",
+  "nodes": [
+    {
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "id": "36000000-0000-4000-8000-010000000000",
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 6,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "36000000-0000-4000-8000-010000000001",
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "name": "Discovery queries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const areas=['Grand Rapids Kent County','Middleville Hastings Barry County','Byron Center Caledonia Wayland','Holland Zeeland Ottawa County','Allegan County']; return areas.map(area=>({json:{query:'recent new small business opening ribbon cutting business registration '+area+' Michigan last 30 days'}}));"
+      },
+      "id": "36000000-0000-4000-8000-010000000002",
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "name": "Tavily discovery",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({query:$json.query,search_depth:\"basic\",max_results:8,topic:\"general\",time_range:\"month\"}) }}",
+        "options": {
+          "timeout": 90000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "36000000-0000-4000-8000-010000000003",
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "name": "Collect candidate sources",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const query=$('Discovery queries').item.json.query;\nif (!Array.isArray($json.results)) throw new Error('Unexpected Tavily response');\nreturn {json:{query,results:$json.results}};"
+      },
+      "id": "36000000-0000-4000-8000-010000000004",
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "name": "Flatten source links",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const seen=new Set(), out=[]; const safe=v=>/^[=+\\-@]/.test(String(v??''))?\"'\"+v:String(v??'');\nfor(const {json} of $input.all()) for(const r of json.results){const u=String(r.url||'');if(!/^https?:\\/\\/[^\\s]+$/i.test(u)||seen.has(u))continue;seen.add(u);out.push({json:{source_id:u.split('#')[0],title:safe(r.title).slice(0,300),url:u,snippet:safe(r.content).slice(0,1200),query:json.query,discovered_at:new Date().toISOString()}});}return out;"
+      },
+      "id": "36000000-0000-4000-8000-010000000005",
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "name": "Upsert Sources",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Sources"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "source_id"
+          ],
+          "schema": [
+            {
+              "id": "source_id",
+              "displayName": "source_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "snippet",
+              "displayName": "snippet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "discovered_at",
+              "displayName": "discovered_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "alwaysOutputData": false,
+      "id": "36000000-0000-4000-8000-010000000006",
+      "position": [
+        1200,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Discovery queries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Discovery queries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discovery queries": {
+      "main": [
+        [
+          {
+            "node": "Tavily discovery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily discovery": {
+      "main": [
+        [
+          {
+            "node": "Collect candidate sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect candidate sources": {
+      "main": [
+        [
+          {
+            "node": "Flatten source links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flatten source links": {
+      "main": [
+        [
+          {
+            "node": "Upsert Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Detroit"
+  },
+  "pinData": {},
+  "versionId": "36000000-0000-4000-9000-010000000000"
+}
