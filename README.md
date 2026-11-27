@@ -1,0 +1,55 @@
+# 360Web Lead Engine
+
+Self-hosted n8n starter kit for 360 Web Solutions / Launch & Own. Discover West Michigan business-opening sources, research verified registration rows, score website opportunities, and prepare manually approved Gmail drafts. No workflow sends email.
+
+## Quick start
+
+1. Import `workflows/00-demo.json` using n8n's workflow menu → Import from File. Run manually: three fictional rows, one $299 candidate and two holds. No credentials.
+2. Create a private Google spreadsheet with tabs Intake, Leads and Sources. Paste headers from the corresponding CSV files in templates. Format registered_date as plain text YYYY-MM-DD.
+3. Configure Google Sheets OAuth2 in n8n and enable the Sheets/Drive APIs as appropriate. Replace REPLACE_WITH_SPREADSHEET_ID in each Sheets node, select the credential and correct tab; refresh mappings.
+4. Create a Tavily HTTP Header Auth credential: Authorization = Bearer YOUR_TAVILY_KEY. Select it in both Tavily HTTP nodes. Keep keys out of Git.
+5. Import 01-discovery, 02-research, 04-requalify and optionally 03-gmail-draft. In 02, set the Ollama internal URL (example http://ollama:11434/api/chat) and installed model (example llama3.1:8b). Keep Ollama private, on a reachable internal Docker network.
+6. Run discovery manually. Review Sources and enter five verified registration rows in Intake. Run research manually, then rerun to test deduplication. Review Leads and edit verification fields there. Run 04 to requalify.
+7. Only after validation activate/publish 01 and 02, scheduled daily at 6 and 7 AM America/Detroit. Keep executions serial. 03 and 04 are manual.
+
+## Workflows
+
+| File | Purpose |
+|---|---|
+| 00-demo | Offline scoring demonstration |
+| 01-discovery | Five regional Tavily queries; upsert candidate source links |
+| 02-research | Research up to ten new Intake rows; advisory Ollama notes; upsert Leads |
+| 03-gmail-draft | Create at most one approved draft; never send |
+| 04-requalify | Recompute qualification for manually verified rows |
+
+Discovery is web search, not a direct government data feed. Sources do not automatically become registered businesses. Verify filing date and city using Michigan LARA (https://mibusinessregistry.lara.state.mi.us/), then populate Intake or use a permitted CSV export. Check automated access terms before scraping LLC Records (https://llcrecords.com/michigan/filed). Chamber ribbon cuttings may identify openings but a filing date is still required in this MVP. Do not ingest personal or registered-agent addresses or private contacts.
+
+## Review and scoring
+
+Required Intake fields: business_name, city, registered_date, source_url. City allowlist and 90-day window are in src/lead-rules.js. Name + city is a provisional dedupe key. A filing is not proof of operation. Set operating_verified=yes only after credible evidence, website_status to unknown/existing/not_found_after_review, contact_verified=yes only for publicly advertised business contact channels. A missing search result is not proof of no website. Keep opt-outs in Intake AND Leads; do not delete suppression rows. Review sources before changing verification fields. Ollama notes are advisory only.
+
+Score: +5 local, +15 age ≤30 days, +30 website not found after review, +20 operating, +15 verified contact, +15 service industry, −40 existing site. Hold when verification incomplete, website exists or opt-out. Eligible scores ≥80 suggest $299, ≥60 $99, ≥40 free DIY. Suggestions are heuristic; choose package based on actual customer needs.
+
+Research does not overwrite existing Leads. Edit verification in Leads and run 04 for needs_review rows. Requalify only updates scoring/draft columns. Manually review other statuses when facts change.
+
+## Gmail and compliance
+
+Configure Gmail OAuth2, select it in Create Gmail draft. Review recipient and edit subject/body; replace [INSERT VALID BUSINESS POSTAL ADDRESS] with a valid business postal address; retain unsubscribe instructions; set status=approved. Workflow 03 checks suppression and creates at most one draft per manual execution. Review in Gmail and send manually only if appropriate. Track contacted/converted/opted_out manually. If Gmail succeeds but Sheets update fails, check Gmail before retrying to prevent duplicate drafts. No automatic contact-form submissions. Use publicly advertised business contact channels and comply with applicable law including CAN-SPAM (https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business).
+
+## Sheets mappings and operations
+
+Sources append/update by source_id; Leads append/update by lead_id. Requalify update only lead_id,score,offer,status,draft_subject,draft_body. Gmail update only lead_id,status,draft_id. Confirm partial writes do not blank other fields. Prefer raw values; formula-like text is escaped by Code nodes. Keep Sheets, credentials and live prospect records private. Default schedule makes up to 15 basic search requests/day, ~450 per 30 days before retries; verify quotas. No paid CRM or AI API required to test.
+
+## Version control and validation
+
+Run `node tests/check.mjs`. Workflows are inactive by default. Tests cover graph edges, Code syntax, scoring and offline demo, not actual n8n import or live credentials. Check n8n version compatibility and run in a sandbox before activating. Update embedded Code copies in 00, 02, 03, 04 alongside src/lead-rules.js. Export updated workflow JSON from n8n, remove credentials references and pinned execution data, then commit. Do not commit secrets or real lead data.
+
+## Docs
+
+- https://docs.n8n.io/workflows/export-import/
+- https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/
+- https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.googlesheets/
+- https://docs.n8n.io/integrations/builtin/credentials/google/oauth-single-service/
+- https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.gmail/
+- https://docs.tavily.com/documentation/api-reference/endpoint/search
+- https://docs.ollama.com/api/chat
