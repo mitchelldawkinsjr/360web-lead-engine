@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "kind": "preview-links-fixture",
+  "frozen_at": "2026-12-02T19:30:00.000Z",
+  "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+  "lead_ref": "mi:green ridge landscaping:cedar park",
+  "business_name": "Green Ridge Landscaping",
+  "city": "Cedar Park",
+  "note": "Fictional fixture for offline contract tests; never contact. The workspace, lead and pinned versions cross-read tests/fixtures/artifacts/ (the artifact versions and storage contract's frozen versions of the same fictional lead): replaying issuance_log must reproduce every stored link record exactly, and a resolution that serves does so against the approved version's stored approval/QA projection and manifest hash. Tokens are rehearsal-only constants; production tokens come from a CSPRNG and never persist in cleartext — only their SHA-256. Every resolution refusal, and every unknown or malformed token, must answer with the one indistinguishable safe failure. Refusal cases carry only the shapes needed to fire one rule each.",
+  "issuance_log": [
+    {
+      "name": "issue the first link for the approved version",
+      "action": "issue",
+      "input": {
+        "token": "kR7vN3mQ9wXzL5pH2tYbCe8d",
+        "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+        "version": { "approval_state": "approved", "qa_result": "pass" },
+        "issued_at": "2026-11-02T15:00:00.000Z",
+        "expires_at": "2026-12-02T15:00:00.000Z",
+        "supersedes": null,
+        "live_link": null
+      },
+      "expected": { "record": "expired-first-link" }
+    },
+    {
+      "name": "reissue once the first link has expired",
+      "action": "issue",
+      "input": {
+        "token": "8kM2vQ7pXwLzR4nT9bYsHa3e",
+        "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+        "version": { "approval_state": "approved", "qa_result": "pass" },
+        "issued_at": "2026-12-02T15:30:00.000Z",
+        "expires_at": "2027-01-01T15:30:00.000Z",
+        "supersedes": null,
+        "live_link": null
+      },
+      "expected": { "record": "superseded-link" }
+    },
+    {
+      "name": "rotate the live link by naming it in supersedes",
+      "action": "issue",
+      "input": {
+        "token": "J4wN8rU2xF6qB5mD0sVgKc7t",
+        "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+        "version": { "approval_state": "approved", "qa_result": "pass" },
+        "issued_at": "2026-12-02T16:45:00.000Z",
+        "expires_at": "2027-01-01T16:45:00.000Z",
+        "supersedes": "e4d7bd630be99e2c12dd652adefa90d2f7add077b0e2dfe7e0b3127baf05ebde",
+        "live_link": "e4d7bd630be99e2c12dd652adefa90d2f7add077b0e2dfe7e0b3127baf05ebde"
+      },
+      "expected": { "record": "owner-revoked-link" }
+    },
+    {
+      "name": "record the owner's request to take the preview down",
+      "action": "revoke",
+      "token": "J4wN8rU2xF6qB5mD0sVgKc7t",
+      "revocation": {
+        "revoked_at": "2026-12-02T17:30:00.000Z",
+        "revoked_by": "Dana H.",
+        "revoke_reason": "Owner asked to take the concept preview down after receiving the email."
+      },
+      "expected": { "revoked": true }
+    },
+    {
+      "name": "issue the live link once the old one is revoked",
+      "action": "issue",
+      "input": {
+        "token": "mT5bWq8yKd3nRf6vXc2sJh9p",
+        "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+        "version": { "approval_state": "approved", "qa_result": "pass" },
+        "issued_at": "2026-12-02T18:00:00.000Z",
+        "expires_at": "2027-01-01T18:00:00.000Z",
+        "supersedes": null,
+        "live_link": null
+      },
+      "expected": { "record": "live-link" }
+    }
+  ],
+  "stored_links": [
+    {
+      "name": "expired-first-link",
+      "record": {
+        "schema_version": 1,
+        "kind": "preview-link-record",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+        "token_sha256": "7f2d2863201d8293499f5899a2112f10fb9f06a5f1ccd516428328bffa8fe9db",
+        "issued_at": "2026-11-02T15:00:00.000Z",
+        "expires_at": "2026-12-02T15:00:00.000Z",
+        "supersedes": null,
+        "revoked_at": null,
+        "revoked_by": null,
+        "revoke_reason": null
+      }
+    },
+    {
+      "name": "superseded-link",
+      "record": {
+        "schema_version": 1,
+        "kind": "preview-link-record",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+        "token_sha256": "e4d7bd630be99e2c12dd652adefa90d2f7add077b0e2dfe7e0b3127baf05ebde",
+        "issued_at": "2026-12-02T15:30:00.000Z",
+        "expires_at": "2027-01-01T15:30:00.000Z",
+        "supersedes": null,
+        "revoked_at": "2026-12-02T16:45:00.000Z",
+        "revoked_by": "preview-link-issuance",
+        "revoke_reason": "superseded by ebce26f3ddc5963a57e1869f325429d9dbd05d1a2094f828f279ef7fbaf86353"
+      }
+    },
+    {
+      "name": "owner-revoked-link",
+      "record": {
+        "schema_version": 1,
+        "kind": "preview-link-record",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+        "token_sha256": "ebce26f3ddc5963a57e1869f325429d9dbd05d1a2094f828f279ef7fbaf86353",
+        "issued_at": "2026-12-02T16:45:00.000Z",
+        "expires_at": "2027-01-01T16:45:00.000Z",
+        "supersedes": "e4d7bd630be99e2c12dd652adefa90d2f7add077b0e2dfe7e0b3127baf05ebde",
+        "revoked_at": "2026-12-02T17:30:00.000Z",
+        "revoked_by": "Dana H.",
+        "revoke_reason": "Owner asked to take the concept preview down after receiving the email."
+      }
+    },
+    {
+      "name": "live-link",
+      "record": {
+        "schema_version": 1,
+        "kind": "preview-link-record",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+        "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3",
+        "issued_at": "2026-12-02T18:00:00.000Z",
+        "expires_at": "2027-01-01T18:00:00.000Z",
+        "supersedes": null,
+        "revoked_at": null,
+        "revoked_by": null,
+        "revoke_reason": null
+      }
+    }
+  ],
+  "issuance_refusal_cases": [
+    {
+      "name": "a token too short to carry 128 bits",
+      "input": {
+        "token": "preview-1",
+        "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+        "version": { "approval_state": "approved", "qa_result": "pass" },
+        "issued_at": "2026-12-02T18:10:00.000Z",
+        "expires_at": "2027-01-01T18:10:00.000Z",
+        "supersedes": null,
+        "live_link": null
+      },
+      "expected_refusal": "malformed_token"
+    },
+    {
+      "name": "a token that encodes the business it points at",
+      "input": {
+        "token": "green-ridge-landscaping-2026-preview",
+        "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+        "version": { "approval_state": "approved", "qa_result": "pass" },
+        "issued_at": "2026-12-02T18:11:00.000Z",
+        "expires_at": "2027-01-01T18:11:00.000Z",
+        "supersedes": null,
+        "live_link": null
+      },
+      "expected_refusal": "derived_token"
+    },
+    {
+      "name": "an expiry at or before issuance",
+      "input": {
+        "token": "fQ4nZt7xKb2mWc9rDv5eHs8u",
+        "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+        "version": { "approval_state": "approved", "qa_result": "pass" },
+        "issued_at": "2026-12-02T18:12:00.000Z",
+        "expires_at": "2026-12-02T18:12:00.000Z",
+        "supersedes": null,
+        "live_link": null
+      },
+      "expected_refusal": "invalid_expiry"
+    },
+    {
+      "name": "a 45-day grant beyond the frozen 30-day TTL",
+      "input": {
+        "token": "fQ4nZt7xKb2mWc9rDv5eHs8u",
+        "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+        "version": { "approval_state": "approved", "qa_result": "pass" },
+        "issued_at": "2026-12-02T18:13:00.000Z",
+        "expires_at": "2027-01-16T18:13:00.000Z",
+        "supersedes": null,
+        "live_link": null
+      },
+      "expected_refusal": "ttl_exceeds_max"
+    },
+    {
+      "name": "a rejected version can never get a live link",
+      "input": {
+        "token": "pL3kM8wQ2xF6nBv9cRd5tYh7s",
+        "artifact_id": "c9e8d1f0-5a6b-4c7d-9e0f-1a2b3c4d5e6f",
+        "version": { "approval_state": "rejected", "qa_result": "fail" },
+        "issued_at": "2026-12-02T18:14:00.000Z",
+        "expires_at": "2027-01-01T18:14:00.000Z",
+        "supersedes": null,
+        "live_link": null
+      },
+      "expected_refusal": "version_not_eligible"
+    },
+    {
+      "name": "a second live link without naming the one it replaces",
+      "input": {
+        "token": "wR9yVb3nKm7tXc2fQd6gHs5j",
+        "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+        "version": { "approval_state": "approved", "qa_result": "pass" },
+        "issued_at": "2026-12-02T18:15:00.000Z",
+        "expires_at": "2027-01-01T18:15:00.000Z",
+        "supersedes": null,
+        "live_link": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3"
+      },
+      "expected_refusal": "live_link_exists"
+    },
+    {
+      "name": "supersedes must name the prospect's live link",
+      "input": {
+        "token": "wR9yVb3nKm7tXc2fQd6gHs5j",
+        "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+        "version": { "approval_state": "approved", "qa_result": "pass" },
+        "issued_at": "2026-12-02T18:16:00.000Z",
+        "expires_at": "2027-01-01T18:16:00.000Z",
+        "supersedes": "0000000000000000000000000000000000000000000000000000000000000000",
+        "live_link": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3"
+      },
+      "expected_refusal": "unknown_supersedes"
+    }
+  ],
+  "resolution_cases": [
+    {
+      "name": "a live link serves the approved version's verified bytes",
+      "stored_link": "live-link",
+      "method": "GET",
+      "now": "2026-12-02T19:30:00.000Z",
+      "version": { "approval_state": "approved", "qa_result": "pass" },
+      "suppressed": false,
+      "use_manifest_sha256": true,
+      "expected": "serve"
+    },
+    {
+      "name": "HEAD serves the same headers without a body",
+      "stored_link": "live-link",
+      "method": "HEAD",
+      "now": "2026-12-02T19:31:00.000Z",
+      "version": { "approval_state": "approved", "qa_result": "pass" },
+      "suppressed": false,
+      "use_manifest_sha256": true,
+      "expected": "serve"
+    },
+    {
+      "name": "the origin handles only GET and HEAD of static files",
+      "stored_link": "live-link",
+      "method": "POST",
+      "now": "2026-12-02T19:32:00.000Z",
+      "version": { "approval_state": "approved", "qa_result": "pass" },
+      "suppressed": false,
+      "use_manifest_sha256": true,
+      "expected_refusal": "method_not_handled"
+    },
+    {
+      "name": "a malformed token cannot be probed",
+      "token": "abc",
+      "link": null,
+      "method": "GET",
+      "now": "2026-12-02T19:33:00.000Z",
+      "version": { "approval_state": "approved", "qa_result": "pass" },
+      "suppressed": false,
+      "use_manifest_sha256": true,
+      "expected_refusal": "malformed_token"
+    },
+    {
+      "name": "an unknown token answers like a dead one",
+      "token": "zZ9yX8wWvV7uUtT6sSsRr5qQqQ4pP3nN",
+      "link": null,
+      "method": "GET",
+      "now": "2026-12-02T19:34:00.000Z",
+      "version": { "approval_state": "approved", "qa_result": "pass" },
+      "suppressed": false,
+      "use_manifest_sha256": true,
+      "expected_refusal": "unknown_token"
+    },
+    {
+      "name": "an expired link fails closed",
+      "stored_link": "expired-first-link",
+      "method": "GET",
+      "now": "2026-12-02T19:35:00.000Z",
+      "version": { "approval_state": "approved", "qa_result": "pass" },
+      "suppressed": false,
+      "use_manifest_sha256": true,
+      "expected_refusal": "link_expired"
+    },
+    {
+      "name": "a superseded link fails closed",
+      "stored_link": "superseded-link",
+      "method": "GET",
+      "now": "2026-12-02T19:36:00.000Z",
+      "version": { "approval_state": "approved", "qa_result": "pass" },
+      "suppressed": false,
+      "use_manifest_sha256": true,
+      "expected_refusal": "link_revoked"
+    },
+    {
+      "name": "an owner-revoked link fails closed",
+      "stored_link": "owner-revoked-link",
+      "method": "GET",
+      "now": "2026-12-02T19:37:00.000Z",
+      "version": { "approval_state": "approved", "qa_result": "pass" },
+      "suppressed": false,
+      "use_manifest_sha256": true,
+      "expected_refusal": "link_revoked"
+    },
+    {
+      "name": "a G3 revocation recorded after issuance kills serving",
+      "stored_link": "live-link",
+      "method": "GET",
+      "now": "2026-12-02T19:38:00.000Z",
+      "version": { "approval_state": "revoked", "qa_result": "pass" },
+      "suppressed": false,
+      "use_manifest_sha256": true,
+      "expected_refusal": "version_not_eligible"
+    },
+    {
+      "name": "a link that somehow pinned a rejected version still cannot serve",
+      "note": "Hypothetical rehearsal record: issuance could never produce it, and resolution fails closed anyway.",
+      "token": "hY6cF1gT8kM3nB7wQd5xRv2s",
+      "link": {
+        "schema_version": 1,
+        "kind": "preview-link-record",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "artifact_id": "c9e8d1f0-5a6b-4c7d-9e0f-1a2b3c4d5e6f",
+        "token_sha256": "aae3c5e769e0c38294387cfb61cac95f8dfbb8d1bafbf945d556137052bbb3f1",
+        "issued_at": "2026-12-02T15:00:00.000Z",
+        "expires_at": "2027-01-01T15:00:00.000Z",
+        "supersedes": null,
+        "revoked_at": null,
+        "revoked_by": null,
+        "revoke_reason": null
+      },
+      "method": "GET",
+      "now": "2026-12-02T19:39:00.000Z",
+      "version": { "approval_state": "rejected", "qa_result": "fail" },
+      "suppressed": false,
+      "use_manifest_sha256": true,
+      "expected_refusal": "version_not_eligible"
+    },
+    {
+      "name": "an opted-out lead's link fails closed at serve",
+      "stored_link": "live-link",
+      "method": "GET",
+      "now": "2026-12-02T19:40:00.000Z",
+      "version": { "approval_state": "approved", "qa_result": "pass" },
+      "suppressed": true,
+      "use_manifest_sha256": true,
+      "expected_refusal": "lead_suppressed"
+    },
+    {
+      "name": "served bytes must re-verify against the manifest",
+      "stored_link": "live-link",
+      "method": "GET",
+      "now": "2026-12-02T19:41:00.000Z",
+      "version": { "approval_state": "approved", "qa_result": "pass" },
+      "suppressed": false,
+      "file_sha256_override": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expected_refusal": "hash_mismatch"
+    }
+  ],
+  "served_page_cases": [
+    {
+      "name": "a served page without the unofficial banner",
+      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Green Ridge Landscaping</title><meta name=\"robots\" content=\"noindex, noarchive\"></head><body><h1>Green Ridge Landscaping</h1></body></html>",
+      "expected_refusal": "banner_missing"
+    },
+    {
+      "name": "a banner buried below the page content counts as missing",
+      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Green Ridge Landscaping</title><meta name=\"robots\" content=\"noindex, noarchive\"></head><body><h1>Green Ridge Landscaping</h1><div id=\"unofficial-preview-banner\" role=\"note\"><p><strong>Concept preview — unofficial.</strong> 360Web Solutions prepared this unsolicited website concept for Green Ridge Landscaping. It is not affiliated with or endorsed by Green Ridge Landscaping.</p></div></body></html>",
+      "expected_refusal": "banner_missing"
+    },
+    {
+      "name": "a banner hidden by an inline style",
+      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Green Ridge Landscaping</title><meta name=\"robots\" content=\"noindex, noarchive\"></head><body><div id=\"unofficial-preview-banner\" role=\"note\" style=\"display:none\"><p><strong>Concept preview — unofficial.</strong> 360Web Solutions prepared this unsolicited website concept for Green Ridge Landscaping. It is not affiliated with or endorsed by Green Ridge Landscaping.</p></div><h1>Green Ridge Landscaping</h1></body></html>",
+      "expected_refusal": "banner_hidden"
+    },
+    {
+      "name": "a banner that drops the unofficial and unsolicited markers",
+      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Green Ridge Landscaping</title><meta name=\"robots\" content=\"noindex, noarchive\"></head><body><div id=\"unofficial-preview-banner\" role=\"note\"><p><strong>Website concept.</strong> Made for Green Ridge Landscaping.</p></div></body></html>",
+      "expected_refusal": "banner_wording"
+    },
+    {
+      "name": "a banner carrying a link becomes its own outreach vector",
+      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Green Ridge Landscaping</title><meta name=\"robots\" content=\"noindex, noarchive\"></head><body><div id=\"unofficial-preview-banner\" role=\"note\"><p><strong>Concept preview — unofficial.</strong> 360Web Solutions prepared this unsolicited website concept for Green Ridge Landscaping. It is not affiliated with or endorsed by Green Ridge Landscaping. <a href=\"mailto:hello@example.invalid\">Reply to claim it</a></p></div></body></html>",
+      "expected_refusal": "banner_not_text"
+    },
+    {
+      "name": "a served page missing the robots meta",
+      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Green Ridge Landscaping</title></head><body><div id=\"unofficial-preview-banner\" role=\"note\"><p><strong>Concept preview — unofficial.</strong> 360Web Solutions prepared this unsolicited website concept for Green Ridge Landscaping. It is not affiliated with or endorsed by Green Ridge Landscaping.</p></div></body></html>",
+      "expected_refusal": "robots_meta_missing"
+    },
+    {
+      "name": "a served page with a form that submits anywhere",
+      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Green Ridge Landscaping</title><meta name=\"robots\" content=\"noindex, noarchive\"></head><body><div id=\"unofficial-preview-banner\" role=\"note\"><p><strong>Concept preview — unofficial.</strong> 360Web Solutions prepared this unsolicited website concept for Green Ridge Landscaping. It is not affiliated with or endorsed by Green Ridge Landscaping.</p></div><form method=\"post\" action=\"thanks.html\"><input name=\"email\"><button>Request a quote</button></form></body></html>",
+      "expected_refusal": "form_method_post"
+    },
+    {
+      "name": "a formaction attribute is an active submission path",
+      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Green Ridge Landscaping</title><meta name=\"robots\" content=\"noindex, noarchive\"></head><body><div id=\"unofficial-preview-banner\" role=\"note\"><p><strong>Concept preview — unofficial.</strong> 360Web Solutions prepared this unsolicited website concept for Green Ridge Landscaping. It is not affiliated with or endorsed by Green Ridge Landscaping.</p></div><form action=\"thanks.html\"><button formaction=\"reserve.html\">Reserve your week</button></form></body></html>",
+      "expected_refusal": "formaction_attribute"
+    },
+    {
+      "name": "a payment processor link is never part of a concept preview",
+      "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Green Ridge Landscaping</title><meta name=\"robots\" content=\"noindex, noarchive\"></head><body><div id=\"unofficial-preview-banner\" role=\"note\"><p><strong>Concept preview — unofficial.</strong> 360Web Solutions prepared this unsolicited website concept for Green Ridge Landscaping. It is not affiliated with or endorsed by Green Ridge Landscaping.</p></div><p><a href=\"https://www.paypal.com/example-checkout\">Pay for this site</a></p></body></html>",
+      "expected_refusal": "payment_mechanism"
+    }
+  ]
+}

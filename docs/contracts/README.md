@@ -41,6 +41,15 @@ versioned contracts and examples that modules and products exchange.
   rejected output un-contactable by construction, and regeneration bounded
   by a 5-attempt cap and a $5.00 per-lead budget, frozen by
   `node tests/approval-check.mjs` (`schema_version: 1`, awaiting sign-off)
+- [Preview links and safety](PREVIEW-LINKS-AND-SAFETY.md) — the first M3
+  bullet: opaque high-entropy per-prospect preview links with the token
+  stored only as a SHA-256, expiry and append-only revocation with one
+  live link per prospect, no searchable directory behind disallowed
+  robots, noindex/noarchive and no-store serve-time chrome, the unofficial
+  banner for unsolicited concepts, and no active business forms,
+  payments, or impersonation — every resolution refusal answers with one
+  indistinguishable safe failure, frozen by
+  `node tests/preview-links-check.mjs` (`schema_version: 1`, awaiting sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).
