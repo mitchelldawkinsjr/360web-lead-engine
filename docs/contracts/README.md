@@ -23,6 +23,11 @@ versioned contracts and examples that modules and products exchange.
   channels only, personal or registered-agent data refused fail-closed, a
   filing never a contact source, and the V1 verification and opt-out checks
   preserved (`schema_version: 1`, awaiting owner sign-off at G1)
+- [n8n ingestion and cutover](N8N-INGESTION-AND-CUTOVER.md) — the
+  authenticated, idempotent ingestion endpoint the V1 research chain posts
+  to instead of the `Leads` sheet, the dry-run V1 comparison that must pass
+  before that write path flips, and the per-workflow adaptation plan
+  (`schema_version: 1`, awaiting G1 sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).

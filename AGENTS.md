@@ -73,6 +73,7 @@ node tests/mock-adapter-check.mjs # mock L&O adapter; seal/open, consume, digest
 node tests/lead-store-check.mjs  # frozen lead-store fixture; workspace scoping, dedupe, entry state, suppression, append-only, frozen rules, gating
 node tests/public-contact-check.mjs # frozen contact-boundary fixture; prohibited kinds fail closed, suppression skips, verified-only channels
 node tests/resolve-index-conflicts-check.mjs # additive index conflicts keep both sides
+node tests/ingestion-check.mjs   # frozen n8n-ingestion fixture; idempotent ingestion decision table, replay, suppression precedence, dry-run V1 comparison
 ```
 
 When `git merge origin/main` conflicts in an index file (`AGENTS.md`, `README.md`,
