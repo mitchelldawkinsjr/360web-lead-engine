@@ -18,6 +18,11 @@ versioned contracts and examples that modules and products exchange.
   provisional-key dedupe boundary, suppression, append-only evidence and
   lifecycle audit, and the seeded transition rules, frozen by
   `node tests/lead-store-check.mjs` (`schema_version: 1`, awaiting sign-off)
+- [Public contact verification and suppression](PUBLIC-CONTACT-VERIFICATION-AND-SUPPRESSION.md)
+  — the ingestion boundary for contact evidence: publicly advertised business
+  channels only, personal or registered-agent data refused fail-closed, a
+  filing never a contact source, and the V1 verification and opt-out checks
+  preserved (`schema_version: 1`, awaiting owner sign-off at G1)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).
