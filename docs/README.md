@@ -11,7 +11,7 @@ explicitly switched over.
 | [V2 architecture](architecture/V2-ARCHITECTURE.md) | What the system is, its modules, data, contracts, and deployment shape |
 | [Ownership boundaries](architecture/OWNERSHIP-BOUNDARIES.md) | Who owns which step across Lead Engine, Launch & Own, and 360Web Solutions |
 | [Lifecycle and review gates](architecture/LIFECYCLE-AND-REVIEW-GATES.md) | How a lead, website, outreach, and claim move; who approves each gate |
-| [Contracts](contracts/README.md) | The frozen V1 baseline — workflows, sheets, scoring, tests — the fixture freeze policy — the proposed L&O site-bundle and claim handoff contract — the provider-independent artifact and claim records with the launch-provider adapter port and mock L&O adapter — and the n8n ingestion and cutover contract with its idempotent decision table and dry-run V1 comparison |
+| [Contracts](contracts/README.md) | The frozen V1 baseline — workflows, sheets, scoring, tests — the fixture freeze policy — the proposed L&O site-bundle and claim handoff contract — the provider-independent artifact and claim records with the launch-provider adapter port and mock L&O adapter — and the workspace-scoped lead store and lifecycle contract with its frozen D1 fixture — and the public contact verification and suppression boundary with its preserved V1 verification and opt-out checks — and the n8n ingestion and cutover contract with its idempotent decision table and dry-run V1 comparison |
 | [ADRs](adr/) | Why the boundaries and gates are what they are |
 
 ## Decision records

@@ -1,0 +1,432 @@
+{
+  "schema_version": 1,
+  "frozen_at": "2026-12-02T12:00:00.000Z",
+  "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+  "note": "Fictional fixture for offline contract tests; never contact. Rejected cases carry a kind only: no personal or registered-agent address value is ever committed to this repository. Rows reuse the shared fictional leads of the claim-bundle and lead-store fixtures.",
+  "suppression_rows": [
+    {
+      "lead_id": "mi:harbor light repair:hastings",
+      "reason": "intake_do_not_contact"
+    },
+    {
+      "lead_id": "mi:demo salon studio:grand rapids",
+      "reason": "reply_opt_out"
+    }
+  ],
+  "ingestion_cases": [
+    {
+      "name": "verified public email on the business's own website is a usable channel",
+      "source_kind": "business_website",
+      "row": {
+        "business_name": "Demo Lawn Care",
+        "city": "Caledonia",
+        "registered_date": "2026-11-24",
+        "industry": "landscaping",
+        "source_url": "https://lara.example.invalid/filings/2026-demo-lawn-care",
+        "operating_verified": "yes",
+        "website_status": "not_found_after_review",
+        "website_url": "",
+        "public_email": "info@demolawncare.example.invalid",
+        "contact_url": "",
+        "contact_verified": "yes",
+        "do_not_contact": "no"
+      },
+      "contact": [
+        {
+          "kind": "public_email",
+          "value": "info@demolawncare.example.invalid",
+          "observed_on": "https://demolawncare.example.invalid/"
+        }
+      ],
+      "expected_decision": "ingest_verified_contact",
+      "expected_contact": {
+        "public_email": "info@demolawncare.example.invalid",
+        "contact_url": "",
+        "contact_verified": "yes"
+      },
+      "expected_status": "review"
+    },
+    {
+      "name": "unverified public email is evidence only, never a usable channel",
+      "source_kind": "business_website",
+      "row": {
+        "business_name": "Demo Cleaning Co",
+        "city": "Wyoming",
+        "registered_date": "2026-11-26",
+        "industry": "house cleaning",
+        "source_url": "https://lara.example.invalid/filings/2026-demo-cleaning-co",
+        "operating_verified": "yes",
+        "website_status": "not_found_after_review",
+        "website_url": "",
+        "public_email": "crew@democleaning.example.invalid",
+        "contact_url": "",
+        "contact_verified": "no",
+        "do_not_contact": "no"
+      },
+      "contact": [
+        {
+          "kind": "public_email",
+          "value": "crew@democleaning.example.invalid",
+          "observed_on": "https://democleaning.example.invalid/contact"
+        }
+      ],
+      "expected_decision": "ingest_unverified_evidence",
+      "expected_contact": {
+        "public_email": "",
+        "contact_url": "",
+        "contact_verified": "no"
+      },
+      "expected_status": "needs_review"
+    },
+    {
+      "name": "verified contact page from a public directory is a usable channel",
+      "source_kind": "public_directory",
+      "row": {
+        "business_name": "Demo Pet Grooming",
+        "city": "Hastings",
+        "registered_date": "2026-11-12",
+        "industry": "pet grooming",
+        "source_url": "https://lara.example.invalid/filings/2026-demo-pet-grooming",
+        "operating_verified": "yes",
+        "website_status": "not_found_after_review",
+        "website_url": "",
+        "public_email": "",
+        "contact_url": "https://demopetgrooming.example.invalid/contact-us",
+        "contact_verified": "yes",
+        "do_not_contact": "no"
+      },
+      "contact": [
+        {
+          "kind": "contact_url",
+          "value": "https://demopetgrooming.example.invalid/contact-us",
+          "observed_on": "https://directory.example.invalid/listings/demo-pet-grooming"
+        }
+      ],
+      "expected_decision": "ingest_verified_contact",
+      "expected_contact": {
+        "public_email": "",
+        "contact_url": "https://demopetgrooming.example.invalid/contact-us",
+        "contact_verified": "yes"
+      },
+      "expected_status": "review"
+    },
+    {
+      "name": "operator-verified email after checking a public source is a usable channel",
+      "source_kind": "operator_verification",
+      "row": {
+        "business_name": "Demo Coffee Roasters",
+        "city": "Caledonia",
+        "registered_date": "2026-11-28",
+        "industry": "coffee shop",
+        "source_url": "https://lara.example.invalid/filings/2026-demo-coffee-roasters",
+        "operating_verified": "yes",
+        "website_status": "not_found_after_review",
+        "website_url": "",
+        "public_email": "hello@democoffeeroasters.example.invalid",
+        "contact_url": "",
+        "contact_verified": "yes",
+        "do_not_contact": "no"
+      },
+      "contact": [
+        {
+          "kind": "public_email",
+          "value": "hello@democoffeeroasters.example.invalid",
+          "observed_on": "https://democoffeeroasters.example.invalid/contact"
+        }
+      ],
+      "expected_decision": "ingest_verified_contact",
+      "expected_contact": {
+        "public_email": "hello@democoffeeroasters.example.invalid",
+        "contact_url": "",
+        "contact_verified": "yes"
+      },
+      "expected_status": "review"
+    },
+    {
+      "name": "a contact channel offered by a state filing is refused, even verified-looking",
+      "source_kind": "state_filing",
+      "row": {
+        "business_name": "Demo Bookkeeping LLC",
+        "city": "Wyoming",
+        "registered_date": "2026-11-05",
+        "industry": "bookkeeping",
+        "source_url": "https://lara.example.invalid/filings/2026-demo-bookkeeping",
+        "operating_verified": "no",
+        "website_status": "unknown",
+        "website_url": "",
+        "public_email": "",
+        "contact_url": "",
+        "contact_verified": "no",
+        "do_not_contact": "no"
+      },
+      "contact": [
+        {
+          "kind": "public_email",
+          "observed_on": "https://lara.example.invalid/filings/2026-demo-bookkeeping"
+        }
+      ],
+      "expected_decision": "reject_payload"
+    },
+    {
+      "name": "registered agent name from a filing is refused fail-closed",
+      "source_kind": "state_filing",
+      "row": {
+        "business_name": "Demo Roofing Co",
+        "city": "Rockford",
+        "registered_date": "2026-11-08",
+        "industry": "roofing",
+        "source_url": "https://lara.example.invalid/filings/2026-demo-roofing",
+        "operating_verified": "no",
+        "website_status": "unknown",
+        "website_url": "",
+        "public_email": "",
+        "contact_url": "",
+        "contact_verified": "no",
+        "do_not_contact": "no"
+      },
+      "contact": [
+        {
+          "kind": "registered_agent_name",
+          "observed_on": "https://lara.example.invalid/filings/2026-demo-roofing"
+        }
+      ],
+      "expected_decision": "reject_payload"
+    },
+    {
+      "name": "registered agent address from a filing is refused fail-closed",
+      "source_kind": "state_filing",
+      "row": {
+        "business_name": "Demo Handyman Services",
+        "city": "Hudsonville",
+        "registered_date": "2026-11-09",
+        "industry": "handyman",
+        "source_url": "https://lara.example.invalid/filings/2026-demo-handyman",
+        "operating_verified": "no",
+        "website_status": "unknown",
+        "website_url": "",
+        "public_email": "",
+        "contact_url": "",
+        "contact_verified": "no",
+        "do_not_contact": "no"
+      },
+      "contact": [
+        {
+          "kind": "registered_agent_address",
+          "observed_on": "https://lara.example.invalid/filings/2026-demo-handyman"
+        }
+      ],
+      "expected_decision": "reject_payload"
+    },
+    {
+      "name": "a personal email is refused even when found on the business's own site",
+      "source_kind": "business_website",
+      "row": {
+        "business_name": "Demo Plumbing Pros",
+        "city": "Kentwood",
+        "registered_date": "2026-11-14",
+        "industry": "plumbing",
+        "source_url": "https://lara.example.invalid/filings/2026-demo-plumbing-pros",
+        "operating_verified": "no",
+        "website_status": "unknown",
+        "website_url": "",
+        "public_email": "",
+        "contact_url": "",
+        "contact_verified": "no",
+        "do_not_contact": "no"
+      },
+      "contact": [
+        {
+          "kind": "personal_email",
+          "observed_on": "https://demoplumbingpros.example.invalid/about-team"
+        }
+      ],
+      "expected_decision": "reject_payload"
+    },
+    {
+      "name": "a personal phone number from a public listing is refused fail-closed",
+      "source_kind": "public_directory",
+      "row": {
+        "business_name": "Demo Fitness Studio",
+        "city": "Walker",
+        "registered_date": "2026-11-16",
+        "industry": "fitness",
+        "source_url": "https://lara.example.invalid/filings/2026-demo-fitness-studio",
+        "operating_verified": "no",
+        "website_status": "unknown",
+        "website_url": "",
+        "public_email": "",
+        "contact_url": "",
+        "contact_verified": "no",
+        "do_not_contact": "no"
+      },
+      "contact": [
+        {
+          "kind": "personal_phone",
+          "observed_on": "https://directory.example.invalid/listings/demo-fitness-studio"
+        }
+      ],
+      "expected_decision": "reject_payload"
+    },
+    {
+      "name": "a personal address an operator could not cite publicly is refused fail-closed",
+      "source_kind": "operator_verification",
+      "row": {
+        "business_name": "Demo Photography",
+        "city": "Plainwell",
+        "registered_date": "2026-11-11",
+        "industry": "photography",
+        "source_url": "https://lara.example.invalid/filings/2026-demo-photography",
+        "operating_verified": "no",
+        "website_status": "unknown",
+        "website_url": "",
+        "public_email": "",
+        "contact_url": "",
+        "contact_verified": "no",
+        "do_not_contact": "no"
+      },
+      "contact": [
+        {
+          "kind": "personal_address"
+        }
+      ],
+      "expected_decision": "reject_payload"
+    },
+    {
+      "name": "a suppressed key is skipped before any write, whatever the channel",
+      "source_kind": "business_website",
+      "row": {
+        "business_name": "Harbor Light Repair",
+        "city": "Hastings",
+        "registered_date": "2026-11-18",
+        "industry": "appliance repair",
+        "source_url": "https://lara.example.invalid/filings/2026-harbor-light-repair",
+        "operating_verified": "yes",
+        "website_status": "not_found_after_review",
+        "website_url": "",
+        "public_email": "service@harborlightrepair.example.invalid",
+        "contact_url": "",
+        "contact_verified": "yes",
+        "do_not_contact": "no"
+      },
+      "contact": [
+        {
+          "kind": "public_email",
+          "value": "service@harborlightrepair.example.invalid",
+          "observed_on": "https://harborlightrepair.example.invalid/contact"
+        }
+      ],
+      "expected_decision": "skip_suppressed",
+      "v1_column_replay": {
+        "do_not_contact": "yes",
+        "expected_status": "needs_review",
+        "expected_offer": "hold"
+      }
+    },
+    {
+      "name": "a reply opt-out suppresses re-ingestion under the same key",
+      "source_kind": "public_directory",
+      "row": {
+        "business_name": "Demo Salon Studio",
+        "city": "Grand Rapids",
+        "registered_date": "2026-11-10",
+        "industry": "hair salon",
+        "source_url": "https://lara.example.invalid/filings/2026-demo-salon-studio",
+        "operating_verified": "yes",
+        "website_status": "not_found_after_review",
+        "website_url": "",
+        "public_email": "",
+        "contact_url": "https://demosalonstudio.example.invalid/contact",
+        "contact_verified": "yes",
+        "do_not_contact": "no"
+      },
+      "contact": [
+        {
+          "kind": "contact_url",
+          "value": "https://demosalonstudio.example.invalid/contact",
+          "observed_on": "https://directory.example.invalid/listings/demo-salon-studio"
+        }
+      ],
+      "expected_decision": "skip_suppressed",
+      "v1_column_replay": {
+        "do_not_contact": "yes",
+        "expected_status": "needs_review",
+        "expected_offer": "hold"
+      }
+    },
+    {
+      "name": "contact channels from an unrecognized source are not ingested in any form",
+      "source_kind": "unknown",
+      "row": {
+        "business_name": "Demo Barber Studio",
+        "city": "Grand Rapids",
+        "registered_date": "2026-11-10",
+        "industry": "barber",
+        "source_url": "https://lara.example.invalid/filings/2026-demo-barber-studio",
+        "operating_verified": "no",
+        "website_status": "unknown",
+        "website_url": "",
+        "public_email": "chair@demobarberstudio.example.invalid",
+        "contact_url": "",
+        "contact_verified": "no",
+        "do_not_contact": "no"
+      },
+      "contact": [
+        {
+          "kind": "public_email",
+          "value": "chair@demobarberstudio.example.invalid"
+        }
+      ],
+      "expected_decision": "ignore_unknown_source"
+    },
+    {
+      "name": "a prohibited kind is refused even when the key is already suppressed",
+      "source_kind": "state_filing",
+      "row": {
+        "business_name": "Harbor Light Repair",
+        "city": "Hastings",
+        "registered_date": "2026-11-18",
+        "industry": "appliance repair",
+        "source_url": "https://lara.example.invalid/filings/2026-harbor-light-repair",
+        "operating_verified": "no",
+        "website_status": "unknown",
+        "website_url": "",
+        "public_email": "",
+        "contact_url": "",
+        "contact_verified": "no",
+        "do_not_contact": "no"
+      },
+      "contact": [
+        {
+          "kind": "registered_agent_address",
+          "observed_on": "https://lara.example.invalid/filings/2026-harbor-light-repair"
+        }
+      ],
+      "expected_decision": "reject_payload"
+    },
+    {
+      "name": "a channel kind outside the frozen contract is refused until a version adds it",
+      "source_kind": "business_website",
+      "row": {
+        "business_name": "Demo Auto Detailing",
+        "city": "Byron Center",
+        "registered_date": "2026-11-15",
+        "industry": "auto detailing",
+        "source_url": "https://lara.example.invalid/filings/2026-demo-auto-detailing",
+        "operating_verified": "no",
+        "website_status": "unknown",
+        "website_url": "",
+        "public_email": "",
+        "contact_url": "",
+        "contact_verified": "no",
+        "do_not_contact": "no"
+      },
+      "contact": [
+        {
+          "kind": "business_phone",
+          "observed_on": "https://demoautodetailing.example.invalid/"
+        }
+      ],
+      "expected_decision": "reject_payload"
+    }
+  ]
+}

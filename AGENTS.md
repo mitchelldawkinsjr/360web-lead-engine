@@ -46,8 +46,9 @@ repository — not a rewrite and not a second product in this checkout.
 3. **Make the smallest change that satisfies the workstream.** Do not build
    adjacent V2 modules "while here".
 4. **Run the checks.** `node tests/check.mjs`, `node tests/docs-check.mjs`,
-   `node tests/fixtures-check.mjs`, `node tests/handoff-check.mjs`, and
-   `node tests/mock-adapter-check.mjs`.
+   `node tests/fixtures-check.mjs`, `node tests/handoff-check.mjs`,
+   `node tests/mock-adapter-check.mjs`, `node tests/lead-store-check.mjs`, and
+   `node tests/public-contact-check.mjs`.
    Report exact commands and results. Never claim a live system or external
    account was validated from an offline test.
 5. **Request the right review.** Human gates in
@@ -69,8 +70,16 @@ node tests/docs-check.mjs        # required V2 docs, ADR format, relative links
 node tests/fixtures-check.mjs    # frozen scoring fixture; embedded rule copies in sync
 node tests/handoff-check.mjs     # frozen claim-bundle fixture; ZIP shape/limits, manifest digest, ticket
 node tests/mock-adapter-check.mjs # mock L&O adapter; seal/open, consume, digest, outcome over the frozen fixture
+node tests/lead-store-check.mjs  # frozen lead-store fixture; workspace scoping, dedupe, entry state, suppression, append-only, frozen rules, gating
+node tests/public-contact-check.mjs # frozen contact-boundary fixture; prohibited kinds fail closed, suppression skips, verified-only channels
+node tests/resolve-index-conflicts-check.mjs # additive index conflicts keep both sides
 node tests/ingestion-check.mjs   # frozen n8n-ingestion fixture; idempotent ingestion decision table, replay, suppression precedence, dry-run V1 comparison
 ```
+
+When `git merge origin/main` conflicts in an index file (`AGENTS.md`, `README.md`,
+`docs/README.md`, `docs/contracts/README.md`, or `.github/workflows/validate.yml`),
+run `node scripts/resolve-index-conflicts.mjs`. It unions an added check, contract
+bullet, or fixture clause and leaves any other conflict marked.
 
 ## Handoff format
 
