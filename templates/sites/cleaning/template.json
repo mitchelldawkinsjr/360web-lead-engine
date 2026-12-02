@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "kind": "site-template",
+  "template_id": "cleaning",
+  "name": "Cleaning one-page",
+  "description": "Single-page site for home and office cleaning services",
+  "version": "1.0.0",
+  "entry_point": "index.html",
+  "files": ["index.html", "styles.css"],
+  "assets": [],
+  "slots": {
+    "copy": ["headline", "about"],
+    "facts_required": ["business_name", "city", "state"],
+    "facts_optional": ["phone", "email", "service_area", "year_established"],
+    "repeat": {
+      "services": { "item_fields": ["name"], "required": true },
+      "hours": { "item_fields": ["days", "open", "close"], "required": false }
+    }
+  },
+  "copy_defaults": {
+    "headline": "Dependable cleaning services in {{city}}, {{state}}",
+    "about": "{{business_name}} is a cleaning service based in {{city}}, {{state}}. Jobs are planned around each home or office, with a clear checklist for every visit so nothing is left to chance."
+  }
+}

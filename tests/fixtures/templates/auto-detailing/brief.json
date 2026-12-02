@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "kind": "business-brief",
+  "note": "fictional fixture brief — never contact; email-only contact exercises the brief rule that phone and email are individually optional, and copy_source records the mock adapter path",
+  "workspace_id": "3b6e0f92-a4d7-45c1-8e2b-6f90d3a5b184",
+  "lead_ref": "mi:glossworks auto detailing:kentwood",
+  "template_id": "auto-detailing",
+  "facts": {
+    "business_name": "Glossworks Auto Detailing",
+    "city": "Kentwood",
+    "state": "Michigan",
+    "email": "bookings@glossworks.example.invalid",
+    "year_established": 2021,
+    "services": [
+      { "name": "Exterior hand wash and dry" },
+      { "name": "Interior deep clean" },
+      { "name": "Paint correction" },
+      { "name": "Ceramic coating" }
+    ],
+    "hours": [
+      { "days": "Tuesday–Saturday", "open": "9:00 AM", "close": "6:00 PM" }
+    ]
+  },
+  "copy": {
+    "headline": "Careful, thorough auto detailing in Kentwood",
+    "about": "Glossworks Auto Detailing is an auto detailing service based in Kentwood, Michigan. Appointments are booked by vehicle, so each car gets a full time block — interior, paint, or both."
+  },
+  "copy_source": "model:fixture-mock/1"
+}

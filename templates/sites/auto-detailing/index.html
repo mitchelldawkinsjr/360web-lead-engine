@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{business_name}} — Auto detailing in {{city}}, {{state}}</title>
+  <meta name="description" content="{{headline}}">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <p class="brand">{{business_name}}</p>
+      {{#phone}}<a class="header-call" href="tel:{{phone}}">Call {{phone}}</a>{{/phone}}
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <h1>{{headline}}</h1>
+        <p class="hero-place">Detailing shop based in {{city}}, {{state}}</p>
+        {{#service_area}}<p class="hero-area">Customers come in from {{service_area}} and nearby areas</p>{{/service_area}}
+        <p class="hero-actions">
+          {{#phone}}<a class="button button-primary" href="tel:{{phone}}">Call {{phone}}</a>{{/phone}}
+          {{#email}}<a class="button button-ghost" href="mailto:{{email}}">Email {{email}}</a>{{/email}}
+          <a class="button button-ghost" href="#services">See detailing packages</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="services" class="section services">
+      <div class="wrap">
+        <h2>Detailing services</h2>
+        <ul class="card-list">
+          {{#each services}}<li class="card">{{name}}</li>{{/each}}
+        </ul>
+      </div>
+    </section>
+
+    <section id="about" class="section about">
+      <div class="wrap">
+        <h2>About {{business_name}}</h2>
+        <p>{{about}}</p>
+        {{#year_established}}<p class="since">Detailing in {{city}} since {{year_established}}.</p>{{/year_established}}
+      </div>
+    </section>
+
+    {{#hours}}
+    <section id="hours" class="section hours">
+      <div class="wrap">
+        <h2>Shop hours</h2>
+        <table class="hours-table">
+          <caption class="visually-hidden">Open hours for {{business_name}}</caption>
+          <tbody>
+            {{#each hours}}<tr><th scope="row">{{days}}</th><td>{{open}}–{{close}}</td></tr>{{/each}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {{/hours}}
+
+    <section id="contact" class="section contact">
+      <div class="wrap">
+        <h2>Book a detail</h2>
+        <p class="contact-place">{{business_name}} takes appointments for vehicles in {{city}}, {{state}}{{#service_area}}, with customers coming in from {{service_area}}{{/service_area}}.</p>
+        {{#phone}}<p>Call <a href="tel:{{phone}}">{{phone}}</a> to check open appointment times.</p>{{/phone}}
+        {{#email}}<p>Email <a href="mailto:{{email}}">{{email}}</a> with your vehicle and preferred days.</p>{{/email}}
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>{{business_name}} · {{city}}, {{state}}</p>
+    </div>
+  </footer>
+</body>
+</html>
