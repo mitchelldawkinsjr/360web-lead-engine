@@ -13,6 +13,7 @@ import {
   validateQaResult,
   validateScreenshot,
   validateSiteSmoke,
+  validateZipActualSizes,
   validateZipEntries
 } from '../src/qa/qa-rules.mjs';
 
@@ -25,7 +26,9 @@ import {
 //   2. validates the fixture site against the smoke rules and the bundle §2
 //      importable-path rehearsal (L&O compatibility),
 //   3. rehearses the ZIP archive failure vocabulary on synthetic central
-//      directories, so rejection rules are tested, not trusted,
+//      directories and on synthetic extraction records — including a forged
+//      small header over a huge real stream — so rejection rules are
+//      tested, not trusted,
 //   4. validates the frozen QA result envelope against the fixture bytes,
 //      including its pinned screenshots, and rehearses unfaithful reports.
 // A fixture change fails the pins until they are updated deliberately with
@@ -170,6 +173,44 @@ rejects('non-importable directory segment', [
   { name: 'con/', isDirectory: true, method: 8, flags: 0, versionNeeded: 20, uncompressedSize: 0, compressedSize: 0, unixMode: (0o040755 << 16) }
 ], ['non_importable_path']);
 
+// 4b. Extraction-phase rehearsals: the sandbox streams every entry under the
+//     2 MiB per-file / 8 MiB total caps and records the actual inflated
+//     count per file. Declared headers are claims these checks verify — a
+//     forged small header over a huge stream sails through the metadata gate
+//     above and must fail here.
+const actualRejects = (label, entries, expected) => {
+  const result = validateZipActualSizes(entries);
+  const actual = [...new Set(result.violations.map((v) => v.code))].sort();
+  if (result.ok || JSON.stringify(actual) !== JSON.stringify([...expected].sort()))
+    fail(label + ' — expected ' + JSON.stringify([...expected].sort()) + ', got ' + JSON.stringify(actual));
+  rehearsals += 1;
+};
+const actualAccepts = (label, entries) => {
+  const result = validateZipActualSizes(entries);
+  if (!result.ok) fail(label + ' — unexpected violations: ' + JSON.stringify(result.violations));
+  rehearsals += 1;
+};
+
+actualAccepts('honest counts that match every declared header', happyEntries.map((entry) => ({
+  ...entry, actualUncompressedSize: entry.uncompressedSize
+})));
+actualRejects('forged small header over a huge real stream', [
+  { ...fileEntry('index.html'), actualUncompressedSize: 100 },
+  { ...fileEntry('pad.png'), actualUncompressedSize: 5 * 1024 * 1024 }
+], ['zip_actual_size_mismatch', 'file_bytes_limit']);
+actualRejects('a stream that terminates short of its declared size', [
+  { ...fileEntry('index.html'), actualUncompressedSize: 100 },
+  { ...fileEntry('assets/styles.css'), actualUncompressedSize: 60 }
+], ['zip_actual_size_mismatch']);
+actualRejects('a stream aborted at a cap with no recorded count', [
+  { ...fileEntry('index.html'), actualUncompressedSize: 100 },
+  fileEntry('pad.png')
+], ['zip_actual_size_mismatch']);
+actualRejects('actual counts that overflow the site total', Array.from({ length: 5 }, (_, i) => ({
+  ...fileEntry('pad' + i + '.png', { uncompressedSize: MAX_FILE_BYTES, compressedSize: MAX_FILE_BYTES }),
+  actualUncompressedSize: MAX_FILE_BYTES
+})), ['site_bytes_limit']);
+
 // 5. Smoke rejection rehearsals on synthetic sites: every page uses a
 //    compliant baseline so the intended code is the only one that fires.
 const page = (body) => `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n`
@@ -235,6 +276,16 @@ for (const [key, bytes] of Object.entries(screenshotFiles)) {
   if (!rules.ok) fail('fixture screenshot ' + key + ' violates the PNG rules: ' + JSON.stringify(rules.violations));
   rehearsals += 1;
 }
+// The same fixture PNGs as plain Uint8Arrays — what fetch/arrayBuffer() or
+// a worker postMessage hands the validator — must validate identically:
+// toString('latin1', start, end) is a Buffer-only method, so the rules can
+// never lean on it to read the IHDR marker.
+for (const [key, bytes] of Object.entries(screenshotFiles)) {
+  const [, viewport] = key.split('|');
+  const rules = validateScreenshot(new Uint8Array(bytes), QA_VIEWPORTS[viewport]);
+  if (!rules.ok) fail('fixture screenshot ' + key + ' violates the PNG rules as a plain Uint8Array: ' + JSON.stringify(rules.violations));
+  rehearsals += 1;
+}
 const shotRejects = (label, bytes, viewport, expected) => {
   const result = validateScreenshot(bytes, viewport);
   const actual = [...new Set(result.violations.map((v) => v.code))].sort();
@@ -259,7 +310,8 @@ const pagePaths = siteFiles.filter((f) => /\.html?$/i.test(f.path)).map((f) => f
 const envelopeContext = {
   pages: pagePaths,
   getScreenshot: (page, viewport) => screenshotFiles[page + '|' + viewport] ?? null,
-  siteSmoke: smoke
+  siteSmoke: smoke,
+  zipSafety: validateZipEntries(happyEntries)
 };
 const reportVerdict = validateQaResult(report, envelopeContext);
 if (!reportVerdict.ok) fail('fixture QA report is not a faithful envelope: ' + JSON.stringify(reportVerdict.violations));
@@ -330,12 +382,35 @@ reportRejects('verdict disagrees with the smoke rules', {
   context: { siteSmoke: { ok: false, violations: [{ code: 'missing_viewport_meta', path: 'index.html', detail: 'rehearsal' }] } },
   edit: () => {}
 }, ['report_invalid']);
+reportRejects('screenshot for a page outside the site', {
+  edit: (r) => { r.screenshots.push({ ...r.screenshots[0], page: 'ghost.html' }); }
+}, ['report_invalid']);
+reportRejects('screenshot for a viewport outside the frozen matrix', {
+  edit: (r) => { r.screenshots.push({ ...r.screenshots[0], viewport: 'tablet' }); }
+}, ['report_invalid']);
+reportRejects('verdict disagrees with the archive rules', {
+  context: { zipSafety: { ok: false, violations: [{ code: 'zip_actual_size_mismatch', path: 'pad.png', detail: 'rehearsal: forged header' }] } },
+  edit: () => {}
+}, ['report_invalid']);
+reportAccepts('a faithful archive failure validates', {
+  context: { zipSafety: { ok: false, violations: [{ code: 'zip_path_traversal', path: '../evil.html', detail: 'rehearsal' }] } },
+  edit: (r) => {
+    r.verdict = 'fail';
+    r.checks.find((c) => c.code === 'zip_safety').verdict = 'fail';
+    r.violations.push({ code: 'zip_path_traversal', path: '../evil.html', detail: 'rehearsal' });
+  }
+});
 
 // 8. The vocabulary is closed: every code the rules can emit is listed.
 const emitted = new Set();
 const probe = (fn, ...args) => { for (const v of fn(...args).violations ?? []) emitted.add(v.code); };
 probe(validateZipEntries, [fileEntry('../t.html'), fileEntry('/abs.html'), fileEntry('a\\b.html'), fileEntry(''),
   fileEntry('a.png', { flags: 1, method: 9, versionNeeded: 45, unixMode: (0o120777 << 16), uncompressedSize: MAX_FILE_BYTES + 1 })]);
+probe(validateZipActualSizes, [
+  { ...fileEntry('a.png'), actualUncompressedSize: 5 },
+  fileEntry('b.png'),
+  { ...fileEntry('c.png'), actualUncompressedSize: MAX_FILE_BYTES + 1 }
+]);
 probe(validateSiteSmoke, home('<a href="#gone"></a><img src="p.png"><input type="text"><h1>a</h1><h3>b</h3>'));
 probe(validateSiteSmoke, []);
 probe(validateScreenshot, Buffer.from('nope'), QA_VIEWPORTS.mobile);

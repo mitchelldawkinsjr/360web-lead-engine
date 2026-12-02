@@ -98,11 +98,14 @@ const sha256Hex = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const sortViolations = (violations) => violations.sort((a, b) =>
   (a.path < b.path ? -1 : a.path > b.path ? 1 : a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
 
-// §2 ZIP safety, archive layer. Entries mirror exactly what a ZIP central
-// directory provides: { name, isDirectory, method, flags, versionNeeded,
-// uncompressedSize, compressedSize, unixMode }. Nothing is extracted to run
-// these rules; declared metadata is enough, and that is the point — a
-// hostile archive is rejected before a single byte of it is inflated.
+// §2 ZIP safety, archive layer, phase one (declared metadata). Entries
+// mirror exactly what a ZIP central directory provides: { name,
+// isDirectory, method, flags, versionNeeded, uncompressedSize,
+// compressedSize, unixMode }. Nothing is extracted to run these rules, and
+// that is the point — a hostile archive is rejected before a single byte
+// of it is inflated. Declared sizes are still claims, not facts;
+// validateZipActualSizes below is the extraction phase that counts real
+// bytes and verifies them.
 export function validateZipEntries(entries) {
   const violations = [];
   const add = (code, path, detail) => violations.push({ code, path: String(path), detail: String(detail) });
@@ -147,6 +150,46 @@ export function validateZipEntries(entries) {
   }
   if (fileCount > MAX_SITE_FILES) add('file_count_limit', '(archive)', fileCount + ' file entries exceeds ' + MAX_SITE_FILES);
   if (declaredBytes > MAX_SITE_BYTES) add('site_bytes_limit', '(archive)', declaredBytes + ' declared bytes exceeds ' + MAX_SITE_BYTES);
+  sortViolations(violations);
+  return { ok: violations.length === 0, violations };
+}
+
+// §2 ZIP safety, archive layer, phase two (extraction). Runs on what the
+// sandbox's streaming extractor actually produced, after validateZipEntries
+// has gated the declared metadata. The extractor streams each entry under
+// hard abort caps — MAX_FILE_BYTES per file, MAX_SITE_BYTES total, the same
+// constants the metadata gate enforces on declared sizes — and records the
+// actual inflated count per file entry as actualUncompressedSize. A ZIP
+// header is a claim: an entry with no recorded count (its stream was
+// aborted at a cap, or never terminated at its declared size) or with a
+// count that differs from the declared size is a forged header and rejects
+// the archive — a bomb is caught at the caps, never after the bytes it
+// lied about.
+export function validateZipActualSizes(entries) {
+  const violations = [];
+  const add = (code, path, detail) => violations.push({ code, path: String(path), detail: String(detail) });
+  if (!Array.isArray(entries)) {
+    return { ok: false, violations: [{ code: 'zip_unreadable', path: '(archive)', detail: 'extraction records must be an array from the streaming extractor' }] };
+  }
+  let actualBytes = 0;
+  for (const entry of entries) {
+    const name = entry?.name;
+    if (typeof name !== 'string' || name.length === 0) { add('zip_empty_name', '(archive)', 'extraction record without a name'); continue; }
+    if (entry.isDirectory === true || name.endsWith('/')) continue;
+    const declared = Number(entry.uncompressedSize);
+    const actual = entry.actualUncompressedSize;
+    if (!Number.isInteger(actual) || actual < 0) {
+      add('zip_actual_size_mismatch', name, 'no actual inflated-byte count — the stream was aborted at a cap or never terminated at its declared ' + declared + ' bytes');
+      continue;
+    }
+    if (actual !== declared)
+      add('zip_actual_size_mismatch', name, 'declared ' + declared + ' bytes but inflated ' + actual);
+    if (actual > MAX_FILE_BYTES)
+      add('file_bytes_limit', name, actual + ' actual bytes exceeds ' + MAX_FILE_BYTES);
+    actualBytes += actual;
+  }
+  if (actualBytes > MAX_SITE_BYTES)
+    add('site_bytes_limit', '(archive)', actualBytes + ' actual bytes exceeds ' + MAX_SITE_BYTES);
   sortViolations(violations);
   return { ok: violations.length === 0, violations };
 }
@@ -301,7 +344,11 @@ export function validateScreenshot(bytes, viewport) {
   const add = (code, detail) => violations.push({ code, path: '(screenshot)', detail: String(detail) });
   const b = encode(bytes);
   const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-  if (b.byteLength < 24 || signature.some((byte, i) => b[i] !== byte) || b.toString('latin1', 12, 16) !== 'IHDR') {
+  // IHDR is compared numerically because b may be a plain Uint8Array (from
+  // fetch/arrayBuffer or a worker message), where toString('latin1', start,
+  // end) is a Buffer-only method that plain typed arrays do not implement.
+  const ihdr = [0x49, 0x48, 0x44, 0x52];
+  if (b.byteLength < 24 || signature.some((byte, i) => b[i] !== byte) || ihdr.some((byte, i) => b[12 + i] !== byte)) {
     add('screenshot_signature', 'not a PNG (signature or IHDR missing)');
     return { ok: false, violations };
   }
@@ -317,7 +364,8 @@ export function validateScreenshot(bytes, viewport) {
 // §7 QA result envelope. `context` supplies everything the record must agree
 // with: { pages: string[] (the site's HTML paths, sorted),
 // getScreenshot(page, viewport) -> bytes | null, siteSmoke: the
-// validateSiteSmoke verdict for the same file set }. A faithful FAILED
+// validateSiteSmoke verdict for the same file set, zipSafety: the
+// validateZipEntries verdict for the same archive }. A faithful FAILED
 // result validates ok — QA failing a bad site is the system working; the
 // envelope's job is to record that verdict truthfully.
 export function validateQaResult(report, context) {
@@ -367,6 +415,13 @@ export function validateQaResult(report, context) {
   const viewportNames = Object.keys(QA_VIEWPORTS);
   if (!Array.isArray(shots)) bad('screenshots must be an array');
   else {
+    // No entries outside the frozen matrix first: a screenshot for a page
+    // the site does not have, or a viewport outside QA_VIEWPORTS, is a
+    // report describing a pass that never ran.
+    for (const shot of shots) {
+      if (!context.pages.includes(shot?.page) || !Object.hasOwn(QA_VIEWPORTS, shot?.viewport))
+        bad((shot?.page ?? '(report)') + ' @ ' + (shot?.viewport ?? '(report)') + ' is not a page x viewport of the QA pass');
+    }
     for (const page of context.pages) {
       for (const viewport of viewportNames) {
         const found = shots.filter((s) => s?.page === page && s?.viewport === viewport);
@@ -399,10 +454,13 @@ export function validateQaResult(report, context) {
     bad('budget breach must be recorded as a qa_budget_exceeded violation');
 
   // Faithfulness: the verdict must agree with the rules and with itself.
-  const smokeViolations = context.siteSmoke?.violations ?? [];
-  for (const violation of smokeViolations) {
-    if (!reported?.some((v) => v.code === violation.code))
-      bad('verdict disagrees with the rules: ' + violation.code + ' on ' + violation.path + ' is not reported');
+  // siteSmoke and zipSafety get the same check — every violation the rules
+  // found on the same bytes must be reported.
+  for (const source of [context.siteSmoke, context.zipSafety]) {
+    for (const violation of source?.violations ?? []) {
+      if (!reported?.some((v) => v.code === violation.code))
+        bad('verdict disagrees with the rules: ' + violation.code + ' on ' + violation.path + ' is not reported');
+    }
   }
   if (verdict === 'pass') {
     if (reported?.length) bad('verdict pass with reported violations');
@@ -423,6 +481,7 @@ export function validateQaResult(report, context) {
 const knownCodes = new Set([
   'zip_unreadable', 'zip_empty_name', 'zip_absolute_path', 'zip_backslash_path', 'zip_path_traversal',
   'zip_duplicate_entry', 'zip_entry_kind', 'zip_encrypted', 'zip_method', 'zip64', 'zip_bomb_suspect',
+  'zip_actual_size_mismatch',
   'non_importable_path', 'file_bytes_limit', 'site_bytes_limit', 'file_count_limit',
   'missing_entry_point', 'non_utf8_text',
   'orphan_page', 'broken_fragment', 'empty_link_text',

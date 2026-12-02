@@ -60,10 +60,17 @@ built from it. Producer rules (bundle §2 verbatim): stored (0) or deflate (8)
 compression only, UTF-8 flag only, no ZIP64 (`version-needed < 45`), regular
 files and directory entries only.
 
-**Validation reads the central directory and nothing else.** No entry is
-inflated, executed or rendered before every metadata rule passes — a hostile
-archive is rejected on declared facts, fail closed, before a single byte of
-it is touched:
+**Validation is two-phase: the declared metadata gates first, then bounded
+extraction verifies those declarations.** No entry is inflated, executed or
+rendered before every metadata rule passes — a hostile archive is rejected,
+fail closed, before a single byte of it is touched. But a ZIP header is a
+claim, not a fact: an attacker can forge small
+`uncompressedSize`/`compressedSize` values over a deflate stream that really
+expands hugely, and every size, count and bomb limit in the table is
+enforced on those claims. The second phase never trusts them — extraction
+streams every entry under hard caps, counts the bytes that actually leave
+the stream, and rejects any entry whose actual count disagrees with its
+declared header:
 
 | Rule | Value | Code |
 |---|---|---|
@@ -75,17 +82,26 @@ it is touched:
 | Methods | stored (0) or deflate (8) | `zip_method` |
 | ZIP64 | `version-needed ≥ 45` rejected | `zip64` |
 | Declared sizes | per file ≤ 2 MiB, expanded ≤ 8 MiB, files ≤ 128 — enforced on the central directory's declared sizes **before** extraction | `file_bytes_limit` · `site_bytes_limit` · `file_count_limit` |
+| Actual sizes | extraction streams every entry under the same 2 MiB per-file and 8 MiB total caps as hard aborts, counting real inflated bytes as they leave the stream; a count that is missing (stream aborted at a cap, or never terminated at its declared size), differs from the declared size, or exceeds a limit rejects the archive | `zip_actual_size_mismatch` · `file_bytes_limit` · `site_bytes_limit` |
 | Bomb heuristic | declared compression ratio > 100:1 | `zip_bomb_suspect` |
 | Structure | unreadable or non-array central directory | `zip_unreadable` |
 
-Only after every metadata rule passes does bounded extraction happen — inside
-the QA sandbox (§5), never in the control plane — followed by the
-content-match rules: the extracted set must equal the frozen export set
-byte-for-byte (`zip_content_mismatch`), and each file's recomputed SHA-256
-must equal the out-of-band manifest's (`manifest_mismatch`). Those two codes
-are this contract's vocabulary; their digest mechanics are already rehearsed
-offline by `tests/handoff-check.mjs` and `tests/mock-adapter-check.mjs`,
-which recompute the shared `bundle_sha256` formula — they are not
+Only after every metadata rule passes does extraction happen — inside the
+QA sandbox (§5), never in the control plane — and it is a bounded stream,
+not a trust fall: each entry inflates under the same 2 MiB per-file and
+8 MiB total caps as hard aborts, actual inflated bytes are counted as they
+leave the stream, and an entry whose recorded count differs from its
+declared size — or whose stream is aborted at a cap before it can produce
+a count — rejects the whole archive (`zip_actual_size_mismatch`). A forged
+small header over a huge stream therefore fails even though every declared
+limit passed; the lie is caught at the caps, never after the bytes it lied
+about. Then the content-match rules run: the extracted set must equal the
+frozen export set byte-for-byte (`zip_content_mismatch`), and each file's
+recomputed SHA-256 must equal the out-of-band manifest's
+(`manifest_mismatch`). Those two codes are this contract's vocabulary;
+their digest mechanics are already rehearsed offline by
+`tests/handoff-check.mjs` and `tests/mock-adapter-check.mjs`, which
+recompute the shared `bundle_sha256` formula — they are not
 re-implemented here.
 
 ## 3. L&O compatibility
@@ -178,12 +194,16 @@ itself is the artifact workstream's contract):
 | `violations` | `[{ code, path, detail }]` from the closed vocabulary below |
 
 **Faithfulness is part of the schema:** the envelope validator re-runs the
-smoke rules over the same file set and refuses a report whose verdict
-disagrees with them (`report_invalid`), refuses unknown codes, and pins
-every screenshot's `bytes`/`sha256` to real bytes (`screenshot_missing` ·
-`screenshot_duplicate` · `screenshot_hash_mismatch`). A faithful **failed**
-result is a *valid* record — QA failing a bad site is the system working;
-the envelope's only job is to record the verdict truthfully.
+smoke rules over the same file set, cross-checks the archive verdict
+(`validateZipEntries`, and any extraction-count verdict the worker records)
+the same way, and refuses a report whose verdict disagrees with either of
+them (`report_invalid`). It refuses unknown codes, refuses screenshot
+entries for pages or viewports outside the pass's frozen matrix
+(`report_invalid`), and pins every screenshot's `bytes`/`sha256` to real
+bytes (`screenshot_missing` · `screenshot_duplicate` ·
+`screenshot_hash_mismatch`). A faithful **failed** result is a *valid*
+record — QA failing a bad site is the system working; the envelope's only
+job is to record the verdict truthfully.
 
 The failure vocabulary is closed and frozen in
 [`src/qa/qa-rules.mjs`](../../src/qa/qa-rules.mjs) (`VIOLATION_CODES`):
@@ -208,10 +228,11 @@ change requiring G1 review; a breaking change is a `schema_version` bump.
   page × viewport) and the frozen `qa-report.json` envelope over both.
 - `node tests/qa-check.mjs` pins every fixture file's SHA-256, validates
   the fixture against the full rule set, and rehearses the failure
-  vocabulary on synthetic archives, synthetic sites and synthetic reports
-  so the rejection rules are tested, not just trusted. A fixture change
-  fails the pins until they are updated deliberately, with the full diff in
-  the pull request — the same policy as the
+  vocabulary on synthetic archives and extraction records — including a
+  forged small header over a huge stream — on synthetic sites and on
+  synthetic reports, so the rejection rules are tested, not just trusted.
+  A fixture change fails the pins until they are updated deliberately, with
+  the full diff in the pull request — the same policy as the
   [V1 baseline inventory](V1-BASELINE-INVENTORY.md).
 - Wiring the check into the CI job list is a separate change to
   `.github/workflows/validate.yml` (AGENTS.md commands list), not part of
