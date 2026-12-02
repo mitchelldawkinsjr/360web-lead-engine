@@ -69,8 +69,7 @@ node tests/docs-check.mjs        # required V2 docs, ADR format, relative links
 node tests/fixtures-check.mjs    # frozen scoring fixture; embedded rule copies in sync
 node tests/handoff-check.mjs     # frozen claim-bundle fixture; ZIP shape/limits, manifest digest, ticket
 node tests/mock-adapter-check.mjs # mock L&O adapter; seal/open, consume, digest, outcome over the frozen fixture
-node tests/lead-store-check.mjs  # frozen lead-store fixture; workspace scoping, dedupe, suppression, append-only, gating
-node tests/lead-query-check.mjs  # frozen lead-query fixture; lists/filters/sorts/pages, two-score payloads, queues, detail, timeline, qualification, batches
+node tests/lead-store-check.mjs  # frozen lead-store fixture; workspace scoping, dedupe, entry state, suppression, append-only, frozen rules, gating
 ```
 
 ## Handoff format
