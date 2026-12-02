@@ -1,17 +1,29 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadPack, renderSite, RenderError } from '../src/render/render.mjs';
+import { validateBrief } from '../src/render/brief.mjs';
 
 // Freezes the proposed site templates and renderer contract
 // (docs/contracts/SITE-TEMPLATES-AND-RENDERER.md) against the real template
 // packs in templates/sites/ and the fictional brief fixtures in
-// tests/fixtures/templates/. The renderer itself (src/render/) is not
-// implemented yet; this check freezes everything enforceable without it:
-// pack manifest and file-set rules, slot grammar discipline, import-safe
-// paths, the script-free/external-free/claim-free content rules, the
-// accessibility smoke, brief shape (including omit-unknowns and the
-// at-least-one-contact rule), fixture-fictional data rules, and the
-// fail-closed rejection of a brief carrying a fake review.
+// tests/fixtures/templates/. The deterministic renderer (src/render/) is
+// implemented; this check freezes both sides:
+//
+// - §2–§4 on the inputs: pack manifest and file-set rules, slot grammar
+//   discipline, import-safe paths, the script-free/external-free/claim-free
+//   content rules, the accessibility smoke, brief shape (including
+//   omit-unknowns and the at-least-one-contact rule), fixture-fictional data
+//   rules, and the fail-closed rejection of a brief carrying a fake review —
+//   brief validation itself runs from src/render/brief.mjs, the exact rule
+//   set the renderer enforces, so the check and the renderer cannot drift.
+// - §5–§7 on real output: all three briefs render through renderSite with
+//   byte-identical repeat renders, copy resolved through the operator,
+//   template-default and adapter paths with provenance recorded, omit-
+//   unknowns and HTML escaping proven end-to-end, tel: hrefs
+//   digit-normalized, the adapter port failing closed on slot_unknown,
+//   brief_invalid and budget_exceeded, the rejected brief producing no
+//   output, and the rendered-output QA smoke re-run on every page.
 //
 // Import-safety rules mirror Launch & Own's shipped importer, exactly as
 // tests/handoff-check.mjs mirrors them: keep in sync by contract review,
@@ -60,21 +72,11 @@ const isSitePath = (p) => typeof p === 'string' && p.length <= 240
 // --- Contract rule data (mirror of §2–§4; sync by contract review) -------
 const requiredInitialPacks = ['landscaping', 'cleaning', 'auto-detailing'];
 // §4: fail-closed vocabulary — no fake reviews, ratings, credentials, claims.
-const forbiddenFields = new Set([
-  'review', 'reviews', 'rating', 'ratings', 'stars', 'star_rating',
-  'testimonial', 'testimonials', 'award', 'awards',
-  'certification', 'certifications', 'certified',
-  'license', 'licenses', 'license_number', 'licensed',
-  'insured', 'insurance', 'bonded', 'bond',
-  'guarantee', 'guarantees', 'accreditation', 'accreditations', 'credentials'
-]);
 const forbiddenText = /\b(review|testimonial|award|certif|licen[cs]|insur|bond|guarantee|accredit|rating|five-star|5-star)\w*/i;
-const knownFactKeys = ['business_name', 'city', 'state', 'phone', 'email',
-  'service_area', 'year_established', 'services', 'hours'];
-const copySourcePattern = /^(?:operator|template-default|model:[a-z0-9][a-z0-9._/-]{0,63})$/;
 const slotName = /^[a-z][a-z0-9_]*$/;
-const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
-const leadRefPart = /^[a-z0-9]+(?: [a-z0-9]+)*$/;
+// §4 brief rules live in src/render/brief.mjs, imported above. These two are
+// the fixture-only data rules (fictional numbers and domains) that stay here
+// because production validation owns real-data checks.
 const fixturePhone = /^\(\d{3}\) 555-01\d\d$/;
 // Same subdomain-tolerant rule the claim-bundle fixture enforces on HTML emails.
 const fixtureEmailDomain = /^(?:[a-z0-9-]+\.)*example\.invalid$/i;
@@ -300,111 +302,17 @@ const validatePackFile = (packName, filePath, text, slotInfo) => {
 };
 
 // --- §4: one business brief ------------------------------------------------
-const validateBrief = (brief, packs) => {
+// Brief validation runs from src/render/brief.mjs — the exact rule set the
+// renderer enforces, so the frozen fixtures prove the renderer's own checks.
+// On top of it, fixture briefs must carry fictional contact data.
+const fixtureViolations = (brief) => {
   const violations = [];
-
-  // Fail-closed forbidden-field scan runs first, over every nested key.
-  const scanForbidden = (node, trail) => {
-    if (Array.isArray(node)) { node.forEach((v) => scanForbidden(v, trail)); return; }
-    if (node && typeof node === 'object') {
-      for (const [key, value] of Object.entries(node)) {
-        if (forbiddenFields.has(key.toLowerCase())) violations.push('forbidden field: ' + trail + key);
-        scanForbidden(value, trail + key + '.');
-      }
-    }
-  };
-  scanForbidden(brief, '');
-
-  const push = (message) => violations.push(message);
-  if (brief.schema_version !== 1) push('schema_version must be 1');
-  if (brief.kind !== 'business-brief') push('kind must be business-brief');
-  if (!uuid.test(brief.workspace_id ?? '')) push('workspace_id must be a lowercase uuid');
-  if (typeof brief.note !== 'undefined' && !(typeof brief.note === 'string' && /^fictional/i.test(brief.note)))
-    push('note is fixture-only and must start with "fictional"');
-
-  const pack = packs[brief.template_id];
-  if (!pack) { push('template_id does not match a declared pack'); return violations; }
-  const requiredFacts = pack.slots.facts_required;
-  const copySlots = pack.slots.copy;
-
-  const facts = brief.facts;
-  if (!facts || typeof facts !== 'object' || Array.isArray(facts)) { push('facts must be an object'); return violations; }
-  for (const key of Object.keys(facts)) if (!knownFactKeys.includes(key)) push('unknown fact key: facts.' + key);
-  for (const key of requiredFacts) {
-    const value = facts[key];
-    if (typeof value !== 'string' || value.trim().length === 0) push('required fact missing: facts.' + key);
-    else if (value.length > 80) push('fact too long: facts.' + key);
-  }
-  // Lead reference: the V1 provisional key shape, built from this brief's facts.
-  if (typeof brief.lead_ref !== 'string' || !brief.lead_ref.startsWith('mi:')) push('lead_ref must be the mi:name:city shape');
-  else {
-    const [, namePart = '', cityPart = ''] = /^mi:([^:]*):([^:]*)$/.exec(brief.lead_ref);
-    if (!leadRefPart.test(namePart) || !leadRefPart.test(cityPart)) push('lead_ref segments must be lowercase words');
-    else if (namePart !== String(facts.business_name ?? '').toLowerCase() || cityPart !== String(facts.city ?? '').toLowerCase())
-      push('lead_ref must equal mi:<business_name>:<city>, lowercased');
-  }
-
-  // Omit-unknowns: optional facts are absent or non-empty, never blank placeholders.
-  for (const key of ['phone', 'email', 'service_area']) {
-    const value = facts[key];
-    if (typeof value !== 'undefined' && !(typeof value === 'string' && value.trim().length > 0 && value.length <= 80))
-      push('optional fact must be omitted or non-empty: facts.' + key);
-  }
-  if (typeof facts.year_established !== 'undefined'
-    && !(Number.isInteger(facts.year_established) && facts.year_established >= 1800 && facts.year_established <= 2100))
-    push('year_established must be an integer year or omitted');
-
-  // At least one contact channel (§4): a site without contact cannot validate.
-  const hasPhone = typeof facts.phone === 'string' && facts.phone.trim().length > 0;
-  const hasEmail = typeof facts.email === 'string' && facts.email.trim().length > 0;
-  if (!hasPhone && !hasEmail) push('at least one of facts.phone or facts.email must be present');
-
-  // Services: required repeat, 1–12 items, each exactly {name}.
-  if (!Array.isArray(facts.services) || facts.services.length < 1) push('facts.services must be a non-empty array');
-  else {
-    if (facts.services.length > 12) push('facts.services exceeds 12 items');
-    for (const [index, service] of facts.services.entries()) {
-      if (!service || typeof service !== 'object' || Array.isArray(service)
-        || JSON.stringify(Object.keys(service)) !== JSON.stringify(['name'])
-        || typeof service.name !== 'string' || service.name.trim().length === 0 || service.name.length > 80)
-        push('facts.services[' + index + '] must be exactly {name: non-empty string}');
-    }
-  }
-
-  // Hours: optional; each item exactly {days, open, close}; unknown hours are omitted entirely.
-  if (typeof facts.hours !== 'undefined') {
-    if (!Array.isArray(facts.hours) || facts.hours.length === 0) push('facts.hours must be omitted or a non-empty array');
-    else for (const [index, row] of facts.hours.entries()) {
-      if (!row || typeof row !== 'object' || Array.isArray(row)
-        || JSON.stringify(Object.keys(row)) !== JSON.stringify(['days', 'open', 'close'])
-        || [row.days, row.open, row.close].some((v) => typeof v !== 'string' || v.trim().length === 0 || v.length > 40))
-        push('facts.hours[' + index + '] must be exactly {days, open, close: non-empty strings}');
-    }
-  }
-
-  // Copy: declared slots only; final strings, no nested slot tokens.
-  const copy = brief.copy;
-  if (typeof copy !== 'undefined') {
-    if (!copy || typeof copy !== 'object' || Array.isArray(copy)) push('copy must be an object');
-    else {
-      for (const key of Object.keys(copy)) {
-        if (!copySlots.includes(key)) push('unknown copy slot: copy.' + key);
-        else if (typeof copy[key] !== 'string' || copy[key].trim().length === 0 || copy[key].length > 500)
-          push('copy.' + key + ' must be a non-empty string');
-        else if (tokenPattern.test(copy[key])) push('copy.' + key + ' must be final text, not slot tokens');
-      }
-      if (typeof brief.copy_source !== 'string' || !copySourcePattern.test(brief.copy_source))
-        push('copy_source must be operator, template-default, or model:<adapter>/<model>');
-    }
-  } else if (typeof brief.copy_source !== 'undefined') {
-    push('copy_source requires a copy block');
-  }
-
-  // Fixture-only data rules (production validation owns real-data checks).
-  if (hasPhone && !fixturePhone.test(facts.phone)) push('fixture phone must be a (NNN) 555-01XX fictional number');
-  if (hasEmail && !fixtureEmailDomain.test(String(facts.email).split('@')[1] ?? ''))
-    push('fixture email must be an @example.invalid address');
-
+  const phone = typeof brief.facts?.phone === 'string' ? brief.facts.phone : '';
+  if (phone.trim().length > 0 && !fixturePhone.test(phone))
+    violations.push('fixture phone must be a (NNN) 555-01XX fictional number');
+  const email = typeof brief.facts?.email === 'string' ? brief.facts.email : '';
+  if (email.trim().length > 0 && !fixtureEmailDomain.test(String(email).split('@')[1] ?? ''))
+    violations.push('fixture email must be an @example.invalid address');
   return violations;
 };
 
@@ -429,7 +337,7 @@ for (const dirName of briefs) {
     if (!file.endsWith('.json')) continue;
     const briefPath = path.join(fixturesDir, dirName, file);
     const brief = JSON.parse(fs.readFileSync(briefPath, 'utf8'));
-    const violations = validateBrief(brief, packs);
+    const violations = [...validateBrief(brief, packs), ...fixtureViolations(brief)];
     if (file === 'brief.json') {
       ok(violations.length === 0,
         'positive brief ' + dirName + '/' + file + ' violates the contract:\n  - ' + violations.join('\n  - '));
@@ -444,7 +352,7 @@ for (const dirName of briefs) {
         dirName + '/' + file + ' must be refused for exactly its fake review field, got:\n  - ' + violations.join('\n  - '));
       const repaired = JSON.parse(fs.readFileSync(briefPath, 'utf8'));
       delete repaired.facts.reviews;
-      ok(validateBrief(repaired, packs).length === 0,
+      ok([...validateBrief(repaired, packs), ...fixtureViolations(repaired)].length === 0,
         dirName + '/' + file + ' must be a valid brief once the review field is removed');
     } else {
       fail('unexpected fixture file name: ' + dirName + '/' + file);
@@ -454,8 +362,233 @@ for (const dirName of briefs) {
 ok(briefCount === requiredInitialPacks.length,
   'expected one positive brief per initial pack, found ' + briefCount);
 
+// --- §5–§7: render through the real renderer (src/render/) ---------------
+// The three positive briefs exercise all three copy sources: landscaping
+// carries operator copy, cleaning carries no copy block (the deterministic
+// template-default path), and auto-detailing carries model-labeled copy.
+const expectedCopySource = {
+  landscaping: 'operator',
+  cleaning: 'template-default',
+  'auto-detailing': 'model:fixture-mock/1'
+};
+const rendered = {};
+const renderedHtml = (output) => output.files.find((f) => f.path === 'index.html').text;
+
+// §7 rendered-output QA smoke — the same rules the pack checks enforce, run
+// on what the renderer actually emits (a conditional section removes its
+// anchor's target too, so internal hrefs resolve against this render's ids).
+const smokeRenderedPage = (label, html) => {
+  ok(!html.includes('{{'), label + ': rendered page keeps unresolved slot tokens');
+  ok(!forbiddenText.test(html), label + ': rendered page contains forbidden claim vocabulary (§4)');
+  ok(!/©\s*\d/.test(html), label + ': rendered page embeds a copyright year (§5 no-year rule)');
+  for (const banned of ['<script', '<iframe', '<form', '<input', '<img'])
+    ok(!html.toLowerCase().includes(banned), label + ': rendered page must not contain ' + banned + ' (§2 v1 rule)');
+  ok(!/\son[a-z]+\s*=/i.test(html), label + ': rendered page must not contain inline event handlers');
+  ok(!/https?:\/\//i.test(html) && !/["'(]\/\//.test(html) && !/@import/i.test(html) && !/url\(/i.test(html),
+    label + ': rendered page must not reference anything external');
+  ok(/<html[^>]*\blang="[^"]+"/i.test(html) && /<meta\s+charset="utf-8"/i.test(html)
+    && /<meta\s+name="viewport"/i.test(html), label + ': rendered page fails the lang/charset/viewport smoke');
+  ok(/<title>[^<]+<\/title>/i.test(html), label + ': rendered page needs a non-empty <title>');
+  ok((html.match(/<h1[\s>]/gi) ?? []).length === 1, label + ': exactly one <h1> in the rendered page');
+  ok(/<a[^>]+href="#main"/i.test(html) && /\bid="main"/.test(html), label + ': rendered page needs its skip link target');
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id));
+  for (const [, anchor] of html.matchAll(/href="#([^"]+)"/g))
+    ok(ids.has(anchor), label + ': rendered internal link #' + anchor + ' has no matching id in this render');
+};
+
+for (const packName of requiredInitialPacks) {
+  const briefPath = path.join(fixturesDir, packName, 'brief.json');
+  const brief = JSON.parse(fs.readFileSync(briefPath, 'utf8'));
+  const pack = loadPack(path.join(packsDir, packName));
+  const output = renderSite(pack, brief);
+  rendered[packName] = { pack, brief, output };
+
+  // §5.2: output = pack files — nothing added, removed, renamed or reordered.
+  ok(JSON.stringify(output.files.map((f) => f.path)) === JSON.stringify(pack.files.map((f) => f.path)),
+    packName + ': rendered file set must equal the pack files exactly');
+  ok(output.files.every((f) => isSitePath(f.path) && Buffer.byteLength(f.text, 'utf8') <= MAX_FILE_BYTES),
+    packName + ': rendered files must stay importable site paths under the file limit');
+
+  // §5.7 provenance.
+  ok(output.provenance.template_id === packName
+    && output.provenance.template_version === packs[packName].manifest.version,
+    packName + ': provenance must record the template id and pack version');
+  ok(output.provenance.copy_source === expectedCopySource[packName],
+    packName + ': copy_source must record the ' + expectedCopySource[packName] + ' path');
+  ok(output.provenance.adapter === undefined,
+    packName + ': provenance records adapter data only when an adapter produced the copy');
+
+  // §5.1 determinism: same pack + brief ⇒ byte-identical output.
+  ok(JSON.stringify(renderSite(pack, brief)) === JSON.stringify(output),
+    packName + ': repeat render must be byte-identical');
+
+  // Token-free files pass through unchanged.
+  ok(output.files.find((f) => f.path === 'styles.css').text === pack.files.find((f) => f.path === 'styles.css').text,
+    packName + ': styles.css must render byte-identical (no tokens)');
+
+  smokeRenderedPage(packName, renderedHtml(output));
+}
+
+// Frozen render expectations per fixture (§3/§5/§6).
+{
+  const landscaping = renderedHtml(rendered.landscaping.output);
+  ok(landscaping.includes('<h1>Reliable lawn and landscape care in Hastings</h1>'),
+    'landscaping: operator copy must reach the headline');
+  ok(landscaping.includes('tel:2695550142') && !landscaping.includes('tel:('),
+    'landscaping: tel: hrefs must be digit-normalized (§5.6)');
+  ok(landscaping.includes('mailto:info@meadowline.example.invalid'),
+    'landscaping: mailto: href must carry the brief email verbatim');
+  ok(landscaping.includes('Proudly working in Hastings, Middleville, and Nashville'),
+    'landscaping: the service_area conditional must render when the fact is present');
+  ok(!landscaping.includes('class="since"'),
+    'landscaping: no year_established ⇒ no since line (omit, never guess)');
+
+  const cleaning = renderedHtml(rendered.cleaning.output);
+  ok(cleaning.includes('<h1>Dependable cleaning services in Grand Rapids, Michigan</h1>'),
+    'cleaning: the deterministic copy_default headline must render with facts substituted');
+  ok(cleaning.includes('Freshpoint Cleaning Services is a cleaning service based in Grand Rapids, Michigan.'),
+    'cleaning: the copy_default about must render with facts substituted');
+  ok(cleaning.includes('tel:6165550187') && !cleaning.includes('tel:('),
+    'cleaning: tel: hrefs must be digit-normalized (§5.6)');
+  ok(!cleaning.includes('class="hero-area"') && !cleaning.includes('class="since"'),
+    'cleaning: service_area and year_established omitted ⇒ their blocks omitted');
+
+  const detailing = renderedHtml(rendered['auto-detailing'].output);
+  ok(detailing.includes('<h1>Careful, thorough auto detailing in Kentwood</h1>'),
+    'auto-detailing: model-labeled brief copy must reach the headline');
+  ok(!detailing.includes('tel:'),
+    'auto-detailing: email-only brief ⇒ no tel: href anywhere');
+  ok(detailing.includes('mailto:bookings@glossworks.example.invalid'),
+    'auto-detailing: mailto: href must carry the brief email verbatim');
+  ok(detailing.includes('Detailing in Kentwood since 2021.'),
+    'auto-detailing: the year_established conditional must render when the fact is present');
+}
+
+// §3 omit, never guess: unknown hours disappear entirely — the section, its
+// table, and any anchor's target — and the rest of the page is untouched.
+{
+  const noHours = JSON.parse(JSON.stringify(rendered.cleaning.brief));
+  delete noHours.facts.hours;
+  const html = renderedHtml(renderSite(rendered.cleaning.pack, noHours));
+  ok(!html.includes('hours-table') && !html.includes('Open hours') && !html.includes('<h2>Hours</h2>'),
+    'cleaning (no hours): the hours block must be omitted entirely');
+  smokeRenderedPage('cleaning (no hours)', html);
+}
+
+// §3 escape everything: brief facts and brief copy are untrusted, so every
+// substituted value lands HTML-escaped — display text keeps its readable
+// form while href values stay scheme-safe.
+{
+  const marked = JSON.parse(JSON.stringify(rendered.landscaping.brief));
+  marked.facts.services[0].name = 'Mow & edge <front yards>';
+  marked.copy.about = 'We answer "questions" & handle <details>.';
+  const html = renderedHtml(renderSite(rendered.landscaping.pack, marked));
+  ok(html.includes('Mow &amp; edge &lt;front yards&gt;') && !html.includes('Mow & edge'),
+    'landscaping (marked): fact values must be HTML-escaped');
+  ok(html.includes('We answer &quot;questions&quot; &amp; handle &lt;details&gt;.') && !html.includes('<details>'),
+    'landscaping (marked): brief copy must be HTML-escaped');
+  ok(html.includes('Call (269) 555-0142') && html.includes('tel:2695550142'),
+    'landscaping (marked): the display phone keeps its readable form while tel: stays digit-normalized');
+}
+
+// §5.6 fail-closed: a phone that cannot form a tel: href fails the render
+// rather than emitting an empty link.
+{
+  const broken = JSON.parse(JSON.stringify(rendered.landscaping.brief));
+  broken.facts.phone = 'call us';
+  let error = null;
+  try { renderSite(rendered.landscaping.pack, broken); }
+  catch (caught) { error = caught; }
+  ok(error instanceof RenderError && error.code === 'brief_invalid' && error.message.includes('tel:'),
+    'a phone with no digits must fail the render closed');
+}
+
+// §4/§5.3 fail-closed: the frozen fake-review brief produces no output at all.
+{
+  const rejected = JSON.parse(fs.readFileSync(
+    path.join(fixturesDir, 'landscaping', 'brief-rejected-fake-review.json'), 'utf8'));
+  let error = null;
+  try { renderSite(rendered.landscaping.pack, rejected); }
+  catch (caught) { error = caught; }
+  ok(error instanceof RenderError && error.code === 'brief_invalid',
+    'the rejected brief must fail the render closed with brief_invalid, got ' + (error ? error.code : 'no failure'));
+  ok(String(error?.message).includes('forbidden field: facts.reviews'),
+    'the rejection must name the forbidden review field');
+}
+
+// §6 adapter port: one propose_copy call, frozen read-only facts, escaped
+// output, model-labeled copy_source, recorded provenance — and the port's
+// failure vocabulary (slot_unknown, brief_invalid, budget_exceeded).
+{
+  const seen = [];
+  const mockAdapter = {
+    id: 'fixture-mock', model: '1',
+    proposeCopy: (facts) => {
+      seen.push(facts);
+      return {
+        values: {
+          headline: 'Cleaning for ' + facts.city,
+          about: 'Fixture mock copy with <markup> & "quotes" in it.'
+        },
+        cost_usd: 0.01, prompt_version: 'fixture-mock-1', tokens: 12
+      };
+    }
+  };
+  const output = renderSite(rendered.cleaning.pack, rendered.cleaning.brief, { copyAdapter: mockAdapter });
+  ok(output.provenance.copy_source === 'model:fixture-mock/1',
+    'adapter copy must be labeled copy_source model:<adapter>/<model>');
+  ok(JSON.stringify(output.provenance.adapter) === JSON.stringify(
+    { id: 'fixture-mock', model: '1', cost_usd: 0.01, prompt_version: 'fixture-mock-1', tokens: 12 }),
+    'provenance must record the adapter id, model, cost, prompt version and tokens');
+  ok(seen.length === 1, 'exactly one propose_copy call per render');
+  ok(Object.isFrozen(seen[0]) && seen[0].city === 'Grand Rapids' && seen[0] !== rendered.cleaning.brief.facts,
+    'the adapter must receive a frozen read-only copy of the facts');
+  let mutationRefused = false;
+  try { seen[0].city = 'Mutated'; } catch { mutationRefused = true; }
+  ok(mutationRefused, 'facts passed to the adapter must not be mutable');
+  const html = renderedHtml(output);
+  ok(html.includes('<h1>Cleaning for Grand Rapids</h1>'), 'adapter copy must reach the page');
+  ok(html.includes('&lt;markup&gt; &amp; &quot;quotes&quot;') && !html.includes('<markup>'),
+    'adapter copy is untrusted and must be HTML-escaped');
+  smokeRenderedPage('cleaning (adapter)', html);
+  ok(JSON.stringify(renderSite(rendered.cleaning.pack, rendered.cleaning.brief, { copyAdapter: mockAdapter }))
+    === JSON.stringify(output), 'the adapter path must render byte-identically on repeat runs');
+
+  const expectFailure = (code, run, message) => {
+    let error = null;
+    try { run(); }
+    catch (caught) { error = caught; }
+    ok(error instanceof RenderError && error.code === code,
+      message + ' (expected ' + code + ', got ' + (error ? error.code + ': ' + error.message : 'no failure') + ')');
+  };
+  const adapterReturning = (values, extra = {}) =>
+    ({ id: 'fixture-mock', model: '1', proposeCopy: () => ({ values, ...extra }) });
+  expectFailure('slot_unknown',
+    () => renderSite(rendered.cleaning.pack, rendered.cleaning.brief,
+      { copyAdapter: adapterReturning({ headline: 'H', about: 'A', tagline: 'undeclared' }) }),
+    'a proposal naming an undeclared slot must fail the render');
+  expectFailure('brief_invalid',
+    () => renderSite(rendered.cleaning.pack, rendered.cleaning.brief,
+      { copyAdapter: adapterReturning({ headline: 'Only the headline' }) }),
+    'a proposal missing a declared slot must fail the render');
+  expectFailure('brief_invalid',
+    () => renderSite(rendered.cleaning.pack, rendered.cleaning.brief,
+      { copyAdapter: adapterReturning({ headline: 'Has a {{city}} token', about: 'A' }) }),
+    'a proposal carrying slot tokens must fail the render');
+  expectFailure('budget_exceeded',
+    () => renderSite(rendered.cleaning.pack, rendered.cleaning.brief,
+      { copyAdapter: adapterReturning({ headline: 'H', about: 'A' }, { cost_usd: 0.02 }), maxAdapterCostUsd: 0.01 }),
+    'an over-budget proposal must refuse the render, never degrade');
+  expectFailure('adapter_invalid',
+    () => renderSite(rendered.cleaning.pack, rendered.cleaning.brief, { copyAdapter: { id: 'broken' } }),
+    'a malformed adapter object must fail the render');
+}
+
 console.log('PASS: site templates and renderer contract — ' + packNames.length + ' pack(s) ('
   + requiredInitialPacks.join(', ') + '), ' + briefCount + ' positive brief(s) and 1 rejected brief frozen; '
   + assertions + ' assertions over pack manifests, slot grammar, import-safe paths, script-free/'
   + 'external-free/claim-free content, accessibility smoke, brief shape (omit-unknowns, contact rule), '
-  + 'and fail-closed review rejection; renderer itself not yet implemented (src/render/)');
+  + 'and fail-closed review rejection; all three briefs rendered through src/render/ (copy via the '
+  + 'operator, template-default and adapter paths) with byte-identical repeat renders, provenance '
+  + 'recorded, escaping and tel: normalization frozen, the adapter port failing closed on '
+  + 'slot_unknown/brief_invalid/budget_exceeded, and the rendered-output QA smoke re-run on every page');

@@ -1,12 +1,15 @@
 # Site templates and renderer contract (Generation module)
 
 **Status:** Proposed, revision 1 (`schema_version: 1`). Awaiting owner sign-off
-at **G1** — an agent may prepare this evidence but not approve it. Until it is
-signed off, no module code may claim to implement it.
+at **G1** — an agent may prepare this evidence but not approve it. The
+renderer exists in `src/render/` as the reference implementation of this
+proposed contract, exercised by `node tests/render-check.mjs` against the
+frozen fixtures only; no production pipeline may consume it, and nothing may
+present it as approved, before G1 sign-off.
 
 This contract governs the Generation module's three inputs and one output: the
 reusable **template packs** (`templates/sites/`), the structured **business
-brief**, the deterministic **renderer** (future `src/render/`), and the
+brief**, the deterministic **renderer** (`src/render/`), and the
 importable file set it emits. The file set enters the artifact lifecycle at
 `draft` and must satisfy the `validated` state requirements
 ([lifecycle §2](../architecture/LIFECYCLE-AND-REVIEW-GATES.md)); freezing,
@@ -188,9 +191,13 @@ in a production brief.
 
 ## 5. Deterministic renderer
 
-The renderer is a pure function: `(pack files, brief) → output file set`.
-Until it lands in `src/render/`, this section is the frozen contract for it —
-`node tests/render-check.mjs` freezes everything checkable without it.
+The renderer is a pure function: `(pack files, brief) → output file set`,
+implemented in `src/render/` (`render.mjs` orchestrates `brief.mjs`
+validation, the `grammar.mjs` slot engine, and `copy.mjs` copy resolution).
+This section stays the frozen contract for it — `node tests/render-check.mjs`
+renders the three frozen briefs through the real renderer and freezes §5–§7
+behavior: byte-identical repeat renders, fail-closed rejection, copy
+sources, provenance, escaping, `tel:` normalization, and omit-unknowns.
 
 1. **No nondeterminism.** No clock, randomness, network, environment, or
    locale-dependent formatting. Same pack + brief ⇒ byte-identical files on
@@ -243,8 +250,9 @@ Rules:
 ## 7. Rendered-output QA smoke
 
 Machine checks at the `validated` state (the offline portion runs in
-`node tests/render-check.mjs` against fixtures; the renderer will re-run them
-on real output):
+`node tests/render-check.mjs`, which drives the real renderer in
+`src/render/` over the frozen fixtures and re-runs these checks on its
+emitted output):
 
 - L&O import rules re-pass on the emitted set (paths, extensions, limits).
 - Every internal `href="#…"` resolves to an `id` present **in that render**
@@ -263,14 +271,24 @@ on real output):
   fictional brief per initial pack plus one deliberately invalid brief
   (`landscaping/brief-rejected-fake-review.json`) that must always be refused
   by §4.
-- `node tests/render-check.mjs` freezes §2–§4 on the real packs and briefs:
-  pack manifest/file-set agreement, grammar and slot discipline, import-safe
+- `node tests/render-check.mjs` freezes §2–§4 on the real packs and briefs
+  (pack manifest/file-set agreement, grammar and slot discipline, import-safe
   paths, the script-free/external-free rules, accessibility smoke, brief
   shape, the contact rule, fixture-fictional data rules, and the fail-closed
-  rejection of the forbidden-field brief. It is **not yet wired into
-  `.github/workflows/validate.yml`** (owned outside this workstream's scope) —
-  wiring it is a required follow-up before merge, like indexing this file in
-  `docs/contracts/README.md`.
+  rejection of the forbidden-field brief — brief validation itself runs from
+  `src/render/brief.mjs`, the exact rule set the renderer enforces), and
+  §5–§7 on the renderer's real output: the three briefs render with
+  byte-identical repeat renders, copy resolves through the operator,
+  template-default and adapter paths with provenance recorded, omit-unknowns
+  and escaping hold end-to-end, `tel:` hrefs are digit-normalized, the
+  adapter port fails closed on `slot_unknown`/`brief_invalid`/
+  `budget_exceeded`, and the rendered-output QA smoke re-runs on every page.
+- The check is **not yet wired into `.github/workflows/validate.yml` or the
+  `AGENTS.md` command list, and this file is not yet indexed in
+  `docs/contracts/README.md`** — all three files are owned outside this
+  workstream's scope. They land together as one separately scoped change
+  (the CI job, the command line, and the index entry), tracked on the work
+  thread; until then the check runs offline on demand.
 - Change policy as in [handoff §6](SITE-BUNDLE-AND-CLAIM-HANDOFF.md): G1
   review, a `schema_version` bump for breaking changes, then a deliberate
   fixture re-freeze with the full diff in the pull request. Never re-freeze to

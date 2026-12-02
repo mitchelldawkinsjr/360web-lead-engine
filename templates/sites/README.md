@@ -16,4 +16,6 @@ Each pack is a directory of `template.json` (manifest + slot declarations +
 deterministic default copy), `index.html`, and `styles.css`. Packs are input
 artifacts for the renderer, not live sites; frozen brief fixtures live under
 [`tests/fixtures/templates/`](../../tests/fixtures/templates/), and
-`node tests/render-check.mjs` freezes the pack and brief rules offline.
+`node tests/render-check.mjs` freezes the pack and brief rules and renders
+the fixtures through the renderer in [`src/render/`](../../src/render/)
+offline.
