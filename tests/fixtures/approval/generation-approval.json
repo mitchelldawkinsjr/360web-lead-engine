@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "kind": "generation-approval-fixture",
+  "frozen_at": "2026-12-02T15:00:00.000Z",
+  "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+  "lead_ref": "mi:green ridge landscaping:cedar park",
+  "note": "Fictional fixture for offline contract tests; never contact. The lead, workspace and both decided versions cross-read tests/fixtures/artifacts/ (the artifact versions and storage contract's frozen versions of the same fictional lead): replaying decision_log must reproduce each version's stored approval_state and approval_at, and a regeneration's authorized attempt is computed from that fixture's lineage, so the two contracts cannot drift apart silently. The reviewer is a fictional human; an agent may prepare this evidence but never decide. The version and expected fields are rehearsal-only annotations, not part of the production decision record. Refusal cases carry only the shapes needed to fire one rule each.",
+  "decision_log": [
+    {
+      "name": "approve the QA-passed preview for outreach",
+      "schema_version": 1,
+      "kind": "generation-approval-decision",
+      "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+      "lead_ref": "mi:green ridge landscaping:cedar park",
+      "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+      "decision": "approve",
+      "reviewer": "Dana H.",
+      "decided_at": "2026-12-02T14:15:00.000Z",
+      "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070",
+      "reason": "Hours, services and licensed assets verified against the business brief; approved for outreach.",
+      "version": {
+        "approval_state": "draft",
+        "qa_result": "pass",
+        "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070"
+      },
+      "expected": { "state": "approved" }
+    },
+    {
+      "name": "reject the QA-failed version and regenerate",
+      "schema_version": 1,
+      "kind": "generation-approval-decision",
+      "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+      "lead_ref": "mi:green ridge landscaping:cedar park",
+      "artifact_id": "c9e8d1f0-5a6b-4c7d-9e0f-1a2b3c4d5e6f",
+      "decision": "regenerate",
+      "reviewer": "Dana H.",
+      "decided_at": "2026-12-02T14:20:00.000Z",
+      "bundle_zip_sha256": "0d0ebd51e581a896284e926807885938d3ed77c19bb85dc943106d8d11d4b966",
+      "reason": "Screenshot quality failed on mobile; regenerate with a different licensed hero photo before any outreach.",
+      "authorizes_attempt": 3,
+      "version": {
+        "approval_state": "qa_failed",
+        "qa_result": "fail",
+        "bundle_zip_sha256": "0d0ebd51e581a896284e926807885938d3ed77c19bb85dc943106d8d11d4b966"
+      },
+      "expected": { "state": "rejected" }
+    }
+  ],
+  "transition_cases": [
+    {
+      "name": "approve a QA-passed draft",
+      "version": { "approval_state": "draft", "qa_result": "pass", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "decision": { "decision": "approve", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:00:00.000Z", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "expected": { "state": "approved" }
+    },
+    {
+      "name": "reject a QA-passed draft without outreach",
+      "version": { "approval_state": "draft", "qa_result": "pass", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "decision": { "decision": "reject", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:05:00.000Z", "reason": "Wrong city in the footer contact block." },
+      "expected": { "state": "rejected" }
+    },
+    {
+      "name": "record the human rejection of a QA-failed version",
+      "version": { "approval_state": "qa_failed", "qa_result": "fail", "bundle_zip_sha256": "0d0ebd51e581a896284e926807885938d3ed77c19bb85dc943106d8d11d4b966" },
+      "decision": { "decision": "reject", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:10:00.000Z", "reason": "QA failed and the operator asked to stop for now." },
+      "expected": { "state": "rejected" }
+    },
+    {
+      "name": "regenerate an open draft after a QA failure",
+      "version": { "approval_state": "draft", "qa_result": "fail", "bundle_zip_sha256": "0d0ebd51e581a896284e926807885938d3ed77c19bb85dc943106d8d11d4b966" },
+      "decision": { "decision": "regenerate", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:15:00.000Z", "reason": "Broken links; regenerate." },
+      "lineage": { "attempts": 2, "spent_micro_usd": 2230 },
+      "expected": { "state": "rejected", "authorized_attempt": 3 }
+    },
+    {
+      "name": "regenerate an already rejected version",
+      "version": { "approval_state": "rejected", "qa_result": "pass", "bundle_zip_sha256": "0d0ebd51e581a896284e926807885938d3ed77c19bb85dc943106d8d11d4b966" },
+      "decision": { "decision": "regenerate", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:20:00.000Z", "reason": "Reviewer wants a fresher take on the approved template." },
+      "lineage": { "attempts": 3, "spent_micro_usd": 3510 },
+      "expected": { "state": "rejected", "authorized_attempt": 4 }
+    },
+    {
+      "name": "regenerate an approved version keeps it approved and eligible",
+      "version": { "approval_state": "approved", "qa_result": "pass", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "decision": { "decision": "regenerate", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:25:00.000Z", "reason": "Try a stronger licensed hero; keep serving this one meanwhile." },
+      "lineage": { "attempts": 1, "spent_micro_usd": 1250 },
+      "expected": { "state": "approved", "authorized_attempt": 2 }
+    },
+    {
+      "name": "revoke an approved version after an owner objection",
+      "version": { "approval_state": "approved", "qa_result": "pass", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "decision": { "decision": "revoke", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:30:00.000Z", "reason": "Owner objected to the preview; kill the link." },
+      "expected": { "state": "revoked" }
+    }
+  ],
+  "retry_cases": [
+    {
+      "name": "a third attempt authorized within cap and budget",
+      "attempts": 2,
+      "spent_micro_usd": 2230,
+      "expected": { "decision": "authorize", "next_attempt": 3 }
+    },
+    {
+      "name": "the cap refuses the sixth attempt",
+      "attempts": 5,
+      "spent_micro_usd": 6100,
+      "expected": { "decision": "refuse", "reason": "cap_exhausted" }
+    },
+    {
+      "name": "the budget refuses once fully spent",
+      "attempts": 4,
+      "spent_micro_usd": 5000000,
+      "expected": { "decision": "refuse", "reason": "budget_exhausted" }
+    },
+    {
+      "name": "the cap binds before the budget",
+      "attempts": 5,
+      "spent_micro_usd": 5000000,
+      "expected": { "decision": "refuse", "reason": "cap_exhausted" }
+    }
+  ],
+  "eligibility_cases": [
+    { "name": "an approved QA-passed version is outreach-eligible", "approval_state": "approved", "qa_result": "pass", "expected_eligible": true },
+    { "name": "an open draft is not yet eligible", "approval_state": "draft", "qa_result": "pass", "expected_eligible": false },
+    { "name": "a QA-failed version is never eligible", "approval_state": "qa_failed", "qa_result": "fail", "expected_eligible": false },
+    { "name": "a rejected version is never eligible", "approval_state": "rejected", "qa_result": "pass", "expected_eligible": false },
+    { "name": "a revoked version loses eligibility", "approval_state": "revoked", "qa_result": "pass", "expected_eligible": false },
+    { "name": "an approved record without a QA pass fails closed", "approval_state": "approved", "qa_result": "fail", "expected_eligible": false }
+  ],
+  "refusal_cases": [
+    {
+      "name": "an automation marker cannot approve",
+      "version": { "approval_state": "draft", "qa_result": "pass", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "decision": { "decision": "approve", "reviewer": "automation", "decided_at": "2026-12-02T16:40:00.000Z", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "expected_refusal": "decision_requires_human"
+    },
+    {
+      "name": "no decision without a human reviewer",
+      "version": { "approval_state": "draft", "qa_result": "pass", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "decision": { "decision": "reject", "reviewer": "", "decided_at": "2026-12-02T16:41:00.000Z", "reason": "No human behind this record." },
+      "expected_refusal": "decision_requires_human"
+    },
+    {
+      "name": "approving a QA-failed version",
+      "version": { "approval_state": "qa_failed", "qa_result": "fail", "bundle_zip_sha256": "0d0ebd51e581a896284e926807885938d3ed77c19bb85dc943106d8d11d4b966" },
+      "decision": { "decision": "approve", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:42:00.000Z", "bundle_zip_sha256": "0d0ebd51e581a896284e926807885938d3ed77c19bb85dc943106d8d11d4b966" },
+      "expected_refusal": "approve_requires_qa_pass"
+    },
+    {
+      "name": "approval must pin the exact stored bytes",
+      "version": { "approval_state": "draft", "qa_result": "pass", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "decision": { "decision": "approve", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:43:00.000Z", "bundle_zip_sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+      "expected_refusal": "hash_mismatch"
+    },
+    {
+      "name": "a rejection without a recorded reason",
+      "version": { "approval_state": "draft", "qa_result": "pass", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "decision": { "decision": "reject", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:44:00.000Z" },
+      "expected_refusal": "reason_required"
+    },
+    {
+      "name": "re-deciding an already rejected version",
+      "version": { "approval_state": "rejected", "qa_result": "pass", "bundle_zip_sha256": "0d0ebd51e581a896284e926807885938d3ed77c19bb85dc943106d8d11d4b966" },
+      "decision": { "decision": "reject", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:45:00.000Z", "reason": "Rejecting twice." },
+      "expected_refusal": "already_decided"
+    },
+    {
+      "name": "rejecting an approved version instead of revoking or regenerating",
+      "version": { "approval_state": "approved", "qa_result": "pass", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "decision": { "decision": "reject", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:46:00.000Z", "reason": "Changed my mind." },
+      "expected_refusal": "already_decided"
+    },
+    {
+      "name": "revoking a version that was never approved",
+      "version": { "approval_state": "draft", "qa_result": "pass", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "decision": { "decision": "revoke", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:47:00.000Z", "reason": "Kill it." },
+      "expected_refusal": "revoke_requires_approved"
+    },
+    {
+      "name": "a revoked version is terminal",
+      "version": { "approval_state": "revoked", "qa_result": "pass", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "decision": { "decision": "regenerate", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:48:00.000Z", "reason": "Try again." },
+      "lineage": { "attempts": 2, "spent_micro_usd": 2230 },
+      "expected_refusal": "revoked_is_terminal"
+    },
+    {
+      "name": "regeneration without the lineage ledger",
+      "version": { "approval_state": "draft", "qa_result": "fail", "bundle_zip_sha256": "0d0ebd51e581a896284e926807885938d3ed77c19bb85dc943106d8d11d4b966" },
+      "decision": { "decision": "regenerate", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:49:00.000Z", "reason": "Try again." },
+      "expected_refusal": "invalid_lineage"
+    },
+    {
+      "name": "regeneration past the attempt cap",
+      "version": { "approval_state": "draft", "qa_result": "fail", "bundle_zip_sha256": "0d0ebd51e581a896284e926807885938d3ed77c19bb85dc943106d8d11d4b966" },
+      "decision": { "decision": "regenerate", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:50:00.000Z", "reason": "One more try." },
+      "lineage": { "attempts": 5, "spent_micro_usd": 6100 },
+      "expected_refusal": "cap_exhausted"
+    },
+    {
+      "name": "regeneration past the generation budget",
+      "version": { "approval_state": "draft", "qa_result": "fail", "bundle_zip_sha256": "0d0ebd51e581a896284e926807885938d3ed77c19bb85dc943106d8d11d4b966" },
+      "decision": { "decision": "regenerate", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:50:30.000Z", "reason": "One more try." },
+      "lineage": { "attempts": 4, "spent_micro_usd": 5000000 },
+      "expected_refusal": "budget_exhausted"
+    },
+    {
+      "name": "an uncontracted decision kind",
+      "version": { "approval_state": "draft", "qa_result": "pass", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "decision": { "decision": "auto_approve", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:51:00.000Z" },
+      "expected_refusal": "unknown_decision"
+    },
+    {
+      "name": "an uncontracted stored state",
+      "version": { "approval_state": "awaiting_signoff", "qa_result": "pass", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "decision": { "decision": "approve", "reviewer": "Dana H.", "decided_at": "2026-12-02T16:52:00.000Z", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "expected_refusal": "unknown_state"
+    },
+    {
+      "name": "a decision without a timestamp is not a durable record",
+      "version": { "approval_state": "draft", "qa_result": "pass", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "decision": { "decision": "approve", "reviewer": "Dana H.", "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070" },
+      "expected_refusal": "decided_at_required"
+    }
+  ]
+}

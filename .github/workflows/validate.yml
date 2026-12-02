@@ -18,3 +18,4 @@ jobs:
       - run: node tests/resolve-index-conflicts-check.mjs
       - run: node tests/ingestion-check.mjs
       - run: node tests/lead-query-check.mjs
+      - run: node tests/approval-check.mjs
