@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "frozen_at": "2026-12-02T12:00:00.000Z",
+  "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+  "note": "Fictional fixture for offline contract tests; never contact. Businesses reuse the shared fictional leads of the ingestion, lead-store and claim-bundle fixtures. Channel facts mirror the ingestion fixture's verified channels so the two contracts cannot drift. Refusal cases carry kinds only: no fabricated review, claim or award text is ever committed. Every URL is https on reserved .invalid hosts.",
+  "briefs": [
+    {
+      "lead_id": "mi:demo lawn care:caledonia",
+      "facts": [
+        { "kind": "business_name", "value": "Demo Lawn Care", "source_kind": "state_filing", "source_url": "https://lara.example.invalid/filings/2026-demo-lawn-care", "observed_at": "2026-11-24", "verified": true },
+        { "kind": "city", "value": "Caledonia", "source_kind": "state_filing", "source_url": "https://lara.example.invalid/filings/2026-demo-lawn-care", "observed_at": "2026-11-24", "verified": true },
+        { "kind": "registered_date", "value": "2026-11-24", "source_kind": "state_filing", "source_url": "https://lara.example.invalid/filings/2026-demo-lawn-care", "observed_at": "2026-11-24", "verified": true },
+        { "kind": "industry", "value": "landscaping", "source_kind": "state_filing", "source_url": "https://lara.example.invalid/filings/2026-demo-lawn-care", "observed_at": "2026-11-24", "verified": true },
+        { "kind": "hours", "value": { "mon": [["08:00", "18:00"]], "tue": [["08:00", "18:00"]], "wed": [["08:00", "18:00"]], "thu": [["08:00", "18:00"]], "fri": [["08:00", "18:00"]], "sat": [["09:00", "14:00"]], "sun": "closed" }, "source_kind": "public_directory", "source_url": "https://directory.example.invalid/listings/demo-lawn-care", "observed_at": "2026-11-25", "verified": true },
+        { "kind": "services", "value": ["Lawn mowing", "Hedge trimming", "Spring cleanup", "Mulch installation"], "source_kind": "public_directory", "source_url": "https://directory.example.invalid/listings/demo-lawn-care", "observed_at": "2026-11-25", "verified": true },
+        { "kind": "public_email", "value": "info@demolawncare.example.invalid", "source_kind": "business_website", "source_url": "https://demolawncare.example.invalid/", "observed_at": "2026-11-25", "verified": true },
+        { "kind": "service_area", "value": null },
+        { "kind": "contact_url", "value": null },
+        { "kind": "website_url", "value": null },
+        { "kind": "credential", "value": null }
+      ],
+      "assets": [
+        { "kind": "photo", "path": "assets/hero-morning-lawn.jpg", "license": "CC0-1.0", "source_url": "https://stock.example.invalid/photos/morning-lawn", "observed_at": "2026-11-25", "verified": true },
+        { "kind": "icon", "path": "assets/icon-mowing.svg", "license": "CC-BY-4.0", "attribution": "Mowing line icon by Demo Icon Set, licensed CC BY 4.0", "source_url": "https://icons.example.invalid/mowing", "observed_at": "2026-11-25", "verified": true },
+        { "kind": "font", "path": "assets/fonts/demo-sans.woff2", "license": "OFL-1.1", "source_url": "https://fonts.example.invalid/demo-sans", "observed_at": "2026-11-25", "verified": true },
+        { "kind": "photo", "path": "assets/lawn-search-result.jpg", "license": "unknown", "source_url": "https://images.example.invalid/search?q=lawn+mowing", "observed_at": "2026-11-25", "verified": true },
+        { "kind": "logo", "path": "assets/logo-scraped.png", "license": "unknown", "source_url": "https://demolawncare.example.invalid/", "observed_at": "2026-11-25", "verified": true }
+      ],
+      "expected": {
+        "accepted_kinds": ["business_name", "city", "hours", "industry", "public_email", "registered_date", "services"],
+        "omitted_kinds": ["contact_url", "credential", "service_area", "website_url"],
+        "accepted_asset_paths": ["assets/fonts/demo-sans.woff2", "assets/hero-morning-lawn.jpg", "assets/icon-mowing.svg"],
+        "refused_asset_paths": ["assets/lawn-search-result.jpg", "assets/logo-scraped.png"]
+      }
+    },
+    {
+      "lead_id": "mi:demo cleaning co:wyoming",
+      "facts": [
+        { "kind": "business_name", "value": "Demo Cleaning Co", "source_kind": "state_filing", "source_url": "https://lara.example.invalid/filings/2026-demo-cleaning-co", "observed_at": "2026-11-26", "verified": true },
+        { "kind": "city", "value": "Wyoming", "source_kind": "state_filing", "source_url": "https://lara.example.invalid/filings/2026-demo-cleaning-co", "observed_at": "2026-11-26", "verified": true },
+        { "kind": "registered_date", "value": "2026-11-26", "source_kind": "state_filing", "source_url": "https://lara.example.invalid/filings/2026-demo-cleaning-co", "observed_at": "2026-11-26", "verified": true },
+        { "kind": "industry", "value": "house cleaning", "source_kind": "state_filing", "source_url": "https://lara.example.invalid/filings/2026-demo-cleaning-co", "observed_at": "2026-11-26", "verified": true },
+        { "kind": "service_area", "value": "Wyoming, Grandville and Kentwood", "source_kind": "public_directory", "source_url": "https://directory.example.invalid/listings/demo-cleaning-co", "observed_at": "2026-11-26", "verified": true },
+        { "kind": "hours", "value": null },
+        { "kind": "services", "value": ["Residential cleaning", "Move-out cleaning"], "source_kind": "public_directory", "source_url": "https://directory.example.invalid/listings/demo-cleaning-co", "observed_at": "2026-11-26", "verified": false },
+        { "kind": "public_email", "value": "crew@democleaning.example.invalid", "source_kind": "business_website", "source_url": "https://democleaning.example.invalid/contact", "observed_at": "2026-11-26", "verified": false },
+        { "kind": "contact_url", "value": null },
+        { "kind": "website_url", "value": null },
+        { "kind": "credential", "value": null }
+      ],
+      "assets": [
+        { "kind": "photo", "path": "assets/cleaning-kit.jpg", "license": "purchased-commercial", "proof": "stock.example.invalid order 2026-118", "source_url": "https://stock.example.invalid/photos/cleaning-kit", "observed_at": "2026-11-26", "verified": true }
+      ],
+      "expected": {
+        "accepted_kinds": ["business_name", "city", "industry", "registered_date", "service_area"],
+        "omitted_kinds": ["contact_url", "credential", "hours", "public_email", "services", "website_url"],
+        "accepted_asset_paths": ["assets/cleaning-kit.jpg"],
+        "refused_asset_paths": []
+      }
+    },
+    {
+      "lead_id": "mi:demo auto detailing:byron center",
+      "facts": [
+        { "kind": "business_name", "value": "Demo Auto Detailing", "source_kind": "state_filing", "source_url": "https://lara.example.invalid/filings/2026-demo-auto-detailing", "observed_at": "2026-11-15", "verified": true },
+        { "kind": "city", "value": "Byron Center", "source_kind": "state_filing", "source_url": "https://lara.example.invalid/filings/2026-demo-auto-detailing", "observed_at": "2026-11-15", "verified": true },
+        { "kind": "registered_date", "value": "2026-11-15", "source_kind": "state_filing", "source_url": "https://lara.example.invalid/filings/2026-demo-auto-detailing", "observed_at": "2026-11-15", "verified": true },
+        { "kind": "industry", "value": "auto detailing", "source_kind": "state_filing", "source_url": "https://lara.example.invalid/filings/2026-demo-auto-detailing", "observed_at": "2026-11-15", "verified": true },
+        { "kind": "hours", "value": { "tue": [["09:00", "17:00"]], "wed": [["09:00", "17:00"]], "thu": [["09:00", "17:00"]], "fri": [["09:00", "17:00"]], "sat": [["09:00", "17:00"]], "sun": "closed" }, "source_kind": "public_directory", "source_url": "https://directory.example.invalid/listings/demo-auto-detailing", "observed_at": "2026-11-27", "verified": true },
+        { "kind": "services", "value": ["Exterior hand wash", "Interior detailing", "Paint correction"], "source_kind": "operator_verification", "source_url": "https://directory.example.invalid/listings/demo-auto-detailing", "observed_at": "2026-11-27", "verified": true },
+        { "kind": "credential", "value": { "type": "state_trade_license", "identifier": "MI-88-4412" }, "source_kind": "operator_verification", "source_url": "https://licenses.example.invalid/lookup/MI-88-4412", "observed_at": "2026-11-27", "verified": true },
+        { "kind": "public_email", "value": null },
+        { "kind": "contact_url", "value": null },
+        { "kind": "website_url", "value": null },
+        { "kind": "service_area", "value": null }
+      ],
+      "assets": [
+        { "kind": "photo", "path": "assets/detailing-bay.jpg", "license": "CC0-1.0", "source_url": "https://stock.example.invalid/photos/detailing-bay", "observed_at": "2026-11-27", "verified": true },
+        { "kind": "icon", "path": "assets/icon-shield.svg", "license": "CC-BY-4.0", "attribution": "", "source_url": "https://icons.example.invalid/shield", "observed_at": "2026-11-27", "verified": true }
+      ],
+      "expected": {
+        "accepted_kinds": ["business_name", "city", "credential", "hours", "industry", "registered_date", "services"],
+        "omitted_kinds": ["contact_url", "public_email", "service_area", "website_url"],
+        "accepted_asset_paths": ["assets/detailing-bay.jpg"],
+        "refused_asset_paths": ["assets/icon-shield.svg"]
+      }
+    }
+  ],
+  "edge_cases": [
+    {
+      "name": "hours offered by a state filing are omitted — a filing says nothing about operation",
+      "facts": [
+        { "kind": "hours", "value": { "mon": [["08:00", "17:00"]] }, "source_kind": "state_filing", "source_url": "https://lara.example.invalid/filings/2026-demo-lawn-care", "observed_at": "2026-11-24", "verified": true }
+      ],
+      "expected_decision": "omit_fact"
+    },
+    {
+      "name": "a fact from an unrecognized source supplies nothing",
+      "facts": [
+        { "kind": "services", "value": ["Pressure washing"], "source_kind": "unknown", "source_url": "https://unrecognized.example.invalid/listing", "observed_at": "2026-11-25", "verified": true }
+      ],
+      "expected_decision": "omit_fact"
+    },
+    {
+      "name": "a fact without citable provenance is omitted, whatever it looks like",
+      "facts": [
+        { "kind": "service_area", "value": "All of Kent County", "source_kind": "business_website" }
+      ],
+      "expected_decision": "omit_fact"
+    },
+    {
+      "name": "a credential offered by a directory listing is omitted — only an operator citing a public registry may supply one",
+      "facts": [
+        { "kind": "credential", "value": { "type": "certification", "identifier": "CERT-0000" }, "source_kind": "public_directory", "source_url": "https://directory.example.invalid/listings/demo-auto-detailing", "observed_at": "2026-11-27", "verified": true }
+      ],
+      "expected_decision": "omit_fact"
+    }
+  ],
+  "refusal_cases": [
+    {
+      "name": "a review can never be expressed — the whole brief is refused",
+      "facts": [
+        { "kind": "review", "source_kind": "business_website", "source_url": "https://demolawncare.example.invalid/", "observed_at": "2026-11-25", "verified": true }
+      ],
+      "expected_decision": "refuse_brief",
+      "expected_reason": "prohibited_kind"
+    },
+    {
+      "name": "a star rating is refused with the whole brief",
+      "facts": [
+        { "kind": "rating", "source_kind": "public_directory", "source_url": "https://directory.example.invalid/listings/demo-lawn-care", "observed_at": "2026-11-25", "verified": true }
+      ],
+      "expected_decision": "refuse_brief",
+      "expected_reason": "prohibited_kind"
+    },
+    {
+      "name": "a marketing claim is refused — the schema has no claims field",
+      "facts": [
+        { "kind": "claim", "source_kind": "operator_verification", "source_url": "https://directory.example.invalid/listings/demo-lawn-care", "observed_at": "2026-11-25", "verified": true }
+      ],
+      "expected_decision": "refuse_brief",
+      "expected_reason": "prohibited_kind"
+    },
+    {
+      "name": "an unverifiable award is refused with the whole brief",
+      "facts": [
+        { "kind": "award", "source_kind": "public_directory", "source_url": "https://directory.example.invalid/listings/demo-auto-detailing", "observed_at": "2026-11-27", "verified": true }
+      ],
+      "expected_decision": "refuse_brief",
+      "expected_reason": "prohibited_kind"
+    },
+    {
+      "name": "an uncontracted fact kind (public business phone) is refused until a version adds it",
+      "facts": [
+        { "kind": "business_phone", "source_kind": "business_website", "source_url": "https://demoautodetailing.example.invalid/", "observed_at": "2026-11-27", "verified": true }
+      ],
+      "expected_decision": "refuse_brief",
+      "expected_reason": "uncontracted_kind"
+    }
+  ]
+}
