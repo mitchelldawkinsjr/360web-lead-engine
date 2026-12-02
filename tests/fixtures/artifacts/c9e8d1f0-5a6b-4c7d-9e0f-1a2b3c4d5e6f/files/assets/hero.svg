@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-label="Stylized green lawn with a flower bed">
+  <rect width="640" height="240" fill="#e8f2e4"/>
+  <path d="M0 170 Q160 130 320 165 T640 160 V240 H0 Z" fill="#7cbf7a"/>
+  <path d="M0 200 Q160 175 320 195 T640 190 V240 H0 Z" fill="#4e9a52"/>
+  <circle cx="520" cy="80" r="28" fill="#f2c94c"/>
+  <g fill="#e56b6f">
+    <circle cx="140" cy="205" r="6"/>
+    <circle cx="165" cy="212" r="6"/>
+    <circle cx="190" cy="205" r="6"/>
+  </g>
+</svg>

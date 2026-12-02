@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "kind": "site-bundle-manifest",
+  "generator": "360web-lead-engine",
+  "note": "Fictional fixture for offline contract tests. Never contact.",
+  "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+  "artifact_id": "c9e8d1f0-5a6b-4c7d-9e0f-1a2b3c4d5e6f",
+  "lead_ref": "mi:green ridge landscaping:cedar park",
+  "entry_point": "index.html",
+  "generated_at": "2026-12-02T13:02:11.000Z",
+  "files": [
+    {
+      "path": "LICENSES.txt",
+      "bytes": 397,
+      "sha256": "91ea916db79f687fd5b72143572a441250756fee1eff2a424167e7d84543e6c4"
+    },
+    {
+      "path": "assets/hero.svg",
+      "bytes": 519,
+      "sha256": "f3882cd8752b2be1d6536b07fa198f094d15e3d87ca33cc3da916c3378065db2"
+    },
+    {
+      "path": "css/site.css",
+      "bytes": 469,
+      "sha256": "d51f132d32e07ac1239e61daf0a1f427ba09c8cdfd971ea318504fcdfad2e52b"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1189,
+      "sha256": "ff1507dee38405bb617937e83c0c2320fa066d71f2112105d9b8a67c543c9070"
+    },
+    {
+      "path": "js/site.js",
+      "bytes": 209,
+      "sha256": "0d119204e18eb59f1e56c52ef8f50e433b187b49c0d5b4bd2c0ad6984b7c5094"
+    }
+  ],
+  "bundle_sha256": "11366308a6bfb7b28f4772fa9d154a5a84b8a76a390c936554a85e3cef2940e6"
+}
