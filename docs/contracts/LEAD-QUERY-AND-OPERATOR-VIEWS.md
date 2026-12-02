@@ -30,6 +30,13 @@ rehearsed offline against SQLite (D1's dialect) by
 schema fixture. A green rehearsal says nothing about live D1, the admin API,
 a dashboard, or production; it freezes the contract shape only.
 
+Concrete payload examples for every view — list rows, queues, lead detail
+with timeline, qualification actions, and batch outcomes, copied
+value-for-value from the frozen fixture — are in
+[Lead query examples](LEAD-QUERY-EXAMPLES.md). They add no semantics and are
+endpoint-agnostic: paths, auth, and envelopes stay with the admin API
+contract (workstream E).
+
 ## 1. The two-score read model
 
 - `opportunity_score` is the stored, evidence-derived 0–100 value on `lead`
@@ -248,6 +255,7 @@ payload cap (workstream E).
 ## References
 
 - [Lead store and lifecycle contract](LEAD-STORE-AND-LIFECYCLE.md)
+- [Lead query examples](LEAD-QUERY-EXAMPLES.md)
 - [V1 baseline inventory](V1-BASELINE-INVENTORY.md)
 - [Lifecycle and review gates](../architecture/LIFECYCLE-AND-REVIEW-GATES.md)
 - [V2 architecture](../architecture/V2-ARCHITECTURE.md)
