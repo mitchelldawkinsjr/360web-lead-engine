@@ -2,7 +2,8 @@
 // A portable site export is the directory that becomes the site bundle ZIP root
 // (docs/contracts/SITE-BUNDLE-AND-CLAIM-HANDOFF.md §2) unchanged: root
 // index.html, relative references only, self-contained at runtime, no unbuilt
-// SPA markers, no secret-bearing files.
+// SPA markers, no preview chrome or internal identifiers, no secret-bearing
+// files.
 //
 // Pure and offline by design: no filesystem, no network, no clock. Callers pass
 // the export as [{ path, bytes }] and read back violations with stable codes.
@@ -72,23 +73,40 @@ const secretPatterns = [
   [/\b(?:api[_-]?key|secret|token|password|passwd)\b\s*[:=]\s*["'][^"']{8,}["']/, 'credential assignment']
 ];
 
-// §3 reference surfaces. HTML/SVG fetch-ish attributes, CSS url()/@import.
-const attributePattern = /\b(?:xlink:)?(?:href|src|srcset|action|poster|formaction)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi;
+// §3 reference surfaces. HTML/SVG fetch-ish attributes (object data, appcache
+// manifest, and the space-separated ping list included), CSS url()/@import —
+// run over *.css files, inline <style> bodies, and style="" attributes — and
+// on* handler values (§4).
+const attributePattern = /\b(?:xlink:)?(?:href|src|srcset|action|poster|formaction|data|manifest|ping)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi;
+const styleBlockPattern = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+const styleAttributePattern = /\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+const handlerAttributePattern = /\bon[a-z]+\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 const cssUrlPattern = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)'"]*))\s*\)/gi;
 const cssImportPattern = /@import\s+(?:"([^"]*)"|'([^']*)'|url\(\s*(?:"([^"]*)"|'([^']*)'|([^)'"]*))\s*\))/gi;
 const allowedScheme = /^(?:mailto|tel):/i;
 const anyScheme = /^[a-z][a-z0-9+.-]*:/i;
 
 // §4 delivered JS: plain browser ECMAScript, progressive enhancement only.
+// Bare specifiers are rejected in static and dynamic form alike: the dynamic
+// branch covers import("x"); the static branch's character class excludes
+// parens so an import(...) call cannot cross-match a later from-clause.
+const bareImportPattern = /\bimport\s*(?:\(\s*(?:"([^"]+)"|'([^']+)')\s*\)|(?:[^'";()]*?\sfrom\s*)?(?:"([^"]+)"|'([^']+)'))/g;
+const bareImportSpecifier = (match) => match[1] ?? match[2] ?? match[3] ?? match[4] ?? null;
 const jsRules = [
   { code: 'js_network_api', test: (t) => /\bfetch\s*\(/.test(t) || /\bXMLHttpRequest\b/.test(t)
     || /\bWebSocket\b/.test(t) || /\bEventSource\b/.test(t)
     || /\bsendBeacon\b/.test(t) || /\bimportScripts\b/.test(t) },
-  { code: 'js_bare_import', test: (t) => [...t.matchAll(/\bimport\s*(?:[^'";]*?\sfrom\s*)?["']([^"']+)["']/g)]
-    .some((m) => !/^(?:\.\/|\.\.\/|\/)/.test(m[1])) },
+  { code: 'js_bare_import', test: (t) => [...t.matchAll(bareImportPattern)]
+    .some((m) => { const specifier = bareImportSpecifier(m); return specifier !== null && !/^(?:\.\/|\.\.\/|\/)/.test(specifier); }) },
   { code: 'js_commonjs_require', test: (t) => /\brequire\s*\(/.test(t) },
   { code: 'external_origin', test: (t) => /https?:\/\//i.test(t) }
 ];
+
+// §2: internal identifiers never appear in delivered files — the names alone
+// are the leak; the values live only in the out-of-band manifest (bundle §3).
+// The preview-chrome half of §2 (noindex/noarchive robots meta, sendBeacon)
+// is enforced in scanHtml.
+const internalIdPattern = /\b(?:workspace[_-]?id|artifact[_-]?id|lead[_-]?ref)\b/i;
 
 const MIN_VISIBLE_TEXT = 120; // §8 open point 1: complete-page bar
 
@@ -135,13 +153,22 @@ const extractReferences = (kind, text) => {
   if (kind === 'html') {
     for (const match of text.matchAll(attributePattern)) {
       const value = match[1] ?? match[2] ?? match[3] ?? '';
-      if (match[0].toLowerCase().startsWith('srcset')) {
+      const attribute = match[0].toLowerCase();
+      if (attribute.startsWith('srcset')) {
         for (const candidate of value.split(',')) {
           const url = candidate.trim().split(/\s+/)[0];
           if (url) refs.push(url);
         }
+      } else if (attribute.startsWith('ping')) {
+        // <a ping> is a space-separated list of tracking URLs.
+        for (const url of value.split(/\s+/)) if (url) refs.push(url);
       } else refs.push(value);
     }
+    // Inline CSS is a reference surface too: every <style> body and every
+    // style="" attribute goes through the same CSS extraction, resolved
+    // against the page's own directory.
+    for (const match of text.matchAll(styleBlockPattern)) refs.push(...extractReferences('css', match[1]));
+    for (const match of text.matchAll(styleAttributePattern)) refs.push(...extractReferences('css', match[1] ?? match[2] ?? ''));
     // <meta http-equiv="refresh" content="0; url=…"> hides a reference no
     // attribute scan above would catch.
     for (const tag of text.matchAll(/<meta\b[^>]*>/gi)) {
@@ -180,11 +207,32 @@ const scanSecrets = (text, path, add) => {
   }
 };
 
+// The whole-content scan every text-bearing file passes through: §5 secrets
+// plus §2 internal identifiers. A delivered file publishes to the customer's
+// live site, so a workspace/lead/artifact key is a violation by name alone,
+// value or not.
+const scanText = (text, path, add) => {
+  scanSecrets(text, path, add);
+  const id = internalIdPattern.exec(text);
+  if (id) add('internal_identifier', path, id[0] + ' belongs only in the out-of-band manifest (bundle §3)');
+};
+
 const scanHtml = (text, path, fileMap, add) => {
   if (!/^\s*<!doctype\s+html/i.test(text)) add('missing_doctype', path, 'must start with <!doctype html>');
   if (!/<html\b[^>]*\blang\s*=\s*(?:"[^"]+"|'[^']+'|[^\s>]+)/i.test(text)) add('missing_lang', path, '<html> must declare lang');
   const title = /<title[^>]*>([^<]*)<\/title>/i.exec(text);
   if (!title || !title[1].trim()) add('missing_title', path, 'every page needs a non-empty <title>');
+  // §2 preview chrome: a robots meta that suppresses indexing or archiving,
+  // and sendBeacon anywhere in the page. A beacon inside a <script> body
+  // additionally reports js_network_api.
+  for (const tag of text.matchAll(/<meta\b[^>]*>/gi)) {
+    if (!/\b(?:name|http-equiv)\s*=\s*["']?\brobots\b/i.test(tag[0])) continue;
+    const content = /content\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(tag[0]);
+    const directives = (content?.[1] ?? content?.[2] ?? content?.[3] ?? '').toLowerCase().split(/[\s,]+/);
+    if (directives.includes('noindex') || directives.includes('noarchive'))
+      add('preview_chrome', path, 'robots meta: ' + directives.filter(Boolean).join(' '));
+  }
+  if (/\bsendbeacon\b/i.test(text)) add('preview_chrome', path, 'sendBeacon is preview chrome; a delivered page never calls it');
   for (const reference of extractReferences('html', text)) {
     const violation = referenceViolation(fileMap, path, reference);
     if (violation) add(violation.code, path, violation.detail);
@@ -193,15 +241,18 @@ const scanHtml = (text, path, fileMap, add) => {
     if (/\bsrc\s*=/i.test(script[1])) continue; // external script src already scanned as a reference
     scanJs(script[2], path, add);
   }
+  // §4 delivered JS includes inline handlers: on* attribute values get the
+  // same jsRules as <script> bodies and .js files.
+  for (const match of text.matchAll(handlerAttributePattern)) scanJs(match[1] ?? match[2] ?? '', path, add);
   if (visibleTextLength(text) < MIN_VISIBLE_TEXT) {
     add('spa_shell_html', path, 'visible text outside scripts/templates is under ' + MIN_VISIBLE_TEXT + ' characters');
   }
-  scanSecrets(text, path, add);
+  scanText(text, path, add);
 };
 
 const scanJs = (text, path, add) => {
   for (const rule of jsRules) if (rule.test(text)) add(rule.code, path, 'delivered JS must be self-contained');
-  scanSecrets(text, path, add);
+  scanText(text, path, add);
 };
 
 const scanCss = (text, path, fileMap, add) => {
@@ -209,7 +260,7 @@ const scanCss = (text, path, fileMap, add) => {
     const violation = referenceViolation(fileMap, path, reference);
     if (violation) add(violation.code, path, violation.detail);
   }
-  scanSecrets(text, path, add);
+  scanText(text, path, add);
 };
 
 const scanSvg = (text, path, fileMap, add) => {
@@ -219,7 +270,7 @@ const scanSvg = (text, path, fileMap, add) => {
     const violation = referenceViolation(fileMap, path, reference);
     if (violation) add(violation.code, path, violation.detail);
   }
-  scanSecrets(text, path, add);
+  scanText(text, path, add);
 };
 
 // Validate a portable site export. `files` is an array of
@@ -267,7 +318,7 @@ export function validateExport(files) {
     else if (type === 'text/javascript; charset=utf-8') scanJs(text, file.path, add);
     else if (type === 'text/css; charset=utf-8') scanCss(text, file.path, fileMap, add);
     else if (type === 'image/svg+xml') scanSvg(text, file.path, fileMap, add);
-    else if (text !== null) scanSecrets(text, file.path, add);
+    else if (text !== null) scanText(text, file.path, add);
   }
 
   const home = fileMap.get('index.html');

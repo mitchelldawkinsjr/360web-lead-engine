@@ -162,6 +162,24 @@ rejects('secret-bearing file content', [
   { path: 'notes.txt', bytes: 'key AKIAABCDEFGHIJKLMNOP' },
   { path: 'app.js', bytes: 'var token = "supersecret123";' }
 ], ['secret_content']);
+rejects('noindex robots meta', home('<meta name="robots" content="noindex, nofollow">'
+  + `<p>${filler.repeat(4)}</p>`), ['preview_chrome']);
+rejects('noarchive robots meta', home('<meta name="robots" content="index, noarchive">'
+  + `<p>${filler.repeat(4)}</p>`), ['preview_chrome']);
+rejects('sendBeacon anywhere in a delivered page', home(
+  `<!-- navigator.sendBeacon('https://preview.example.net/pixel') -->` + `<p>${filler.repeat(4)}</p>`),
+  ['preview_chrome']);
+rejects('workspace_id in delivered HTML', home(
+  `<p>${filler.repeat(4)} workspace_id=5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41</p>`),
+  ['internal_identifier']);
+rejects('lead_ref in a delivered text file', [
+  ...home(`<p>${filler.repeat(4)}</p>`),
+  { path: 'notes.txt', bytes: 'lead_ref: mi:maple-ridge:hastings' }
+], ['internal_identifier']);
+rejects('artifact_id in delivered JSON', [
+  ...home(`<p>${filler.repeat(4)}</p>`),
+  { path: 'data.json', bytes: '{"artifact_id": "0d8e6f00-0000-4000-8000-000000000000"}' }
+], ['internal_identifier']);
 rejects('network API in delivered JS', [
   ...home(`<p>${filler.repeat(4)}</p>`),
   { path: 'app.js', bytes: 'fetch("/x");' }
@@ -178,6 +196,17 @@ rejects('scheme literal in delivered JS', [
   ...home(`<p>${filler.repeat(4)}</p>`),
   { path: 'app.js', bytes: 'var u = "https://api.example.net/pixel";' }
 ], ['external_origin']);
+rejects('network API in an inline event handler', home(
+  '<button type="button" onclick="fetch(\'/x\')">go</button>' + `<p>${filler.repeat(4)}</p>`),
+  ['js_network_api']);
+rejects('bare module specifier in a dynamic import', [
+  ...home(`<p>${filler.repeat(4)}</p>`),
+  { path: 'app.js', bytes: "import('bootstrap');" }
+], ['js_bare_import']);
+accepts('relative dynamic import', [
+  ...home(`<p>${filler.repeat(4)}</p>`),
+  { path: 'app.js', bytes: "import('./mod.js');" }
+]);
 rejects('script inside delivered SVG', [
   ...home(`<p>${filler.repeat(4)}</p>`),
   { path: 'art.svg', bytes: '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>' }
@@ -202,6 +231,30 @@ rejects('root-relative CSS url()', [
   ...home(`<p>${filler.repeat(4)}</p>`),
   { path: 'styles.css', bytes: '.a { background: url("/x.png"); }' }
 ], ['root_relative_reference']);
+rejects('external @import inside an inline <style> block', home(
+  '<style>@import url("https://cdn.example.net/one.css");</style>' + `<p>${filler.repeat(4)}</p>`),
+  ['absolute_reference']);
+rejects('external url() in a style attribute (CSS tracking pixel)', home(
+  `<div style="background:url(https://track.example.net/p.png)">${filler.repeat(4)}</div>`),
+  ['absolute_reference']);
+rejects('inline style url() to a missing file', home(
+  `<div style="background:url('gone.png')">${filler.repeat(4)}</div>`),
+  ['missing_reference_target']);
+accepts('inline CSS references resolve against the page directory', [
+  ...home('<style>body{background:url("a/leaf.png")}</style>'
+    + `<p style="background:url(a/leaf.png)">${filler.repeat(4)}</p>`),
+  { path: 'a/leaf.png', bytes: 'x' }
+]);
+rejects('external <object data>', home(
+  '<object data="https://x.example.net/app.swf"></object>' + `<p>${filler.repeat(4)}</p>`),
+  ['absolute_reference']);
+rejects('appcache manifest attribute', [{ path: 'index.html', bytes:
+  '<!doctype html>\n<html lang="en" manifest="https://cdn.example.net/app.manifest">\n'
+  + '<head>\n<meta charset="utf-8">\n<title>Fixture</title>\n</head>\n'
+  + `<body>\n<p>${filler.repeat(4)}</p>\n</body>\n</html>` }], ['absolute_reference']);
+rejects('hyperlink ping tracking URLs', home(
+  '<a href="index.html" ping="https://t1.example.net/a https://t2.example.net/b">x</a>'
+  + `<p>${filler.repeat(4)}</p>`), ['absolute_reference']);
 rejects('case-insensitive duplicate paths', [
   { path: 'index.html', bytes: clean },
   { path: 'A.html', bytes: clean },

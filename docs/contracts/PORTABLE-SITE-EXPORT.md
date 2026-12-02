@@ -34,8 +34,8 @@ must pass both this contract and bundle §2 as-is.
 | HTML baseline | every `*.html` starts `<!doctype html>`, declares `<html lang="…">`, and has a non-empty `<title>` (`missing_doctype`, `missing_lang`, `missing_title`) | a static site that skips these is a build bug, and screen readers and tabs show it |
 | Encoding | every text-bearing file (HTML, CSS, JS, JSON, SVG, TXT, XML, …) decodes as UTF-8 (`non_utf8_text`) | bundle §2 requires it for HTML; the export holds the rest to the same bar |
 | Complete pages | every HTML page carries its own visible content as markup — text outside `<script>`/`<template>`/comments — not a shell that only mounts content via JS (`spa_shell_html`; the bar is §8 open point 1) | L&O imports a static site and the owner can re-deploy it anywhere; an export that needs a build step or a JS runtime to show anything is an unsupported unbuilt SPA, not a portable site |
-| Preview chrome | never baked in: no `noindex`/`noarchive` meta, preview banners, claim links, tracking pixels, or `sendBeacon` in delivered files | preview signals belong to the preview origin and the claim chrome, which wrap the export at serve time ([ownership boundaries](../architecture/OWNERSHIP-BOUNDARIES.md)); the delivered site must be clean for the owner's own launch |
-| Internal identifiers | no `workspace_id`, `lead_ref`, or artifact ids in any delivered file | those live only in the out-of-band manifest (bundle §3); delivered files publish to the customer's live site |
+| Preview chrome | never baked in: no `noindex`/`noarchive` robots meta and no `sendBeacon` anywhere in a delivered page (`preview_chrome`); preview banners, claim links, and tracking pixels that reach an external origin are rejected outright by §3/§4, and origin-free banner markup is what G3 review of preview screenshots catches | preview signals belong to the preview origin and the claim chrome, which wrap the export at serve time ([ownership boundaries](../architecture/OWNERSHIP-BOUNDARIES.md)); the delivered site must be clean for the owner's own launch |
+| Internal identifiers | no `workspace_id`, `lead_ref`, or `artifact_id` in any delivered file — the name alone is a violation (`internal_identifier`, scanned across every text-bearing file) | those live only in the out-of-band manifest (bundle §3); delivered files publish to the customer's live site |
 
 ## 3. Relative references only
 
@@ -44,9 +44,12 @@ export, relative to the referring file's own directory**. This is what makes
 the export portable: it can be served at any base path, opened from the ZIP on
 a laptop, or imported into any host without a rewrite.
 
-Scanned surfaces: HTML `href`/`src`/`srcset`/`action`/`poster`/`formaction`
-attributes (including `<meta http-equiv="refresh">` targets), CSS `url(…)` and
-`@import`, and SVG `href`/`xlink:href`.
+Scanned surfaces: HTML `href`/`src`/`srcset`/`action`/`poster`/`formaction`/
+`data` (object)/`manifest`/`ping` attributes (`ping` is a space-separated
+list; `<meta http-equiv="refresh">` targets included), CSS `url(…)` and
+`@import` — run over `*.css` files, every inline `<style>` body, and every
+`style=""` attribute, resolved against the referring page's own directory —
+and SVG `href`/`xlink:href`.
 
 | Reference | Verdict |
 |---|---|
@@ -74,9 +77,10 @@ No proprietary runtime dependencies, no external origins:
 - **Delivered JS is plain browser ECMAScript, shipped as-is**: progressive
   enhancement only. No `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`,
   `sendBeacon`, or `importScripts` (`js_network_api`); no bare module
-  specifiers (`js_bare_import`); no `require()` (`js_commonjs_require`); no
-  `https://`/`http://` literals — with all network APIs forbidden, a scheme
-  literal in delivered JS has no legitimate use.
+  specifiers (`js_bare_import`) — static or dynamic, and scanned in `.js`
+  files, `<script>` bodies, and `on*` handler attributes alike; no `require()`
+  (`js_commonjs_require`); no `https://`/`http://` literals — with all network
+  APIs forbidden, a scheme literal in delivered JS has no legitimate use.
 - **Delivered SVGs are images**: no `<script>` and no `on*` event handlers
   inside them (`svg_script`, `svg_event_handler`) — an SVG that runs code when
   opened directly is a document, not an asset.
