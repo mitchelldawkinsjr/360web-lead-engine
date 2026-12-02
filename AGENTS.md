@@ -1,0 +1,77 @@
+# Agent operating instructions — 360Web Lead Engine
+
+Read this file, `README.md`, and the V2 docs in `docs/` before changing anything.
+V1 is the working baseline. V2 is an additive, docs-first migration of the same
+repository — not a rewrite and not a second product in this checkout.
+
+## Non-negotiables
+
+- **Never send email, submit contact forms, publish a site, deploy to production,
+  or change an external account.** Outreach is prepared by the system, approved by
+  a human, and sent manually. See [ADR 0004](docs/adr/0004-human-review-gates-and-manual-outreach.md).
+- **Never commit credentials, real lead data, personal or registered-agent
+  addresses, or private contacts.** Use fictional fixtures.
+- **Preserve V1:** `workflows/00-demo` through `04-requalify`, manual approvals,
+  opt-out/suppression handling, the `name + city` provisional dedupe key, and
+  `node tests/check.mjs`.
+- **A filing is not proof of operation. A missing search result is not proof of
+  no website.** Verification stays a human judgment recorded in the data.
+- **Do not silently weaken eligibility.** Existing-site leads stay on hold in V1.
+  Redesign work is a separate, separately reviewed segment (ADR 0005), not a
+  scoring tweak.
+- **No microservices.** Build a modular monolith with versioned contracts, and
+  allow independent deployment only where it earns its keep (ADR 0001).
+- **Scope every model and query by `workspace_id` from day one.** No implicit
+  single-tenant shortcuts.
+
+## Where things live
+
+| Path | Contents | Change rule |
+|---|---|---|
+| `workflows/` | V1 n8n workflow JSON | Preserve behavior; exports only, no credentials or pinned data |
+| `src/lead-rules.js` | V1 normalization, dedupe key, scoring | Keep embedded Code copies in workflows in sync; tests first |
+| `templates/` | Sheet/CSV headers | Additive changes only; update README and tests together |
+| `tests/` | Offline checks | `check.mjs` is the V1 contract; add new checks in new files |
+| `docs/architecture/` | V2 architecture, ownership, lifecycle and gates | Review before implementation changes |
+| `docs/adr/` | Decisions and their consequences | One decision per ADR; supersede, never rewrite history |
+| `docs/contracts/` | V1 baseline inventory; versioned V2 schemas and examples as they are introduced | Contract changes need explicit review and a fixture re-freeze; V2 schemas additionally need a version bump |
+| `.github/workflows/` | CI | Keep V1 validation job; add jobs, do not remove coverage |
+
+## Work loop
+
+1. **Claim the scope.** State the workstream, intended paths, branch, and starting
+   commit. Do not start an overlapping claim.
+2. **Docs and contracts before code.** For behavior changes, land the decision or
+   contract first. Prefer a small fixture over speculative implementation.
+3. **Make the smallest change that satisfies the workstream.** Do not build
+   adjacent V2 modules "while here".
+4. **Run the checks.** `node tests/check.mjs`, `node tests/docs-check.mjs`,
+   `node tests/fixtures-check.mjs`, `node tests/handoff-check.mjs`, and
+   `node tests/mock-adapter-check.mjs`.
+   Report exact commands and results. Never claim a live system or external
+   account was validated from an offline test.
+5. **Request the right review.** Human gates in
+   [LIFECYCLE-AND-REVIEW-GATES](docs/architecture/LIFECYCLE-AND-REVIEW-GATES.md)
+   cannot be self-approved by an agent.
+
+## Review gates (summary)
+
+Scope → spec/contract → CI → site approval → outreach approval → claim/handoff →
+external publication (Launch & Own) → release → learning. Full definitions, owners,
+and required evidence are in
+[`docs/architecture/LIFECYCLE-AND-REVIEW-GATES.md`](docs/architecture/LIFECYCLE-AND-REVIEW-GATES.md).
+
+## Commands
+
+```bash
+node tests/check.mjs             # V1 workflow graphs, Code syntax, scoring, offline demo
+node tests/docs-check.mjs        # required V2 docs, ADR format, relative links
+node tests/fixtures-check.mjs    # frozen scoring fixture; embedded rule copies in sync
+node tests/handoff-check.mjs     # frozen claim-bundle fixture; ZIP shape/limits, manifest digest, ticket
+node tests/mock-adapter-check.mjs # mock L&O adapter; seal/open, consume, digest, outcome over the frozen fixture
+```
+
+## Handoff format
+
+Report: agent/model | workstream | branch/PR | changed paths | commands and exact
+results | unverified items | next gate. Keep it short enough to review in one read.

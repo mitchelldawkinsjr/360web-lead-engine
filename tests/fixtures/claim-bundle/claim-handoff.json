@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "note": "Fictional fixture for offline contract tests. Never contact. The ticket payload here is the plaintext claims set; a real ticket is the base64url AES-256-GCM sealing of exactly this JSON under the shared handoff key and AAD.",
+  "ticket": {
+    "aad": "lead-engine-claim-ticket:v1",
+    "single_use": true,
+    "claims": {
+      "v": 1,
+      "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+      "tier": "free",
+      "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+      "iat": 1796212800,
+      "exp": 1796299200
+    }
+  },
+  "launch_outcome_event": {
+    "event_id": "evt_9c3a1e5b7f2d4a6c8e0b",
+    "schema_version": 1,
+    "type": "launch_outcome",
+    "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+    "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+    "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+    "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+    "status": "launched",
+    "occurred_at": "2026-12-03T09:15:00.000Z"
+  }
+}

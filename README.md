@@ -12,6 +12,26 @@ Self-hosted n8n starter kit for 360 Web Solutions / Launch & Own. Discover West 
 6. Run discovery manually. Review Sources and enter five verified registration rows in Intake. Run research manually, then rerun to test deduplication. Review Leads and edit verification fields there. Run 04 to requalify.
 7. Only after validation activate/publish 01 and 02, scheduled daily at 6 and 7 AM America/Detroit. Keep executions serial. 03 and 04 are manual.
 
+## V2 direction (docs-first)
+
+V2 evolves this starter kit into an independently deployable, API-first
+prospect-to-website-to-customer platform. The website comes first: a verified
+owner can claim the actual generated site for free, download its ZIP, and launch
+it independently or through Launch & Own. Optional guided and done-for-you
+launches, plus growth services, are separate. Pricing is configuration, not
+scoring.
+
+This section describes the direction; **the V1 workflows, scoring, approvals and
+commands below remain the shipped behavior** until a component is explicitly
+migrated. Existing-site leads still hold in V1; redesign is a separate, separately
+reviewed segment.
+
+Start with [`docs/`](docs/README.md), then the
+[V2 architecture](docs/architecture/V2-ARCHITECTURE.md),
+[ownership boundaries](docs/architecture/OWNERSHIP-BOUNDARIES.md), and
+[lifecycle and review gates](docs/architecture/LIFECYCLE-AND-REVIEW-GATES.md).
+Agent instructions are in [`AGENTS.md`](AGENTS.md).
+
 ## Workflows
 
 | File | Purpose |
@@ -42,7 +62,7 @@ Sources append/update by source_id; Leads append/update by lead_id. Requalify up
 
 ## Version control and validation
 
-Run `node tests/check.mjs`. Workflows are inactive by default. Tests cover graph edges, Code syntax, scoring and offline demo, not actual n8n import or live credentials. Check n8n version compatibility and run in a sandbox before activating. Update embedded Code copies in 00, 02, 03, 04 alongside src/lead-rules.js. Export updated workflow JSON from n8n, remove credentials references and pinned execution data, then commit. Do not commit secrets or real lead data.
+Run `node tests/check.mjs`, `node tests/docs-check.mjs`, `node tests/fixtures-check.mjs`, `node tests/handoff-check.mjs` and `node tests/mock-adapter-check.mjs`. Workflows are inactive by default. Tests cover graph edges, Code syntax, scoring, the offline demo, the frozen scoring fixture (see the [V1 baseline inventory](docs/contracts/V1-BASELINE-INVENTORY.md)) and the frozen claim-bundle fixture (see the [site bundle and claim handoff contract](docs/contracts/SITE-BUNDLE-AND-CLAIM-HANDOFF.md) and the [artifact and claim records contract](docs/contracts/ARTIFACT-AND-CLAIM-RECORDS.md), which the offline mock L&O adapter exercises end to end), not actual n8n import, live credentials, or a live Launch & Own exchange. Check n8n version compatibility and run in a sandbox before activating. Update embedded Code copies in 00, 02, 03, 04 alongside src/lead-rules.js. Export updated workflow JSON from n8n, remove credentials references and pinned execution data, then commit. Do not commit secrets or real lead data.
 
 ## Docs
 
