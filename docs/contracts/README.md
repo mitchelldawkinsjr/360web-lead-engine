@@ -24,7 +24,9 @@ versioned contracts and examples that modules and products exchange.
   `engagement_score` reserved `null` until the M3 engagement contract;
   lead detail with evidence, timeline and allowed transitions; review
   queues; rule-first manual qualification; and per-lead batches, frozen by
-  `node tests/lead-query-check.mjs` (`schema_version: 1`, awaiting sign-off)
+  `node tests/lead-query-check.mjs`, with fixture-derived payload examples
+  in [Lead query examples](LEAD-QUERY-EXAMPLES.md)
+  (`schema_version: 1`, awaiting sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).
