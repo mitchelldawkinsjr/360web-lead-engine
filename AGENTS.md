@@ -46,8 +46,9 @@ repository — not a rewrite and not a second product in this checkout.
 3. **Make the smallest change that satisfies the workstream.** Do not build
    adjacent V2 modules "while here".
 4. **Run the checks.** `node tests/check.mjs`, `node tests/docs-check.mjs`,
-   `node tests/fixtures-check.mjs`, `node tests/handoff-check.mjs`, and
-   `node tests/mock-adapter-check.mjs`.
+   `node tests/fixtures-check.mjs`, `node tests/handoff-check.mjs`,
+   `node tests/mock-adapter-check.mjs`, and
+   `node tests/public-contact-check.mjs`.
    Report exact commands and results. Never claim a live system or external
    account was validated from an offline test.
 5. **Request the right review.** Human gates in
@@ -69,6 +70,7 @@ node tests/docs-check.mjs        # required V2 docs, ADR format, relative links
 node tests/fixtures-check.mjs    # frozen scoring fixture; embedded rule copies in sync
 node tests/handoff-check.mjs     # frozen claim-bundle fixture; ZIP shape/limits, manifest digest, ticket
 node tests/mock-adapter-check.mjs # mock L&O adapter; seal/open, consume, digest, outcome over the frozen fixture
+node tests/public-contact-check.mjs # frozen contact-boundary fixture; prohibited kinds fail closed, suppression skips, verified-only channels
 ```
 
 ## Handoff format

@@ -13,6 +13,11 @@ versioned contracts and examples that modules and products exchange.
   provider-independent records Lead Engine owns, the launch-provider adapter
   port, and the mock L&O adapter that runs the port offline against the
   shared fixture (`schema_version: 1`, awaiting sign-off)
+- [Public contact verification and suppression](PUBLIC-CONTACT-VERIFICATION-AND-SUPPRESSION.md)
+  — the ingestion boundary for contact evidence: publicly advertised business
+  channels only, personal or registered-agent data refused fail-closed, a
+  filing never a contact source, and the V1 verification and opt-out checks
+  preserved (`schema_version: 1`, awaiting owner sign-off at G1)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).

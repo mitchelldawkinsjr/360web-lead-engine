@@ -13,3 +13,4 @@ jobs:
       - run: node tests/fixtures-check.mjs
       - run: node tests/handoff-check.mjs
       - run: node tests/mock-adapter-check.mjs
+      - run: node tests/public-contact-check.mjs
