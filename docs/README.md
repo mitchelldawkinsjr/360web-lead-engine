@@ -1,0 +1,34 @@
+# Documentation
+
+V1 behavior is documented in the root [`README.md`](../README.md). Everything here
+describes the V2 migration and is additive until a workflow or service is
+explicitly switched over.
+
+## Start here
+
+| Document | Answers |
+|---|---|
+| [V2 architecture](architecture/V2-ARCHITECTURE.md) | What the system is, its modules, data, contracts, and deployment shape |
+| [Ownership boundaries](architecture/OWNERSHIP-BOUNDARIES.md) | Who owns which step across Lead Engine, Launch & Own, and 360Web Solutions |
+| [Lifecycle and review gates](architecture/LIFECYCLE-AND-REVIEW-GATES.md) | How a lead, website, outreach, and claim move; who approves each gate |
+- [Contracts](contracts/README.md) | The frozen V1 baseline — workflows, sheets, scoring, tests — the fixture freeze policy — the proposed L&O site-bundle and claim handoff contract — and the provider-independent artifact and claim records with the launch-provider adapter port and mock L&O adapter |
+| [ADRs](adr/) | Why the boundaries and gates are what they are |
+
+## Decision records
+
+| ADR | Decision |
+|---|---|
+| [0001](adr/0001-modular-monolith-versioned-contracts.md) | Modular monolith, independently deployable, versioned contracts, workspace-scoped models |
+| [0002](adr/0002-ownership-boundaries.md) | Three-party ownership: Lead Engine, Launch & Own, 360Web Solutions |
+| [0003](adr/0003-website-first-free-claim.md) | Build and give away the website; charge for optional assistance |
+| [0004](adr/0004-human-review-gates-and-manual-outreach.md) | Human approval for site use and outreach; manual sending in the MVP |
+| [0005](adr/0005-explicit-redesign-segment.md) | Existing-site redesign is a separate reviewed segment; V1 eligibility is unchanged |
+
+## Conventions
+
+- One decision per ADR. To change a decision, add a new ADR that supersedes the old
+  one; do not rewrite the record.
+- Link decisions to the code or contract they constrain, and name the gate that
+  enforces them.
+- Prefer concrete examples and fixtures over prose that guesses at implementation.
+- No secrets, real prospects, or private contact data in docs or fixtures.

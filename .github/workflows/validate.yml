@@ -9,3 +9,7 @@ jobs:
         with:
           node-version: 22
       - run: node tests/check.mjs
+      - run: node tests/docs-check.mjs
+      - run: node tests/fixtures-check.mjs
+      - run: node tests/handoff-check.mjs
+      - run: node tests/mock-adapter-check.mjs

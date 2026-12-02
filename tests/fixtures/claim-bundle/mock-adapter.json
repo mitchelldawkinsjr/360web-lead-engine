@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "note": "Fictional fixture for offline mock-adapter tests. Never contact. handoff_key_hex is a fixture-only value used by the mock Launch & Own adapter; it is not an environment key and must never be used to seal or accept a real claim ticket.",
+  "aad": "lead-engine-claim-ticket:v1",
+  "handoff_key_hex": "0633e8da41b86458173f60551f0acd6bf094b084b01022356089c993b7f379ef"
+}
