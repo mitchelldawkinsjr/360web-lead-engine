@@ -48,8 +48,11 @@ repository — not a rewrite and not a second product in this checkout.
 4. **Run the checks.** `node tests/check.mjs`, `node tests/docs-check.mjs`,
    `node tests/fixtures-check.mjs`, `node tests/handoff-check.mjs`,
    `node tests/mock-adapter-check.mjs`, `node tests/lead-store-check.mjs`,
-   `node tests/public-contact-check.mjs`, and
-   `node tests/approval-check.mjs`.
+   `node tests/public-contact-check.mjs`,
+   `node tests/resolve-index-conflicts-check.mjs`,
+   `node tests/ingestion-check.mjs`, `node tests/lead-query-check.mjs`,
+   `node tests/approval-check.mjs`, and
+   `node tests/preview-links-check.mjs`.
    Report exact commands and results. Never claim a live system or external
    account was validated from an offline test.
 5. **Request the right review.** Human gates in
@@ -77,6 +80,7 @@ node tests/resolve-index-conflicts-check.mjs # additive index conflicts keep bot
 node tests/ingestion-check.mjs   # frozen n8n-ingestion fixture; idempotent ingestion decision table, replay, suppression precedence, dry-run V1 comparison
 node tests/lead-query-check.mjs  # frozen lead-query fixture; workspace scoping, read model, review queues, transitions, batches
 node tests/approval-check.mjs   # frozen generation-approval fixture; G3 approve/reject/regenerate table, outreach eligibility, retry cap and budget
+node tests/preview-links-check.mjs  # frozen preview-links fixture; opaque issuance/supersession, fail-closed resolution, unofficial serve-time chrome
 ```
 
 When `git merge origin/main` conflicts in an index file (`AGENTS.md`, `README.md`,

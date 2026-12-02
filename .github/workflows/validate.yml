@@ -19,3 +19,4 @@ jobs:
       - run: node tests/ingestion-check.mjs
       - run: node tests/lead-query-check.mjs
       - run: node tests/approval-check.mjs
+      - run: node tests/preview-links-check.mjs
