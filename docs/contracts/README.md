@@ -13,6 +13,11 @@ versioned contracts and examples that modules and products exchange.
   provider-independent records Lead Engine owns, the launch-provider adapter
   port, and the mock L&O adapter that runs the port offline against the
   shared fixture (`schema_version: 1`, awaiting sign-off)
+- [Lead store and lifecycle](LEAD-STORE-AND-LIFECYCLE.md) — the
+  workspace-scoped D1 lead store: tables, the V1 column/state map, the
+  provisional-key dedupe boundary, suppression, append-only evidence and
+  lifecycle audit, and the seeded transition rules, frozen by
+  `node tests/lead-store-check.mjs` (`schema_version: 1`, awaiting sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).
