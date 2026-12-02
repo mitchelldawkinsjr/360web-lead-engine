@@ -1,0 +1,96 @@
+/* Fictional fixture for offline QA contract tests. Never contact.
+   System font stack only; no external origins; one media query so the
+   mobile/desktop viewport rehearsal has something real to render. */
+
+:root {
+  --ink: #1c2b2d;
+  --brand: #0f766e;
+  --brand-deep: #134e4a;
+  --paper: #f4faf9;
+  --line: #d3e4e1;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+}
+
+.wrap { max-width: 60rem; margin-inline: auto; padding-inline: 1.25rem; }
+
+.skip-link {
+  position: absolute;
+  left: -100vw;
+  top: 0;
+  background: var(--brand-deep);
+  color: #ffffff;
+  padding: 0.5rem 1rem;
+}
+.skip-link:focus { left: 0; }
+
+.site-header {
+  border-bottom: 1px solid var(--line);
+  background: #ffffff;
+}
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+}
+.brand { font-weight: 700; margin: 0; }
+.site-header nav { margin-left: auto; display: flex; gap: 1rem; }
+.site-header nav a { color: var(--brand-deep); text-decoration: none; }
+.site-header nav a:hover { text-decoration: underline; }
+
+.hero {
+  background: var(--brand);
+  color: #ffffff;
+  padding-block: 3rem;
+}
+.hero .wrap { text-align: center; }
+.hero h1 { margin: 0 0 0.5rem; font-size: clamp(1.75rem, 5vw, 2.5rem); }
+.hero-area { margin: 0 0 1.25rem; }
+.hero-actions { display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap; margin: 0; }
+
+.button {
+  display: inline-block;
+  background: #ffffff;
+  color: var(--brand-deep);
+  border-radius: 0.375rem;
+  padding: 0.6rem 1.1rem;
+  text-decoration: none;
+  font-weight: 600;
+}
+.button-ghost { background: transparent; color: #ffffff; border: 1px solid #ffffff; }
+
+section { padding-block: 2rem; }
+section h2 { color: var(--brand-deep); }
+
+.service-list { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.service-list h3 { margin: 0 0 0.25rem; }
+.service-list p { margin: 0; }
+
+.site-footer {
+  background: var(--brand-deep);
+  color: #d7f0ec;
+  padding-block: 1.25rem;
+  background-image: url("bubbles.svg");
+  background-repeat: repeat-x;
+  background-position: bottom;
+}
+.site-footer p { margin: 0; }
+
+@media (max-width: 34rem) {
+  .hero { padding-block: 2.25rem; }
+  section { padding-block: 1.5rem; }
+  .site-header .wrap { flex-wrap: wrap; }
+  .site-header nav { margin-left: 0; width: 100%; }
+  .hero-actions .button { flex: 1 1 100%; }
+}

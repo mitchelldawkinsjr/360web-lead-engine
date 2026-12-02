@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "kind": "site-qa-result",
+  "qa_rules_version": 1,
+  "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+  "artifact_id": "d4c2a9f0-6b1e-4f83-9c1a-7e2d5b8a4f36",
+  "generated_at": "2026-12-02T12:00:00.000Z",
+  "note": "Fictional fixture for offline contract tests; never contact. The site is the shared fictional lead Demo Cleaning Co / Wyoming; the workspace reuses the shared fixture workspace. Screenshot bytes are frozen PNG fixtures, pinned by SHA-256 in tests/qa-check.mjs, not captures of a live render.",
+  "verdict": "pass",
+  "environment": {
+    "runtime": "isolated-qa-worker",
+    "browser": "chromium",
+    "qa_worker_version": "0.1.0",
+    "egress": "none"
+  },
+  "budget": {
+    "pages": 2,
+    "screenshots": 4,
+    "wall_clock_ms": 4200,
+    "peak_rss_bytes": 96000000
+  },
+  "checks": [
+    { "code": "zip_safety", "verdict": "pass" },
+    { "code": "lo_compatibility", "verdict": "pass" },
+    { "code": "navigation", "verdict": "pass" },
+    { "code": "accessibility", "verdict": "pass" },
+    { "code": "responsiveness", "verdict": "pass" },
+    { "code": "broken_links", "verdict": "pass" },
+    { "code": "screenshot_quality", "verdict": "pass" }
+  ],
+  "screenshots": [
+    {
+      "page": "index.html",
+      "viewport": "mobile",
+      "bytes": 12768,
+      "sha256": "2cfd374ea34021dd682cead62ef6926675db7fafe7dfd45f32fa087391e15d1f",
+      "non_blank": true,
+      "horizontal_overflow": false
+    },
+    {
+      "page": "index.html",
+      "viewport": "desktop",
+      "bytes": 24948,
+      "sha256": "0cd1944fbd7c399a71230359def830a55b35d15c52643cf41253b13dc0a85ebd",
+      "non_blank": true,
+      "horizontal_overflow": false
+    },
+    {
+      "page": "services.html",
+      "viewport": "mobile",
+      "bytes": 12767,
+      "sha256": "47b2221c8556a368d7dc5d0d71dc828ae576ad41d6e2afd51819c708447bc408",
+      "non_blank": true,
+      "horizontal_overflow": false
+    },
+    {
+      "page": "services.html",
+      "viewport": "desktop",
+      "bytes": 24937,
+      "sha256": "eb77bdc7b2c108c86ae89451c94c837aa2ea6f615c1d79cce3634ac53e6d1c69",
+      "non_blank": true,
+      "horizontal_overflow": false
+    }
+  ],
+  "violations": []
+}
