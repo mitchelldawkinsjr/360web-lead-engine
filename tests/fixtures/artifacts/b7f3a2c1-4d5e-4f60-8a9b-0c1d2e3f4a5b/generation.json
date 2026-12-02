@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "kind": "artifact-generation-record",
+  "generator": "360web-lead-engine",
+  "note": "Fictional fixture for offline contract tests. Never contact.",
+  "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+  "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+  "lead_ref": "mi:green ridge landscaping:cedar park",
+  "lineage_ordinal": 1,
+  "supersedes": null,
+  "template_id": "landscaping",
+  "template_version": "1.0.0",
+  "renderer_version": "0.1.0",
+  "model": "mock-copywriter",
+  "model_version": "1.0.0",
+  "adapter_id": "adapter-mock",
+  "seed": "green-ridge-fixture-1",
+  "cost_micro_usd": 1250,
+  "generated_at": "2026-12-02T12:34:56.000Z",
+  "qa": {
+    "result": "pass",
+    "checks": [
+      { "id": "root-index-html", "result": "pass" },
+      { "id": "relative-paths", "result": "pass" },
+      { "id": "broken-links", "result": "pass" },
+      { "id": "viewport-present", "result": "pass" },
+      { "id": "screenshot-quality", "result": "pass" }
+    ],
+    "qa_version": "0.1.0",
+    "finished_at": "2026-12-02T12:35:40.000Z"
+  },
+  "approval_state": "approved",
+  "approval_at": "2026-12-02T14:15:00.000Z",
+  "bundle_zip_sha256": "62f8a24c1a0c964391913ad989e7c49b55944342fd5136a703483da15d87e070"
+}
