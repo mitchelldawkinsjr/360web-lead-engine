@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "kind": "business-brief",
+  "note": "fictional fixture brief — never contact; no copy block, so a render must resolve headline and about from the pack copy_defaults",
+  "workspace_id": "7c91d4b6-2e58-4f0a-b3c7-9d15e8a2c60f",
+  "lead_ref": "mi:freshpoint cleaning services:grand rapids",
+  "template_id": "cleaning",
+  "facts": {
+    "business_name": "Freshpoint Cleaning Services",
+    "city": "Grand Rapids",
+    "state": "Michigan",
+    "phone": "(616) 555-0187",
+    "services": [
+      { "name": "Recurring home cleaning" },
+      { "name": "Deep cleaning" },
+      { "name": "Move-out cleaning" },
+      { "name": "Small-office cleaning" }
+    ],
+    "hours": [
+      { "days": "Monday–Friday", "open": "9:00 AM", "close": "5:00 PM" }
+    ]
+  }
+}

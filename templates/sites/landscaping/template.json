@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "kind": "site-template",
+  "template_id": "landscaping",
+  "name": "Landscaping one-page",
+  "description": "Single-page site for lawn care and landscape services",
+  "version": "1.0.0",
+  "entry_point": "index.html",
+  "files": ["index.html", "styles.css"],
+  "assets": [],
+  "slots": {
+    "copy": ["headline", "about"],
+    "facts_required": ["business_name", "city", "state"],
+    "facts_optional": ["phone", "email", "service_area", "year_established"],
+    "repeat": {
+      "services": { "item_fields": ["name"], "required": true },
+      "hours": { "item_fields": ["days", "open", "close"], "required": false }
+    }
+  },
+  "copy_defaults": {
+    "headline": "Lawn and landscape care in {{city}}, {{state}}",
+    "about": "{{business_name}} is a local lawn and landscape service based in {{city}}, {{state}}. Work is done by the owner and a small crew that lives and works in the area, with visits scheduled around the growing season."
+  }
+}
