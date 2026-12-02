@@ -13,6 +13,11 @@ versioned contracts and examples that modules and products exchange.
   provider-independent records Lead Engine owns, the launch-provider adapter
   port, and the mock L&O adapter that runs the port offline against the
   shared fixture (`schema_version: 1`, awaiting sign-off)
+- [n8n ingestion and cutover](N8N-INGESTION-AND-CUTOVER.md) — the
+  authenticated, idempotent ingestion endpoint the V1 research chain posts
+  to instead of the `Leads` sheet, the dry-run V1 comparison that must pass
+  before that write path flips, and the per-workflow adaptation plan
+  (`schema_version: 1`, awaiting G1 sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).

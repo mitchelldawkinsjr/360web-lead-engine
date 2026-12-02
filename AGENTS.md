@@ -69,6 +69,7 @@ node tests/docs-check.mjs        # required V2 docs, ADR format, relative links
 node tests/fixtures-check.mjs    # frozen scoring fixture; embedded rule copies in sync
 node tests/handoff-check.mjs     # frozen claim-bundle fixture; ZIP shape/limits, manifest digest, ticket
 node tests/mock-adapter-check.mjs # mock L&O adapter; seal/open, consume, digest, outcome over the frozen fixture
+node tests/ingestion-check.mjs   # frozen n8n-ingestion fixture; idempotent ingestion decision table, replay, suppression precedence, dry-run V1 comparison
 ```
 
 ## Handoff format
