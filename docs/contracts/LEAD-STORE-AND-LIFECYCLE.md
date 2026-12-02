@@ -1,8 +1,12 @@
 # Lead store and lifecycle contract
 
-**Status:** Proposed, revision 1 (`schema_version: 1`). Awaiting owner
+**Status:** Proposed, revision 2 (`schema_version: 1`). Awaiting owner
 sign-off at **G1** — an agent may prepare this evidence but not approve it.
 Until it is signed off, no module code may claim to implement it.
+Revision 2 is the pre-signoff review fixup: named CHECK constraints, the
+discovered entry state, the existing-site segment split, and frozen
+lifecycle rule rows. It is additive rejection only, so it stays within
+`schema_version: 1`; no environment exists yet to migrate.
 
 This contract defines the canonical, workspace-scoped lead store that the
 authenticated admin dashboard/API reads and writes
@@ -60,6 +64,19 @@ Invariants:
 - **Re-ingestion is an idempotent upsert on `(workspace_id, lead_id)`.** The
   pair is the dedupe boundary: the same business key in two workspaces is two
   leads, and the same key twice in one workspace is one row, never two.
+- **Every lead enters the store as `discovered`.** A BEFORE INSERT trigger
+  aborts any other entry state, so the site-approval and outreach gates
+  cannot be bypassed by inserting `approved` or `sent` directly; every other
+  state is reached only through a rule-gated UPDATE. The one-time V1
+  migration (§3) is the sole documented exception: its reviewed, forward-only
+  migration SQL loads the mapped rows and re-creates the entry trigger, and
+  the cutover checklist verifies the trigger is in place before the store
+  accepts new writes.
+- **An existing site never carries the `no_site` segment**
+  (`lead_existing_site_not_no_site` CHECK): V1 `existing` keeps `hold`, and
+  redesign is a separately gated segment
+  ([lifecycle §1](../architecture/LIFECYCLE-AND-REVIEW-GATES.md)), so an
+  existing site can never claim no-site eligibility.
 - **`suppression` has no foreign key to `lead`, deliberately.** An opt-out
   must survive re-ingestion and must apply even before a lead row exists — the
   same semantics as V1's Intake `do_not_contact` rows, which block by
@@ -120,16 +137,27 @@ defined in the M0 baseline; this contract only fixes the destination shape.
   plus the completion of its hold rule: **`hold` exits only into a re-review
   gate** (`needs_review` or `review`) — a record leaves hold when the missing
   evidence is recorded and a human re-reviews it, so those are the only two
-  seeded exits.
+  seeded exits. Rule rows are contract data, frozen after seed: triggers
+  abort any `UPDATE` or `DELETE` on the table, so the vocabulary changes only
+  through a reviewed schema change plus re-freeze (§8), never a runtime
+  write.
 - `opted_out` and `suppressed` are terminal: no seeded outgoing rows, and no
   rule may ever be added from them (a "we contacted them again anyway"
-  transition is not representable in this store).
-- A trigger aborts any `lead.state` change without a matching rule row; the
-  admin API re-asserts the same check first so operators see the rule error,
-  not a raw trigger failure.
+  transition is not representable in this store). A BEFORE INSERT trigger
+  enforces it: any rule whose `from_state` is a terminal state aborts.
+- Two triggers gate writes to `lead`: a lead may be INSERTed only as
+  `discovered` (the one-time V1 migration, §2, is the sole exception), and
+  an UPDATE aborts any `lead.state` change without a matching rule row. The
+  admin API re-asserts both checks first so operators see the rule error,
+  not a raw trigger failure; the state-domain CHECK sits behind the two
+  triggers as defense in depth.
 - Every transition and the creation (from_state `NULL`) land in
   `lead_lifecycle` with an `actor` and a `reason`. `actor` is the operator or
-  system identity, never a secret or a token.
+  system identity, never a secret or a token. The admin API writes the
+  state UPDATE and its audit row in one D1 batch (a single implicit
+  transaction): the store cannot enforce the pairing — the actor and reason
+  exist only in the API call, not on the lead row — so audit completeness is
+  an API invariant, not a trigger.
 
 ## 5. Suppression checking
 
@@ -180,9 +208,16 @@ inserted at any moment blocks immediately regardless of where the lead sits.
 - `node tests/lead-store-check.mjs` freezes it: the check pins the fixture's
   SHA-256, applies it to a throwaway SQLite database with foreign keys on,
   and asserts the store-level rules behave (workspace scoping, dedupe
-  boundary, suppression before a lead row exists, append-only tables,
-  terminal states, transition gating). A fixture change fails the pinned
-  digest until the check is re-frozen deliberately.
+  boundary, the discovered entry state, suppression before a lead row
+  exists, append-only tables, frozen rule rows, terminal states, the
+  existing-site segment split, transition gating). A fixture change fails
+  the pinned digest until the check is re-frozen deliberately.
+- Revision 2 tightened store enforcement before sign-off: every CHECK is
+  named so an abort identifies the exact constraint, a lead enters only as
+  `discovered`, `website_status='existing'` never carries `segment='no_site'`,
+  and lifecycle rule rows are frozen (no rule from a terminal state, no
+  UPDATE, no DELETE). The tightening is additive rejection only, so it stays
+  within `schema_version: 1`; no environment exists yet to migrate.
 - Change policy: G1 review first; a breaking DDL change bumps
   `schema_version` and needs a migration note; then re-freeze with the full
   fixture diff in the pull request. Rule-seed changes are data, but they are
