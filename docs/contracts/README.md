@@ -13,6 +13,11 @@ versioned contracts and examples that modules and products exchange.
   provider-independent records Lead Engine owns, the launch-provider adapter
   port, and the mock L&O adapter that runs the port offline against the
   shared fixture (`schema_version: 1`, awaiting sign-off)
+- [Lead store and lifecycle](LEAD-STORE-AND-LIFECYCLE.md) — the
+  workspace-scoped D1 lead store: tables, the V1 column/state map, the
+  provisional-key dedupe boundary, suppression, append-only evidence and
+  lifecycle audit, and the seeded transition rules, frozen by
+  `node tests/lead-store-check.mjs` (`schema_version: 1`, awaiting sign-off)
 - [Public contact verification and suppression](PUBLIC-CONTACT-VERIFICATION-AND-SUPPRESSION.md)
   — the ingestion boundary for contact evidence: publicly advertised business
   channels only, personal or registered-agent data refused fail-closed, a

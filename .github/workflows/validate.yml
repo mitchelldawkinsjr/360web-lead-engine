@@ -13,4 +13,6 @@ jobs:
       - run: node tests/fixtures-check.mjs
       - run: node tests/handoff-check.mjs
       - run: node tests/mock-adapter-check.mjs
+      - run: node tests/lead-store-check.mjs
       - run: node tests/public-contact-check.mjs
+      - run: node tests/resolve-index-conflicts-check.mjs
