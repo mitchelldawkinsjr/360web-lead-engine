@@ -35,6 +35,12 @@ versioned contracts and examples that modules and products exchange.
   lead detail with evidence, timeline and allowed transitions; review
   queues; rule-first manual qualification; and per-lead batches, frozen by
   `node tests/lead-query-check.mjs` (`schema_version: 1`, awaiting sign-off)
+- [Generation approval](GENERATION-APPROVAL.md) — the human G3 gate between
+  a QA-passed preview and outreach eligibility: the approve/reject/
+  regenerate/revoke decision table, the derived eligibility that makes
+  rejected output un-contactable by construction, and regeneration bounded
+  by a 5-attempt cap and a $5.00 per-lead budget, frozen by
+  `node tests/approval-check.mjs` (`schema_version: 1`, awaiting sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).
