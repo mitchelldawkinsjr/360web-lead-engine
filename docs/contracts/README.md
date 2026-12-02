@@ -28,6 +28,13 @@ versioned contracts and examples that modules and products exchange.
   to instead of the `Leads` sheet, the dry-run V1 comparison that must pass
   before that write path flips, and the per-workflow adaptation plan
   (`schema_version: 1`, awaiting G1 sign-off)
+- [Lead query and operator views](LEAD-QUERY-AND-OPERATOR-VIEWS.md) — the
+  operator-facing read model over the lead store: workspace-scoped
+  search, filters, sorts and pages; the two-score payload with
+  `engagement_score` reserved `null` until the M3 engagement contract;
+  lead detail with evidence, timeline and allowed transitions; review
+  queues; rule-first manual qualification; and per-lead batches, frozen by
+  `node tests/lead-query-check.mjs` (`schema_version: 1`, awaiting sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).
