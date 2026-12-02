@@ -1,0 +1,33 @@
+:root {
+  --ink: #1c2b1c;
+  --accent: #2f6b3a;
+  --paper: #f7f8f4;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 16px/1.6 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+header, main, footer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+}
+
+h1, h2 { color: var(--accent); }
+
+img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+footer {
+  border-top: 1px solid #d8ded2;
+  font-size: 0.875rem;
+}

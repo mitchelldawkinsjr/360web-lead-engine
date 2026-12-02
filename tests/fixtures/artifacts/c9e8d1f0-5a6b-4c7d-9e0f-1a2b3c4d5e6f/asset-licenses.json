@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "kind": "artifact-asset-licenses",
+  "generator": "360web-lead-engine",
+  "note": "Fictional fixture for offline contract tests. Never contact.",
+  "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+  "artifact_id": "c9e8d1f0-5a6b-4c7d-9e0f-1a2b3c4d5e6f",
+  "lead_ref": "mi:green ridge landscaping:cedar park",
+  "assets": [
+    {
+      "path": "LICENSES.txt",
+      "license_id": "generated-original",
+      "provenance": { "source": "generated", "source_url": null, "note": "Pipeline-generated rights summary." }
+    },
+    {
+      "path": "assets/hero.svg",
+      "license_id": "generated-original",
+      "provenance": { "source": "generated", "source_url": null, "note": "Pipeline-created original artwork; no third-party claims." }
+    },
+    {
+      "path": "css/site.css",
+      "license_id": "generated-original",
+      "provenance": { "source": "generated", "source_url": null, "note": "Pipeline-generated work product." }
+    },
+    {
+      "path": "index.html",
+      "license_id": "generated-original",
+      "provenance": { "source": "generated", "source_url": null, "note": "Pipeline-generated work product from verified public facts." }
+    },
+    {
+      "path": "js/site.js",
+      "license_id": "generated-original",
+      "provenance": { "source": "generated", "source_url": null, "note": "Pipeline-generated work product." }
+    }
+  ]
+}
