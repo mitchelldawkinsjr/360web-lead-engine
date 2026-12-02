@@ -29,8 +29,8 @@ const seedPath = path.join(root, 'tests', 'fixtures', 'lead-query', 'seed.sql');
 // The fixtures are contract data: their SHA-256 is pinned here. A change
 // fails these lines until the pins are updated deliberately (AGENTS.md
 // freeze policy; never re-freeze to make an unexplained failure green).
-const SCHEMA_SHA256 = '514b33f61685f0bb0fde237f49c655d136d98eb7b3e4d5f6bf782849ab6e0ea2';
-const SEED_SHA256 = '186e74a15872a0f5f91cb25861725072a1636f8d984a1411534764204d2f6f8e';
+const SCHEMA_SHA256 = '86d0af2276936c00d73c51243ae668a68c520703f52a8f6012d3f58c07398b5c';
+const SEED_SHA256 = 'fbb2fca2ec35114560d2445032ae21d7f52bb4834e147d20f9e0f9e8cf6140cb';
 
 const WORKSPACE = '5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41'; // fictional fixture workspace
 const OTHER_WORKSPACE = '6e2d3f45-1b8e-4f69-9c30-4d1e5f0a3b52'; // fictional second workspace
@@ -111,6 +111,14 @@ try { runScript(db, schema.toString('utf8')); } catch (e) {
 ok();
 try { runScript(db, seed.toString('utf8')); } catch (e) {
   fail('lead-query seed does not apply cleanly on top of the lead-store fixture: ' + String(e.stderr ?? e.message).trim());
+}
+ok();
+// The migration-style load re-creates the entry-state trigger: later inserts stay gated.
+try {
+  runScript(db, "INSERT INTO lead (workspace_id, lead_id, business_name, city, registered_date, source_url, operating_verified, website_status, contact_verified, opportunity_score, segment, state, created_at, updated_at) VALUES ('5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41', 'mi:gate probe:hastings', 'Gate Probe', 'Hastings', '2026-11-30', 'https://registry.example.invalid/x', 'yes', 'unknown', 'yes', 50, 'no_site', 'approved', '2026-12-02T00:00:00.000Z', '2026-12-02T00:00:00.000Z');");
+  fail('seed left lead_enters_discovered dropped: a lead was inserted directly as approved');
+} catch (e) {
+  if (!String(e.stderr ?? e.message).includes('a lead enters the store as discovered')) throw e;
 }
 ok();
 

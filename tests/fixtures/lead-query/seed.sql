@@ -50,10 +50,14 @@ INSERT OR IGNORE INTO lead_lifecycle_rule (workspace_id, from_state, to_state) V
   ('6e2d3f45-1b8e-4f69-9c30-4d1e5f0a3b52', 'converted', 'closed');
 
 -- 2. Ten fictional leads, landed in their current states with their audit
---    history, exactly as a migrated V1 sheet would land (the state-follows-rule
---    trigger guards UPDATEs, not fixture loads). Same provisional key in two
+--    history, exactly as a migrated V1 sheet would land. That is the one
+--    documented exception to the discovered-only entry rule (lead-store
+--    contract section 4): the load drops lead_enters_discovered, inserts the
+--    mapped rows, and re-creates the trigger verbatim, so it guards every
+--    later insert. Same provisional key in two
 --    workspaces is two leads: the second workspace holds its own
 --    'mi:harbor light repair:hastings'.
+DROP TRIGGER lead_enters_discovered;
 INSERT INTO lead (workspace_id, lead_id, business_name, city, registered_date, industry, source_url, operating_verified, website_status, website_url, public_email, contact_url, contact_verified, opportunity_score, segment, state, research_status, ai_note, offer, draft_subject, draft_body, draft_id, created_at, updated_at) VALUES
   ('5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41', 'mi:harbor light repair:hastings', 'Harbor Light Repair', 'Hastings', '2026-11-18', 'Auto Repair', 'https://registry.example.invalid/filing/harbor-light-repair', 'yes', 'not_found_after_review', '', 'crew@harborlightrepair.example.invalid', '', 'no', 85, 'no_site', 'needs_review', 'researched', 'fixture: advisory note', '', '', '', '', '2026-11-20T09:10:00.000Z', '2026-11-23T12:00:00.000Z'),
   ('5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41', 'mi:corner cafe cleaning:hastings', 'Corner Cafe Cleaning', 'Hastings', '2026-11-12', 'Cleaning', 'https://registry.example.invalid/filing/corner-cafe-cleaning', 'yes', 'existing', 'https://cornercafe.example.invalid', '', '', 'yes', 72, 'redesign', 'review', 'researched', '', '', '', '', '', '2026-11-20T09:20:00.000Z', '2026-11-24T09:20:00.000Z'),
@@ -65,6 +69,10 @@ INSERT INTO lead (workspace_id, lead_id, business_name, city, registered_date, i
   ('5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41', 'mi:westside gutter pros:grandville', 'Westside Gutter Pros', 'Grandville', '2026-11-24', 'Gutter Services', 'https://registry.example.invalid/filing/westside-gutter-pros', 'yes', 'unknown', '', '', '', 'no', 58, 'no_site', 'needs_review', 'researched', '', '', '', '', '', '2026-11-27T09:00:00.000Z', '2026-11-27T12:00:00.000Z'),
   ('5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41', 'mi:quiet harbor books:grand rapids', 'Quiet Harbor Books', 'Grand Rapids', '2026-11-26', 'Bookstore', 'https://registry.example.invalid/filing/quiet-harbor-books', 'no', 'unknown', '', '', '', 'no', 58, 'no_site', 'intake', 'intake', '', '', '', '', '', '2026-11-27T09:30:00.000Z', '2026-11-27T12:00:00.000Z'),
   ('6e2d3f45-1b8e-4f69-9c30-4d1e5f0a3b52', 'mi:harbor light repair:hastings', 'Harbor Light Repair', 'Hastings', '2026-11-22', 'Auto Repair', 'https://registry.example.invalid/filing/harbor-light-repair-alt', 'no', 'unknown', '', '', '', 'no', 50, 'no_site', 'discovered', '', '', '', '', '', '', '2026-11-29T09:00:00.000Z', '2026-11-29T09:00:00.000Z');
+CREATE TRIGGER lead_enters_discovered BEFORE INSERT ON lead
+WHEN NEW.state <> 'discovered' BEGIN
+  SELECT RAISE(ABORT, 'a lead enters the store as discovered; every other state is a rule-gated UPDATE');
+END;
 
 -- 3. Suppression rows, keyed by the provisional key: one opt-out on a
 --    terminal lead, one intake do-not-contact on a lead still in

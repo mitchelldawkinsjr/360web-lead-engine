@@ -18,6 +18,16 @@ versioned contracts and examples that modules and products exchange.
   provisional-key dedupe boundary, suppression, append-only evidence and
   lifecycle audit, and the seeded transition rules, frozen by
   `node tests/lead-store-check.mjs` (`schema_version: 1`, awaiting sign-off)
+- [Public contact verification and suppression](PUBLIC-CONTACT-VERIFICATION-AND-SUPPRESSION.md)
+  — the ingestion boundary for contact evidence: publicly advertised business
+  channels only, personal or registered-agent data refused fail-closed, a
+  filing never a contact source, and the V1 verification and opt-out checks
+  preserved (`schema_version: 1`, awaiting owner sign-off at G1)
+- [n8n ingestion and cutover](N8N-INGESTION-AND-CUTOVER.md) — the
+  authenticated, idempotent ingestion endpoint the V1 research chain posts
+  to instead of the `Leads` sheet, the dry-run V1 comparison that must pass
+  before that write path flips, and the per-workflow adaptation plan
+  (`schema_version: 1`, awaiting G1 sign-off)
 - [Lead query and operator views](LEAD-QUERY-AND-OPERATOR-VIEWS.md) — the
   operator-facing read model over the lead store: workspace-scoped
   search, filters, sorts and pages; the two-score payload with

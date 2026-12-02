@@ -14,4 +14,7 @@ jobs:
       - run: node tests/handoff-check.mjs
       - run: node tests/mock-adapter-check.mjs
       - run: node tests/lead-store-check.mjs
+      - run: node tests/public-contact-check.mjs
+      - run: node tests/resolve-index-conflicts-check.mjs
+      - run: node tests/ingestion-check.mjs
       - run: node tests/lead-query-check.mjs
