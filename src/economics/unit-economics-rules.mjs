@@ -76,17 +76,32 @@
 // identity whose second spelling overwrites the first or refuses.
 // A seventh discipline carries revisions honestly: every appended
 // record of an identity is a revision whose own stable identity is
-// the content it asserts — the measured values and the canonical
-// instant — so a correction, a revision whose content the
-// identity's log has never carried, targets the current effective
-// revision, supersedes it in append order and is counted in its
-// family's corrections line, the last appended revision being the
-// only measurement any total aggregates; and a replayed revision —
-// the effective one verbatim or a stale superseded spelling, an
-// original replayed after its correction — refuses
-// record_duplicate, so a stale cost or stale minutes can never be
-// restored over what a correction superseded. One send corrected is
-// one send, never two.
+// its operator-assigned revision id — never the content it asserts
+// — and a correction binds through its supersedes field to the
+// current effective revision, supersedes it in append order and is
+// counted in its family's corrections line, the last appended
+// revision being the only measurement any total aggregates. A
+// replayed revision — a revision id the workspace's log already
+// carries, the effective one verbatim, a stale superseded spelling
+// or an append act replayed onto another occurrence — refuses
+// record_duplicate, and a correction whose binding names anything
+// but the current effective revision refuses
+// revision_unmatched rather than fork the history. Because the
+// identity lives in the id and not in the measurement, a
+// correction may honestly restore a value the log once carried:
+// US$0.30 corrected to US$0.45 and corrected back to US$0.30 is
+// three append acts under three revision ids, never a refused
+// replay of the first. An eighth discipline resolves before it
+// selects: the operator-recorded families' append-only log is
+// resolved whole — shape, workspace, replay and binding — and only
+// then does the reporting window read each occurrence's effective
+// instant, because a correction may carry an occurrence across a
+// period boundary. A send recorded December 31 and corrected to
+// January 1 is January's send alone: the December rollup handed
+// the full log resolves it and reports nothing for it, the
+// January rollup counts it exactly once with its correction, and
+// the two adjacent months can never both count the same send —
+// or refuse the log that would prove it.
 //
 // Layering: the generation cost facts are the storage contract's
 // own generation records (cost_micro_usd per attempt, all attempts
@@ -145,7 +160,8 @@ export const GENERATION_COST_FIELDS = [
 export const OUTREACH_COST_KIND = 'outreach-cost-record';
 export const OUTREACH_COST_FIELDS = [
   'schema_version', 'kind', 'entry_id', 'workspace_id', 'lead_ref', 'channel',
-  'occurrence_id', 'messages', 'cost_micro_usd', 'occurred_at', 'recorded_by'
+  'occurrence_id', 'revision_id', 'supersedes', 'messages', 'cost_micro_usd',
+  'occurred_at', 'recorded_by'
 ];
 export const OUTREACH_CHANNELS = ['email'];
 // §2 The occurrence id — the send's or the session's own stable
@@ -154,6 +170,16 @@ export const OUTREACH_CHANNELS = ['email'];
 // frozen in shape like every sibling id: a three-letter prefix and
 // twenty lowercase hex.
 export const OCCURRENCE_ID_PATTERN = /^ocr_[0-9a-f]{20}$/;
+// §2 The revision id — the append act's own stable identity, the
+// one field a replay can never shed and a restoring correction can
+// never reuse. Assigned once by the recording operator for each
+// appended record and frozen in the sibling shape: a three-letter
+// prefix and twenty lowercase hex. It never enters the natural key,
+// so a correction recomputes the identity it corrects instead of
+// minting a second occurrence; and it never derives from the
+// measured values, so a correction that restores a superseded
+// spelling is a new act under a new id, never a refused replay.
+export const REVISION_ID_PATTERN = /^rev_[0-9a-f]{20}$/;
 
 // §2 The support time record — this contract's own family. Time is
 // minutes, never money: a cost field riding a time record refuses
@@ -169,7 +195,7 @@ export const OCCURRENCE_ID_PATTERN = /^ocr_[0-9a-f]{20}$/;
 export const SUPPORT_TIME_KIND = 'support-time-record';
 export const SUPPORT_TIME_FIELDS = [
   'schema_version', 'kind', 'entry_id', 'workspace_id', 'lead_ref', 'activity',
-  'occurrence_id', 'minutes', 'occurred_at', 'recorded_by'
+  'occurrence_id', 'revision_id', 'supersedes', 'minutes', 'occurred_at', 'recorded_by'
 ];
 export const SUPPORT_ACTIVITIES = ['outreach_prep', 'follow_up', 'claim_help', 'paid_service_delivery'];
 
@@ -228,13 +254,22 @@ export const FORBIDDEN_ASSUMPTION_NAME_PATTERN =
 // own safe-integer gates may still leave the safe range together,
 // and a figure that cannot be computed exactly refuses rather
 // than report an Infinity that serializes to null.
+// revision_unmatched is the revision binding's own name: a
+// correction that names, as the revision it supersedes, anything
+// but the occurrence's current effective revision — a revision
+// the log never carried, a revision a correction already
+// superseded, or a second original for an occurrence whose log
+// already has one — refuses instead of forking an append-only
+// history, the exact confusion the refund and attachment matches
+// refuse under their own names.
 export const REFUSAL_CODES = [
   'rollup_malformed', 'record_malformed', 'record_overprivileged',
   'record_workspace_mismatch', 'record_out_of_period', 'record_duplicate',
-  'settlement_not_paid', 'refund_unmatched', 'refund_exceeds_revenue',
-  'attachment_unpaid', 'assumption_malformed', 'assumption_overprivileged',
-  'assumption_basis_misclaimed', 'assumption_forbidden', 'assumption_missing',
-  'rate_invalid', 'arithmetic_overflow'
+  'revision_unmatched', 'settlement_not_paid', 'refund_unmatched',
+  'refund_exceeds_revenue', 'attachment_unpaid', 'assumption_malformed',
+  'assumption_overprivileged', 'assumption_basis_misclaimed',
+  'assumption_forbidden', 'assumption_missing', 'rate_invalid',
+  'arithmetic_overflow'
 ];
 
 const HEX64_PATTERN = /^[0-9a-f]{64}$/;
@@ -337,19 +372,20 @@ const shapeRefusal = (record, allowlist, malformedCode, overprivilegedCode) => {
 // the kind, the workspace, the lead, the channel or activity and
 // the occurrence id — the send's or the session's own stable
 // identity (the activity contract's own derivation, this family's
-// own). Neither the measured values nor the recorded instant enter
-// the key: a corrected cost, an adjusted minute count and even a
-// re-dated spelling all recompute the identity they correct, so an
-// appended revision supersedes by identity instead of minting a
-// second fact, and only the effective measurement — the last
-// appended revision of an identity — ever aggregates. The
-// recorded instant keeps one job: validated on the canonical clock,
-// it places the record in its reporting period, never identifies
-// it — so two independent operators logging the same activity for
-// the same lead at the same instant are two occurrences with two
-// entry ids and both count, and one send replayed under an
-// equivalent offset recomputes one entry id and refuses by
-// construction.
+// own). Neither the measured values, nor the recorded instant,
+// nor the revision's own identity enter the key: a corrected cost,
+// an adjusted minute count, a re-dated spelling and even a
+// restoring correction under a brand-new revision id all recompute
+// the identity they correct, so an appended revision supersedes by
+// identity instead of minting a second fact, and only the
+// effective measurement — the last appended revision of an
+// identity — ever aggregates. The recorded instant keeps one job:
+// validated on the canonical clock, it places the record in its
+// reporting period, never identifies it — so two independent
+// operators logging the same activity for the same lead at the
+// same instant are two occurrences with two entry ids and both
+// count, and one send replayed under an equivalent offset
+// recomputes one entry id and refuses by construction.
 const outreachNaturalKey = (record) => [
   record.kind, record.workspace_id, record.lead_ref, record.channel,
   record.occurrence_id
@@ -359,27 +395,26 @@ const supportNaturalKey = (record) => [
   record.occurrence_id
 ].join('\u0000');
 
-// §2 A revision's own stable identity: the content the record
-// asserts for its occurrence — the measured values and the
-// canonical instant — U+0000-joined, scoped under the occurrence's
-// own entry id, which the rollup's revision sets are keyed by. Two
-// records of one identity asserting the same content are one
-// revision handed twice, whatever operator's name they carry; a
-// record asserting content the identity's log has never carried is
-// a new revision — a correction. The set of revision identities
-// already asserted is what the replay guard reads: a correction
-// targets the current effective revision (the last appended, in
-// append order), and any revision the log already carries — the
-// effective one verbatim or a stale superseded spelling — refuses
-// record_duplicate, so the original's replay after its correction
-// restores nothing.
-const outreachRevisionKey = (record) => [
-  String(record.messages), String(record.cost_micro_usd),
-  String(canonicalInstantMs(record.occurred_at))
-].join('\u0000');
-const supportRevisionKey = (record) => [
-  String(record.minutes), String(canonicalInstantMs(record.occurred_at))
-].join('\u0000');
+// §2 A revision's own stable identity is the operator-assigned
+// revision id, never the content it asserts: two records of one
+// identity carrying the same revision id are one append act handed
+// twice, whatever spelling the second copy wears, and a record
+// carrying a revision id the workspace's log already holds — the
+// effective revision verbatim, a stale superseded spelling, or a
+// revision act replayed onto another occurrence — refuses
+// record_duplicate. The supersedes field binds the correction to
+// the revision it replaces: null on the original — an occurrence's
+// log carries exactly one root — and the superseded revision's own
+// revision id on a correction, which must be the occurrence's
+// current effective revision at append time. A binding that names
+// anything else — a revision the log never carried, a revision a
+// later correction already superseded, or a second root for a
+// logged occurrence — refuses revision_unmatched rather than fork
+// the history. Because identity lives in the id and not in the
+// content, a correction may honestly restore a value the log once
+// carried: a US$0.30 send corrected to the channel's actual
+// US$0.45 and corrected back to US$0.30 is three append acts under
+// three revision ids, never a refused replay of the first.
 
 export function economicsEntryId(record = {}) {
   if (record.kind === OUTREACH_COST_KIND) {
@@ -415,6 +450,10 @@ export function checkOutreachCostRecord(record = {}) {
     return { ok: false, refusal: 'record_malformed' };
   }
   if (!matchesPattern(record.occurrence_id, OCCURRENCE_ID_PATTERN)) {
+    return { ok: false, refusal: 'record_malformed' };
+  }
+  if (!matchesPattern(record.revision_id, REVISION_ID_PATTERN)
+    || (record.supersedes !== null && !matchesPattern(record.supersedes, REVISION_ID_PATTERN))) {
     return { ok: false, refusal: 'record_malformed' };
   }
   if (!Number.isSafeInteger(record.messages) || record.messages < 1) {
@@ -458,6 +497,10 @@ export function checkSupportTimeRecord(record = {}) {
     return { ok: false, refusal: 'record_malformed' };
   }
   if (!matchesPattern(record.occurrence_id, OCCURRENCE_ID_PATTERN)) {
+    return { ok: false, refusal: 'record_malformed' };
+  }
+  if (!matchesPattern(record.revision_id, REVISION_ID_PATTERN)
+    || (record.supersedes !== null && !matchesPattern(record.supersedes, REVISION_ID_PATTERN))) {
     return { ok: false, refusal: 'record_malformed' };
   }
   if (!Number.isSafeInteger(record.minutes) || record.minutes < 1) {
@@ -626,15 +669,25 @@ const refundFieldRefusal = (record) => {
 // context that keeps the period's closed history matchable.
 // Guards in order; the first refusal wins: the input's own shape,
 // the assumption set's own gate and workspace, then each record
-// family — shape, workspace, period, duplicate — then the refunds'
-// and attachments' bindings to in-scope or prior settlements, and
-// last the arithmetic itself, which refuses arithmetic_overflow
-// rather than compute a figure it cannot hold exactly. No record
-// is silently dropped: a record outside the workspace or its own
-// window refuses rather than quietly narrows the truth, and a
-// record handed twice refuses rather than double counts. The
-// output's every line carries the basis it was computed from, and
-// the margin's is 'mixed' in v1, always.
+// family — shape and workspace for all; for the point-in-time
+// families (generation, settlements, prior settlements, refunds,
+// prior refunds, attachments) the window and duplicates too; for
+// the operator-recorded families (outreach, support) the whole
+// append-only log is resolved first — shape, workspace, revision
+// replay and revision binding — and only then does the window
+// select, reading each occurrence's effective instant, because a
+// correction may carry an occurrence across a reporting boundary —
+// then the refunds' and attachments' bindings to in-scope or prior
+// settlements, and last the arithmetic itself, which refuses
+// arithmetic_overflow rather than compute a figure it cannot hold
+// exactly. No record is silently dropped: a record outside the
+// workspace or its own window refuses rather than quietly narrows
+// the truth, a record handed twice refuses rather than double
+// counts, and an occurrence whose effective revision sits outside
+// the window is not dropped — it is the next window's own fact,
+// reported there exactly once, the same log resolving to the same
+// answer in both. The output's every line carries the basis it was
+// computed from, and the margin's is 'mixed' in v1, always.
 export function rollupEconomics(input = {}) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     return { ok: false, refusal: 'rollup_malformed' };
@@ -708,21 +761,32 @@ export function rollupEconomics(input = {}) {
   }
 
   // The outreach cost facts: what the channel charged, per send. The
-  // entry id is the occurrence's own stable identity, so the list
-  // is read as an append-only log by identity: every appended
-  // record of an identity is a revision, its own stable identity
-  // the content it asserts — messages, cost and canonical instant —
-  // and the last appended revision is the effective measurement,
-  // the only one any total aggregates. A correction is a revision
-  // whose content the identity's log has never carried: it targets
-  // the current effective revision and supersedes it in append
-  // order, counted in the corrections line. A replayed revision
-  // refuses record_duplicate — the effective one verbatim, and a
-  // stale superseded spelling too: an original replayed after its
-  // correction restores nothing, never the superseded cost. One
-  // send corrected is one send, never two.
+  // list is an append-only log, and it is resolved before any
+  // period is applied: the entry id is the occurrence's own stable
+  // identity, every appended record of an identity is a revision
+  // whose own stable identity is its operator-assigned revision id,
+  // and the last appended revision — bound through supersedes to
+  // the revision it replaces — is the effective measurement, the
+  // only one any total aggregates. A correction may re-date the
+  // occurrence, so the window is read after resolution, on the
+  // effective revision's own instant: a send recorded December 31
+  // and corrected to January 1 belongs to January alone, and the
+  // December rollup that is handed the whole log resolves it, sees
+  // the effective instant outside its window, and reports nothing
+  // for it — never refuses a log it can resolve, never counts a
+  // superseded spelling. Both adjacent months reading the same log
+  // therefore count the send exactly once between them, entries
+  // and corrections travelling together with the occurrence they
+  // belong to. A revision id the workspace's log already carries
+  // refuses record_duplicate — the effective revision verbatim, a
+  // stale superseded spelling, a revision act replayed onto
+  // another occurrence — and a binding that names anything but the
+  // occurrence's current effective revision refuses
+  // revision_unmatched instead of forking the history. One send
+  // corrected is one send, never two.
   const outreach = { messages: 0, cost_micro_usd: 0, entries: 0, corrections: 0 };
-  const effectiveOutreach = new Map();
+  const outreachLog = new Map();
+  const seenOutreachRevisionIds = new Set();
   for (const record of input.outreach_cost_records) {
     const verdict = checkOutreachCostRecord(record);
     if (!verdict.ok) {
@@ -731,53 +795,67 @@ export function rollupEconomics(input = {}) {
     if (verdict.record.workspace_id !== input.workspace_id) {
       return { ok: false, refusal: 'record_workspace_mismatch' };
     }
-    if (!inPeriod(verdict.record.occurred_at)) {
-      return { ok: false, refusal: 'record_out_of_period' };
+    if (seenOutreachRevisionIds.has(verdict.record.revision_id)) {
+      return { ok: false, refusal: 'record_duplicate' };
     }
-    const revision = outreachRevisionKey(verdict.record);
-    const prior = effectiveOutreach.get(verdict.record.entry_id);
-    if (prior) {
-      if (prior.revisions.has(revision)) {
-        return { ok: false, refusal: 'record_duplicate' };
+    const occurrence = outreachLog.get(verdict.record.entry_id);
+    if (!occurrence) {
+      if (verdict.record.supersedes !== null) {
+        return { ok: false, refusal: 'revision_unmatched' };
       }
-      outreach.corrections += 1;
-      prior.revisions.add(revision);
-      prior.record = verdict.record;
-    } else {
-      effectiveOutreach.set(verdict.record.entry_id, {
-        revisions: new Set([revision]), record: verdict.record
+      outreachLog.set(verdict.record.entry_id, {
+        effective: verdict.record,
+        effectiveRevisionId: verdict.record.revision_id,
+        corrections: 0
       });
+    } else {
+      if (verdict.record.supersedes === null
+        || verdict.record.supersedes !== occurrence.effectiveRevisionId) {
+        return { ok: false, refusal: 'revision_unmatched' };
+      }
+      occurrence.corrections += 1;
+      occurrence.effective = verdict.record;
+      occurrence.effectiveRevisionId = verdict.record.revision_id;
     }
+    seenOutreachRevisionIds.add(verdict.record.revision_id);
   }
-  for (const { record } of effectiveOutreach.values()) {
+  for (const occurrence of outreachLog.values()) {
+    if (!inPeriod(occurrence.effective.occurred_at)) {
+      continue;
+    }
     outreach.entries += 1;
-    const messages = addExact(outreach.messages, record.messages);
+    outreach.corrections += occurrence.corrections;
+    const messages = addExact(outreach.messages, occurrence.effective.messages);
     if (messages === null) {
       return { ok: false, refusal: 'arithmetic_overflow' };
     }
     outreach.messages = messages;
-    const cost = addExact(outreach.cost_micro_usd, record.cost_micro_usd);
+    const cost = addExact(outreach.cost_micro_usd, occurrence.effective.cost_micro_usd);
     if (cost === null) {
       return { ok: false, refusal: 'arithmetic_overflow' };
     }
     outreach.cost_micro_usd = cost;
   }
 
-  // The support time facts: minutes, and only minutes. Supersession
-  // here too — the entry id is the occurrence's own stable
-  // identity, so every appended record of an identity is a
-  // revision, its own stable identity the content it asserts —
-  // minutes and canonical instant — and the effective session is
-  // the last appended revision of its identity. A correction is a
-  // revision the identity's log has never carried: it targets the
-  // current effective and supersedes in append order, the
-  // corrections are counted, and a replayed revision refuses
-  // record_duplicate — the effective one verbatim or a stale
-  // superseded spelling, an original replayed after its correction
-  // restoring no superseded minutes into the burden the scale-up
-  // gate exists to see.
+  // The support time facts: minutes, and only minutes. The same
+  // log discipline as the sends: the list is resolved before any
+  // period is applied, every appended record of an identity is a
+  // revision carrying its own operator-assigned revision id, a
+  // correction binds through supersedes to the current effective
+  // revision, and the effective session — the last appended — is
+  // the only measurement the burden aggregates. The window reads
+  // the effective revision's own instant after resolution: a
+  // session recorded December 31 and corrected to January 1 is
+  // January's session alone, and the December rollup handed the
+  // whole log reports nothing for it rather than refuse a log it
+  // can resolve or count superseded minutes into the burden the
+  // scale-up gate exists to see. A revision id the workspace's log
+  // already carries refuses record_duplicate, and a binding that
+  // names anything but the current effective revision refuses
+  // revision_unmatched.
   const support = { entries: 0, minutes: 0, corrections: 0 };
-  const effectiveSupport = new Map();
+  const supportLog = new Map();
+  const seenSupportRevisionIds = new Set();
   for (const record of input.support_time_records) {
     const verdict = checkSupportTimeRecord(record);
     if (!verdict.ok) {
@@ -786,27 +864,37 @@ export function rollupEconomics(input = {}) {
     if (verdict.record.workspace_id !== input.workspace_id) {
       return { ok: false, refusal: 'record_workspace_mismatch' };
     }
-    if (!inPeriod(verdict.record.occurred_at)) {
-      return { ok: false, refusal: 'record_out_of_period' };
+    if (seenSupportRevisionIds.has(verdict.record.revision_id)) {
+      return { ok: false, refusal: 'record_duplicate' };
     }
-    const revision = supportRevisionKey(verdict.record);
-    const prior = effectiveSupport.get(verdict.record.entry_id);
-    if (prior) {
-      if (prior.revisions.has(revision)) {
-        return { ok: false, refusal: 'record_duplicate' };
+    const occurrence = supportLog.get(verdict.record.entry_id);
+    if (!occurrence) {
+      if (verdict.record.supersedes !== null) {
+        return { ok: false, refusal: 'revision_unmatched' };
       }
-      support.corrections += 1;
-      prior.revisions.add(revision);
-      prior.record = verdict.record;
-    } else {
-      effectiveSupport.set(verdict.record.entry_id, {
-        revisions: new Set([revision]), record: verdict.record
+      supportLog.set(verdict.record.entry_id, {
+        effective: verdict.record,
+        effectiveRevisionId: verdict.record.revision_id,
+        corrections: 0
       });
+    } else {
+      if (verdict.record.supersedes === null
+        || verdict.record.supersedes !== occurrence.effectiveRevisionId) {
+        return { ok: false, refusal: 'revision_unmatched' };
+      }
+      occurrence.corrections += 1;
+      occurrence.effective = verdict.record;
+      occurrence.effectiveRevisionId = verdict.record.revision_id;
     }
+    seenSupportRevisionIds.add(verdict.record.revision_id);
   }
-  for (const { record } of effectiveSupport.values()) {
+  for (const occurrence of supportLog.values()) {
+    if (!inPeriod(occurrence.effective.occurred_at)) {
+      continue;
+    }
     support.entries += 1;
-    const minutes = addExact(support.minutes, record.minutes);
+    support.corrections += occurrence.corrections;
+    const minutes = addExact(support.minutes, occurrence.effective.minutes);
     if (minutes === null) {
       return { ok: false, refusal: 'arithmetic_overflow' };
     }
