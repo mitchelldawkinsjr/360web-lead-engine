@@ -70,6 +70,21 @@ versioned contracts and examples that modules and products exchange.
   link visit never confirms identity and a raw visit never notifies —
   frozen by `node tests/preview-activity-check.mjs`
   (`schema_version: 1`, awaiting sign-off)
+- [Engagement notifications and follow-up](NOTIFICATIONS-AND-FOLLOW-UP.md)
+  — the fourth M3 bullet: notifications via n8n for meaningful
+  engagement and explicit intent only (the qualifying set is the
+  activity contract's Notifies column, imported so the two cannot
+  drift), the minimize-data notification record with deterministic
+  one-per-event ids, per-event trigger dedupe on top of the upstream
+  determinism, a 60-minute per-lead cooldown that absorbs only
+  machine-paced repetition while human-paced and claim types always
+  notify, 10-per-hour workspace delivery pacing that waits and never
+  drops, the follow-up priority tiers that order operator attention
+  without gating anything, follow-up draft eligibility that refuses
+  fail-closed on any suppression row, and the n8n handoff payload
+  that structurally cannot address a prospect — frozen by
+  `node tests/notifications-check.mjs`
+  (`schema_version: 1`, awaiting sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).
