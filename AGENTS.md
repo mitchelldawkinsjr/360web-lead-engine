@@ -59,7 +59,8 @@ repository — not a rewrite and not a second product in this checkout.
    `node tests/outreach-check.mjs`,
    `node tests/claim-cta-check.mjs`,
    `node tests/owner-verification-check.mjs`, and
-   `node tests/direct-download-check.mjs`.
+   `node tests/direct-download-check.mjs`, and
+   `node tests/claim-exchange-check.mjs`.
    Report exact commands and results. Never claim a live system or external
    account was validated from an offline test.
 5. **Request the right review.** Human gates in
@@ -95,6 +96,7 @@ node tests/outreach-check.mjs  # frozen outreach fixture; preserved V1 one-draft
 node tests/claim-cta-check.mjs  # frozen claim-cta fixture; three-tier offer set at configured prices with the $0 free claim named, no paywall or required call on the free route, assistance request separate from the claim, paid preselection refused
 node tests/owner-verification-check.mjs  # frozen owner-verification fixture; two-method channel-control verification (email challenge, named manual review for ambiguous cases), no link alone grants ownership, idempotent claim bound to workspace, claimant and immutable artifact version
 node tests/direct-download-check.mjs  # frozen direct-download fixture; claim-gated download of the exact bound version repeatable and never consumed, every provider-journey state still downloads, rights/asset-license notice with no-lock-in markers, optional L&O offer with manual upload fallback
+node tests/claim-exchange-check.mjs  # frozen claim-exchange fixture; short-lived single-use server-to-server token, audience/tenant binding, private artifact retrieval with checksum/manifest verification, retry-safe consumption and revocation, no URL fetch or query-string secrets, no client-supplied artifact ids, no deployment authorization
 ```
 
 When `git merge origin/main` conflicts in an index file (`AGENTS.md`, `README.md`,

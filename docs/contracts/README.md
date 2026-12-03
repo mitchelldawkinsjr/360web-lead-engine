@@ -140,6 +140,21 @@ versioned contracts and examples that modules and products exchange.
   whenever the automated handoff is unavailable — frozen by
   `node tests/direct-download-check.mjs`
   (`schema_version: 1`, awaiting sign-off)
+- [Versioned claim exchange](VERSIONED-CLAIM-EXCHANGE.md) — the
+  fourth M4 bullet: the server-to-server half of the optional L&O
+  handoff — a short-lived (≤ 60 s) single-use opaque claim-exchange
+  token redeemed at Lead Engine's two frozen POST-only bridge routes,
+  bound to one audience and one workspace tenant, resolving the
+  private artifact from the workspace's own claim record (a
+  client-supplied artifact id is cross-checked, never an address),
+  delivering the manifest and digests re-verified on both sides,
+  consumed exactly once with retry-safe idempotent re-delivery
+  inside the token's life and replay refusal after it, refusing
+  revoked and expired claims at both counters — and no URL fetch, no
+  query-string secrets, no PII in the sealed shapes, and the
+  exchange authorizes a delivery only, never a deployment — frozen
+  by `node tests/claim-exchange-check.mjs`
+  (`schema_version: 1`, awaiting sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).
