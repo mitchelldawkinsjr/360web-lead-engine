@@ -1,0 +1,1049 @@
+{
+  "schema_version": 1,
+  "kind": "engagement-notifications-fixture",
+  "frozen_at": "2026-12-07T23:00:00.000Z",
+  "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+  "lead_ref": "mi:green ridge landscaping:cedar park",
+  "business_name": "Green Ridge Landscaping",
+  "city": "Cedar Park",
+  "admin_host": "admin.360web-lead-engine.example.invalid",
+  "dashboard_url_template": "https://admin.360web-lead-engine.example.invalid/w/{workspace_id}/leads/{lead_id}/follow-up",
+  "note": "Fictional fixture for offline contract tests; never contact, never send. The workspace, lead, business name and candidate events are the preview activity contract's own frozen fixture (tests/fixtures/events/preview-activity.json), loaded by the check rather than restated here — the expected notifications and drops are what replaying that contract's frozen events and operator-recorded/claim records must decide. The suppression row is the lead query fixture's own frozen opt-out row (tests/fixtures/lead-query/seed.sql, harbor light roofing), and the qualifying event rehearsed against it is marked hypothetical: the eligibility refusal is what is rehearsed, opt-out blocks follow-up whatever the activity showed. Entries marked hypothetical carry scenario data on clearly fictional leads. Replaying the candidate stream must reproduce expected_notifications and expected_drops exactly; a second replay must be byte-identical; and replaying the stream again over the first pass's records must dedupe every qualifying trigger. Every drop reason, refusal code, status, tier and qualifying type must be rehearsed; a raw visit never notifies and orders nothing.",
+  "expected_notifications": [
+    {
+      "name": "the first likely-human signal of the first session notifies the operator",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "6287c73a90d762081a3f04f0e0852da79bedfdc6d77275b950a684259bc71430",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-03T14:00:00.600Z",
+        "status": "notified"
+      }
+    },
+    {
+      "name": "the next day's return visit notifies — outside the sixty-minute cooldown",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "023b76f9614f249ac0a5da9f1d1f6d9a4b3992d4643168dff8aeabad029c344d",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "9ad55399a8e77b5800ce1ac87359031dc928655468d00774c37fece6ca3f5a7b",
+        "trigger_event_type": "return_visit",
+        "decided_at": "2026-12-04T09:30:00.000Z",
+        "status": "notified"
+      }
+    },
+    {
+      "name": "the render signal 0.7 seconds into the return visit is absorbed — the operator was just pinged for this lead",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "b1639b236344082f4f6d675ae6f08ec5a4c9a2dab23d4700c0b3b37cbb7581b6",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "28262589a08ceb978f236dd9b153d823414eeeffaba5c87c8210ff0090f37314",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-04T09:30:00.700Z",
+        "status": "absorbed"
+      }
+    },
+    {
+      "name": "the third session's return visit notifies — a day later, the cooldown has passed",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "16915d69ebe6fc0cad22f222441d4f24caf0b0dac07dbfbd22159ff217187489",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "325442d16d420ec7be4a4a2dfe0bb4716eddb5e66070f97430fb1a6d7b8b94e3",
+        "trigger_event_type": "return_visit",
+        "decided_at": "2026-12-05T16:10:00.000Z",
+        "status": "notified"
+      }
+    },
+    {
+      "name": "the read-shape signal two and a half minutes in is absorbed — one ping per lead per hour",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "76b1ac73f052eac030b5c628999897217480f530130616e15b22da6aea3a3a2f",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "124bc84287b17d657db02564d7133486c2dd807c60f4ed2a09cbcc13fd3229d5",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-05T16:12:30.000Z",
+        "status": "absorbed"
+      }
+    },
+    {
+      "name": "the pricing view seconds later is absorbed too — the engagement still counts, the inbox does not refill",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "50789b8d57ae2bf079b3b496e62b1aba5bd7d6c9ca0ff39f50170f662714a22b",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "e0e6bb519a0d9eeab372dfa6b251aa63960818f9db26833801b63a8ee51e1988",
+        "trigger_event_type": "pricing_view",
+        "decided_at": "2026-12-05T16:12:30.000Z",
+        "status": "absorbed"
+      }
+    },
+    {
+      "name": "an assistance request logged by an operator always notifies — human-paced, never absorbed",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "a483b35ac7951f5ce66fa9ed5c56524594286cb3ca2265404ce9849ebaa95d49",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "71cab53ba1181884068a73e24fba910949ec2665169986bf35e74d27d6332d26",
+        "trigger_event_type": "assistance_request",
+        "decided_at": "2026-12-05T18:40:00.000Z",
+        "status": "notified"
+      }
+    },
+    {
+      "name": "a consultation request the next morning notifies — explicit intent is never silenced by a cooldown",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "376f107c3afcc6e3dacda53ba51996b2bf496dbbfbedbd36a56fd414691b52c0",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "beb2e0002e619fb6c749f789b6bf7a208942dc958cf954ddba256d966ab914d8",
+        "trigger_event_type": "consultation_request",
+        "decided_at": "2026-12-06T11:15:00.000Z",
+        "status": "notified"
+      }
+    },
+    {
+      "name": "a claim started notifies — the owner acted on the concept",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "a9666dbc60a6ca3eac778bc1c727375f30a6d3250f5cc5f7d431dcfdea2b0910",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "b166c7fd27c95f3dbc1c8df4bbdc3f932654b3dff6f03f89a2953ad1b0a9437f",
+        "trigger_event_type": "claim_started",
+        "decided_at": "2026-12-06T12:00:00.000Z",
+        "status": "notified"
+      }
+    },
+    {
+      "name": "a claim completed twenty minutes later still notifies — claim instants are paced by the owner's own actions",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "72e160a8d3ff9cb4b94e7d0be9d80cc0c53d2d2b81f4dadf952853f40631d400",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "bfc9e20ac62d4c05b728d68b4b1729ebbef0d273c9a4647d1d5443feb7109b6d",
+        "trigger_event_type": "claim_completed",
+        "decided_at": "2026-12-06T12:20:00.000Z",
+        "status": "notified"
+      }
+    }
+  ],
+  "expected_drops": [
+    {
+      "trigger_event_id": "e1eef707abb7dd47e6bfd91e3e87415f3dc39782a3b27fd54fef46959cee5e06",
+      "drop": "not_qualifying"
+    }
+  ],
+  "cooldown_cases": [
+    {
+      "name": "a pricing view twenty minutes after a notified pricing view is absorbed",
+      "events": [
+        {
+          "schema_version": 1,
+          "kind": "engagement-event-record",
+          "event_id": "b75234694944330f0b99465ced06c798c9f6e98b1a3948a818c601dec40ea53b",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:green ridge landscaping:cedar park",
+          "event_type": "pricing_view",
+          "source": "origin-log",
+          "occurred_at": "2026-12-10T10:00:00.000Z",
+          "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3",
+          "path": "pricing.html"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-event-record",
+          "event_id": "abf8f9f3bb2f7f41604349c84f3965372704c78e60c0741da30ac237a2bfe529",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:green ridge landscaping:cedar park",
+          "event_type": "pricing_view",
+          "source": "origin-log",
+          "occurred_at": "2026-12-10T10:20:00.000Z",
+          "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3",
+          "path": "pricing.html"
+        }
+      ],
+      "expected_statuses": [
+        "notified",
+        "absorbed"
+      ]
+    },
+    {
+      "name": "a machine-paced event exactly at the cooldown boundary notifies — sixty minutes is not inside",
+      "events": [
+        {
+          "schema_version": 1,
+          "kind": "engagement-event-record",
+          "event_id": "95a8fd828f8f84e6707834f8fdb3d821684b7cd4a1475f249b007ccda44d158f",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:green ridge landscaping:cedar park",
+          "event_type": "return_visit",
+          "source": "origin-log",
+          "occurred_at": "2026-12-10T10:00:00.000Z",
+          "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3",
+          "visit_number": 2
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-event-record",
+          "event_id": "e343c2ef3ce442b62aa5348e6e5e17101a16c35a55c7acc1a92ab1fa757edea9",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:green ridge landscaping:cedar park",
+          "event_type": "return_visit",
+          "source": "origin-log",
+          "occurred_at": "2026-12-10T11:00:00.000Z",
+          "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3",
+          "visit_number": 3
+        }
+      ],
+      "expected_statuses": [
+        "notified",
+        "notified"
+      ]
+    },
+    {
+      "name": "a phone-call assistance request five minutes after a notified pricing view still notifies — human-paced",
+      "events": [
+        {
+          "schema_version": 1,
+          "kind": "engagement-event-record",
+          "event_id": "b75234694944330f0b99465ced06c798c9f6e98b1a3948a818c601dec40ea53b",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:green ridge landscaping:cedar park",
+          "event_type": "pricing_view",
+          "source": "origin-log",
+          "occurred_at": "2026-12-10T10:00:00.000Z",
+          "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3",
+          "path": "pricing.html"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-event-record",
+          "event_id": "94189baf53c8dbe3aba8ab11a6afc7d16c937880e019b42a71845aa876ac0db9",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:green ridge landscaping:cedar park",
+          "event_type": "assistance_request",
+          "source": "operator-recorded",
+          "occurred_at": "2026-12-10T10:05:00.000Z",
+          "channel_kind": "phone-call",
+          "recorded_by": "Dana H."
+        }
+      ],
+      "expected_statuses": [
+        "notified",
+        "notified"
+      ]
+    },
+    {
+      "name": "a claim completed twenty minutes after a claim started still notifies — claim instants are never absorbed",
+      "events": [
+        {
+          "schema_version": 1,
+          "kind": "engagement-event-record",
+          "event_id": "cdf98d0ca4d82803473383a5012930426298704a4b6a629ee9f175a97ab6b5bf",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:green ridge landscaping:cedar park",
+          "event_type": "claim_started",
+          "source": "claim-flow",
+          "occurred_at": "2026-12-10T10:00:00.000Z",
+          "claim_ref": "claim-4f6a9c2e-8b1d-4f77-9a30-5d2c8e1b7a3f"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-event-record",
+          "event_id": "b0fae48fe419fff348bbe50fc4c65ef013e91841267366fc84bf285f5f745362",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:green ridge landscaping:cedar park",
+          "event_type": "claim_completed",
+          "source": "claim-flow",
+          "occurred_at": "2026-12-10T10:20:00.000Z",
+          "claim_ref": "claim-4f6a9c2e-8b1d-4f77-9a30-5d2c8e1b7a3f"
+        }
+      ],
+      "expected_statuses": [
+        "notified",
+        "notified"
+      ]
+    },
+    {
+      "name": "a return visit thirty minutes after a notified likely-human signal is absorbed",
+      "events": [
+        {
+          "schema_version": 1,
+          "kind": "engagement-event-record",
+          "event_id": "7e335dd73b53a71b10448c5c0fde5be0bca256649e0d8d1b064c72813025dc1c",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:green ridge landscaping:cedar park",
+          "event_type": "likely_human_interaction",
+          "source": "origin-log",
+          "occurred_at": "2026-12-10T10:00:00.000Z",
+          "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-event-record",
+          "event_id": "a84f4888ab386ef28012a84f0a8f3174341ffbe79106823b8eb909a2c03e01a7",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:green ridge landscaping:cedar park",
+          "event_type": "return_visit",
+          "source": "origin-log",
+          "occurred_at": "2026-12-10T10:30:00.000Z",
+          "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3",
+          "visit_number": 2
+        }
+      ],
+      "expected_statuses": [
+        "notified",
+        "absorbed"
+      ]
+    }
+  ],
+  "pacing_cases": [
+    {
+      "name": "a burst hour: twelve notified records one minute apart hand off six minutes apart — at most ten per rolling hour, overflow waits in order, nothing drops",
+      "hypothetical": true,
+      "note": "Scenario data on clearly fictional pacing leads: rehearses the workspace delivery bound, not a real evening.",
+      "records": [
+        {
+          "schema_version": 1,
+          "kind": "engagement-notification-record",
+          "notification_id": "8f6794c19291975d1d4dfd1f9d9d99451890e837b7ebc08d29b6c1443e8f29a4",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:pacing lead 01:cedar park",
+          "trigger_event_id": "7fa43ed0eb6b35f4428ffd063d63c501d0502ad334d4cb1af5d65c6721e63859",
+          "trigger_event_type": "likely_human_interaction",
+          "decided_at": "2026-12-08T10:00:00.000Z",
+          "status": "notified"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-notification-record",
+          "notification_id": "d7e850e542c4b37246d231582192ce47c42631acde79c40bf98bc3d1ba2fbc04",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:pacing lead 02:cedar park",
+          "trigger_event_id": "5cbf6d79f845038513ebb4effbd19d1a038db7fc83cad1c828ed0154350cee74",
+          "trigger_event_type": "likely_human_interaction",
+          "decided_at": "2026-12-08T10:01:00.000Z",
+          "status": "notified"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-notification-record",
+          "notification_id": "f15713e283aeb4db3530eb66ee5ab69c8960247632b1eff77af81d14c04d083f",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:pacing lead 03:cedar park",
+          "trigger_event_id": "3a9f09040594850390352f8c99a3f7068996ac349f2684e2e17e100ff0336be1",
+          "trigger_event_type": "likely_human_interaction",
+          "decided_at": "2026-12-08T10:02:00.000Z",
+          "status": "notified"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-notification-record",
+          "notification_id": "b57c511c07edc96da7cbe3591bb284cc384b28259baa008b385b4c16de6a30a1",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:pacing lead 04:cedar park",
+          "trigger_event_id": "2dc042410cf33942adda38f3b302821cf92b8b7f1871fdd1666ab88b1707ecdb",
+          "trigger_event_type": "likely_human_interaction",
+          "decided_at": "2026-12-08T10:03:00.000Z",
+          "status": "notified"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-notification-record",
+          "notification_id": "0b66cd527f1f21d5b5298975c9ea2809fb8296cfaaa872eabcf27f209dcb38a1",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:pacing lead 05:cedar park",
+          "trigger_event_id": "3a8f9feaa595b508f77a11b2405ff942993aaf05c5cc61355aa4aad7ee9a419a",
+          "trigger_event_type": "likely_human_interaction",
+          "decided_at": "2026-12-08T10:04:00.000Z",
+          "status": "notified"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-notification-record",
+          "notification_id": "d9cab1444e310ef1f119ef9cbc336f68f01cdb3ace471c6a22495bd48f29e801",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:pacing lead 06:cedar park",
+          "trigger_event_id": "7e6ffe11a17aac40cccd22bb72690ad01c48adc8da2b2f926883a4026b32e1cf",
+          "trigger_event_type": "likely_human_interaction",
+          "decided_at": "2026-12-08T10:05:00.000Z",
+          "status": "notified"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-notification-record",
+          "notification_id": "6063f8acd51e5c1a474f4b42b43cf096b83f40e7a61fed4d81a3693a8cfcf3cd",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:pacing lead 07:cedar park",
+          "trigger_event_id": "f7bc82acdb348e282867be6a9c064f9f15ab006b035538c8688f773dc0feffb9",
+          "trigger_event_type": "likely_human_interaction",
+          "decided_at": "2026-12-08T10:06:00.000Z",
+          "status": "notified"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-notification-record",
+          "notification_id": "d738c88bdc9dc1120a504bdd2f00658a244d6a8385f9d47cb1f00938cb8e34b3",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:pacing lead 08:cedar park",
+          "trigger_event_id": "ede9cec43140fd291b53b5f89116b69c7850bb56a53483e0ab265a77ac38dcac",
+          "trigger_event_type": "likely_human_interaction",
+          "decided_at": "2026-12-08T10:07:00.000Z",
+          "status": "notified"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-notification-record",
+          "notification_id": "37f97f36ede121c4580b002c905cb7d2b8d63c3760dec5841395bce37ed4eff3",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:pacing lead 09:cedar park",
+          "trigger_event_id": "7593fb41d2ef82cca7d6af1d9d74b7724074dd6239c48629a48ee3f5d4c72e9b",
+          "trigger_event_type": "likely_human_interaction",
+          "decided_at": "2026-12-08T10:08:00.000Z",
+          "status": "notified"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-notification-record",
+          "notification_id": "d99ca21f1be6fe298de7deb0583a6fba63bf09310943a4227bb5bc6b7bff6dfd",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:pacing lead 10:cedar park",
+          "trigger_event_id": "0e76540269ad4e39685e7b4782849de55de50f2638ad6382bc46d767ae080e6e",
+          "trigger_event_type": "likely_human_interaction",
+          "decided_at": "2026-12-08T10:09:00.000Z",
+          "status": "notified"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-notification-record",
+          "notification_id": "add372a7faeac517152d7b0f6df7ba1f04f06b13c204e337de9bf308316feef6",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:pacing lead 11:cedar park",
+          "trigger_event_id": "19f15bd49244bd707abb31a265af4979f89b5b5ebd32e983decec8422582f292",
+          "trigger_event_type": "likely_human_interaction",
+          "decided_at": "2026-12-08T10:10:00.000Z",
+          "status": "notified"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-notification-record",
+          "notification_id": "f720fefd0fdbf31ca1c6288b2c5603dde674667c4d04c81d4950b44e0e554f16",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:pacing lead 12:cedar park",
+          "trigger_event_id": "7d1a86c14c103bb061a5b72e7d919b12a8888be265569342096d3b40b51275e4",
+          "trigger_event_type": "likely_human_interaction",
+          "decided_at": "2026-12-08T10:11:00.000Z",
+          "status": "notified"
+        }
+      ],
+      "expected_deliveries": [
+        {
+          "notification_id": "8f6794c19291975d1d4dfd1f9d9d99451890e837b7ebc08d29b6c1443e8f29a4",
+          "decided_at": "2026-12-08T10:00:00.000Z",
+          "deliver_at": "2026-12-08T10:00:00.000Z"
+        },
+        {
+          "notification_id": "d7e850e542c4b37246d231582192ce47c42631acde79c40bf98bc3d1ba2fbc04",
+          "decided_at": "2026-12-08T10:01:00.000Z",
+          "deliver_at": "2026-12-08T10:06:00.000Z"
+        },
+        {
+          "notification_id": "f15713e283aeb4db3530eb66ee5ab69c8960247632b1eff77af81d14c04d083f",
+          "decided_at": "2026-12-08T10:02:00.000Z",
+          "deliver_at": "2026-12-08T10:12:00.000Z"
+        },
+        {
+          "notification_id": "b57c511c07edc96da7cbe3591bb284cc384b28259baa008b385b4c16de6a30a1",
+          "decided_at": "2026-12-08T10:03:00.000Z",
+          "deliver_at": "2026-12-08T10:18:00.000Z"
+        },
+        {
+          "notification_id": "0b66cd527f1f21d5b5298975c9ea2809fb8296cfaaa872eabcf27f209dcb38a1",
+          "decided_at": "2026-12-08T10:04:00.000Z",
+          "deliver_at": "2026-12-08T10:24:00.000Z"
+        },
+        {
+          "notification_id": "d9cab1444e310ef1f119ef9cbc336f68f01cdb3ace471c6a22495bd48f29e801",
+          "decided_at": "2026-12-08T10:05:00.000Z",
+          "deliver_at": "2026-12-08T10:30:00.000Z"
+        },
+        {
+          "notification_id": "6063f8acd51e5c1a474f4b42b43cf096b83f40e7a61fed4d81a3693a8cfcf3cd",
+          "decided_at": "2026-12-08T10:06:00.000Z",
+          "deliver_at": "2026-12-08T10:36:00.000Z"
+        },
+        {
+          "notification_id": "d738c88bdc9dc1120a504bdd2f00658a244d6a8385f9d47cb1f00938cb8e34b3",
+          "decided_at": "2026-12-08T10:07:00.000Z",
+          "deliver_at": "2026-12-08T10:42:00.000Z"
+        },
+        {
+          "notification_id": "37f97f36ede121c4580b002c905cb7d2b8d63c3760dec5841395bce37ed4eff3",
+          "decided_at": "2026-12-08T10:08:00.000Z",
+          "deliver_at": "2026-12-08T10:48:00.000Z"
+        },
+        {
+          "notification_id": "d99ca21f1be6fe298de7deb0583a6fba63bf09310943a4227bb5bc6b7bff6dfd",
+          "decided_at": "2026-12-08T10:09:00.000Z",
+          "deliver_at": "2026-12-08T10:54:00.000Z"
+        },
+        {
+          "notification_id": "add372a7faeac517152d7b0f6df7ba1f04f06b13c204e337de9bf308316feef6",
+          "decided_at": "2026-12-08T10:10:00.000Z",
+          "deliver_at": "2026-12-08T11:00:00.000Z"
+        },
+        {
+          "notification_id": "f720fefd0fdbf31ca1c6288b2c5603dde674667c4d04c81d4950b44e0e554f16",
+          "decided_at": "2026-12-08T10:11:00.000Z",
+          "deliver_at": "2026-12-08T11:06:00.000Z"
+        }
+      ]
+    },
+    {
+      "name": "a quiet day: three notifications hours apart each hand off at its own instant — pacing never delays unconstrained delivery",
+      "hypothetical": true,
+      "note": "Scenario data on clearly fictional pacing leads.",
+      "records": [
+        {
+          "schema_version": 1,
+          "kind": "engagement-notification-record",
+          "notification_id": "add372a7faeac517152d7b0f6df7ba1f04f06b13c204e337de9bf308316feef6",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:pacing lead 11:cedar park",
+          "trigger_event_id": "19f15bd49244bd707abb31a265af4979f89b5b5ebd32e983decec8422582f292",
+          "trigger_event_type": "likely_human_interaction",
+          "decided_at": "2026-12-09T10:00:00.000Z",
+          "status": "notified"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-notification-record",
+          "notification_id": "f720fefd0fdbf31ca1c6288b2c5603dde674667c4d04c81d4950b44e0e554f16",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:pacing lead 12:cedar park",
+          "trigger_event_id": "7d1a86c14c103bb061a5b72e7d919b12a8888be265569342096d3b40b51275e4",
+          "trigger_event_type": "likely_human_interaction",
+          "decided_at": "2026-12-09T12:00:00.000Z",
+          "status": "notified"
+        },
+        {
+          "schema_version": 1,
+          "kind": "engagement-notification-record",
+          "notification_id": "1270270c5bc504591b17f1c519f41df1963dca8d097d71bf84244bff28d2545c",
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:pacing lead 13:cedar park",
+          "trigger_event_id": "aaf3bafc54d81d75d83a1c174831c800faebb44c467c2d20879a5a62e10c10ee",
+          "trigger_event_type": "likely_human_interaction",
+          "decided_at": "2026-12-09T14:00:00.000Z",
+          "status": "notified"
+        }
+      ],
+      "expected_deliveries": [
+        {
+          "notification_id": "add372a7faeac517152d7b0f6df7ba1f04f06b13c204e337de9bf308316feef6",
+          "decided_at": "2026-12-09T10:00:00.000Z",
+          "deliver_at": "2026-12-09T10:00:00.000Z"
+        },
+        {
+          "notification_id": "f720fefd0fdbf31ca1c6288b2c5603dde674667c4d04c81d4950b44e0e554f16",
+          "decided_at": "2026-12-09T12:00:00.000Z",
+          "deliver_at": "2026-12-09T12:00:00.000Z"
+        },
+        {
+          "notification_id": "1270270c5bc504591b17f1c519f41df1963dca8d097d71bf84244bff28d2545c",
+          "decided_at": "2026-12-09T14:00:00.000Z",
+          "deliver_at": "2026-12-09T14:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "record_cases": [
+    {
+      "name": "a notified record is the allowlist whole and nothing else",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "6287c73a90d762081a3f04f0e0852da79bedfdc6d77275b950a684259bc71430",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-03T14:00:00.600Z",
+        "status": "notified"
+      },
+      "expected": "ok"
+    },
+    {
+      "name": "an absorbed record is a record too — the engagement counts without a ping",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "b1639b236344082f4f6d675ae6f08ec5a4c9a2dab23d4700c0b3b37cbb7581b6",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "28262589a08ceb978f236dd9b153d823414eeeffaba5c87c8210ff0090f37314",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-04T09:30:00.700Z",
+        "status": "absorbed"
+      },
+      "expected": "ok"
+    },
+    {
+      "name": "no notification ever carries a contact channel",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "6287c73a90d762081a3f04f0e0852da79bedfdc6d77275b950a684259bc71430",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-03T14:00:00.600Z",
+        "status": "notified",
+        "contact_email": "owner@greenridge.example.invalid"
+      },
+      "expected_refusal": "notification_record_overprivileged"
+    },
+    {
+      "name": "no notification ever carries the preview token",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "6287c73a90d762081a3f04f0e0852da79bedfdc6d77275b950a684259bc71430",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-03T14:00:00.600Z",
+        "status": "notified",
+        "preview_token": "mT5bWq8yKd3nRf6vXc2sJh9p"
+      },
+      "expected_refusal": "notification_record_overprivileged"
+    },
+    {
+      "name": "no notification ever carries a display name — the dashboard joins it, the record does not copy it",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "6287c73a90d762081a3f04f0e0852da79bedfdc6d77275b950a684259bc71430",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-03T14:00:00.600Z",
+        "status": "notified",
+        "business_name": "Green Ridge Landscaping"
+      },
+      "expected_refusal": "notification_record_overprivileged"
+    },
+    {
+      "name": "an uncontracted status refuses",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "6287c73a90d762081a3f04f0e0852da79bedfdc6d77275b950a684259bc71430",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-03T14:00:00.600Z",
+        "status": "sent"
+      },
+      "expected_refusal": "notification_record_malformed"
+    },
+    {
+      "name": "a raw visit can never be a trigger of record",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "6287c73a90d762081a3f04f0e0852da79bedfdc6d77275b950a684259bc71430",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "trigger_event_type": "raw_visit",
+        "decided_at": "2026-12-03T14:00:00.600Z",
+        "status": "notified"
+      },
+      "expected_refusal": "notification_record_malformed"
+    },
+    {
+      "name": "a tampered notification id no longer recomputes from its own key",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "6287c73a90d762081a3f04f0e0852da79bedfdc6d77275b950a684259bc71431",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-03T14:00:00.600Z",
+        "status": "notified"
+      },
+      "expected_refusal": "notification_record_malformed"
+    },
+    {
+      "name": "a record missing its status refuses",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "6287c73a90d762081a3f04f0e0852da79bedfdc6d77275b950a684259bc71430",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-03T14:00:00.600Z"
+      },
+      "expected_refusal": "notification_record_malformed"
+    },
+    {
+      "name": "a record of the wrong kind refuses",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "notification_id": "6287c73a90d762081a3f04f0e0852da79bedfdc6d77275b950a684259bc71430",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-03T14:00:00.600Z",
+        "status": "notified"
+      },
+      "expected_refusal": "notification_record_malformed"
+    }
+  ],
+  "priority_cases": [
+    {
+      "name": "a claim event sets the top tier",
+      "events": [
+        {
+          "event_type": "claim_completed"
+        }
+      ],
+      "expected": "claim"
+    },
+    {
+      "name": "an operator-recorded ask sets explicit-intent",
+      "events": [
+        {
+          "event_type": "consultation_request"
+        }
+      ],
+      "expected": "explicit-intent"
+    },
+    {
+      "name": "a likely-human signal sets pricing-interest",
+      "events": [
+        {
+          "event_type": "likely_human_interaction"
+        }
+      ],
+      "expected": "pricing-interest"
+    },
+    {
+      "name": "a pricing view sets pricing-interest",
+      "events": [
+        {
+          "event_type": "pricing_view"
+        }
+      ],
+      "expected": "pricing-interest"
+    },
+    {
+      "name": "a return visit alone sets returning",
+      "events": [
+        {
+          "event_type": "return_visit"
+        }
+      ],
+      "expected": "returning"
+    },
+    {
+      "name": "a raw visit orders nothing",
+      "events": [
+        {
+          "event_type": "raw_visit"
+        }
+      ],
+      "expected": "none"
+    },
+    {
+      "name": "no events order nothing",
+      "events": [],
+      "expected": "none"
+    },
+    {
+      "name": "the strongest event wins regardless of order: pricing then returning stays pricing-interest",
+      "events": [
+        {
+          "event_type": "likely_human_interaction"
+        },
+        {
+          "event_type": "return_visit"
+        }
+      ],
+      "expected": "pricing-interest"
+    },
+    {
+      "name": "the strongest event wins regardless of order: returning then pricing still reaches pricing-interest",
+      "events": [
+        {
+          "event_type": "return_visit"
+        },
+        {
+          "event_type": "pricing_view"
+        }
+      ],
+      "expected": "pricing-interest"
+    },
+    {
+      "name": "an uncontracted event type orders nothing",
+      "events": [
+        {
+          "event_type": "hot_lead"
+        }
+      ],
+      "expected": "none"
+    }
+  ],
+  "eligibility_cases": [
+    {
+      "name": "the frozen stream's lead is follow-up eligible at the tier its strongest event set",
+      "use_frozen_candidates": true,
+      "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+      "lead_ref": "mi:green ridge landscaping:cedar park",
+      "suppression_rows": [],
+      "expected": "ok",
+      "expected_tier": "claim"
+    },
+    {
+      "name": "a raw visit alone qualifies no follow-up — a scanner-like GET does not trigger hot-lead status",
+      "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+      "lead_ref": "mi:green ridge landscaping:cedar park",
+      "events": [
+        {
+          "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+          "lead_ref": "mi:green ridge landscaping:cedar park",
+          "event_type": "raw_visit"
+        }
+      ],
+      "suppression_rows": [],
+      "expected_refusal": "follow_up_not_qualifying"
+    },
+    {
+      "name": "no events qualify no follow-up",
+      "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+      "lead_ref": "mi:green ridge landscaping:cedar park",
+      "events": [],
+      "suppression_rows": [],
+      "expected_refusal": "follow_up_not_qualifying"
+    },
+    {
+      "name": "the frozen opt-out key refuses follow-up even with qualifying engagement — opt-out blocks follow-up",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light roofing:hastings",
+      "events": [
+        {
+          "schema_version": 1,
+          "kind": "engagement-event-record",
+          "event_id": "b0b4fcdcc06a27aac44979a5ccecc19ce695c0e0259fbf52e76b00e9c8f3733d",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light roofing:hastings",
+          "event_type": "likely_human_interaction",
+          "source": "origin-log",
+          "occurred_at": "2026-11-28T14:00:00.000Z",
+          "token_sha256": "ffc0896f59739625d05279a2024c4083c8b23f801ecb68a84ae1a61dd269b667"
+        }
+      ],
+      "suppression_rows": [
+        {
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_id": "mi:harbor light roofing:hastings",
+          "reason": "reply_opt_out",
+          "suppressed_at": "2026-11-29T08:15:00.000Z",
+          "suppressed_by": "fixture-operator",
+          "note": "fixture: owner replied asking not to be contacted"
+        }
+      ],
+      "expected_refusal": "suppressed_no_follow_up",
+      "hypothetical": true,
+      "note": "The suppression row is the lead query fixture's frozen opt-out row verbatim; the qualifying event against it is hypothetical scenario data — the fail-closed refusal is what is rehearsed, opt-out blocks follow-up whatever the activity showed."
+    },
+    {
+      "name": "suppression refuses fail-closed before the engagement judgment even runs — no events, still the opt-out refusal",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light roofing:hastings",
+      "events": [],
+      "suppression_rows": [
+        {
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_id": "mi:harbor light roofing:hastings",
+          "reason": "reply_opt_out",
+          "suppressed_at": "2026-11-29T08:15:00.000Z",
+          "suppressed_by": "fixture-operator",
+          "note": "fixture: owner replied asking not to be contacted"
+        }
+      ],
+      "expected_refusal": "suppressed_no_follow_up"
+    }
+  ],
+  "handoff_cases": [
+    {
+      "name": "a notified record hands off with its display row and the dashboard deep link",
+      "notification": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "6287c73a90d762081a3f04f0e0852da79bedfdc6d77275b950a684259bc71430",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-03T14:00:00.600Z",
+        "status": "notified"
+      },
+      "display": {
+        "business_name": "Green Ridge Landscaping",
+        "city": "Cedar Park"
+      },
+      "dashboard_url_template": "https://admin.360web-lead-engine.example.invalid/w/{workspace_id}/leads/{lead_id}/follow-up",
+      "expected": "ok",
+      "expected_payload": {
+        "schema_version": 1,
+        "kind": "engagement-notification-handoff",
+        "notification_id": "6287c73a90d762081a3f04f0e0852da79bedfdc6d77275b950a684259bc71430",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-03T14:00:00.600Z",
+        "business_name": "Green Ridge Landscaping",
+        "city": "Cedar Park",
+        "dashboard_url": "https://admin.360web-lead-engine.example.invalid/w/7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f/leads/mi%3Agreen%20ridge%20landscaping%3Acedar%20park/follow-up"
+      }
+    },
+    {
+      "name": "an absorbed record never hands off — it was decided without a ping",
+      "notification": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "b1639b236344082f4f6d675ae6f08ec5a4c9a2dab23d4700c0b3b37cbb7581b6",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "28262589a08ceb978f236dd9b153d823414eeeffaba5c87c8210ff0090f37314",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-04T09:30:00.700Z",
+        "status": "absorbed"
+      },
+      "display": {
+        "business_name": "Green Ridge Landscaping",
+        "city": "Cedar Park"
+      },
+      "dashboard_url_template": "https://admin.360web-lead-engine.example.invalid/w/{workspace_id}/leads/{lead_id}/follow-up",
+      "expected_refusal": "handoff_not_notified"
+    },
+    {
+      "name": "a handoff may not carry a recipient-shaped field — no notification can address a prospect",
+      "notification": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "6287c73a90d762081a3f04f0e0852da79bedfdc6d77275b950a684259bc71430",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-03T14:00:00.600Z",
+        "status": "notified"
+      },
+      "display": {
+        "business_name": "Green Ridge Landscaping",
+        "city": "Cedar Park",
+        "to_email": "operator@360web.example.invalid"
+      },
+      "dashboard_url_template": "https://admin.360web-lead-engine.example.invalid/w/{workspace_id}/leads/{lead_id}/follow-up",
+      "expected_refusal": "handoff_overprivileged"
+    },
+    {
+      "name": "a handoff may not carry a preview URL — the deep link goes to the authenticated origin only",
+      "notification": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "6287c73a90d762081a3f04f0e0852da79bedfdc6d77275b950a684259bc71430",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-03T14:00:00.600Z",
+        "status": "notified"
+      },
+      "display": {
+        "business_name": "Green Ridge Landscaping",
+        "city": "Cedar Park",
+        "preview_url": "https://previews.360web-lead-engine.example.invalid/x"
+      },
+      "dashboard_url_template": "https://admin.360web-lead-engine.example.invalid/w/{workspace_id}/leads/{lead_id}/follow-up",
+      "expected_refusal": "handoff_overprivileged"
+    },
+    {
+      "name": "a deep link on the untrusted preview origin refuses",
+      "notification": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "6287c73a90d762081a3f04f0e0852da79bedfdc6d77275b950a684259bc71430",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-03T14:00:00.600Z",
+        "status": "notified"
+      },
+      "display": {
+        "business_name": "Green Ridge Landscaping",
+        "city": "Cedar Park"
+      },
+      "dashboard_url_template": "https://previews.360web-lead-engine.example.invalid/w/{workspace_id}/leads/{lead_id}/follow-up",
+      "expected_refusal": "handoff_wrong_origin"
+    },
+    {
+      "name": "a deep link outside the frozen shape refuses",
+      "notification": {
+        "schema_version": 1,
+        "kind": "engagement-notification-record",
+        "notification_id": "6287c73a90d762081a3f04f0e0852da79bedfdc6d77275b950a684259bc71430",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "trigger_event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "trigger_event_type": "likely_human_interaction",
+        "decided_at": "2026-12-03T14:00:00.600Z",
+        "status": "notified"
+      },
+      "display": {
+        "business_name": "Green Ridge Landscaping",
+        "city": "Cedar Park"
+      },
+      "dashboard_url_template": "https://admin.360web-lead-engine.example.invalid/leads/{lead_id}",
+      "expected_refusal": "handoff_wrong_origin"
+    }
+  ]
+}
