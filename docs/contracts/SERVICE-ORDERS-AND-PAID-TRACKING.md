@@ -211,7 +211,15 @@ the order freezes, from the order's own workspace's history, or the
 order refuses and is never born (`price_not_in_history`, through §4's
 own gate; a malformed or conflicted history refuses through its own).
 An order the module cannot attribute to its workspace's configuration
-is a price someone typed in. A snapshot that is not a birth (already
+is a price someone typed in. **Its references resolve too:** the gate
+takes the workspace's own claim and request logs, and `request_ref`
+must name a valid request in the order's workspace for the same lead,
+the same service and (when the request names one) the same claim,
+while `claim_ref` must name a claim in the order's workspace for the
+same lead — the direct download gate's own scope-by-workspace
+discipline. A well-formed id that names no record, or another
+workspace's record, refuses `order_reference_unresolved`: no order is
+born attributed to a claim or request that does not exist. A snapshot that is not a birth (already
 paid, already cancelled, mid-fulfilment, carrying a payment binding)
 refuses `service_order_malformed`: the gate creates the initial unpaid
 snapshot and nothing else.
@@ -308,7 +316,14 @@ survive:
   Attribution is a precondition of both, never a separate optional
   audit: a shape-valid order at $1, paired with a shape-valid $1
   transaction, refuses `price_not_in_history` at acceptance, at the
-  paid transition and at the projection alike.
+  paid transition and at the projection alike. **After birth the offer
+  is frozen:** the birth gate resolves the row in force at
+  `accepted_at`, while the money path only requires that a row for the
+  order's service carrying its frozen price and version, effective at
+  or before `accepted_at`, still exists in the workspace's history.
+  The history is append-only, so that row never disappears — a later
+  price change, even one appended effective at the accepted instant
+  itself, can never unpay or unproject an order already accepted.
 - **Optional is structural.** No row, no order, no payment is ever
   required for the ZIP, and the free claim appears in no history: the
   offers are optional because the [ownership
@@ -480,7 +495,7 @@ records it (§5). The teeth are structural, not aspirational:
   cross-read from a frozen fixture or the ADR) or `hypothetical`
   (invented scenario data), and the check requires the marking.
 - The check requires the whole frozen vocabulary to be rehearsed —
-  every refusal code (all 26), every consultation status and allowed
+  every refusal code (all 27), every consultation status and allowed
   transition, every order, payment and fulfilment status and allowed
   transition, and both paid kinds on the accepted side of every table
   — no dead vocabulary can accrete — and it replays every table twice,

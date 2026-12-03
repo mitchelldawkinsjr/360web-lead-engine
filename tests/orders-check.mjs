@@ -101,7 +101,7 @@ const fail = (message) => { console.error('FAIL: ' + message); process.exit(1); 
 
 // The fixture is contract data: its SHA-256 is pinned here. A change fails
 // this line until the pin is updated deliberately (AGENTS.md freeze policy).
-const FIXTURE_SHA256 = '09b2e2061208dc15313a193b0aa9b5b1db16362273a0c8e8e6942b6cca5e6189';
+const FIXTURE_SHA256 = 'f5c6d6a1d0cf3ad3b697d6d86d563548bb257de44cad5d89f47a104af696eb47';
 
 const fixtureBytes = fs.readFileSync(fixturePath);
 const fixtureSha = createHash('sha256').update(fixtureBytes).digest('hex');
@@ -187,7 +187,8 @@ if (JSON.stringify(REFUSAL_CODES) !== JSON.stringify([
   'payment_transaction_malformed', 'payment_transaction_overprivileged',
   'payment_reference_is_url', 'payment_order_mismatch', 'payment_amount_mismatch',
   'payment_transaction_mismatch',
-  'price_history_malformed', 'price_history_conflict', 'price_not_in_history'
+  'price_history_malformed', 'price_history_conflict', 'price_not_in_history',
+  'order_reference_unresolved'
 ])) fail('REFUSAL_CODES drifted from the frozen refusal vocabulary');
 
 // 1. Fixture envelope. The workspace is the claim-bundle fixture's own.
@@ -321,7 +322,12 @@ for (const name of ['order_open', 'order_paid', 'order_in_progress', 'order_deli
     fail('the canonical order snapshot ' + name + ' refuses its own check');
   }
 }
-const acceptance = acceptServiceOrder(canonical.order_open, canonical.price_history);
+// The claim the birth gate resolves is the events fixture's own claim.
+if (JSON.stringify(fixture.acceptance_records.claims) !== JSON.stringify([events.canonical.claim])) {
+  fail('the acceptance claim log must be the lifecycle events fixture\'s own canonical claim');
+}
+const canonicalRecords = { claims: fixture.acceptance_records.claims, requests: [canonical.service_request] };
+const acceptance = acceptServiceOrder(canonical.order_open, canonical.price_history, canonicalRecords);
 if (!acceptance.ok) {
   fail('the canonical order must be born through the acceptance gate: ' + acceptance.refusal);
 }
@@ -349,7 +355,18 @@ if (attribution.row.price_usd !== 99) {
 // projected; and a doctored copy of the frozen transaction under its
 // own id, moment shifted one second earlier, cannot move the reported
 // paid instant.
-if (acceptServiceOrder(fixture.twins.typed_price_order_open, canonical.price_history).ok
+if (acceptServiceOrder({ ...canonical.order_open, claim_ref: 'claim_0000000000000000000a' },
+  canonical.price_history, canonicalRecords).refusal !== 'order_reference_unresolved') {
+  fail('an order naming a claim that does not exist must refuse order_reference_unresolved');
+}
+// A later price row, even one effective at the accepted instant, never
+// unpays or unprojects an order already accepted.
+if (!checkOrderUpdate(canonical.order_open, canonical.order_paid, canonical.transaction,
+  fixture.repriced_price_history).ok
+  || !projectServicePurchase(canonical.order_paid, canonical.transaction, fixture.repriced_price_history).ok) {
+  fail('a retroactive price row must not invalidate an accepted order\'s paid transition or projection');
+}
+if (acceptServiceOrder(fixture.twins.typed_price_order_open, canonical.price_history, canonicalRecords).ok
   || checkOrderUpdate(fixture.twins.typed_price_order_open, fixture.twins.typed_price_order_paid,
     fixture.twins.typed_price_transaction, canonical.price_history).ok
   || projectServicePurchase(fixture.twins.typed_price_order_paid, fixture.twins.typed_price_transaction,
@@ -402,9 +419,17 @@ const resolveTransaction = (value) => resolveRecord(value, 'transaction');
 const resolveOrder = (value) => resolveRecord(value, 'order_open');
 const resolveHistory = (value) => {
   if (typeof value !== 'string') return value;
+  if (value === 'repriced') return fixture.repriced_price_history;
   if (value !== 'canonical') fail('unknown history reference: ' + value);
   return canonical.price_history;
 };
+// The workspace's own claim and request logs the birth gate resolves
+// references against; request entries may name fixture records.
+const resolveRecords = (value) => ({
+  claims: value.claims,
+  requests: value.requests.map((r) => resolveRecord(r))
+});
+const acceptanceRecords = resolveRecords(fixture.acceptance_records);
 const firedRefusals = new Set();
 const okConsultationStatuses = new Set();
 const okConsultationPairs = new Set();
@@ -453,7 +478,8 @@ const runOrderRecordCase = (c) => {
 const historyArg = (c) => (c.history === undefined ? null : resolveHistory(c.history));
 const runOrderAcceptanceCase = (c) => {
   requireMarked(c, 'order acceptance case');
-  return acceptServiceOrder(resolveOrder(c.order), historyArg(c));
+  const records = c.records === undefined ? acceptanceRecords : resolveRecords(c.records);
+  return acceptServiceOrder(resolveOrder(c.order), historyArg(c), records);
 };
 const runOrderUpdateCase = (c) => {
   requireMarked(c, 'order update case');

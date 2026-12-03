@@ -592,6 +592,16 @@
       "recorded_by": "operator-dana",
       "paid_at": "2026-12-01T09:00:00.000Z",
       "recorded_at": "2026-12-02T19:00:00.000Z"
+    },
+    "superseded_price_request": {
+      "schema_version": 1,
+      "kind": "service-request-record",
+      "request_id": "srq_5d6e7f8a9b0c1d2e3f4a",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "service": "guided",
+      "requested_at": "2026-10-14T09:00:00.000Z",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b"
     }
   },
   "service_request_cases": [
@@ -1559,6 +1569,111 @@
       },
       "history": "canonical",
       "expected_refusal": "service_order_malformed"
+    },
+    {
+      "name": "a well-formed claim id that names no claim refuses — an order is never attributed to a claim that does not exist",
+      "hypothetical": true,
+      "note": "The birth gate resolves claim_ref in the workspace’s own claim log; a syntactically valid id with no record behind it is order_reference_unresolved.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_0000000000000000000a",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "paid_transaction_ref": null,
+        "paid_at": null
+      },
+      "history": "canonical",
+      "expected_refusal": "order_reference_unresolved"
+    },
+    {
+      "name": "a well-formed request id that names no request refuses",
+      "hypothetical": true,
+      "note": "request_ref resolves in the workspace’s own request log, or the order is never born.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_0000000000000000000a",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "paid_transaction_ref": null,
+        "paid_at": null
+      },
+      "history": "canonical",
+      "expected_refusal": "order_reference_unresolved"
+    },
+    {
+      "name": "another workspace’s claim under the same id does not resolve",
+      "hypothetical": true,
+      "note": "Resolution is scoped by workspace from day one — the download gate’s own discipline.",
+      "order": "order_open",
+      "history": "canonical",
+      "records": {
+        "claims": [
+          {
+            "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+            "workspace_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "lead_ref": "mi:harbor light repair:hastings",
+            "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+            "tier": "free",
+            "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+            "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+            "iat": 1796212800,
+            "exp": 1796299200,
+            "state": "minted"
+          }
+        ],
+        "requests": [
+          "service_request"
+        ]
+      },
+      "expected_refusal": "order_reference_unresolved"
+    },
+    {
+      "name": "a request for another service cannot back this order",
+      "hypothetical": true,
+      "note": "The resolved request must be for this lead, this service and this claim; the done-for-you request cannot be born as a guided order.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_9f0e1d2c3b4a59687a6b",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "paid_transaction_ref": null,
+        "paid_at": null
+      },
+      "history": "canonical",
+      "expected_refusal": "order_reference_unresolved"
     }
   ],
   "order_update_cases": [
@@ -2035,6 +2150,16 @@
         "paid_at": "2026-12-02T18:20:00.000Z"
       },
       "expected_refusal": "order_update_malformed"
+    },
+    {
+      "name": "a price change appended at the accepted instant cannot block the paid transition of an order already accepted",
+      "hypothetical": true,
+      "note": "After birth the offer is frozen: the money path checks the frozen row still exists in the append-only history, never re-resolves today’s row.",
+      "previous": "order_open",
+      "next": "order_paid",
+      "transaction": "transaction",
+      "history": "repriced",
+      "expected": "ok"
     }
   ],
   "payment_transaction_cases": [
@@ -2846,6 +2971,76 @@
       },
       "history": "canonical",
       "expected_refusal": "payment_after_transition"
+    },
+    {
+      "name": "a price change appended at the accepted instant cannot unproject a recorded purchase",
+      "hypothetical": true,
+      "note": "The projection reads the frozen offer; a later configuration change never removes a previously observed purchase.",
+      "order": "order_paid",
+      "transaction": "transaction",
+      "history": "repriced",
+      "expected": "ok"
+    }
+  ],
+  "acceptance_records": {
+    "claims": [
+      {
+        "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "tier": "free",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "iat": 1796212800,
+        "exp": 1796299200,
+        "state": "minted"
+      }
+    ],
+    "requests": [
+      "service_request",
+      "done_for_you_request",
+      "superseded_price_request"
+    ]
+  },
+  "repriced_price_history": [
+    {
+      "schema_version": 1,
+      "kind": "price-history-record",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "service": "guided",
+      "price_usd": 129,
+      "pricing_config_version": "pricing-2026-10-v1",
+      "effective_from": "2026-10-01T00:00:00.000Z"
+    },
+    {
+      "schema_version": 1,
+      "kind": "price-history-record",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "service": "guided",
+      "price_usd": 99,
+      "pricing_config_version": "pricing-2026-12-v1",
+      "effective_from": "2026-11-01T00:00:00.000Z"
+    },
+    {
+      "schema_version": 1,
+      "kind": "price-history-record",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "service": "done_for_you",
+      "price_usd": 299,
+      "introductory": true,
+      "standard_price_usd": 399,
+      "pricing_config_version": "pricing-2026-12-v1",
+      "effective_from": "2026-11-01T00:00:00.000Z"
+    },
+    {
+      "schema_version": 1,
+      "kind": "price-history-record",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "service": "guided",
+      "price_usd": 109,
+      "pricing_config_version": "pricing-2026-12-v2",
+      "effective_from": "2026-12-02T18:00:00.000Z"
     }
   ]
 }

@@ -160,7 +160,8 @@ export const REFUSAL_CODES = [
   'payment_transaction_malformed', 'payment_transaction_overprivileged',
   'payment_reference_is_url', 'payment_order_mismatch', 'payment_amount_mismatch',
   'payment_transaction_mismatch',
-  'price_history_malformed', 'price_history_conflict', 'price_not_in_history'
+  'price_history_malformed', 'price_history_conflict', 'price_not_in_history',
+  'order_reference_unresolved'
 ];
 
 const isNonEmptyString = (value) => typeof value === 'string' && value.trim().length > 0;
@@ -333,8 +334,15 @@ export function recordServiceOrder(order = {}) {
 // path (the paid transition and the purchase projection) re-verifies
 // the same attribution, so even a shape-valid unattributed snapshot
 // that somehow reached storage can never be marked paid and never
-// project a purchase.
-export function acceptServiceOrder(order, history) {
+// project a purchase. Its references resolve too: the request and the
+// claim it names must be records in the order's own workspace log
+// (records.requests, records.claims — the download gate's own
+// discipline), the request a valid one for this lead, this service and
+// this claim, the claim this lead's own. A well-formed id that names
+// nothing — or names another workspace's record — refuses
+// order_reference_unresolved: no order is born attributed to a claim or
+// request that does not exist.
+export function acceptServiceOrder(order, history, records = null) {
   const checked = recordServiceOrder(order);
   if (!checked.ok) return checked;
   if (order.order_status !== 'open'
@@ -347,6 +355,21 @@ export function acceptServiceOrder(order, history) {
   }
   const attribution = checkServiceOfferPrice(order, history);
   if (!attribution.ok) return attribution;
+  const requests = Array.isArray(records?.requests) ? records.requests : [];
+  const claims = Array.isArray(records?.claims) ? records.claims : [];
+  const request = requests.find((r) => r && r.request_id === order.request_ref
+    && r.workspace_id === order.workspace_id);
+  if (!request || !recordServiceRequest(request).ok
+    || request.lead_ref !== order.lead_ref
+    || request.service !== order.service
+    || !(request.claim_ref === null || request.claim_ref === order.claim_ref)) {
+    return { ok: false, refusal: 'order_reference_unresolved' };
+  }
+  const claim = claims.find((c) => c && typeof c === 'object' && c.claim_id === order.claim_ref
+    && c.workspace_id === order.workspace_id);
+  if (!claim || claim.lead_ref !== order.lead_ref) {
+    return { ok: false, refusal: 'order_reference_unresolved' };
+  }
   return { ok: true, order: { ...order } };
 }
 
@@ -445,7 +468,7 @@ export function checkOrderUpdate(previous, next, transaction = null, history = n
     // resolved by §4 against the workspace's validated history — a
     // shape-valid order at a price no row ever carried refuses here,
     // whatever its transaction says.
-    const attribution = checkServiceOfferPrice(previous, history);
+    const attribution = checkFrozenOffer(previous, history);
     if (!attribution.ok) return attribution;
     const paid = recordPaymentTransaction(transaction);
     if (!paid.ok) return paid;
@@ -576,6 +599,32 @@ export function checkServiceOfferPrice(order, history) {
   return { ok: true, row: { ...inForce } };
 }
 
+// §4 checkFrozenOffer — the money path's attribution. The birth gate
+// resolved the row in force at acceptance; after birth the offer is
+// frozen, so the money path asks only whether the frozen offer is still
+// the workspace's own configured row: a row for the order's service
+// carrying exactly its price and config version, in force at or before
+// the accepted instant. The history is append-only, so that row never
+// disappears — a later row (even one effective at the accepted instant
+// itself) cannot unpay or unproject an order already accepted, while a
+// typed-in price, a version never configured or a foreign history still
+// refuses price_not_in_history. Internal: the export surface is frozen.
+function checkFrozenOffer(order, history) {
+  const checkedOrder = recordServiceOrder(order);
+  if (!checkedOrder.ok) return checkedOrder;
+  const checkedHistory = checkPriceHistory(history);
+  if (!checkedHistory.ok) return checkedHistory;
+  if (history[0].workspace_id !== order.workspace_id) {
+    return { ok: false, refusal: 'price_not_in_history' };
+  }
+  const frozen = history.find((row) => row.service === order.service
+    && row.price_usd === order.accepted_price_usd
+    && row.pricing_config_version === order.pricing_config_version
+    && Date.parse(row.effective_from) <= Date.parse(order.accepted_at));
+  if (!frozen) return { ok: false, refusal: 'price_not_in_history' };
+  return { ok: true, row: { ...frozen } };
+}
+
 // §5 projectServicePurchase — the purchase projects from the money,
 // never the intent: only an order whose payment status is paid,
 // whose offer §4 attributes to the workspace's own configuration,
@@ -601,7 +650,7 @@ export function projectServicePurchase(order, transaction, history = null) {
   // The money path is closed to unattributed orders here too: the
   // frozen offer must be the workspace's own configured offer, or the
   // purchase refuses however well everything else matches.
-  const attribution = checkServiceOfferPrice(order, history);
+  const attribution = checkFrozenOffer(order, history);
   if (!attribution.ok) return attribution;
   const paid = recordPaymentTransaction(transaction);
   if (!paid.ok) return paid;
