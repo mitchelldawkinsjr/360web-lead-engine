@@ -36,6 +36,27 @@
 // natural-key entry ids, so a replayed cost fact is byte-identical
 // and the rollup's duplicate guard fires by construction.
 //
+// Four exactness disciplines run through every family, each born
+// of review: money is integer micro-USD end to end, so a US$99.50
+// payment and a US$0.50 partial refund are exact, never refused
+// for wearing cents; every id and reference is a primitive string
+// before any pattern is read, so a JSON array holding an id or an
+// object that cannot stringify refuses as a malformed record
+// instead of matching by coercion or throwing; every instant
+// carries an explicit timezone and normalizes to the epoch
+// millisecond before any hashing or period math, so Z and +00:00
+// are one fact, never two, and no period membership ever depends
+// on the host's clock; and every measure is a safe integer checked
+// through every sum and product, so an unsafe input refuses at its
+// own gate and an arithmetic overflow refuses by its own name
+// rather than report a figure that serializes to null. A fifth
+// discipline carries history honestly: the settlement window
+// closes with the period, but its paid orders stay matchable — a
+// later refund or recurring agreement names them through
+// workspace-scoped prior settlement context, with prior refunds
+// already spent against the order's own cap, and none of that
+// history ever counts as this period's gross revenue.
+//
 // Layering: the generation cost facts are the storage contract's
 // own generation records (cost_micro_usd per attempt, all attempts
 // — approved, rejected and QA-failed alike, the approval
@@ -111,26 +132,29 @@ export const SUPPORT_ACTIVITIES = ['outreach_prep', 'follow_up', 'claim_help', '
 // §2 The paid order settlement — the 360Web → Lead Engine service
 // order event the ownership boundaries froze (order id, claim
 // reference, service code, amount, status), projected onto the
-// fields revenue needs. The orders module owns the record; only a
-// settled, paid, positive-amount order is revenue, and an
-// expression of intent — a pending order, the free claim, a zero
-// amount — refuses by its own name.
+// fields revenue needs. Money is integer micro-USD: the pilot's
+// actual US$99.50 payment and US$0.50 partial refund are exact
+// here, and only a settled, paid, positive-amount order is
+// revenue — an expression of intent (a pending order, the free
+// claim, a zero amount) refuses by its own name.
 export const SETTLEMENT_KIND = 'paid-order-settlement-record';
 export const SETTLEMENT_FIELDS = [
-  'kind', 'order_id', 'workspace_id', 'claim_ref', 'service', 'amount_usd', 'status', 'settled_at'
+  'kind', 'order_id', 'workspace_id', 'claim_ref', 'service', 'amount_micro_usd', 'status', 'settled_at'
 ];
 export const ORDER_STATUSES = ['pending', 'settled'];
 
 // §2 The refund and the recurring attachment — the orders module's
 // own records (platform workstream), frozen here only as the
-// rollup's input shapes. A refund must name an order settled
-// within the same rollup, and may never exceed it; an attachment
-// must name a paid order, because recurring attachment is measured
-// per paid order. Neither carries a price or an interval: the
-// commercial terms of recurring services are 360Web Solutions'
-// own, and Lead Engine measures attachment, not terms.
+// rollup's input shapes. A refund must name an order settled in
+// this rollup or carried as its prior settlement context, and
+// cumulative refunds across periods may never exceed what that
+// order paid; an attachment must name a paid order from the same
+// two homes, because recurring attachment is measured per paid
+// order. Neither carries a price or an interval: the commercial
+// terms of recurring services are 360Web Solutions' own, and Lead
+// Engine measures attachment, not terms.
 export const REFUND_KIND = 'order-refund-record';
-export const REFUND_FIELDS = ['kind', 'refund_id', 'order_id', 'workspace_id', 'amount_usd', 'refunded_at'];
+export const REFUND_FIELDS = ['kind', 'refund_id', 'order_id', 'workspace_id', 'amount_micro_usd', 'refunded_at'];
 export const REFUND_ID_PATTERN = /^rfd_[0-9a-f]{20}$/;
 export const ATTACHMENT_KIND = 'recurring-attachment-record';
 export const ATTACHMENT_FIELDS = ['kind', 'agreement_id', 'order_id', 'workspace_id', 'attached_at'];
@@ -155,21 +179,63 @@ export const FORBIDDEN_ASSUMPTION_NAME_PATTERN =
   /conversion|churn|retention|expected|projected|forecast|target|roi|arr|mrr|revenue|signup/i;
 
 // Stable refusal vocabulary. Adding a code is a contract change
-// and needs a fixture re-freeze.
+// and needs a fixture re-freeze. arithmetic_overflow is the
+// exact-arithmetic gate's own name: inputs that each pass their
+// own safe-integer gates may still leave the safe range together,
+// and a figure that cannot be computed exactly refuses rather
+// than report an Infinity that serializes to null.
 export const REFUSAL_CODES = [
   'rollup_malformed', 'record_malformed', 'record_overprivileged',
   'record_workspace_mismatch', 'record_out_of_period', 'record_duplicate',
   'settlement_not_paid', 'refund_unmatched', 'refund_exceeds_revenue',
   'attachment_unpaid', 'assumption_malformed', 'assumption_overprivileged',
   'assumption_basis_misclaimed', 'assumption_forbidden', 'assumption_missing',
-  'rate_invalid'
+  'rate_invalid', 'arithmetic_overflow'
 ];
 
 const HEX64_PATTERN = /^[0-9a-f]{64}$/;
+// An id or reference must be a primitive string before any pattern
+// is read. A JSON value that merely stringifies to a valid id — an
+// array holding it, an object whose toString is null — refuses as a
+// malformed record: it never matches by coercion, never reaches
+// the identity-keyed deduplication maps, and never throws.
+const matchesPattern = (value, pattern) => typeof value === 'string' && pattern.test(value);
 const isNonEmptyString = (value) => typeof value === 'string' && value.trim().length > 0;
-const isFiniteInstant = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value));
+
+// An instant is an RFC 3339 date-time carrying an explicit timezone
+// — Z or a ±HH:MM offset. A zone-less timestamp means something
+// different on every host, so it refuses as malformed before any
+// period math or hashing reads it; fractions stop at the
+// millisecond, the epoch millisecond being this contract's own
+// time resolution.
+export const INSTANT_PATTERN =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/;
+const isStrictInstant = (value) => typeof value === 'string'
+  && INSTANT_PATTERN.test(value) && Number.isFinite(Date.parse(value));
+// The canonical instant is the epoch millisecond: equivalent
+// spellings (Z and +00:00) normalize to one value before any
+// natural key is hashed, so the same fact recorded twice under
+// equivalent offsets recomputes one entry id and the duplicate
+// guard fires — and period membership never varies with the host.
+const canonicalInstantMs = (value) => (typeof value === 'string' && INSTANT_PATTERN.test(value)
+  ? Date.parse(value) : null);
 const isHumanOperator = (value) => isNonEmptyString(value)
   && !NON_HUMAN_REVIEWERS.includes(value.trim().toLowerCase());
+
+// Safe integers only, and checked arithmetic all the way through.
+// Number.isInteger would admit 1e308, whose products are Infinity
+// and whose JSON serialization is null; a measure that cannot be
+// held exactly refuses instead — unsafe inputs at their own gates,
+// and any sum or product that leaves the safe range as
+// arithmetic_overflow.
+const addExact = (a, b) => {
+  const sum = a + b;
+  return Number.isSafeInteger(sum) ? sum : null;
+};
+const mulExact = (a, b) => {
+  const product = a * b;
+  return Number.isSafeInteger(product) ? product : null;
+};
 
 // The sealed-shape discipline shared by every record here: the
 // presented record must be an object carrying exactly the frozen
@@ -197,17 +263,19 @@ const shapeRefusal = (record, allowlist, malformedCode, overprivilegedCode) => {
 
 // §2 The entry id is the SHA-256 of the record's own natural key —
 // the kind, the workspace, the lead, the channel or activity, the
-// instant and the measured quantity — so an identical replay
-// produces a byte-identical record and the rollup's duplicate
-// guard fires by construction (the activity contract's own
-// derivation, this family's own).
+// canonical instant and the measured quantity — so an identical
+// replay produces a byte-identical record and the rollup's
+// duplicate guard fires by construction (the activity contract's
+// own derivation, this family's own). The instant enters as the
+// epoch millisecond, so two equivalent spellings of one send are
+// one fact with one id, never two entries.
 const outreachNaturalKey = (record) => [
   record.kind, record.workspace_id, record.lead_ref, record.channel,
-  record.occurred_at, String(record.messages), String(record.cost_micro_usd)
+  String(canonicalInstantMs(record.occurred_at)), String(record.messages), String(record.cost_micro_usd)
 ].join('\u0000');
 const supportNaturalKey = (record) => [
   record.kind, record.workspace_id, record.lead_ref, record.activity,
-  record.occurred_at, String(record.minutes)
+  String(canonicalInstantMs(record.occurred_at)), String(record.minutes)
 ].join('\u0000');
 
 export function economicsEntryId(record = {}) {
@@ -234,7 +302,7 @@ export function checkOutreachCostRecord(record = {}) {
   if (!hasExactFields(record, OUTREACH_COST_FIELDS)) {
     return { ok: false, refusal: shapeRefusal(record, OUTREACH_COST_FIELDS, 'record_malformed', 'record_overprivileged') };
   }
-  if (record.schema_version !== 1 || !HEX64_PATTERN.test(record.entry_id ?? '')) {
+  if (record.schema_version !== 1 || !matchesPattern(record.entry_id, HEX64_PATTERN)) {
     return { ok: false, refusal: 'record_malformed' };
   }
   if (!isNonEmptyString(record.workspace_id) || !isNonEmptyString(record.lead_ref)) {
@@ -243,13 +311,13 @@ export function checkOutreachCostRecord(record = {}) {
   if (!OUTREACH_CHANNELS.includes(record.channel)) {
     return { ok: false, refusal: 'record_malformed' };
   }
-  if (!Number.isInteger(record.messages) || record.messages < 1) {
+  if (!Number.isSafeInteger(record.messages) || record.messages < 1) {
     return { ok: false, refusal: 'record_malformed' };
   }
-  if (!Number.isInteger(record.cost_micro_usd) || record.cost_micro_usd < 0) {
+  if (!Number.isSafeInteger(record.cost_micro_usd) || record.cost_micro_usd < 0) {
     return { ok: false, refusal: 'record_malformed' };
   }
-  if (!isFiniteInstant(record.occurred_at)) {
+  if (!isStrictInstant(record.occurred_at)) {
     return { ok: false, refusal: 'record_malformed' };
   }
   if (!isHumanOperator(record.recorded_by)) {
@@ -274,7 +342,7 @@ export function checkSupportTimeRecord(record = {}) {
   if (!hasExactFields(record, SUPPORT_TIME_FIELDS)) {
     return { ok: false, refusal: shapeRefusal(record, SUPPORT_TIME_FIELDS, 'record_malformed', 'record_overprivileged') };
   }
-  if (record.schema_version !== 1 || !HEX64_PATTERN.test(record.entry_id ?? '')) {
+  if (record.schema_version !== 1 || !matchesPattern(record.entry_id, HEX64_PATTERN)) {
     return { ok: false, refusal: 'record_malformed' };
   }
   if (!isNonEmptyString(record.workspace_id) || !isNonEmptyString(record.lead_ref)) {
@@ -283,10 +351,10 @@ export function checkSupportTimeRecord(record = {}) {
   if (!SUPPORT_ACTIVITIES.includes(record.activity)) {
     return { ok: false, refusal: 'record_malformed' };
   }
-  if (!Number.isInteger(record.minutes) || record.minutes < 1) {
+  if (!Number.isSafeInteger(record.minutes) || record.minutes < 1) {
     return { ok: false, refusal: 'record_malformed' };
   }
-  if (!isFiniteInstant(record.occurred_at)) {
+  if (!isStrictInstant(record.occurred_at)) {
     return { ok: false, refusal: 'record_malformed' };
   }
   if (!isHumanOperator(record.recorded_by)) {
@@ -320,7 +388,7 @@ export function checkAssumptionSet(set = {}) {
     || !isNonEmptyString(set.workspace_id)
     || !isNonEmptyString(set.assumptions_version)
     || !isHumanOperator(set.declared_by)
-    || !isFiniteInstant(set.declared_at)
+    || !isStrictInstant(set.declared_at)
     || !Array.isArray(set.entries)) {
     return { ok: false, refusal: 'assumption_malformed' };
   }
@@ -354,7 +422,10 @@ export function checkAssumptionSet(set = {}) {
     if (!isNonEmptyString(entry.note)) {
       return { ok: false, refusal: 'assumption_malformed' };
     }
-    if (typeof entry.value !== 'number' || !Number.isInteger(entry.value)) {
+    // A rate must be a safe integer: an integral double outside
+    // the safe range is not an exact rate, and every figure it
+    // would price would be a lie.
+    if (typeof entry.value !== 'number' || !Number.isSafeInteger(entry.value)) {
       return { ok: false, refusal: 'rate_invalid' };
     }
     if (entry.name === 'support_rate_micro_usd_per_minute' && entry.value < 1) {
@@ -379,17 +450,82 @@ export function checkAssumptionSet(set = {}) {
   return { ok: true, set: { ...set } };
 }
 
+// §4 The settlement field gate, shared by the period's own
+// settlements and its prior settlement context: shape before
+// values, primitive-string ids, explicit-timezone instants, a paid
+// tier, settled status and a positive whole-micro-USD amount. The
+// first refusal wins, and the caller names where the record fell
+// out of its own window.
+const settlementFieldRefusal = (record) => {
+  if (!record || typeof record !== 'object' || Array.isArray(record)) {
+    return 'record_malformed';
+  }
+  if (record.kind !== SETTLEMENT_KIND) {
+    return 'record_malformed';
+  }
+  if (!hasExactFields(record, SETTLEMENT_FIELDS)) {
+    return shapeRefusal(record, SETTLEMENT_FIELDS, 'record_malformed', 'record_overprivileged');
+  }
+  if (!matchesPattern(record.order_id, ORDER_ID_PATTERN)
+    || !matchesPattern(record.claim_ref, CLAIM_ID_PATTERN)
+    || !isNonEmptyString(record.workspace_id)
+    || !ORDER_STATUSES.includes(record.status)
+    || !Number.isSafeInteger(record.amount_micro_usd)
+    || !isStrictInstant(record.settled_at)) {
+    return 'record_malformed';
+  }
+  if (record.service === 'free') {
+    return 'settlement_not_paid';
+  }
+  if (!PAID_TIERS.includes(record.service)) {
+    return 'record_malformed';
+  }
+  if (record.status !== 'settled') {
+    return 'settlement_not_paid';
+  }
+  if (record.amount_micro_usd < 1) {
+    return 'settlement_not_paid';
+  }
+  return null;
+};
+
+// §4 The refund field gate, shared by the period's own refunds and
+// the prior refunds that carry the cumulative cap forward.
+const refundFieldRefusal = (record) => {
+  if (!record || typeof record !== 'object' || Array.isArray(record)) {
+    return 'record_malformed';
+  }
+  if (record.kind !== REFUND_KIND) {
+    return 'record_malformed';
+  }
+  if (!hasExactFields(record, REFUND_FIELDS)) {
+    return shapeRefusal(record, REFUND_FIELDS, 'record_malformed', 'record_overprivileged');
+  }
+  if (!matchesPattern(record.refund_id, REFUND_ID_PATTERN)
+    || !matchesPattern(record.order_id, ORDER_ID_PATTERN)
+    || !isNonEmptyString(record.workspace_id)
+    || !Number.isSafeInteger(record.amount_micro_usd) || record.amount_micro_usd < 1
+    || !isStrictInstant(record.refunded_at)) {
+    return 'record_malformed';
+  }
+  return null;
+};
+
 // §4 rollupEconomics — the period rollup. One workspace, one
-// half-open period [from, to), and the record families the seven
-// quantities root in. Guards in order; the first refusal wins: the
-// input's own shape, the assumption set's own gate and workspace,
-// then each record family — shape, workspace, period, duplicate —
-// then the refunds' and attachments' bindings to in-scope
-// settlements. No record is silently dropped: a record outside the
-// workspace or the period refuses rather than quietly narrows the
-// truth, and a record handed twice refuses rather than double
-// counts. The output's every line carries the basis it was
-// computed from, and the margin's is 'mixed' in v1, always.
+// half-open period [from, to), the record families the seven
+// quantities root in, and the workspace-scoped prior settlement
+// context that keeps the period's closed history matchable.
+// Guards in order; the first refusal wins: the input's own shape,
+// the assumption set's own gate and workspace, then each record
+// family — shape, workspace, period, duplicate — then the refunds'
+// and attachments' bindings to in-scope or prior settlements, and
+// last the arithmetic itself, which refuses arithmetic_overflow
+// rather than compute a figure it cannot hold exactly. No record
+// is silently dropped: a record outside the workspace or its own
+// window refuses rather than quietly narrows the truth, and a
+// record handed twice refuses rather than double counts. The
+// output's every line carries the basis it was computed from, and
+// the margin's is 'mixed' in v1, always.
 export function rollupEconomics(input = {}) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     return { ok: false, refusal: 'rollup_malformed' };
@@ -399,12 +535,12 @@ export function rollupEconomics(input = {}) {
   }
   const period = input.period;
   if (!period || typeof period !== 'object' || Array.isArray(period)
-    || !isFiniteInstant(period.from) || !isFiniteInstant(period.to)
-    || !(Date.parse(period.from) < Date.parse(period.to))) {
+    || !isStrictInstant(period.from) || !isStrictInstant(period.to)
+    || !(canonicalInstantMs(period.from) < canonicalInstantMs(period.to))) {
     return { ok: false, refusal: 'rollup_malformed' };
   }
   const lists = ['generation_records', 'outreach_cost_records', 'support_time_records',
-    'settlements', 'refunds', 'recurring_attachments'];
+    'settlements', 'prior_settlements', 'refunds', 'prior_refunds', 'recurring_attachments'];
   for (const list of lists) {
     if (!Array.isArray(input[list])) {
       return { ok: false, refusal: 'rollup_malformed' };
@@ -418,9 +554,11 @@ export function rollupEconomics(input = {}) {
   if (assumptionSet.workspace_id !== input.workspace_id) {
     return { ok: false, refusal: 'record_workspace_mismatch' };
   }
+  const periodFromMs = canonicalInstantMs(period.from);
+  const periodToMs = canonicalInstantMs(period.to);
   const inPeriod = (instant) => {
-    const at = Date.parse(instant);
-    return at >= Date.parse(period.from) && at < Date.parse(period.to);
+    const at = canonicalInstantMs(instant);
+    return at !== null && at >= periodFromMs && at < periodToMs;
   };
 
   // The generation cost facts: every attempt's recorded cost counts.
@@ -437,8 +575,8 @@ export function rollupEconomics(input = {}) {
       return { ok: false, refusal: shapeRefusal(record, GENERATION_COST_FIELDS, 'record_malformed', 'record_overprivileged') };
     }
     if (!isNonEmptyString(record.workspace_id) || !isNonEmptyString(record.artifact_id)
-      || !isNonEmptyString(record.lead_ref) || !isFiniteInstant(record.generated_at)
-      || !Number.isInteger(record.cost_micro_usd) || record.cost_micro_usd < 0
+      || !isNonEmptyString(record.lead_ref) || !isStrictInstant(record.generated_at)
+      || !Number.isSafeInteger(record.cost_micro_usd) || record.cost_micro_usd < 0
       || !APPROVAL_STATES.includes(record.approval_state)) {
       return { ok: false, refusal: 'record_malformed' };
     }
@@ -453,7 +591,11 @@ export function rollupEconomics(input = {}) {
     }
     seenArtifacts.add(record.artifact_id);
     generationCost.attempts += 1;
-    generationCost.cost_micro_usd += record.cost_micro_usd;
+    const summed = addExact(generationCost.cost_micro_usd, record.cost_micro_usd);
+    if (summed === null) {
+      return { ok: false, refusal: 'arithmetic_overflow' };
+    }
+    generationCost.cost_micro_usd = summed;
   }
 
   // The outreach cost facts: what the channel charged, per send.
@@ -475,8 +617,16 @@ export function rollupEconomics(input = {}) {
     }
     seenOutreach.add(verdict.record.entry_id);
     outreach.entries += 1;
-    outreach.messages += verdict.record.messages;
-    outreach.cost_micro_usd += verdict.record.cost_micro_usd;
+    const messages = addExact(outreach.messages, verdict.record.messages);
+    if (messages === null) {
+      return { ok: false, refusal: 'arithmetic_overflow' };
+    }
+    outreach.messages = messages;
+    const cost = addExact(outreach.cost_micro_usd, verdict.record.cost_micro_usd);
+    if (cost === null) {
+      return { ok: false, refusal: 'arithmetic_overflow' };
+    }
+    outreach.cost_micro_usd = cost;
   }
 
   // The support time facts: minutes, and only minutes.
@@ -498,45 +648,24 @@ export function rollupEconomics(input = {}) {
     }
     seenSupport.add(verdict.record.entry_id);
     support.entries += 1;
-    support.minutes += verdict.record.minutes;
+    const minutes = addExact(support.minutes, verdict.record.minutes);
+    if (minutes === null) {
+      return { ok: false, refusal: 'arithmetic_overflow' };
+    }
+    support.minutes = minutes;
   }
 
   // The revenue facts: settled, paid, positive-amount orders only.
   // An expression of intent — a pending order, the free claim, a
   // zero amount — is not revenue and refuses by its own name.
   const revenue = {
-    paid_orders: 0, gross_usd: 0, refund_count: 0, refunds_usd: 0
+    paid_orders: 0, gross_micro_usd: 0, refund_count: 0, refunds_micro_usd: 0
   };
   const settledAmounts = new Map();
   for (const record of input.settlements) {
-    if (!record || typeof record !== 'object' || Array.isArray(record)) {
-      return { ok: false, refusal: 'record_malformed' };
-    }
-    if (record.kind !== SETTLEMENT_KIND) {
-      return { ok: false, refusal: 'record_malformed' };
-    }
-    if (!hasExactFields(record, SETTLEMENT_FIELDS)) {
-      return { ok: false, refusal: shapeRefusal(record, SETTLEMENT_FIELDS, 'record_malformed', 'record_overprivileged') };
-    }
-    if (!ORDER_ID_PATTERN.test(record.order_id ?? '')
-      || !CLAIM_ID_PATTERN.test(record.claim_ref ?? '')
-      || !isNonEmptyString(record.workspace_id)
-      || !ORDER_STATUSES.includes(record.status)
-      || !Number.isInteger(record.amount_usd)
-      || !isFiniteInstant(record.settled_at)) {
-      return { ok: false, refusal: 'record_malformed' };
-    }
-    if (record.service === 'free') {
-      return { ok: false, refusal: 'settlement_not_paid' };
-    }
-    if (!PAID_TIERS.includes(record.service)) {
-      return { ok: false, refusal: 'record_malformed' };
-    }
-    if (record.status !== 'settled') {
-      return { ok: false, refusal: 'settlement_not_paid' };
-    }
-    if (record.amount_usd < 1) {
-      return { ok: false, refusal: 'settlement_not_paid' };
+    const refusal = settlementFieldRefusal(record);
+    if (refusal !== null) {
+      return { ok: false, refusal };
     }
     if (record.workspace_id !== input.workspace_id) {
       return { ok: false, refusal: 'record_workspace_mismatch' };
@@ -547,33 +676,86 @@ export function rollupEconomics(input = {}) {
     if (settledAmounts.has(record.order_id)) {
       return { ok: false, refusal: 'record_duplicate' };
     }
-    settledAmounts.set(record.order_id, record.amount_usd);
+    settledAmounts.set(record.order_id, record.amount_micro_usd);
     revenue.paid_orders += 1;
-    revenue.gross_usd += record.amount_usd;
+    const gross = addExact(revenue.gross_micro_usd, record.amount_micro_usd);
+    if (gross === null) {
+      return { ok: false, refusal: 'arithmetic_overflow' };
+    }
+    revenue.gross_micro_usd = gross;
   }
 
-  // The refund facts: each names an order settled in this same
-  // rollup, and together they may never exceed what that order
-  // paid. A refund is money back, never a site taken back — the
-  // ownership boundaries' own no-ownership-loss line.
+  // The prior settlement context: the workspace's own paid orders
+  // settled before this period opened, carried so a later refund
+  // or recurring agreement can still name its own money. Context
+  // only — none of it is this period's gross revenue, and an order
+  // settled inside the period belongs to the settlements slot, so
+  // supplying it here refuses as out of period.
+  const priorSettledAmounts = new Map();
+  for (const record of input.prior_settlements) {
+    const refusal = settlementFieldRefusal(record);
+    if (refusal !== null) {
+      return { ok: false, refusal };
+    }
+    if (record.workspace_id !== input.workspace_id) {
+      return { ok: false, refusal: 'record_workspace_mismatch' };
+    }
+    if (!(canonicalInstantMs(record.settled_at) < periodFromMs)) {
+      return { ok: false, refusal: 'record_out_of_period' };
+    }
+    if (settledAmounts.has(record.order_id) || priorSettledAmounts.has(record.order_id)) {
+      return { ok: false, refusal: 'record_duplicate' };
+    }
+    priorSettledAmounts.set(record.order_id, record.amount_micro_usd);
+  }
+
+  // The prior refunds: money already returned before this period
+  // opened, carried forward into the cumulative cap so a January
+  // refund cannot cross what December's order had left to return.
+  // They were reported in their own period and are never
+  // re-reported here — re-reporting would double-count money back.
   const refundedPerOrder = new Map();
   const seenRefunds = new Set();
+  for (const record of input.prior_refunds) {
+    const refusal = refundFieldRefusal(record);
+    if (refusal !== null) {
+      return { ok: false, refusal };
+    }
+    if (record.workspace_id !== input.workspace_id) {
+      return { ok: false, refusal: 'record_workspace_mismatch' };
+    }
+    if (!(canonicalInstantMs(record.refunded_at) < periodFromMs)) {
+      return { ok: false, refusal: 'record_out_of_period' };
+    }
+    if (!priorSettledAmounts.has(record.order_id)) {
+      return { ok: false, refusal: 'refund_unmatched' };
+    }
+    if (seenRefunds.has(record.refund_id)) {
+      return { ok: false, refusal: 'record_duplicate' };
+    }
+    const cumulative = addExact(refundedPerOrder.get(record.order_id) ?? 0, record.amount_micro_usd);
+    if (cumulative === null) {
+      return { ok: false, refusal: 'arithmetic_overflow' };
+    }
+    if (cumulative > priorSettledAmounts.get(record.order_id)) {
+      return { ok: false, refusal: 'refund_exceeds_revenue' };
+    }
+    seenRefunds.add(record.refund_id);
+    refundedPerOrder.set(record.order_id, cumulative);
+  }
+
+  // The refund facts: each names an order settled in this rollup or
+  // carried as its prior settlement context, and cumulative refunds
+  // across periods may never exceed what that order paid. A refund
+  // is money back in the period it was issued — it counts against
+  // this period's net whatever period its order settled in, and a
+  // period that only returned money reports an honestly negative
+  // net. A refund is money back, never a site taken back — the
+  // ownership boundaries' own no-ownership-loss line.
   for (const record of input.refunds) {
-    if (!record || typeof record !== 'object' || Array.isArray(record)) {
-      return { ok: false, refusal: 'record_malformed' };
-    }
-    if (record.kind !== REFUND_KIND) {
-      return { ok: false, refusal: 'record_malformed' };
-    }
-    if (!hasExactFields(record, REFUND_FIELDS)) {
-      return { ok: false, refusal: shapeRefusal(record, REFUND_FIELDS, 'record_malformed', 'record_overprivileged') };
-    }
-    if (!REFUND_ID_PATTERN.test(record.refund_id ?? '')
-      || !ORDER_ID_PATTERN.test(record.order_id ?? '')
-      || !isNonEmptyString(record.workspace_id)
-      || !Number.isInteger(record.amount_usd) || record.amount_usd < 1
-      || !isFiniteInstant(record.refunded_at)) {
-      return { ok: false, refusal: 'record_malformed' };
+    const refusal = refundFieldRefusal(record);
+    if (refusal !== null) {
+      return { ok: false, refusal };
     }
     if (record.workspace_id !== input.workspace_id) {
       return { ok: false, refusal: 'record_workspace_mismatch' };
@@ -584,23 +766,45 @@ export function rollupEconomics(input = {}) {
     if (seenRefunds.has(record.refund_id)) {
       return { ok: false, refusal: 'record_duplicate' };
     }
-    if (!settledAmounts.has(record.order_id)) {
+    const settledAmount = settledAmounts.has(record.order_id)
+      ? settledAmounts.get(record.order_id)
+      : priorSettledAmounts.get(record.order_id);
+    if (settledAmount === undefined) {
       return { ok: false, refusal: 'refund_unmatched' };
     }
-    const cumulative = (refundedPerOrder.get(record.order_id) ?? 0) + record.amount_usd;
-    if (cumulative > settledAmounts.get(record.order_id)) {
+    const cumulative = addExact(refundedPerOrder.get(record.order_id) ?? 0, record.amount_micro_usd);
+    if (cumulative === null) {
+      return { ok: false, refusal: 'arithmetic_overflow' };
+    }
+    if (cumulative > settledAmount) {
       return { ok: false, refusal: 'refund_exceeds_revenue' };
     }
     seenRefunds.add(record.refund_id);
     refundedPerOrder.set(record.order_id, cumulative);
     revenue.refund_count += 1;
-    revenue.refunds_usd += record.amount_usd;
+    const refunded = addExact(revenue.refunds_micro_usd, record.amount_micro_usd);
+    if (refunded === null) {
+      return { ok: false, refusal: 'arithmetic_overflow' };
+    }
+    revenue.refunds_micro_usd = refunded;
   }
 
-  // The recurring attachment facts: measured per paid order, and
-  // only per paid order — an agreement without a settled order in
-  // scope is 360Web Solutions' own fact, not this funnel's.
+  // The recurring attachment facts. The cohort is explicit: an
+  // agreement attached inside this period — attached_at in
+  // [from, to) — naming a paid order settled in this period or
+  // carried as its prior settlement context; an agreement naming
+  // anything else is 360Web Solutions' own fact, not this
+  // funnel's. The agreement count is kept separate from the order
+  // count: two agreements on one order are two agreements on one
+  // order, never a 200% attachment rate. The rate's numerator is
+  // the distinct in-period paid orders an agreement was attached
+  // to; attachments carried on prior-context orders are reported
+  // in attached_prior_orders, never silently dropped and never
+  // folded into a rate whose denominator is this period's own paid
+  // orders.
   let attached = 0;
+  const attachedOrderIds = new Set();
+  const attachedPriorOrderIds = new Set();
   const seenAgreements = new Set();
   for (const record of input.recurring_attachments) {
     if (!record || typeof record !== 'object' || Array.isArray(record)) {
@@ -612,10 +816,10 @@ export function rollupEconomics(input = {}) {
     if (!hasExactFields(record, ATTACHMENT_FIELDS)) {
       return { ok: false, refusal: shapeRefusal(record, ATTACHMENT_FIELDS, 'record_malformed', 'record_overprivileged') };
     }
-    if (!AGREEMENT_ID_PATTERN.test(record.agreement_id ?? '')
-      || !ORDER_ID_PATTERN.test(record.order_id ?? '')
+    if (!matchesPattern(record.agreement_id, AGREEMENT_ID_PATTERN)
+      || !matchesPattern(record.order_id, ORDER_ID_PATTERN)
       || !isNonEmptyString(record.workspace_id)
-      || !isFiniteInstant(record.attached_at)) {
+      || !isStrictInstant(record.attached_at)) {
       return { ok: false, refusal: 'record_malformed' };
     }
     if (record.workspace_id !== input.workspace_id) {
@@ -627,27 +831,62 @@ export function rollupEconomics(input = {}) {
     if (seenAgreements.has(record.agreement_id)) {
       return { ok: false, refusal: 'record_duplicate' };
     }
-    seenAgreements.add(record.agreement_id);
-    if (!settledAmounts.has(record.order_id)) {
+    if (!settledAmounts.has(record.order_id) && !priorSettledAmounts.has(record.order_id)) {
       return { ok: false, refusal: 'attachment_unpaid' };
     }
+    seenAgreements.add(record.agreement_id);
     attached += 1;
+    if (settledAmounts.has(record.order_id)) {
+      attachedOrderIds.add(record.order_id);
+    } else {
+      attachedPriorOrderIds.add(record.order_id);
+    }
   }
 
-  // The arithmetic, all integer, all deterministic. Observed lines
-  // come only from records; estimated lines come only from the
-  // declared rates applied to observed quantities; the margin
-  // consumes both and says so.
-  const netUsd = revenue.gross_usd - revenue.refunds_usd;
+  // The arithmetic, all exact integer, all deterministic, every
+  // step checked: an intermediate or output that leaves the safe
+  // integer range refuses arithmetic_overflow rather than report a
+  // figure that serializes to null. Observed lines come only from
+  // records; estimated lines come only from the declared rates
+  // applied to observed quantities; the margin consumes both and
+  // says so.
+  const netMicroUsd = addExact(revenue.gross_micro_usd, -revenue.refunds_micro_usd);
+  if (netMicroUsd === null) {
+    return { ok: false, refusal: 'arithmetic_overflow' };
+  }
   const rates = Object.fromEntries(assumptionSet.entries.map((entry) => [entry.name, entry.value]));
-  const supportCostMicroUsd = support.minutes * rates.support_rate_micro_usd_per_minute;
-  const outreachEstimateMicroUsd = outreach.messages * rates.outreach_rate_micro_usd_per_message;
-  const netRevenueMicroUsd = netUsd * 1000000;
-  const directCostsMicroUsd = generationCost.cost_micro_usd + outreach.cost_micro_usd + supportCostMicroUsd;
-  const marginMicroUsd = netRevenueMicroUsd - directCostsMicroUsd;
-  const marginSharePct = netUsd > 0
-    ? Math.floor((marginMicroUsd * 100) / netRevenueMicroUsd)
-    : null;
+  const supportCostMicroUsd = mulExact(support.minutes, rates.support_rate_micro_usd_per_minute);
+  if (supportCostMicroUsd === null) {
+    return { ok: false, refusal: 'arithmetic_overflow' };
+  }
+  const outreachEstimateMicroUsd = mulExact(outreach.messages, rates.outreach_rate_micro_usd_per_message);
+  if (outreachEstimateMicroUsd === null) {
+    return { ok: false, refusal: 'arithmetic_overflow' };
+  }
+  let directCostsMicroUsd = addExact(generationCost.cost_micro_usd, outreach.cost_micro_usd);
+  if (directCostsMicroUsd === null) {
+    return { ok: false, refusal: 'arithmetic_overflow' };
+  }
+  directCostsMicroUsd = addExact(directCostsMicroUsd, supportCostMicroUsd);
+  if (directCostsMicroUsd === null) {
+    return { ok: false, refusal: 'arithmetic_overflow' };
+  }
+  const marginMicroUsd = addExact(netMicroUsd, -directCostsMicroUsd);
+  if (marginMicroUsd === null) {
+    return { ok: false, refusal: 'arithmetic_overflow' };
+  }
+  let marginSharePct = null;
+  if (netMicroUsd > 0) {
+    const shareNumerator = mulExact(marginMicroUsd, 100);
+    if (shareNumerator === null) {
+      return { ok: false, refusal: 'arithmetic_overflow' };
+    }
+    marginSharePct = Math.floor(shareNumerator / netMicroUsd);
+  }
+  const attachmentRateNumerator = mulExact(attachedOrderIds.size, 10000);
+  if (attachmentRateNumerator === null) {
+    return { ok: false, refusal: 'arithmetic_overflow' };
+  }
 
   return {
     ok: true,
@@ -674,17 +913,19 @@ export function rollupEconomics(input = {}) {
       },
       revenue: {
         paid_orders: revenue.paid_orders,
-        gross_usd: revenue.gross_usd,
+        gross_micro_usd: revenue.gross_micro_usd,
         refund_count: revenue.refund_count,
-        refunds_usd: revenue.refunds_usd,
-        net_usd: netUsd,
+        refunds_micro_usd: revenue.refunds_micro_usd,
+        net_micro_usd: netMicroUsd,
         basis: 'observed'
       },
       recurring_attachment: {
         attached,
+        attached_orders: attachedOrderIds.size,
+        attached_prior_orders: attachedPriorOrderIds.size,
         paid_orders: revenue.paid_orders,
         attachment_rate_permyriad: revenue.paid_orders > 0
-          ? Math.floor((attached * 10000) / revenue.paid_orders)
+          ? Math.floor(attachmentRateNumerator / revenue.paid_orders)
           : null,
         basis: 'observed'
       },
@@ -705,7 +946,7 @@ export function rollupEconomics(input = {}) {
         }
       },
       contribution_margin: {
-        net_revenue_micro_usd: netRevenueMicroUsd,
+        net_revenue_micro_usd: netMicroUsd,
         generation_cost_micro_usd: generationCost.cost_micro_usd,
         outreach_cost_micro_usd: outreach.cost_micro_usd,
         support_cost_micro_usd: supportCostMicroUsd,

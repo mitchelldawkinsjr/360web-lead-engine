@@ -30,6 +30,7 @@ import {
   ASSUMPTION_ENTRY_FIELDS,
   ASSUMPTION_NAMES,
   FORBIDDEN_ASSUMPTION_NAME_PATTERN,
+  INSTANT_PATTERN,
   REFUSAL_CODES,
   economicsEntryId,
   checkOutreachCostRecord,
@@ -102,6 +103,32 @@ import { PAID_TIERS } from '../src/claim/claim-cta-rules.mjs';
 //      five approval states and both order statuses to be rehearsed,
 //      so no dead vocabulary can accrete, and replays every table a
 //      second time requiring byte-identical output.
+//   9. rehearses the review fixups' own teeth: money is integer
+//      micro-USD end to end (a US$99.50 payment and a US$0.50
+//      partial refund report exactly; whole-dollar-only arithmetic
+//      would refuse the pilot's actual transaction), every id is a
+//      primitive string before any pattern is read (an array
+//      holding an order, refund or agreement id, and a JSON object
+//      that cannot stringify, refuse instead of matching by
+//      coercion or throwing), every instant carries an explicit
+//      timezone and normalizes to the epoch millisecond before
+//      hashing (one send under Z and +00:00 is one entry, never
+//      two; a zone-less instant or period bound refuses), every
+//      measure is a safe integer checked through every sum and
+//      product (an unsafe rate or minutes refuse at their own
+//      gates; a multiplication that leaves the safe range refuses
+//      arithmetic_overflow rather than report an Infinity that
+//      serializes to null), and a closed period's paid orders stay
+//      matchable as workspace-scoped prior settlement context — a
+//      January refund and a January attachment name December's
+//      order, prior refunds carry the cumulative cap forward, and
+//      none of that history counts as the period's own gross
+//      revenue. The attachment cohort is explicit: agreements
+//      attached in the period naming an in-period or prior
+//      settlement, the agreement count kept separate from the
+//      distinct-paid-order count the rate divides, and prior-order
+//      attachments reported in attached_prior_orders, never folded
+//      into the rate.
 // A fixture change fails the pin until it is updated deliberately with
 // the full fixture diff in the pull request (AGENTS.md freeze policy;
 // never re-freeze to make an unexplained failure green).
@@ -137,7 +164,7 @@ const fail = (message) => { console.error('FAIL: ' + message); process.exit(1); 
 // The fixture is contract data: its SHA-256 is pinned here. A change
 // fails this line until the pin is updated deliberately (AGENTS.md
 // freeze policy).
-const FIXTURE_SHA256 = '2738a5caaa46c9b4445212c1261d2ff39b2260a73b125e79ede24d19d3197ffc';
+const FIXTURE_SHA256 = '7393be2ae66e0f2f65b6ea1a07026b4eb7cced24ddbbd03e32f653375e26810c';
 
 const fixtureBytes = fs.readFileSync(fixturePath);
 const fixtureSha = createHash('sha256').update(fixtureBytes).digest('hex');
@@ -200,14 +227,14 @@ if (JSON.stringify(SUPPORT_ACTIVITIES) !== JSON.stringify([
 ])) fail('SUPPORT_ACTIVITIES drifted from the frozen four');
 if (SETTLEMENT_KIND !== 'paid-order-settlement-record') fail('SETTLEMENT_KIND drifted from the frozen literal');
 if (JSON.stringify(SETTLEMENT_FIELDS) !== JSON.stringify([
-  'kind', 'order_id', 'workspace_id', 'claim_ref', 'service', 'amount_usd', 'status', 'settled_at'
+  'kind', 'order_id', 'workspace_id', 'claim_ref', 'service', 'amount_micro_usd', 'status', 'settled_at'
 ])) fail('SETTLEMENT_FIELDS drifted from the frozen projection allowlist');
 if (JSON.stringify(ORDER_STATUSES) !== JSON.stringify(['pending', 'settled'])) {
   fail('ORDER_STATUSES drifted from the frozen two');
 }
 if (REFUND_KIND !== 'order-refund-record') fail('REFUND_KIND drifted from the frozen literal');
 if (JSON.stringify(REFUND_FIELDS) !== JSON.stringify([
-  'kind', 'refund_id', 'order_id', 'workspace_id', 'amount_usd', 'refunded_at'
+  'kind', 'refund_id', 'order_id', 'workspace_id', 'amount_micro_usd', 'refunded_at'
 ])) fail('REFUND_FIELDS drifted from the frozen allowlist');
 if (ATTACHMENT_KIND !== 'recurring-attachment-record') fail('ATTACHMENT_KIND drifted from the frozen literal');
 if (JSON.stringify(ATTACHMENT_FIELDS) !== JSON.stringify([
@@ -230,7 +257,7 @@ if (JSON.stringify(REFUSAL_CODES) !== JSON.stringify([
   'settlement_not_paid', 'refund_unmatched', 'refund_exceeds_revenue',
   'attachment_unpaid', 'assumption_malformed', 'assumption_overprivileged',
   'assumption_basis_misclaimed', 'assumption_forbidden', 'assumption_missing',
-  'rate_invalid'
+  'rate_invalid', 'arithmetic_overflow'
 ])) fail('REFUSAL_CODES drifted from the frozen refusal vocabulary');
 
 // The distinction's own teeth, asserted structurally over the frozen
@@ -280,6 +307,21 @@ for (const [pattern, good, bad] of [
   [AGREEMENT_ID_PATTERN, 'agr_b7d4e6a1c25f84f39d0a', 'agr_short']
 ]) {
   if (!pattern.test(good) || pattern.test(bad)) fail('an id pattern drifted from its frozen shape');
+}
+// The instant grammar: an explicit timezone or no meaning at all. Z
+// and an offset are both readable; a zone-less timestamp, a space
+// for a separator and a colon-less offset are not — and equivalent
+// spellings must normalize to one canonical instant before any
+// hashing, so one fact can never count twice.
+for (const good of ['2026-12-02T12:05:00.000Z', '2026-12-02T12:05:00Z', '2026-12-02T12:05:00.5+05:30']) {
+  if (!INSTANT_PATTERN.test(good) || !Number.isFinite(Date.parse(good))) {
+    fail('the instant grammar must accept an explicit-timezone date-time: ' + good);
+  }
+}
+for (const bad of [
+  '2026-12-02T12:05:00.000', '2026-12-02 12:05:00.000Z', '2026-12-02T12:05:00.000+0000', '2026-12-02'
+]) {
+  if (INSTANT_PATTERN.test(bad)) fail('the instant grammar must refuse a zone-less or non-canonical instant: ' + bad);
 }
 for (const forbidden of ['expected_conversion_rate', 'revenue_target_usd', 'forecast_usd', 'signup_rate', 'mrr_per_month']) {
   if (!FORBIDDEN_ASSUMPTION_NAME_PATTERN.test(forbidden)) {
@@ -343,8 +385,8 @@ if (settlement.order_id !== lifecycleOrder.order_id
 if (!PAID_TIERS.includes(settlement.service)) {
   fail('the canonical settlement must carry the claim CTA\'s own paid kind');
 }
-if (settlement.amount_usd !== 99) {
-  fail('the canonical settlement must carry ADR 0003\'s own guided price');
+if (settlement.amount_micro_usd !== 99000000) {
+  fail('the canonical settlement must carry ADR 0003\'s own guided price in integer micro-USD');
 }
 if (canonical.refunds[0].order_id !== settlement.order_id
   || canonical.recurring_attachments[0].order_id !== settlement.order_id) {
@@ -459,15 +501,20 @@ if (!(canonicalRollup.contribution_margin.margin_micro_usd < 0)
   || JSON.stringify(canonicalRollup.contribution_margin.estimated_components) !== JSON.stringify(ESTIMATED_MARGIN_COMPONENTS)) {
   fail('the canonical month must be an honestly red mixed-basis margin with its estimated component named');
 }
-if (canonicalRollup.revenue.net_usd !== settlement.amount_usd - canonical.refunds[0].amount_usd) {
+if (canonicalRollup.revenue.net_micro_usd !== settlement.amount_micro_usd - canonical.refunds[0].amount_micro_usd) {
   fail('the canonical net revenue must be the settled order less its own refund');
 }
-if (canonicalRollup.recurring_attachment.attachment_rate_permyriad !== 10000) {
-  fail('one attachment on one paid order must report a full permyriad rate, never a float');
+if (canonicalRollup.recurring_attachment.attachment_rate_permyriad !== 10000
+  || canonicalRollup.recurring_attachment.attached !== 1
+  || canonicalRollup.recurring_attachment.attached_orders !== 1
+  || canonicalRollup.recurring_attachment.attached_prior_orders !== 0) {
+  fail('one attachment on one paid order must report a full permyriad rate over one attached order, never a float');
 }
 const storageRollup = storage.expected_rollup;
-if (storageRollup.revenue.net_usd !== 0
+if (storageRollup.revenue.net_micro_usd !== 0
   || storageRollup.recurring_attachment.attachment_rate_permyriad !== null
+  || storageRollup.recurring_attachment.attached_orders !== 0
+  || storageRollup.recurring_attachment.attached_prior_orders !== 0
   || storageRollup.contribution_margin.margin_share_pct !== null
   || storageRollup.contribution_margin.margin_micro_usd !== -2230) {
   fail('the zero-revenue storage month must report zeros, a null rate and a null share, never silence');
@@ -533,11 +580,19 @@ if (JSON.stringify(exportedConstants.sort()) !== JSON.stringify([
   'AGREEMENT_ID_PATTERN', 'ASSUMPTION_ENTRY_FIELDS', 'ASSUMPTION_KIND', 'ASSUMPTION_NAMES',
   'ASSUMPTION_SET_FIELDS', 'ATTACHMENT_FIELDS', 'ATTACHMENT_KIND', 'BASIS_KINDS',
   'ESTIMATED_MARGIN_COMPONENTS', 'FORBIDDEN_ASSUMPTION_NAME_PATTERN', 'GENERATION_COST_FIELDS',
-  'GENERATION_COST_KIND', 'MARGIN_BASIS', 'ORDER_STATUSES', 'OUTREACH_CHANNELS',
+  'GENERATION_COST_KIND', 'INSTANT_PATTERN', 'MARGIN_BASIS', 'ORDER_STATUSES', 'OUTREACH_CHANNELS',
   'OUTREACH_COST_FIELDS', 'OUTREACH_COST_KIND', 'REFUND_FIELDS', 'REFUND_ID_PATTERN',
   'REFUND_KIND', 'REFUSAL_CODES', 'ROLLUP_KIND', 'SETTLEMENT_FIELDS', 'SETTLEMENT_KIND',
   'SUPPORT_ACTIVITIES', 'SUPPORT_TIME_FIELDS', 'SUPPORT_TIME_KIND', 'UNIT_ECONOMICS_RULES_VERSION'
 ].sort())) fail('the module\'s exported constants drifted from the frozen surface');
+// The safe-integer discipline, asserted structurally: no measure
+// anywhere in the module may pass through Number.isInteger, which
+// admits integral doubles outside the safe range and prices them
+// into Infinity; every gate and every arithmetic step below runs
+// on Number.isSafeInteger with checked sums and products.
+if (/Number\.isInteger\(/.test(moduleSource)) {
+  fail('no measure may be gated on Number.isInteger — an unsafe integer is not an exact measure');
+}
 for (const name of exportedFunctions.concat(exportedConstants)) {
   // The frozen surface above already pins the decision vocabulary —
   // the checks are the gates, the constants are the frozen shapes.
@@ -584,7 +639,12 @@ const listOwners = {
     outreach_cost_records: canonical.outreach_cost_records,
     support_time_records: canonical.support_time_records,
     settlements: canonical.settlements,
+    // The prior-context slots resolve the same canonical records by
+    // marker: December's order and December's refund are January's
+    // context, placed by the slot they sit in.
+    prior_settlements: canonical.settlements,
     refunds: canonical.refunds,
+    prior_refunds: canonical.refunds,
     recurring_attachments: canonical.recurring_attachments
   },
   storage: {
@@ -592,7 +652,9 @@ const listOwners = {
     outreach_cost_records: [],
     support_time_records: [],
     settlements: [],
+    prior_settlements: [],
     refunds: [],
+    prior_refunds: [],
     recurring_attachments: []
   }
 };
@@ -663,7 +725,9 @@ const runRollupCase = (c) => {
     outreach_cost_records: resolveListSlot(c.input.outreach_cost_records, 'outreach_cost_records'),
     support_time_records: resolveListSlot(c.input.support_time_records, 'support_time_records'),
     settlements: resolveListSlot(c.input.settlements, 'settlements'),
+    prior_settlements: resolveListSlot(c.input.prior_settlements, 'prior_settlements'),
     refunds: resolveListSlot(c.input.refunds, 'refunds'),
+    prior_refunds: resolveListSlot(c.input.prior_refunds, 'prior_refunds'),
     recurring_attachments: resolveListSlot(c.input.recurring_attachments, 'recurring_attachments')
   };
   for (const record of input.generation_records) okApprovalStates.add(record.approval_state);
@@ -779,8 +843,8 @@ if (unrehearsedStatuses.length > 0) fail('order statuses never rehearsed: ' + un
 
 console.log('PASS: ' + assumptionOk + ' assumption set(s) declared, ' + recordOk + ' record(s) admitted, '
   + rollupOk + ' rollup(s) computed across 2 identical passes ('
-  + (fixture.assumption_cases.length - assumptionOk) + ' assumption refusal(s) — a measurement-posing belief, an assumed conversion, a fabricated target, an unfrozen rate, a zero or negative or fractional rate, invented fields, a missing rate and automation\'s declaration all rehearsed; '
-  + (fixture.record_cases.length - recordOk) + ' record refusal(s) — an estimate riding a record, an out-of-vocabulary channel or activity, empty measures, tampered ids and automation\'s records all rehearsed; '
-  + (fixture.rollup_cases.length - rollupOk) + ' rollup refusal(s) — an inverted period, cross-workspace records, an out-of-period settlement, a duplicate order, an unmatched or over-crossing refund, an unpaid attachment, a pending order, the free claim, a zero amount, invented fields, a foreign kind and the assumption gate\'s own refusals at the rollup\'s door all rehearsed), all '
-  + REFUSAL_CODES.length + ' refusal codes, both bases, both declared rates, the outreach channel, all four support activities, all five approval states and both order statuses rehearsed; the canonical story is one clock across four frozen fixtures with every entry id recomputing from its own natural key, the canonical month is honestly red at '
-  + (canonicalRollup.contribution_margin.margin_micro_usd / 1000000).toFixed(2) + ' USD margin with its estimated component named, the storage cross-reads are the artifact fixtures\' own records field for field, the owning documents still carry their boundary lines, and the module\'s surface imports only the sibling contracts\' own frozen vocabularies plus node:crypto, and cannot fetch, send, charge or publish anything');
+  + (fixture.assumption_cases.length - assumptionOk) + ' assumption refusal(s) — a measurement-posing belief, an assumed conversion, a fabricated target, an unfrozen rate, a zero, negative, fractional or unsafe rate, invented fields, a missing rate and automation\'s declaration all rehearsed; '
+  + (fixture.record_cases.length - recordOk) + ' record refusal(s) — an estimate riding a record, an out-of-vocabulary channel or activity, empty or unsafe measures, a zone-less instant, tampered ids and automation\'s records all rehearsed; '
+  + (fixture.rollup_cases.length - rollupOk) + ' rollup refusal(s) — an inverted or zone-less period, cross-workspace records, an out-of-period settlement, a duplicate order or send under equivalent offsets, an unmatched or cap-crossing refund (a prior period\'s refunds carried into the cap), an unpaid attachment, a pending order, the free claim, a zero amount, invented fields, a foreign kind, ids that are not primitive strings, an arithmetic overflow and the assumption gate\'s own refusals at the rollup\'s door all rehearsed), all '
+  + REFUSAL_CODES.length + ' refusal codes, both bases, both declared rates, the outreach channel, all four support activities, all five approval states and both order statuses rehearsed; the ok rollups carry money in exact integer micro-USD — a US$99.50 payment with a US$0.50 partial refund, a January refund and a January attachment naming December\'s carried prior settlement, and two agreements on one paid order reporting a 10000-permyriad rate over one attached order; the canonical story is one clock across four frozen fixtures with every entry id recomputing from its canonical-instant natural key, the canonical month is honestly red at '
+  + (canonicalRollup.contribution_margin.margin_micro_usd / 1000000).toFixed(2) + ' USD margin with its estimated component named, the storage cross-reads are the artifact fixtures\' own records field for field, the owning documents still carry their boundary lines, and the module\'s surface imports only the sibling contracts\' own frozen vocabularies plus node:crypto, gates every measure on Number.isSafeInteger, and cannot fetch, send, charge or publish anything');

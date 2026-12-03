@@ -23,6 +23,25 @@ reports is either an **observed** measurement rooted in a record family
 this contract can name, or an **estimate** declared in a versioned
 assumption set — and the two never share a total.
 
+Review sharpened five more exactness lines, all frozen below. Money is
+integer micro-USD end to end, so the pilot's actual US$99.50 payment
+and US$0.50 partial refund report exactly instead of refusing for
+wearing cents. Every id and reference is a primitive string before any
+pattern is read, so a JSON value that merely stringifies to a valid id
+refuses instead of matching by coercion or throwing. Every instant
+carries an explicit timezone and normalizes to the epoch millisecond
+before any hashing or period math, so one send spelled Z and the same
+send spelled +00:00 are one fact, never two, and no period membership
+ever depends on the host's clock. Every measure is a safe integer
+checked through every sum and product, so an unsafe input refuses at
+its own gate and an arithmetic overflow refuses by its own name rather
+than report a figure that serializes to null. And a period's settlement
+window may close with the period while its paid orders stay matchable:
+a later refund or recurring agreement names them through
+workspace-scoped **prior settlement context**, prior refunds carry the
+cumulative cap forward, and none of that history ever counts as this
+period's gross revenue (§2).
+
 Two more of the milestone's own lines are load-bearing here, imported
 as teeth rather than quoted as aspiration. **"Track actual paid
 transactions separately from expressions of intent"** — only a
@@ -145,11 +164,11 @@ append-only facts: a correction is a new record, never an edit.
 | Generation costs | `generation-cost-record` | the [storage](ARTIFACT-VERSIONS-AND-STORAGE.md) §3.3 record, projected onto exactly `kind`, `workspace_id`, `artifact_id`, `lead_ref`, `generated_at`, `cost_micro_usd`, `approval_state` | every attempt counts; `approval_state` must be the [approval](GENERATION-APPROVAL.md) contract's own five; cost is a non-negative integer in micro-USD |
 | Outreach costs | `outreach-cost-record` | the operator's own record of what the channel charged for the manual send | channel is closed (`email`; a second channel is a `schema_version` bump, never a widening); `messages ≥ 1`; `cost_micro_usd ≥ 0`; the operator's minutes never ride here |
 | Support time | `support-time-record` | the operator's own recorded minutes | minutes only — no cost field may ride the record (`record_overprivileged`), because minutes price only through the declared rate; activity is closed to `outreach_prep`, `follow_up`, `claim_help`, `paid_service_delivery` |
-| Paid order settlements | `paid-order-settlement-record` | the orders module's own order record, projected onto the revenue fields | settled, paid-tier, positive-amount only; `pending`, `free` and `0` refuse `settlement_not_paid` — the milestone's paid-versus-intent separation |
-| Refunds | `order-refund-record` | the orders module's own refund record | must name an order settled **in the same rollup** (`refund_unmatched`); cumulative refunds may never exceed the order's own amount (`refund_exceeds_revenue`) — a refund is money back, never a site taken back |
-| Recurring attachments | `recurring-attachment-record` | the orders module's own agreement record | must name a paid order settled in the same rollup (`attachment_unpaid`); carries no price and no interval — Lead Engine measures attachment, not terms |
+| Paid order settlements | `paid-order-settlement-record` | the orders module's own order record, projected onto the revenue fields | settled, paid-tier, positive-amount only; `amount_micro_usd` is an integer in micro-USD, so a US$99.50 payment is exact; `pending`, `free` and `0` refuse `settlement_not_paid` — the milestone's paid-versus-intent separation |
+| Refunds | `order-refund-record` | the orders module's own refund record | must name an order settled in this rollup or carried as its prior settlement context (`refund_unmatched`); cumulative refunds across periods — prior refunds carried into the cap — may never exceed the order's own amount (`refund_exceeds_revenue`); `amount_micro_usd` is an integer in micro-USD, so a US$0.50 partial refund is exact — a refund is money back, never a site taken back |
+| Recurring attachments | `recurring-attachment-record` | the orders module's own agreement record | must name a paid order settled in this rollup or carried as its prior settlement context (`attachment_unpaid`); carries no price and no interval — Lead Engine measures attachment, not terms; the cohort and its rate are §4's own explicit definition |
 
-Three teeth cut across the families:
+Five teeth cut across the families:
 
 1. **Shape before values.** The presented record must carry exactly the
    frozen field set — an invented field (`rate_micro_usd` on a send,
@@ -163,15 +182,61 @@ Three teeth cut across the families:
    approval](GENERATION-APPROVAL.md) contract's own fail-closed marker
    list, imported. No pipeline records its own costs or declares its
    own estimates.
-3. **Determinism is the tamper check.** The operator-recorded families'
-   `entry_id` is the SHA-256 of the record's own natural key — the
-   kind, workspace, lead, channel or activity, the instant and the
-   measured quantity, U+0000-joined — the [preview
+3. **Determinism is the tamper check, on a canonical clock.** An
+   instant is an RFC 3339 date-time with an **explicit timezone** — a
+   zone-less timestamp's meaning moves with the host clock, so it
+   refuses `record_malformed` before any period math reads it. The
+   operator-recorded families' `entry_id` is the SHA-256 of the
+   record's own natural key — the kind, workspace, lead, channel or
+   activity, the **canonical epoch millisecond** and the measured
+   quantity, U+0000-joined — the [preview
    activity](PREVIEW-ACTIVITY-EVENTS.md) contract's own derivation,
    this family's own. An identical replay produces a byte-identical
-   record and the rollup's duplicate guard fires by construction; a
+   record and the rollup's duplicate guard fires by construction — and
+   so does the same fact replayed under an equivalent offset, because
+   Z and +00:00 normalize to one instant before the hash is taken. A
    tampered id no longer recomputes from the record's own fields and
    refuses `record_malformed`.
+4. **Ids are primitive strings.** Every id and reference field is a
+   `string` before any pattern is read: a JSON array holding a valid
+   order, refund or agreement id, or an object whose `toString` is
+   `null`, refuses `record_malformed` — it never matches by coercion,
+   never reaches the identity-keyed deduplication maps, and never
+   throws.
+5. **Safe integers, checked arithmetic.** Every measure — `messages`,
+   `minutes`, every micro-USD amount, every declared rate — passes
+   `Number.isSafeInteger` at its own gate (an integral double outside
+   the safe range is not an exact measure), and every sum and product
+   on the way to a rollup line is checked: an intermediate or output
+   that leaves the safe range refuses `arithmetic_overflow` rather than
+   report an Infinity that JSON would serialize to `null`.
+
+### The prior settlement context — history the period can still name
+
+A period closes; its refunds and its recurring agreements do not. A
+January refund of a December order is January's own fact, and it must
+be reportable in January without December's revenue counting twice.
+The rollup therefore takes two workspace-scoped context slots, both
+required, both carrying append-only records the orders module owns:
+
+- **`prior_settlements`** — settlement records settled strictly before
+  the period opens, validated by the same field gate as in-period
+  settlements. They are context only: never counted in `paid_orders`,
+  never in gross, and an order settled inside the period belongs in
+  `settlements` — supplying it here refuses `record_out_of_period`,
+  and the same order id in both slots refuses `record_duplicate`.
+- **`prior_refunds`** — refund records issued strictly before the
+  period opens, each naming a prior settlement (`refund_unmatched`
+  otherwise). They were reported in their own period and are never
+  re-reported here — re-reporting would double-count money back — but
+  they are carried into the per-order cumulative cap, so this period's
+  refunds may only cross what the order had left
+  (`refund_exceeds_revenue`).
+
+A refund counts in the period it was issued, whatever period its
+order settled in: an in-period refund may name an in-scope settlement
+or a prior one, and a period that only returned money reports an
+honestly negative `net_micro_usd` rather than hide it.
 
 ## 3. The assumption set — the estimates' one home
 
@@ -191,7 +256,7 @@ The gate's guards, in order; the first refusal wins:
 | 2 | refuse `assumption_basis_misclaimed` | an entry's `basis` is not `estimate` — a declared belief may never present itself as a measurement |
 | 3 | refuse `assumption_forbidden` | the name is outcome-shaped — it matches `conversion`, `churn`, `retention`, `expected`, `projected`, `forecast`, `target`, `roi`, `arr`, `mrr`, `revenue` or `signup` |
 | 4 | refuse `assumption_overprivileged` | the name is a rate the contract never froze |
-| 5 | refuse `rate_invalid` | the value is not an integer micro-USD rate, a support rate below 1 (a zero rate would erase the burden the scale-up gate must see), or a negative outreach rate |
+| 5 | refuse `rate_invalid` | the value is not a safe-integer micro-USD rate — a fractional rate, a support rate below 1 (a zero rate would erase the burden the scale-up gate must see), a negative outreach rate, or an integral double outside the safe range, which is not an exact rate and would price the observed minutes into Infinity |
 | 6 | refuse `assumption_missing` | either frozen rate is absent — incomplete config refuses rather than guess |
 | 7 | **accept** | both rates present, both marked `estimate`, both with a note a human can read |
 
@@ -203,16 +268,24 @@ assumed outcome whatever rate-shaped costume it wears.
 ## 4. The rollup and the margin
 
 `rollupEconomics` takes one workspace, one half-open period
-`[from, to)`, the record families and the assumption set, and answers
+`[from, to)` (both bounds RFC 3339 instants with an explicit timezone —
+a zone-less bound's meaning would move with the host clock, so it
+refuses `rollup_malformed`), the record families, the workspace-scoped
+prior settlement context (§2), and the assumption set, and answers
 either a stable refusal code or a rollup whose every line carries the
 basis it was computed from. The guards run in order and the first
 refusal wins: the input's own shape (`rollup_malformed`, an inverted
 period included), the assumption set's own gate (§3) and its
-workspace, then each record family — shape, workspace, period,
-duplicate — then the refunds' and attachments' bindings to in-scope
-settlements. **No record is silently dropped**: a record outside the
-workspace or the period refuses rather than quietly narrows the truth,
-and a record handed twice refuses rather than double-counts money.
+workspace, then each record family in a fixed order — generation,
+outreach, support, settlements, prior settlements, prior refunds,
+refunds, recurring attachments — each checked for shape, workspace,
+its own window and duplicates, then the refunds' and attachments'
+bindings to in-scope or prior settlements, and last the arithmetic
+itself, which refuses `arithmetic_overflow` rather than compute a
+figure it cannot hold exactly. **No record is silently dropped**: a
+record outside the workspace or its own window refuses rather than
+quietly narrows the truth, and a record handed twice refuses rather
+than double-counts money.
 
 The output's sections, each stamped with its basis:
 
@@ -222,13 +295,25 @@ The output's sections, each stamped with its basis:
   `observed`: what the channel actually charged.
 - **`support`** — entries and minutes, `observed`: time, and only
   time.
-- **`revenue`** — paid orders, gross, refund count, refunds, net,
-  `observed`: settled paid orders only.
-- **`recurring_attachment`** — agreements attached, the paid-order
-  denominator, and `attachment_rate_permyriad` (per 10,000, so
-  1-in-1 is `10000`, never a float), `observed`; the rate is `null`
-  when there are no paid orders — a month with no revenue reports
-  zeros and a null rate, never silence.
+- **`revenue`** — paid orders, gross, refund count, refunds, net, all
+  integer micro-USD, `observed`: settled paid orders only. A refund
+  counts in the period it was issued, so a period that returned more
+  money than it took in reports an honestly negative `net_micro_usd`.
+- **`recurring_attachment`** — the attachment cohort, defined
+  explicitly: agreements with `attached_at` inside the period naming a
+  paid order settled in this period or carried as prior settlement
+  context (`attachment_unpaid` otherwise). Four measures plus the
+  rate, `observed`: `attached` — the agreement count, kept separate
+  because two agreements on one order are two agreements, never a
+  200% attachment rate; `attached_orders` — the distinct in-period
+  paid orders an agreement was attached to, the rate's numerator;
+  `attached_prior_orders` — the distinct prior-context orders an
+  agreement was attached to, reported so a later attachment is never
+  silent, and never folded into a rate whose denominator is this
+  period's own paid orders; `paid_orders` — that denominator; and
+  `attachment_rate_permyriad` (per 10,000, so 1-in-1 is `10000`,
+  never a float), `null` when there are no paid orders — a month
+  with no revenue reports zeros and a null rate, never silence.
 - **`estimates`** — the declared set's version and instant, the
   support cost (rate × observed minutes) and the outreach cost (rate
   × observed messages), each `estimate` with its rate and the
@@ -236,15 +321,17 @@ The output's sections, each stamped with its basis:
 - **`contribution_margin`** — net revenue minus generation, outreach
   and support costs, all integer micro-USD; `margin_share_pct` is the
   floored whole-percent share of the margin in net revenue, `null`
-  when net is zero; `basis: mixed`,
+  when net is zero or negative; `basis: mixed`,
   `estimated_components: [support_cost_micro_usd]`. The margin may be
   negative, and the rehearsal's own canonical month is — that is the
   point of the gate it feeds.
 
-All arithmetic is integer and deterministic: micro-USD in, micro-USD
-out, no clock, no randomness, no state. The module decides every
-verdict over plain records; the platform workstream persists and
-serves.
+All arithmetic is exact safe-integer arithmetic, checked at every
+step: micro-USD in, micro-USD out, and a sum or product that leaves
+the safe range refuses `arithmetic_overflow` rather than report a
+figure that serializes to `null`; no clock, no randomness, no state.
+The module decides every verdict over plain records; the platform
+workstream persists and serves.
 
 ## 5. What this contract does not define
 
@@ -267,7 +354,13 @@ serves.
    the order, refund and agreement records themselves. When they
    land, confirm the projections' fields match, and let a
    disagreement lose to the orders module — the same confirmation
-   the lifecycle events contract's order projection still owes.
+   the lifecycle events contract's order projection still owes. The
+   projection's `amount_micro_usd` is this contract's own exactness
+   discipline (the pilot's actual fractional-dollar transactions must
+   be reportable); it expects the orders module's own records to
+   carry money at cent resolution or finer, and the whole-dollar
+   shape is the disagreement to resolve then, not a reason to refuse
+   the actual transaction now.
 2. **Who declares the rates, and when.** A named human declares each
    assumption set, but the cadence (per pilot month? per deploy?) and
    where declared sets persist are the platform workstream's; confirm
@@ -304,12 +397,24 @@ serves.
   or `hypothetical` (invented scenario data), and the check requires
   the marking.
 - The check requires the whole frozen vocabulary to be rehearsed —
-  all 16 refusal codes, both bases, both assumption rates on the ok
+  all 17 refusal codes, both bases, both assumption rates on the ok
   side, the outreach channel, all four support activities, all five
   approval states, both order statuses and the mixed margin — no
   dead vocabulary can accrete — and it replays every table twice,
   requiring byte-identical output. Every canonical entry id
-  recomputes from its own natural key.
+  recomputes from its own natural key, instant included as the
+  canonical epoch millisecond. The review fixups' own rehearsals
+  are fixture cases too: fractional-dollar money on the ok side;
+  ids that are not primitive strings (an array holding a valid id,
+  an object that cannot stringify) refusing for settlements,
+  refunds and agreements; the same send under equivalent offsets
+  refusing as a duplicate; a zone-less instant and a zone-less
+  period bound refusing; an unsafe rate and an unsafe measure
+  refusing at their own gates; a multiplication that leaves the
+  safe range refusing `arithmetic_overflow`; and a refund and an
+  attachment after the settlement period closed, named through
+  prior settlement context with the prior period's refund already
+  carried into the cap.
 - The module surface is verified pure and offline: the imports are
   exactly the sibling contracts' own frozen vocabularies — the
   approval states and non-human marker list, the paid kinds, the
