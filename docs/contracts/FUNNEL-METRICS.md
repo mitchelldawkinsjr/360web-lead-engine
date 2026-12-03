@@ -80,9 +80,14 @@ the full-chain lead's claim, verification, import, publication and paid
 order read field for field from the claim family's own frozen records,
 one free publication that purchased nothing and one assistance order
 mid-journey with no publication yet — both parallel-branch rows the
-milestone's own words require. Every continuation past a frozen seed
-is marked in the fixture's own provenance rows, `seed_story` or
-`hypothetical`, and the check requires the marking. Replaying the
+milestone's own words require. The window closes before the story
+does — three of the four outreach observations and every later stage
+sit past `cohort_to`, all of it counting, because the window bounds
+discovery only — and the gutter lead's order is read back under a
+second root and counted once: one order, never two. Every
+continuation past a frozen seed is marked in the fixture's own
+provenance rows, `seed_story` or `hypothetical`, and the check
+requires the marking. Replaying the
 tables must reproduce every expected verdict exactly, twice
 identically. A green rehearsal says nothing about a live ledger, a
 provisioned cost source or a rendered dashboard; it contacts nobody
@@ -114,7 +119,13 @@ paid assistance never gates publication and publication never gates
 it, and the projection's own teeth count both directions —
 `free_publications` (published, purchased nothing) and
 `paid_without_publication` (purchased, not yet published) are rows,
-never errors, exactly as the milestone's parenthetical requires.
+never errors, exactly as the milestone's parenthetical requires. The
+branch counts distinct `order_id`s, never roots: an order read back
+under a second root — the same purchase projected from a second
+record of the owning family — is one order, never two, for the
+branch's `order_count`, for its service counts and for the lead's own
+paid block. The entry's natural key stays the root; the commercial
+fact is the order.
 
 Two vocabularies are imported, never restated: the qualifying set is
 the notifications contract's own (itself derived from the activity
@@ -202,10 +213,18 @@ contract's concern; it never divides over a cohort here. The
 observation's scope binding is conditional, the outreach draft
 record's own discipline: a discovery observation carries its source
 and refuses a lead binding; an outreach observation carries its lead
-and refuses a source binding. Observations are workspace-scoped and
-window-scoped like entries, and outreach spend for a lead the window
-never admitted refuses (`cost_not_in_cohort`) rather than silently
-dividing over a cohort it cannot be attributed to.
+and refuses a source binding. Observations are workspace-scoped, and
+the two scopes carry the cohort's own two boundaries: the window is
+discovery's only. A discovery observation is window-scoped like a
+discovered entry — spend outside `[cohort_from, cohort_to)` is
+another cohort's ledger and refuses (`cost_window_mismatch`). An
+outreach observation is bound by its cohort `lead_id`, never the
+window: the window bounds discovery only (§7, open point 4), so a
+cohort lead's trailing outreach spend — observed after `cohort_to` —
+counts with its lead exactly as its later stages do, and outreach
+spend for a lead the window never admitted refuses
+(`cost_not_in_cohort`) rather than silently dividing over a cohort it
+cannot be attributed to.
 
 The three divisions are the milestone's own three, each an integer
 floor plus its carried remainder — never a rounded float:
@@ -229,9 +248,11 @@ contribution margin stay in their own workstream.
 Three closed lists; adding a code is a contract change and needs a
 fixture re-freeze. The projection's guards run in a documented order
 and the first refusal wins — the shape gate and its five semantic
-guards per entry, then the workspace and window, then cohort
-membership and the predecessor table against the complete grouped
-view, then the cost gate and its scope, basis and cohort bindings:
+guards per entry, then the workspace and the discovery window, then
+cohort membership and the predecessor table against the complete
+grouped view, then the cost gate and its scope, basis and the two
+scopes' own cohort bindings — the discovery window for discovery
+spend, the cohort lead for outreach spend:
 
 | # | Refusal | Rule |
 |---|---|---|
@@ -249,7 +270,7 @@ view, then the cost gate and its scope, basis and cohort bindings:
 | 12 | `cost_scope_unknown` | a scope outside discovery and outreach — generation spend rides the entries |
 | 13 | `cost_basis_estimated` | an estimate never divides |
 | 14 | `cost_workspace_mismatch` | the observation is another workspace's |
-| 15 | `cost_window_mismatch` | the observation is outside the cohort window |
+| 15 | `cost_window_mismatch` | a discovery observation outside the cohort window — the window bounds discovery only, and outreach spend rides its cohort lead instead |
 | 16 | `cost_not_in_cohort` | outreach spend for a lead the window never admitted |
 
 ## 6. What this contract does not define
@@ -286,15 +307,28 @@ view, then the cost gate and its scope, basis and cohort bindings:
 4. **The window semantics and the late-discovery asymmetry** — the
    window bounds discovery only; a lead discovered on the window's
    last day may be contacted, claimed and published after `cohort_to`,
-   and its later stages still count. Confirm the owner wants the
-   trailing tail inside the cohort (this revision does: the
-   denominator is the discovery window, never a censorship of what
-   happened next).
+   and its later stages and its trailing outreach spend still count.
+   Confirm the owner wants the trailing tail inside the cohort (this
+   revision does: the denominator is the discovery window, never a
+   censorship of what happened next — the frozen fixture's own window
+   closes before three of its four outreach observations, and every
+   one of them divides).
 5. **The pilot's counts against this shape** — the pilot bullet's
    100 verified businesses, 25 reviewed previews and the free-claim,
    import and live-site measures are counts this projection reports
    per cohort; confirm the owner's dashboard reads them from here
    rather than a second, drifting arithmetic.
+6. **A missing predecessor refuses the whole projection** — the
+   order table is strict: one lead whose `claimed` root has no
+   recorded `engaged` root behind it — plausible, since the
+   qualifying activity family filters its own events at the source —
+   refuses the entire cohort projection (`entry_out_of_order`), not
+   just that lead's row. This revision keeps the strict refusal: a
+   projection that silently downgraded one lead's gap would hide
+   exactly the record loss the pilot must surface. Confirm at
+   sign-off that whole-projection refusal is the owner's intent; a
+   narrower rule would land here as an amendment with its own
+   fixture re-freeze.
 
 ## 8. Fixture and freeze policy
 

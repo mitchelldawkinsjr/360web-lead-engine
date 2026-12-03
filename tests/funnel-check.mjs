@@ -51,22 +51,26 @@ import { QUALIFYING_TYPES } from '../src/notifications/notification-rules.mjs';
 //      rows, never a rounded percentage; every per-lead cost an
 //      integer floor plus its carried remainder, null on an empty
 //      denominator; both parallel-branch directions rehearsed (a
-//      free publication and assistance mid-journey); spend on a
-//      source with no lead staying visible; and an estimate never
-//      dividing,
+//      free publication and assistance mid-journey); an order read
+//      under two roots counted once — the branch counts distinct
+//      order_ids, never roots; spend on a source with no lead
+//      staying visible; a cohort lead's trailing outreach spend
+//      past the window's close counting — the window bounds
+//      discovery only; and an estimate never dividing,
 //   4. replays the whole canonical input twice over — every entry and
 //      observation duplicated byte for byte, then a tampered root
 //      replay — and requires byte-identical output, so
 //      deduplication is by construction, first occurrence wins,
 //   5. replays the refusal table and requires every verdict to
-//      reproduce exactly — an invented field, an invented stage, a
-//      raw visit, a free-riding order, an unverified claim, another
+//      reproduce exactly — an invented field, an invented stage, an
+//      inherited property name that is not a stage either, a raw
+//      visit, a free-riding order, an unverified claim, another
 //      workspace's row, a pre-window discovery, a lead the window
 //      never admitted, a contacted entry with no approved artifact
 //      behind it, an activity before the first contact, an invented
 //      cost field, a generation-scoped observation, an estimate,
-//      another workspace's spend, pre-window spend and outreach spend
-//      for a lead the window never admitted,
+//      another workspace's spend, pre-window discovery spend and
+//      outreach spend for a lead the window never admitted,
 //   6. verifies the module's surface: exactly the frozen imports and
 //      exports, and no fetch-, send- or render-shaped export — the
 //      module decides, the dashboard renders,
@@ -109,7 +113,7 @@ const fail = (message) => { console.error('FAIL: ' + message); process.exit(1); 
 // The fixture is contract data: its SHA-256 is pinned here. A change
 // fails this line until the pin is updated deliberately (AGENTS.md
 // freeze policy).
-const FIXTURE_SHA256 = 'a6d2e94af033ed1bbf03e4cf6b0b350d010fd4cf30da76d5d21234e03cd1584a';
+const FIXTURE_SHA256 = '8d40a653fe56926722d5d4db9c652a0dbf25ade4e8a2548b083f8e9577a9d09b';
 
 const fixtureBytes = fs.readFileSync(fixturePath);
 const fixtureSha = createHash('sha256').update(fixtureBytes).digest('hex');
@@ -332,11 +336,32 @@ for (const entry of canonical.entries) {
 for (const observation of canonical.cost_observations) {
   const verdict = checkCostObservation(observation);
   if (!verdict.ok) fail('a canonical observation refuses its own gate: ' + observation.observation_id + ' -> ' + verdict.refusal);
-  if (!(Date.parse(cohortFrom) <= Date.parse(observation.observed_at)
-    && Date.parse(observation.observed_at) < Date.parse(cohortTo))) {
-    fail('a canonical observation must sit inside the cohort window: ' + observation.observation_id);
+  // The window bounds discovery only: a discovery observation sits
+  // inside it like a discovered entry, while an outreach observation
+  // is bound by its cohort lead and may sit at any instant.
+  if (observation.scope === 'discovery'
+    && !(Date.parse(cohortFrom) <= Date.parse(observation.observed_at)
+      && Date.parse(observation.observed_at) < Date.parse(cohortTo))) {
+    fail('a canonical discovery observation must sit inside the cohort window: ' + observation.observation_id);
+  }
+  if (observation.scope === 'outreach'
+    && !canonical.entries.some((e) =>
+      e.stage === 'discovered' && e.lead_id === observation.lead_id)) {
+    fail('a canonical outreach observation must bind a cohort lead: ' + observation.observation_id);
   }
 }
+// The accepted late-outreach case, rehearsed and pinned: the window
+// bounds discovery only, so a cohort lead's trailing outreach spend
+// — observed after cohort_to — counts, and the frozen outreach
+// total must include it.
+const trailingOutreach = canonical.cost_observations.filter((o) =>
+  o.scope === 'outreach' && Date.parse(cohortTo) <= Date.parse(o.observed_at));
+if (trailingOutreach.length === 0) {
+  fail('the canonical story must rehearse accepted late outreach: the window bounds discovery only, and a cohort lead\'s own trailing outreach spend counts');
+}
+const canonicalOutreachSum = canonical.cost_observations
+  .filter((o) => o.scope === 'outreach')
+  .reduce((sum, o) => sum + o.amount_micro_usd, 0);
 // The whole funnel is rehearsed on the accepted side: all nine stages
 // plus the parallel branch, and both paid kinds.
 for (const stage of [...FUNNEL_STAGES, PARALLEL_BRANCH]) {
@@ -540,6 +565,19 @@ if (funnel.parallel.paid_assistance.lead_count !== paidLeads.length
   || funnel.parallel.paid_assistance.order_count !== paidLeads.reduce((sum, l) => sum + l.paid.order_count, 0)) {
   fail('the parallel branch must count paid leads and their orders exactly');
 }
+// The branch counts distinct order_ids, never roots: the canonical
+// story must rehearse an order read back under a second root, and
+// the frozen branch must count that order once.
+const canonicalOrders = new Map();
+for (const entry of canonical.entries.filter((e) => e.stage === PARALLEL_BRANCH)) {
+  canonicalOrders.set(entry.order_id, (canonicalOrders.get(entry.order_id) ?? 0) + 1);
+}
+if (![...canonicalOrders.values()].some((roots) => roots > 1)) {
+  fail('the canonical story must rehearse an order read under two roots — the branch counts distinct order_ids, never roots');
+}
+if (funnel.parallel.paid_assistance.order_count !== canonicalOrders.size) {
+  fail('order_count must be distinct order_ids: an order read under two roots is one order, never two');
+}
 for (const [kind, count] of Object.entries(funnel.parallel.paid_assistance.services)) {
   if (!PAID_TIERS.includes(kind) || count < 1) {
     fail('the parallel branch services must be the imported paid kinds, purchased: ' + kind);
@@ -596,6 +634,9 @@ if (stableStringify(funnel.costs.per_paid_lead) !== stableStringify(
   perLeadRecompute(funnel.costs.discovery_micro_usd + funnel.costs.generation_micro_usd
     + funnel.costs.outreach_micro_usd, funnel.parallel.paid_assistance.lead_count))) {
   fail('per_paid_lead must be all observed spend over the paid leads, floored with its remainder');
+}
+if (canonicalOutreachSum !== funnel.costs.outreach_micro_usd) {
+  fail('the outreach total must be every cohort lead\'s every observation, trailing spend past the window\'s close included');
 }
 // Attribution: one row per source — every cohort lead's own source
 // and every source with observed discovery spend.
@@ -828,6 +869,6 @@ if (paidServicesUsed.includes('free') || !CLAIM_TIERS.includes('free')) {
 
 console.log('PASS: ' + funnel.denominator + ' cohort leads projected across all nine stages and the parallel branch ('
   + canonical.entries.length + ' stage entries, '
-  + canonical.cost_observations.length + ' observed cost observations), the full-chain lead\'s claim, verification, import, publication and paid order are the claim family\'s own frozen records, the discovered rows and their sources are the seed\'s own, every aggregate re-derived from the frozen expected\'s own numbers (floored integer ppm denominators, lower-middle floored step medians, integer per-lead divisions with carried remainders, both parallel-branch directions rehearsed, spend without a lead staying visible), a verbatim double replay and a tampered root replay reproduce the projection byte for byte, '
+  + canonical.cost_observations.length + ' observed cost observations), the full-chain lead\'s claim, verification, import, publication and paid order are the claim family\'s own frozen records, the discovered rows and their sources are the seed\'s own, every aggregate re-derived from the frozen expected\'s own numbers (floored integer ppm denominators, lower-middle floored step medians, integer per-lead divisions with carried remainders, both parallel-branch directions rehearsed, an order read under two roots counted once, spend without a lead staying visible, trailing outreach spend past the window\'s close counting because the window bounds discovery only), a verbatim double replay and a tampered root replay reproduce the projection byte for byte, '
   + fixture.projection_cases.length + ' refusal cases rehearse all '
-  + allCodes.length + ' refusal codes (a raw visit, a free-riding order, an unverified claim, another workspace\'s row, a pre-window discovery, a lead the window never admitted, an entry out of order both ways, a generation-scoped observation, an estimate that never divides, and spend the cohort cannot attribute), all across 2 identical passes; the module\'s surface imports only the two sibling contracts\' own vocabularies plus node:crypto, and cannot fetch, render or publish anything');
+  + allCodes.length + ' refusal codes (a raw visit, a free-riding order, an unverified claim, another workspace\'s row, a pre-window discovery, a lead the window never admitted, an entry out of order both ways, an inherited property name that is not a stage, a generation-scoped observation, an estimate that never divides, and spend the cohort cannot attribute), all across 2 identical passes; the module\'s surface imports only the two sibling contracts\' own vocabularies plus node:crypto, and cannot fetch, render or publish anything');

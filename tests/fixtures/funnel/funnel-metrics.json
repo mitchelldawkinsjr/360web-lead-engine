@@ -3,11 +3,11 @@
   "kind": "funnel-metrics-fixture",
   "frozen_at": "2026-12-03T00:00:00.000Z",
   "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
-  "note": "Fictional fixture for offline contract tests. Never contact. One workspace's funnel on one clock: the discovered roots and their source_urls are the lead-query seed's own rows, the roofing chain's qualification, G3 and manual send are the seed's own audit rows, the full-chain lead's claim, verification, import, publication and paid order are the claim family's own frozen records (owner-verification, direct-download and lifecycle-events fixtures), and every continuation past a frozen seed is marked hypothetical here in the provenance rows. The cost observations are rehearsal data: the ledger that will produce them is the cost-reporting workstream's, and every observation is observed spend only — an estimate never divides. The second workspace's row and the ghost-business key are the seed's own, kept for the refusal cases that prove the workspace wall and the cohort boundary.",
+  "note": "Fictional fixture for offline contract tests. Never contact. One workspace's funnel on one clock: the discovered roots and their source_urls are the lead-query seed's own rows, the roofing chain's qualification, G3 and manual send are the seed's own audit rows, the full-chain lead's claim, verification, import, publication and paid order are the claim family's own frozen records (owner-verification, direct-download and lifecycle-events fixtures), and every continuation past a frozen seed is marked hypothetical here in the provenance rows. The cost observations are rehearsal data: the ledger that will produce them is the cost-reporting workstream's, and every observation is observed spend only — an estimate never divides. The cohort window bounds discovery only: three outreach observations sit past the window's close, each a cohort lead's own trailing spend, and every one counts. The gutter lead's order is read back under a second root, and the branch counts it once — distinct order_ids, never roots. The second workspace's row and the ghost-business key are the seed's own, kept for the refusal cases that prove the workspace wall and the cohort boundary.",
   "canonical": {
     "cohort": {
       "cohort_from": "2026-11-20T00:00:00.000Z",
-      "cohort_to": "2026-12-03T00:00:00.000Z"
+      "cohort_to": "2026-11-28T00:00:00.000Z"
     },
     "entries": [
       {
@@ -407,6 +407,18 @@
         "schema_version": 1,
         "kind": "funnel-stage-entry",
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:westside gutter pros:grandville",
+        "stage": "paid_assistance",
+        "occurred_at": "2026-12-02T16:45:00.000Z",
+        "root_ref": "aud_ord_b9d1f3a5c7e9d1f3a5c7",
+        "order_id": "ord_b9d1f3a5c7e9d1f3a5c7",
+        "claim_ref": "claim_c3d5e7f9a1b3c5d7e9f1",
+        "service": "done_for_you"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "lead_id": "mi:quiet harbor books:grand rapids",
         "stage": "discovered",
         "occurred_at": "2026-11-27T09:30:00.000Z",
@@ -740,6 +752,12 @@
         "note": "Assistance mid-journey: a paid order under the done_for_you kind with no import and no publication yet — the parallel branch never gates publication and publication never gates it."
       },
       {
+        "root_ref": "aud_ord_b9d1f3a5c7e9d1f3a5c7",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The same order read back under a second root — the order family's own audit row for the same purchase, recorded five minutes later. The branch counts distinct order_ids, never roots: the replay is one order, never two."
+      },
+      {
         "root_ref": "tr_qhb_01",
         "seed_story": true,
         "hypothetical": false,
@@ -773,7 +791,7 @@
         "root_ref": "fco_out_01",
         "seed_story": false,
         "hypothetical": true,
-        "note": "Observed outreach spend for the roofing lead, before the seed's own manual send instant."
+        "note": "Observed outreach spend for the roofing lead, before the seed's own manual send instant. The instant sits past the cohort's close: the window bounds discovery only, and the cohort lead's own trailing outreach counts."
       },
       {
         "root_ref": "fco_out_02",
@@ -785,19 +803,19 @@
         "root_ref": "fco_out_03",
         "seed_story": false,
         "hypothetical": true,
-        "note": "Observed outreach spend for the bakery lead, before its manual send."
+        "note": "Observed outreach spend for the bakery lead, before its manual send. The instant sits past the cohort's close — trailing spend for a cohort lead, and it counts."
       },
       {
         "root_ref": "fco_out_04",
         "seed_story": false,
         "hypothetical": true,
-        "note": "Observed outreach spend for the gutter lead, before its manual send."
+        "note": "Observed outreach spend for the gutter lead, before its manual send. The instant sits past the cohort's close — trailing spend for a cohort lead, and it counts."
       }
     ],
     "expected": {
       "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
       "cohort_from": "2026-11-20T00:00:00.000Z",
-      "cohort_to": "2026-12-03T00:00:00.000Z",
+      "cohort_to": "2026-11-28T00:00:00.000Z",
       "denominator": 9,
       "stages": {
         "discovered": {
@@ -1257,7 +1275,7 @@
       "input": {
         "workspace_id": "5F1C2B34-9A7D-4E58-8B21-3C0D6E9F2A41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           "canonical"
         ]
@@ -1285,7 +1303,7 @@
       "input": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           "canonical",
           {
@@ -1302,7 +1320,7 @@
         ]
       },
       "expected_refusal": "entry_malformed",
-      "expected_entry_index": 40
+      "expected_entry_index": 41
     },
     {
       "name": "a stage outside the closed vocabulary",
@@ -1311,7 +1329,7 @@
       "input": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           "canonical",
           {
@@ -1326,7 +1344,31 @@
         ]
       },
       "expected_refusal": "entry_stage_unknown",
-      "expected_entry_index": 40
+      "expected_entry_index": 41
+    },
+    {
+      "name": "an inherited property name is not a stage",
+      "hypothetical": true,
+      "note": "Object.prototype's own inherited names resolve on a plain map read and their values are not iterable: the vocabulary gate must own-check the stage before any binding list is read, so 'constructor' refuses entry_stage_unknown, never a TypeError.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical",
+          {
+            "schema_version": 1,
+            "kind": "funnel-stage-entry",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_id": "mi:prototype probe:hastings",
+            "stage": "constructor",
+            "occurred_at": "2026-11-24T09:00:00.000Z",
+            "root_ref": "tr_proto_probe_01"
+          }
+        ]
+      },
+      "expected_refusal": "entry_stage_unknown",
+      "expected_entry_index": 41
     },
     {
       "name": "a raw visit is not engagement",
@@ -1335,7 +1377,7 @@
       "input": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           "canonical",
           {
@@ -1351,7 +1393,7 @@
         ]
       },
       "expected_refusal": "entry_not_qualifying",
-      "expected_entry_index": 40
+      "expected_entry_index": 41
     },
     {
       "name": "the free claim is never a purchase",
@@ -1360,7 +1402,7 @@
       "input": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           "canonical",
           {
@@ -1378,7 +1420,7 @@
         ]
       },
       "expected_refusal": "entry_unpaid_service",
-      "expected_entry_index": 40
+      "expected_entry_index": 41
     },
     {
       "name": "no link alone grants ownership",
@@ -1387,7 +1429,7 @@
       "input": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           "canonical",
           {
@@ -1403,7 +1445,7 @@
         ]
       },
       "expected_refusal": "entry_unverified_claim",
-      "expected_entry_index": 40
+      "expected_entry_index": 41
     },
     {
       "name": "another workspace's entry",
@@ -1412,7 +1454,7 @@
       "input": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           {
             "schema_version": 1,
@@ -1436,7 +1478,7 @@
       "input": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           {
             "schema_version": 1,
@@ -1460,7 +1502,7 @@
       "input": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           "canonical",
           {
@@ -1475,7 +1517,7 @@
         ]
       },
       "expected_refusal": "entry_not_in_cohort",
-      "expected_entry_index": 40
+      "expected_entry_index": 41
     },
     {
       "name": "a contacted entry with no approved artifact behind it",
@@ -1484,7 +1526,7 @@
       "input": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           "canonical",
           {
@@ -1499,7 +1541,7 @@
         ]
       },
       "expected_refusal": "entry_out_of_order",
-      "expected_entry_index": 40
+      "expected_entry_index": 41
     },
     {
       "name": "an engaged entry before the first contact",
@@ -1508,7 +1550,7 @@
       "input": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           "canonical",
           {
@@ -1524,7 +1566,7 @@
         ]
       },
       "expected_refusal": "entry_out_of_order",
-      "expected_entry_index": 40
+      "expected_entry_index": 41
     },
     {
       "name": "an invented field riding a cost observation",
@@ -1533,7 +1575,7 @@
       "input": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           "canonical"
         ],
@@ -1562,7 +1604,7 @@
       "input": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           "canonical"
         ],
@@ -1590,7 +1632,7 @@
       "input": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           "canonical"
         ],
@@ -1618,7 +1660,7 @@
       "input": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           "canonical"
         ],
@@ -1640,13 +1682,13 @@
       "expected_cost_index": 0
     },
     {
-      "name": "an observation outside the cohort window",
+      "name": "a discovery observation outside the cohort window",
       "hypothetical": true,
-      "note": "Spend before the window opens belongs to an earlier cohort's ledger; it never divides over this one.",
+      "note": "The window bounds discovery only, and it scopes the discovery spend with it: spend before the window opens belongs to an earlier cohort's ledger and never divides over this one. Outreach spend is not window-scoped — its cohort binding is the lead — so this refusal is the discovery scope's own.",
       "input": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           "canonical"
         ],
@@ -1656,11 +1698,11 @@
             "kind": "funnel-cost-observation",
             "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
             "observation_id": "fco_early_01",
-            "scope": "outreach",
+            "scope": "discovery",
             "basis": "observed",
             "amount_micro_usd": 300000,
             "observed_at": "2026-11-19T10:00:00.000Z",
-            "lead_id": "mi:harbor light repair:hastings"
+            "source_url": "https://registry.example.invalid/filing/harbor-light-repair"
           }
         ]
       },
@@ -1674,7 +1716,7 @@
       "input": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "cohort_from": "2026-11-20T00:00:00.000Z",
-        "cohort_to": "2026-12-03T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
         "entries": [
           "canonical"
         ],

@@ -174,7 +174,13 @@ export function checkStageEntry(entry) {
   if (entry.schema_version !== 1 || entry.kind !== ENTRY_KIND) {
     return { ok: false, refusal: 'entry_malformed' };
   }
-  const bindingFields = STAGE_BINDING_FIELDS[entry.stage] ?? [];
+  // The stage must be an own property before any binding list is
+  // read: an inherited name ('constructor', 'toString') resolves on
+  // a plain map read and its value is not iterable, so the
+  // own-check is the vocabulary gate's own precondition — an
+  // inherited name is an unknown stage, never a TypeError.
+  const stageIsOwn = Object.hasOwn(STAGE_BINDING_FIELDS, entry.stage);
+  const bindingFields = stageIsOwn ? STAGE_BINDING_FIELDS[entry.stage] : [];
   const allowed = new Set([...ENTRY_ENVELOPE_FIELDS, ...bindingFields]);
   for (const field of Object.keys(entry)) {
     if (!allowed.has(field)) return { ok: false, refusal: 'entry_malformed' };
@@ -193,7 +199,7 @@ export function checkStageEntry(entry) {
     return { ok: false, refusal: 'entry_malformed' };
   }
   if (!isInstant(entry.occurred_at)) return { ok: false, refusal: 'entry_malformed' };
-  if (!Object.prototype.hasOwnProperty.call(STAGE_BINDING_FIELDS, entry.stage)) {
+  if (!stageIsOwn) {
     return { ok: false, refusal: 'entry_stage_unknown' };
   }
   for (const field of STAGE_BINDING_FIELDS[entry.stage]) {
@@ -314,6 +320,21 @@ const earliest = (entries) => {
   }
   return best;
 };
+// The parallel branch counts distinct order_ids, never roots: the
+// same order read back under a second root is one order — the
+// commercial fact is the order, while the entry's natural key is
+// the root. First occurrence in input order wins, the entry dedup's
+// own discipline.
+const distinctOrders = (paidEntries) => {
+  const seenOrderIds = new Set();
+  const orders = [];
+  for (const paid of paidEntries) {
+    if (seenOrderIds.has(paid.order_id)) continue;
+    seenOrderIds.add(paid.order_id);
+    orders.push(paid);
+  }
+  return orders;
+};
 
 // The projection. Two sweeps, both in input order; the first refusal
 // wins within the sweep that fires it, and sweep one completes before
@@ -332,17 +353,23 @@ const earliest = (entries) => {
 //                              a minute)
 //   then costs, in input order:
 //     the cost gate above, then cost_workspace_mismatch,
-//     cost_window_mismatch, cost_not_in_cohort (an outreach
+//     cost_window_mismatch (discovery only: the window bounds
+//     discovery, so a discovery observation outside it is another
+//     cohort's ledger) and cost_not_in_cohort (an outreach
 //     observation for a lead the window never admitted — spend the
 //     caller cannot attribute to this cohort refuses rather than
-//     silently dividing over it).
+//     silently dividing over it). An outreach observation for a
+//     cohort lead counts at any instant, trailing spend past
+//     cohort_to included, because the window bounds discovery only
+//     and the lead is the spend's own binding.
 //
 // Deduplication is by the entry's own natural key (workspace, lead,
 // stage, root_ref): a replayed root is a no-op, byte-identical, and
-// the first entry wins — earliest occurred_at, ties broken by
-// root_ref, deterministically. A lead enters a stage once, however
-// many qualifying roots it has; regeneration costs still sum, one
-// root at a time.
+// the first occurrence in input order is the record — the ledger's
+// own order is the rule. Earliest occurred_at and the root_ref
+// tie-break are the stage-instant rule, never the dedup rule. A
+// lead enters a stage once, however many qualifying roots it has;
+// regeneration costs still sum, one root at a time.
 export function projectCohort(input) {
   if (!isPlainObject(input)) return { ok: false, refusal: 'cohort_malformed' };
   const { workspace_id, cohort_from, cohort_to } = input;
@@ -436,10 +463,15 @@ export function projectCohort(input) {
     }
   }
 
-  // Costs, in input order: the observation gate, then workspace,
-  // window and cohort binding. A discovery observation for a source
-  // with no cohort lead is legal and stays visible — spend with no
-  // yield is a row, never a silent drop.
+  // Costs, in input order: the observation gate, then the workspace,
+  // then each scope's own cohort binding. The window bounds discovery
+  // only — the contract's own late-discovery line — so a discovery
+  // observation must sit inside it, while an outreach observation is
+  // bound by its cohort lead: the lead's own trailing spend past
+  // cohort_to counts, never refuses, exactly as the lead's later
+  // stages do. A discovery observation for a source with no cohort
+  // lead is legal and stays visible — spend with no yield is a row,
+  // never a silent drop.
   const discoveryCosts = [];
   const outreachCosts = [];
   for (let index = 0; index < costObservations.length; index += 1) {
@@ -449,8 +481,9 @@ export function projectCohort(input) {
     if (observation.workspace_id !== workspace_id) {
       return { ok: false, refusal: 'cost_workspace_mismatch', cost_index: index };
     }
-    if (!(Date.parse(cohort_from) <= Date.parse(observation.observed_at)
-      && Date.parse(observation.observed_at) < Date.parse(cohort_to))) {
+    if (observation.scope === 'discovery'
+      && !(Date.parse(cohort_from) <= Date.parse(observation.observed_at)
+        && Date.parse(observation.observed_at) < Date.parse(cohort_to))) {
       return { ok: false, refusal: 'cost_window_mismatch', cost_index: index };
     }
     if (observation.scope === 'outreach' && !leads.has(observation.lead_id)) {
@@ -471,17 +504,18 @@ export function projectCohort(input) {
       stages[stage] = earliest(stageEntries).occurred_at;
     }
     const paidEntries = lead.stages.get(PARALLEL_BRANCH) ?? [];
+    const orders = distinctOrders(paidEntries);
     const services = [];
-    for (const paid of paidEntries) {
-      if (!services.includes(paid.service)) services.push(paid.service);
+    for (const order of orders) {
+      if (!services.includes(order.service)) services.push(order.service);
     }
     leadRows.push({
       lead_id: lead.lead_id,
       source_url: lead.source_url,
       stages,
-      paid: paidEntries.length === 0 ? null : {
+      paid: orders.length === 0 ? null : {
         first_at: earliest(paidEntries).occurred_at,
-        order_count: paidEntries.length,
+        order_count: orders.length,
         services
       }
     });
@@ -534,9 +568,12 @@ export function projectCohort(input) {
   let paidFirstAtLatest = null;
   for (const lead of leads.values()) {
     const paidEntries = lead.stages.get(PARALLEL_BRANCH) ?? [];
-    orderCount += paidEntries.length;
-    for (const paid of paidEntries) {
-      servicesCount[paid.service] = (servicesCount[paid.service] ?? 0) + 1;
+    const orders = distinctOrders(paidEntries);
+    orderCount += orders.length;
+    for (const order of orders) {
+      servicesCount[order.service] = (servicesCount[order.service] ?? 0) + 1;
+    }
+    if (paidEntries.length > 0) {
       const firstAt = earliest(paidEntries).occurred_at;
       if (paidFirstAtEarliest === null || firstAt < paidFirstAtEarliest) paidFirstAtEarliest = firstAt;
       if (paidFirstAtLatest === null || firstAt > paidFirstAtLatest) paidFirstAtLatest = firstAt;
@@ -561,9 +598,10 @@ export function projectCohort(input) {
   // Costs. Discovery spend is every observation in the window,
   // including sources that yielded no lead. Generation spend is the
   // generation records' own cost, every deduped root once. Outreach
-  // spend is every observation, each cohort lead's own. All integer
-  // micro-USD; the per-lead divisions carry their remainders rather
-  // than round.
+  // spend is every observation, each cohort lead's own — trailing
+  // spend past the window's close included, because the window
+  // bounds discovery only. All integer micro-USD; the per-lead
+  // divisions carry their remainders rather than round.
   const discoveryBySource = new Map();
   let discoveryTotal = 0;
   const seenCostIds = new Set();
