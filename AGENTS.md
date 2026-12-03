@@ -61,7 +61,8 @@ repository — not a rewrite and not a second product in this checkout.
    `node tests/owner-verification-check.mjs`, and
    `node tests/direct-download-check.mjs`, and
    `node tests/claim-exchange-check.mjs`, and
-   `node tests/lo-import-check.mjs`.
+   `node tests/lo-import-check.mjs`, and
+   `node tests/lifecycle-events-check.mjs`.
    Report exact commands and results. Never claim a live system or external
    account was validated from an offline test.
 5. **Request the right review.** Human gates in
@@ -99,6 +100,7 @@ node tests/owner-verification-check.mjs  # frozen owner-verification fixture; tw
 node tests/direct-download-check.mjs  # frozen direct-download fixture; claim-gated download of the exact bound version repeatable and never consumed, every provider-journey state still downloads, rights/asset-license notice with no-lock-in markers, optional L&O offer with manual upload fallback
 node tests/claim-exchange-check.mjs  # frozen claim-exchange fixture; short-lived single-use server-to-server token, audience/tenant binding, private artifact retrieval with checksum/manifest verification, retry-safe consumption and revocation, no URL fetch or query-string secrets, no client-supplied artifact ids, no deployment authorization
 node tests/lo-import-check.mjs  # frozen lo-import fixture; one existing ZIP security path behind two doors (exchange delivery, manual upload), content preservation across delivered/staged/previewed/approved bytes, private preview as gate and binding, separate provider OAuth, explicit G6 publication approval, no automatic repo creation, deployment or account access
+node tests/lifecycle-events-check.mjs  # frozen lifecycle-events fixture; the seven consented event types projected from the owning contracts' own roots, referral-only context, deterministic ids, POST-only signed delivery, direction binding, 600-second replay window, idempotent first-acceptance ledger, mock initially — actual L&O support is the contract's open point 1
 ```
 
 When `git merge origin/main` conflicts in an index file (`AGENTS.md`, `README.md`,

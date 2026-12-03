@@ -170,6 +170,21 @@ versioned contracts and examples that modules and products exchange.
   download/manual upload remaining the fallback through the same
   door — frozen by `node tests/lo-import-check.mjs`
   (`schema_version: 1`, awaiting sign-off)
+- [Consented lifecycle events](CONSENTED-LIFECYCLE-EVENTS.md) — the
+  sixth M4 bullet: the proposed minimal consented lifecycle event
+  vocabulary — `claim.completed`, `site.imported`,
+  `onboarding.started`, `assistance.requested`, `launch.approved`,
+  `site.published`, `service.purchased` — each type riding its own
+  side's credential only, projected only from the owning contracts'
+  own explicit-act records, carrying referrals only (no provider
+  credentials, no channels, no prices, no urls, by absence from the
+  frozen allowlists), with deterministic natural-key ids, a
+  POST-only authenticated signed delivery over one canonical byte
+  formula, a 600-second replay window, and an idempotent
+  first-acceptance ledger — mock initially, actual L&O support is
+  open point 1 at sign-off — frozen by
+  `node tests/lifecycle-events-check.mjs`
+  (`schema_version: 1`, awaiting sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).

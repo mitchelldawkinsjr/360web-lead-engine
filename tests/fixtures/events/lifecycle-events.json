@@ -1,0 +1,963 @@
+{
+  "schema_version": 1,
+  "kind": "lifecycle-events-fixture",
+  "frozen_at": "2026-12-02T23:30:00.000Z",
+  "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+  "note": "Fictional fixture for offline contract tests. Never contact. The rehearsal keys are fictional 64-hex constants — never provisioned, never live; the signatures are real HMAC-SHA256 values under them so the rehearsal is honest arithmetic on fictional material.",
+  "rehearsal": {
+    "key_lead_engine_to_lo": "f0e1236f4a1446946375c52028023ec03715de2f24bcdc9852455d0a89a96a2d",
+    "key_lo_to_lead_engine": "6811f651923eaecd04de53c67f94a6f340e269436c20c0a9281817cbdfd5e6fa",
+    "key_not_provisioned": "97f226334ae64415d3e5c3602cbeecad3e24052ab8dab647a81dbee31ccf2dad"
+  },
+  "canonical": {
+    "verification": {
+      "schema_version": 1,
+      "kind": "owner-verification-record",
+      "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "method": "email_challenge",
+      "channel_kind": "public_email",
+      "completed_at": "2026-12-02T11:45:00.000Z"
+    },
+    "claim": {
+      "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+      "tier": "free",
+      "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+      "iat": 1796212800,
+      "exp": 1796299200,
+      "state": "minted"
+    },
+    "delivery_evidence": {
+      "kind": "claim-delivery-evidence",
+      "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+      "via": "direct_download",
+      "delivered_at": "2026-12-02T12:20:00.000Z"
+    },
+    "exchange_delivery_evidence": {
+      "kind": "claim-delivery-evidence",
+      "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+      "via": "exchange_delivery",
+      "delivered_at": "2026-12-02T13:00:10.000Z"
+    },
+    "assistance": {
+      "schema_version": 1,
+      "kind": "assistance-request-record",
+      "assistance_id": "asr_3f8c1a5d9e2b4f7a8c3d",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "requested_at": "2026-12-02T15:40:00.000Z",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b"
+    },
+    "order": {
+      "kind": "paid-service-order-record",
+      "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "service": "guided",
+      "purchased_at": "2026-12-02T18:20:00.000Z"
+    },
+    "binding": {
+      "kind": "consumed-exchange-binding",
+      "exchange_id": "xch_7c3a9e1b5d2f4a608cba",
+      "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+    },
+    "staged": {
+      "v": 1,
+      "kind": "lo-staged-import",
+      "source": "exchange_delivery",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+      "file_count": 2,
+      "total_bytes": 1058
+    },
+    "manual_staged": {
+      "v": 1,
+      "kind": "lo-staged-import",
+      "source": "manual_upload",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+      "file_count": 2,
+      "total_bytes": 1058
+    },
+    "approval": {
+      "v": 1,
+      "kind": "lo-publication-approval",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+      "approved": true
+    },
+    "launch": {
+      "v": 1,
+      "kind": "lo-launch-authorized",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+    },
+    "moments": {
+      "delivered_at": "2026-12-02T12:20:00.000Z",
+      "onboarding_started_at": "2026-12-02T13:01:00.000Z",
+      "imported_at": "2026-12-02T13:05:00.000Z",
+      "approved_at": "2026-12-02T15:30:00.000Z",
+      "published_at": "2026-12-02T15:50:00.000Z",
+      "exchange_delivered_at": "2026-12-02T13:00:10.000Z"
+    },
+    "expected_events": [
+      {
+        "schema_version": 1,
+        "kind": "lifecycle-event-record",
+        "event_id": "2ff1a7ff3635c828e955591c7491247f1ff8e9d1100e985bd79a9b0338fcf2c6",
+        "type": "claim.completed",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "occurred_at": "2026-12-02T12:20:00.000Z",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "tier": "free"
+      },
+      {
+        "schema_version": 1,
+        "kind": "lifecycle-event-record",
+        "event_id": "c7d87559ad8536e1dc7a5a94cab2767c3a68ae5a8eb783f955dde4b80d6a71de",
+        "type": "site.imported",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "occurred_at": "2026-12-02T13:05:00.000Z",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      },
+      {
+        "schema_version": 1,
+        "kind": "lifecycle-event-record",
+        "event_id": "ce16b74713df10c6d3c5fb3b03d31c2071ff3e21d5f8d35fc9c5553f8313d9d7",
+        "type": "onboarding.started",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "occurred_at": "2026-12-02T13:01:00.000Z",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      },
+      {
+        "schema_version": 1,
+        "kind": "lifecycle-event-record",
+        "event_id": "1cc36cd2605e803058b7a58d173d74269f957abdb1d228d5ced056120518006f",
+        "type": "assistance.requested",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "occurred_at": "2026-12-02T15:40:00.000Z",
+        "assistance_ref": "asr_3f8c1a5d9e2b4f7a8c3d",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b"
+      },
+      {
+        "schema_version": 1,
+        "kind": "lifecycle-event-record",
+        "event_id": "453d7ef6f540333d8f5423f14060c1dd38a80b0982c860b2ed7f29c982e26c3e",
+        "type": "launch.approved",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "occurred_at": "2026-12-02T15:30:00.000Z",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      },
+      {
+        "schema_version": 1,
+        "kind": "lifecycle-event-record",
+        "event_id": "cc3abca0bd858c5ed957423bc6fce6592e3901130aff9c6233e639e3e585e1e5",
+        "type": "site.published",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "occurred_at": "2026-12-02T15:50:00.000Z",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      },
+      {
+        "schema_version": 1,
+        "kind": "lifecycle-event-record",
+        "event_id": "2741d26a381730cda73d53eb6741d92bcf4a5bec343a4362460f5378d91d816a",
+        "type": "service.purchased",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "occurred_at": "2026-12-02T18:20:00.000Z",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "service": "guided"
+      }
+    ],
+    "claim_delivery": {
+      "schema_version": 1,
+      "kind": "lifecycle-event-delivery",
+      "event": {
+        "schema_version": 1,
+        "kind": "lifecycle-event-record",
+        "event_id": "2ff1a7ff3635c828e955591c7491247f1ff8e9d1100e985bd79a9b0338fcf2c6",
+        "type": "claim.completed",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "occurred_at": "2026-12-02T12:20:00.000Z",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "tier": "free"
+      },
+      "delivered_at": "2026-12-02T12:20:30.000Z",
+      "signature": "2fcb049b3856f4a4dfdd5ad12c6deb7ca3d40a582d2c138558d02b7b4c05eada"
+    },
+    "retry_delivery": {
+      "schema_version": 1,
+      "kind": "lifecycle-event-delivery",
+      "event": {
+        "schema_version": 1,
+        "kind": "lifecycle-event-record",
+        "event_id": "2ff1a7ff3635c828e955591c7491247f1ff8e9d1100e985bd79a9b0338fcf2c6",
+        "type": "claim.completed",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "occurred_at": "2026-12-02T12:20:00.000Z",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "tier": "free"
+      },
+      "delivered_at": "2026-12-02T12:21:10.000Z",
+      "signature": "f75e21cae466dc18028a4ba63e3c77b57dd04a001016fffb412ac7dcd135dd02"
+    },
+    "publish_delivery": {
+      "schema_version": 1,
+      "kind": "lifecycle-event-delivery",
+      "event": {
+        "schema_version": 1,
+        "kind": "lifecycle-event-record",
+        "event_id": "cc3abca0bd858c5ed957423bc6fce6592e3901130aff9c6233e639e3e585e1e5",
+        "type": "site.published",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "occurred_at": "2026-12-02T15:50:00.000Z",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      },
+      "delivered_at": "2026-12-02T15:50:20.000Z",
+      "signature": "f197a1a9e211be8c7ccb8edac702a8886649ead1042f4508e8e21405476e8fe6"
+    },
+    "accepted_ledger_entry": {
+      "event_id": "2ff1a7ff3635c828e955591c7491247f1ff8e9d1100e985bd79a9b0338fcf2c6",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "accepted_at": "2026-12-02T12:20:45.000Z"
+    }
+  },
+  "emission_cases": [
+    {
+      "name": "the harbor light claim completes through the direct download — verified, chosen, delivered",
+      "seed_story": true,
+      "note": "every value is the claim family's own: the claim and verification are the owner-verification fixture's canonical records, the delivery evidence binds the ticket's own artifact and content, and the moment is the download's own.",
+      "input": {
+        "type": "claim.completed",
+        "claim": "canonical_claim",
+        "verification": "canonical_verification",
+        "delivery": "canonical_delivery_evidence"
+      },
+      "expected": "ok",
+      "expected_event": "canonical_event:claim.completed"
+    },
+    {
+      "name": "the same claim completes through a consumed exchange instead — the handoff door also delivers",
+      "seed_story": true,
+      "note": "the exchange door's delivery instant is the claim-exchange fixture's own canonical redeemed_at; an owner who handsoffs without downloading still completed the claim.",
+      "input": {
+        "type": "claim.completed",
+        "claim": "canonical_claim",
+        "verification": "canonical_verification",
+        "delivery": "canonical_exchange_evidence"
+      },
+      "expected": "ok",
+      "expected_event": {
+        "schema_version": 1,
+        "kind": "lifecycle-event-record",
+        "event_id": "09fd45d49b2b85d41661a4187103de12e89ff1c697e69eb7786a096bbd5efdca",
+        "type": "claim.completed",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "occurred_at": "2026-12-02T13:00:10.000Z",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "tier": "free"
+      }
+    },
+    {
+      "name": "a verification record belonging to another claimant does not complete this claim",
+      "hypothetical": true,
+      "note": "the owner_ref mismatch is the verification contract's own binding discipline: a foreign verification verifies nothing here.",
+      "input": {
+        "type": "claim.completed",
+        "claim": "canonical_claim",
+        "verification": {
+          "schema_version": 1,
+          "kind": "owner-verification-record",
+          "owner_ref": "ovr_0f1e2d3c4b5a69788695",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "method": "email_challenge",
+          "channel_kind": "public_email",
+          "completed_at": "2026-12-02T11:45:00.000Z"
+        },
+        "delivery": "canonical_delivery_evidence"
+      },
+      "expected_refusal": "claim_unverified"
+    },
+    {
+      "name": "a completion dated before its own verification is not a completion",
+      "hypothetical": true,
+      "note": "the proof must precede the moment — fail closed, exactly as the verification contract's attempt gate fails.",
+      "input": {
+        "type": "claim.completed",
+        "claim": "canonical_claim",
+        "verification": {
+          "schema_version": 1,
+          "kind": "owner-verification-record",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "method": "email_challenge",
+          "channel_kind": "public_email",
+          "completed_at": "2026-12-02T12:30:00.000Z"
+        },
+        "delivery": "canonical_delivery_evidence"
+      },
+      "expected_refusal": "claim_unverified"
+    },
+    {
+      "name": "a claim with no chosen tier is not complete",
+      "hypothetical": true,
+      "note": "the choice is the CTA contract's own second step; a tier outside the frozen three has not been chosen.",
+      "input": {
+        "type": "claim.completed",
+        "claim": {
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "tier": "free trial",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "iat": 1796212800,
+          "exp": 1796299200,
+          "state": "minted"
+        },
+        "verification": "canonical_verification",
+        "delivery": "canonical_delivery_evidence"
+      },
+      "expected_refusal": "claim_tier_unchosen"
+    },
+    {
+      "name": "delivery evidence naming another claim does not complete this claim",
+      "hypothetical": true,
+      "note": "the evidence must bind this claim and this workspace — the download gate's own record-matching discipline.",
+      "input": {
+        "type": "claim.completed",
+        "claim": "canonical_claim",
+        "verification": "canonical_verification",
+        "delivery": {
+          "kind": "claim-delivery-evidence",
+          "claim_id": "claim_0a1b2c3d4e5f60718293",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "via": "direct_download",
+          "delivered_at": "2026-12-02T12:20:00.000Z"
+        }
+      },
+      "expected_refusal": "claim_undelivered"
+    },
+    {
+      "name": "delivery evidence through an invented door does not deliver",
+      "hypothetical": true,
+      "note": "the two vias are the frozen delivery doors — the direct download gate and the consumed exchange; a third door is an invented gate.",
+      "input": {
+        "type": "claim.completed",
+        "claim": "canonical_claim",
+        "verification": "canonical_verification",
+        "delivery": {
+          "kind": "claim-delivery-evidence",
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "via": "email_attachment",
+          "delivered_at": "2026-12-02T12:20:00.000Z"
+        }
+      },
+      "expected_refusal": "claim_undelivered"
+    },
+    {
+      "name": "delivered bytes that are not the claim's own binding refuse",
+      "hypothetical": true,
+      "note": "a changed digest under the same claim is tampering, not a delivery — the direct-download and exchange contracts' own cross-check.",
+      "input": {
+        "type": "claim.completed",
+        "claim": "canonical_claim",
+        "verification": "canonical_verification",
+        "delivery": {
+          "kind": "claim-delivery-evidence",
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "bundle_sha256": "ca7f6630dafcedfd9817be73c94fa453ebfbb14538230b882a569248fe02ab0e",
+          "via": "direct_download",
+          "delivered_at": "2026-12-02T12:20:00.000Z"
+        }
+      },
+      "expected_refusal": "event_content_mismatch"
+    },
+    {
+      "name": "a claim.completed projection without its delivery slot is malformed",
+      "hypothetical": true,
+      "note": "the completion needs its root set; a missing slot is a shape failure before any judgment.",
+      "input": {
+        "type": "claim.completed",
+        "claim": "canonical_claim",
+        "verification": "canonical_verification"
+      },
+      "expected_refusal": "event_root_malformed"
+    },
+    {
+      "name": "the harbor light owner's explicit assistance ask projects from the CTA contract's own record",
+      "seed_story": true,
+      "note": "the record is the claim-cta fixture's own canonical assistance case, field for field — claimed free, then asked for help, claim_ref carried and nullable by that record's own design.",
+      "input": {
+        "type": "assistance.requested",
+        "record": "canonical_assistance"
+      },
+      "expected": "ok",
+      "expected_event": "canonical_event:assistance.requested"
+    },
+    {
+      "name": "a tier riding the assistance record refuses the projection by shape",
+      "hypothetical": true,
+      "note": "the CTA gate refused this exact sin as assistance_request_overprivileged; the projection refuses it as a root that gate would never have recorded.",
+      "input": {
+        "type": "assistance.requested",
+        "record": {
+          "schema_version": 1,
+          "kind": "assistance-request-record",
+          "assistance_id": "asr_3f8c1a5d9e2b4f7a8c3d",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "requested_at": "2026-12-02T15:40:00.000Z",
+          "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "tier": "guided"
+        }
+      },
+      "expected_refusal": "event_root_malformed"
+    },
+    {
+      "name": "a guided order on the harbor light claim projects the purchase",
+      "hypothetical": true,
+      "note": "the order record is invented rehearsal data — the orders module owns the real record; this contract freezes only the projection: the paid kind and the claim ref, never a price.",
+      "input": {
+        "type": "service.purchased",
+        "order": "canonical_order"
+      },
+      "expected": "ok",
+      "expected_event": "canonical_event:service.purchased"
+    },
+    {
+      "name": "a done-for-you order projects the same way — both paid kinds rehearse",
+      "hypothetical": true,
+      "note": "the second frozen paid kind, the professional launch tier of the CTA contract's own vocabulary.",
+      "input": {
+        "type": "service.purchased",
+        "order": {
+          "kind": "paid-service-order-record",
+          "order_id": "ord_9d8c7b6a5f4e3d2c1b0a",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "service": "done_for_you",
+          "purchased_at": "2026-12-02T18:20:00.000Z"
+        }
+      },
+      "expected": "ok",
+      "expected_event": {
+        "schema_version": 1,
+        "kind": "lifecycle-event-record",
+        "event_id": "d069faf940ffa1daef8426e0abaf0af7d6aa5352000b17aeb3718ee29813d452",
+        "type": "service.purchased",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "occurred_at": "2026-12-02T18:20:00.000Z",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "service": "done_for_you"
+      }
+    },
+    {
+      "name": "a free-riding order is not a purchase",
+      "hypothetical": true,
+      "note": "the free claim is not a price, it is the product (ADR 0003) — a free order is a contradiction the funnel must never record.",
+      "input": {
+        "type": "service.purchased",
+        "order": {
+          "kind": "paid-service-order-record",
+          "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "service": "free",
+          "purchased_at": "2026-12-02T18:20:00.000Z"
+        }
+      },
+      "expected_refusal": "service_not_paid"
+    },
+    {
+      "name": "an out-of-vocabulary service kind refuses by shape",
+      "hypothetical": true,
+      "note": "the service kinds are the CTA contract's own paid tiers; a fourth kind is an invented offer.",
+      "input": {
+        "type": "service.purchased",
+        "order": {
+          "kind": "paid-service-order-record",
+          "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "service": "concierge",
+          "purchased_at": "2026-12-02T18:20:00.000Z"
+        }
+      },
+      "expected_refusal": "event_root_malformed"
+    },
+    {
+      "name": "the harbor light staged import projects from the L&O import contract's own canonical record",
+      "seed_story": true,
+      "note": "the staged record and the consumed-exchange binding are the lo-import and claim-exchange fixtures' own canonical values, and the content agrees by construction.",
+      "input": {
+        "type": "site.imported",
+        "staged": "canonical_staged",
+        "binding": "canonical_binding",
+        "occurred_at": "moment:imported_at"
+      },
+      "expected": "ok",
+      "expected_event": "canonical_event:site.imported"
+    },
+    {
+      "name": "the manual door's staged import is unbound and crosses nothing",
+      "seed_story": true,
+      "note": "the staged record is the lo-import fixture's own canonical manual staging — the same file set, no consumed exchange, no workspace it can name; the fallback door's journey is L&O's own.",
+      "input": {
+        "type": "site.imported",
+        "staged": "canonical_manual_staged",
+        "binding": null,
+        "occurred_at": "moment:imported_at"
+      },
+      "expected_refusal": "event_unbound"
+    },
+    {
+      "name": "a staged import that is not the delivered content refuses",
+      "hypothetical": true,
+      "note": "the staged content must be the binding's own delivered content — the L&O import contract's preservation line cross-checked at the projection.",
+      "input": {
+        "type": "site.imported",
+        "staged": {
+          "v": 1,
+          "kind": "lo-staged-import",
+          "source": "exchange_delivery",
+          "bundle_sha256": "ca7f6630dafcedfd9817be73c94fa453ebfbb14538230b882a569248fe02ab0e",
+          "file_count": 2,
+          "total_bytes": 1058
+        },
+        "binding": "canonical_binding",
+        "occurred_at": "moment:imported_at"
+      },
+      "expected_refusal": "event_content_mismatch"
+    },
+    {
+      "name": "the consumed exchange that opened onboarding projects its start",
+      "seed_story": true,
+      "note": "the binding is the claim-exchange fixture's own consumed exchange; onboarding at L&O begins for the delivered content, and nothing else identifies the moment.",
+      "input": {
+        "type": "onboarding.started",
+        "binding": "canonical_binding",
+        "occurred_at": "moment:onboarding_started_at"
+      },
+      "expected": "ok",
+      "expected_event": "canonical_event:onboarding.started"
+    },
+    {
+      "name": "the explicit G6 approval projects from the L&O import contract's own canonical act",
+      "seed_story": true,
+      "note": "the approval snapshot binds the frozen manifest's own digest, marked approved — the act the publication gate authorized on.",
+      "input": {
+        "type": "launch.approved",
+        "approval": "canonical_approval",
+        "binding": "canonical_binding",
+        "occurred_at": "moment:approved_at"
+      },
+      "expected": "ok",
+      "expected_event": "canonical_event:launch.approved"
+    },
+    {
+      "name": "an approval not marked as the explicit act is not the G6 moment",
+      "hypothetical": true,
+      "note": "a false or unmarked approval record is a shape failure — the publication gate would not have authorized on it either.",
+      "input": {
+        "type": "launch.approved",
+        "approval": {
+          "v": 1,
+          "kind": "lo-publication-approval",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "approved": false
+        },
+        "binding": "canonical_binding",
+        "occurred_at": "moment:approved_at"
+      },
+      "expected_refusal": "event_root_malformed"
+    },
+    {
+      "name": "the authorized launch's completion projects the publication",
+      "seed_story": true,
+      "note": "the launch record is the lo-import fixture's own expected launch projection — the journey's own end, one content identity.",
+      "input": {
+        "type": "site.published",
+        "launch": "canonical_launch",
+        "binding": "canonical_binding",
+        "occurred_at": "moment:published_at"
+      },
+      "expected": "ok",
+      "expected_event": "canonical_event:site.published"
+    },
+    {
+      "name": "a publication moment without its consumed-exchange binding is unbound",
+      "hypothetical": true,
+      "note": "no binding, no workspace the event can name — the same unbound refusal the manual door earns.",
+      "input": {
+        "type": "site.published",
+        "launch": "canonical_launch",
+        "binding": null,
+        "occurred_at": "moment:published_at"
+      },
+      "expected_refusal": "event_unbound"
+    },
+    {
+      "name": "an invented hot_lead type cannot be projected — the vocabulary is closed",
+      "hypothetical": true,
+      "note": "the activity contract's own named sin, refused here too: this family's seven dotted names are the whole vocabulary.",
+      "input": {
+        "type": "hot_lead",
+        "binding": "canonical_binding",
+        "occurred_at": "moment:published_at"
+      },
+      "expected_refusal": "event_type_unknown"
+    }
+  ],
+  "delivery_cases": [
+    {
+      "name": "the canonical claim.completed delivery is accepted first at the L&O counter",
+      "seed_story": true,
+      "note": "the event is the canonical projection, the signature is the real HMAC under the rehearsal key, and the moment is inside the window.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796214045,
+      "credential": "credential_le",
+      "delivered": "canonical_delivery:claim.completed",
+      "ledger": [],
+      "expected": "ok",
+      "expected_first": true
+    },
+    {
+      "name": "a fresh re-signed retry of the same event answers idempotent, never a second row",
+      "seed_story": true,
+      "note": "the ledger already carries the event's own id; the retry is the answer, first false, with the original acceptance's own instant.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796214085,
+      "credential": "credential_le",
+      "delivered": "canonical_retry_delivery",
+      "ledger": [
+        "canonical_acceptance:claim.completed"
+      ],
+      "expected": "ok",
+      "expected_first": false
+    },
+    {
+      "name": "the original delivery replayed past its window refuses — a captured delivery is dead",
+      "seed_story": true,
+      "note": "the replay carries the original signature and timestamp; the window has closed, and freshness is checked before the ledger can answer.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796215200,
+      "credential": "credential_le",
+      "delivered": "canonical_delivery:claim.completed",
+      "ledger": [],
+      "expected_refusal": "delivery_stale"
+    },
+    {
+      "name": "a future-dated delivery is not fresh yet",
+      "hypothetical": true,
+      "note": "the window is strict [delivered_at, delivered_at + 600); a clock ahead of the counter is stale in the other direction.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796214045,
+      "credential": "credential_le",
+      "delivered": {
+        "schema_version": 1,
+        "kind": "lifecycle-event-delivery",
+        "event": "canonical_event:claim.completed",
+        "delivered_at": "2026-12-02T12:25:00.000Z",
+        "signature": "28b5790f40e1b59e671b1423eb6b8c31f29195c5eded442009b466ceae67f85a"
+      },
+      "ledger": [],
+      "expected_refusal": "delivery_stale"
+    },
+    {
+      "name": "a tampered signature does not authenticate",
+      "hypothetical": true,
+      "note": "one hex digit flipped: the recomputed HMAC disagrees and the delivery is not authentic.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796214045,
+      "credential": "credential_le",
+      "delivered": {
+        "schema_version": 1,
+        "kind": "lifecycle-event-delivery",
+        "event": "canonical_event:claim.completed",
+        "delivered_at": "2026-12-02T12:20:30.000Z",
+        "signature": "2fcb049b3856f4a4dfdd5ad12c6deb7ca3d40a582d2c138558d02b7b4c05eadb"
+      },
+      "ledger": [],
+      "expected_refusal": "delivery_unauthenticated"
+    },
+    {
+      "name": "a signature made under a key the receiver never provisioned does not authenticate",
+      "hypothetical": true,
+      "note": "a real HMAC, the right shape, a key that is not this direction's credential — authentication is provisioning, not arithmetic.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796214045,
+      "credential": "credential_le",
+      "delivered": {
+        "schema_version": 1,
+        "kind": "lifecycle-event-delivery",
+        "event": "canonical_event:claim.completed",
+        "delivered_at": "2026-12-02T12:20:30.000Z",
+        "signature": "fb1aaf67db6a701a801120f0bb8e85e4e4f64f961ff0f8e014e0ec59e3f4d915"
+      },
+      "ledger": [],
+      "expected_refusal": "delivery_unauthenticated"
+    },
+    {
+      "name": "a bearer token that resolves to no credential refuses",
+      "hypothetical": true,
+      "note": "the ingestion contract's own discipline: an unresolved token authenticates nothing, and the envelope never becomes its own authority.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796214045,
+      "credential": null,
+      "delivered": "canonical_delivery:claim.completed",
+      "ledger": [],
+      "expected_refusal": "delivery_unauthenticated"
+    },
+    {
+      "name": "a malformed credential read refuses unauthenticated",
+      "hypothetical": true,
+      "note": "a key outside the 64-hex provisioning shape is not a credential this counter can verify against.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796214045,
+      "credential": {
+        "direction": "lead-engine-to-lo",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "key": "not-hex-at-all"
+      },
+      "delivered": "canonical_delivery:claim.completed",
+      "ledger": [],
+      "expected_refusal": "delivery_unauthenticated"
+    },
+    {
+      "name": "a credential for another workspace does not deliver this event",
+      "hypothetical": true,
+      "note": "the workspace comes from the credential, never from the body — the ingestion contract's own line, made executable here.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796214045,
+      "credential": {
+        "direction": "lead-engine-to-lo",
+        "workspace_id": "00000000-1111-2222-3333-444444444444",
+        "key": "f0e1236f4a1446946375c52028023ec03715de2f24bcdc9852455d0a89a96a2d"
+      },
+      "delivered": "canonical_delivery:claim.completed",
+      "ledger": [],
+      "expected_refusal": "delivery_unauthenticated"
+    },
+    {
+      "name": "an L&O-side event cannot ride Lead Engine's delivery credential",
+      "hypothetical": true,
+      "note": "the direction binding is the delivery mirror of the exchange's audience binding: a type rides its own side's credential only.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796226635,
+      "credential": "credential_le",
+      "delivered": {
+        "schema_version": 1,
+        "kind": "lifecycle-event-delivery",
+        "event": "canonical_event:site.published",
+        "delivered_at": "2026-12-02T15:50:20.000Z",
+        "signature": "835b7d0ca89f25f11751e4ff477bc662d103d048a92ffba6357b00aef2ed7d6d"
+      },
+      "ledger": [],
+      "expected_refusal": "delivery_direction_mismatch"
+    },
+    {
+      "name": "a GET against the counter is forbidden",
+      "hypothetical": true,
+      "note": "the route is POST-only, the exchange contract's own bridge discipline.",
+      "method": "GET",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796214045,
+      "credential": "credential_le",
+      "delivered": "canonical_delivery:claim.completed",
+      "ledger": [],
+      "expected_refusal": "delivery_route_forbidden"
+    },
+    {
+      "name": "a query string on the counter route is forbidden",
+      "hypothetical": true,
+      "note": "nothing identity-shaped ever rides a URL at this boundary — not even a well-formed one.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver?workspace=5f1c",
+      "now": 1796214045,
+      "credential": "credential_le",
+      "delivered": "canonical_delivery:claim.completed",
+      "ledger": [],
+      "expected_refusal": "delivery_route_forbidden"
+    },
+    {
+      "name": "an invented field riding the delivery envelope refuses overprivileged",
+      "hypothetical": true,
+      "note": "a url riding the envelope is exactly the grant-shaped field the exchange contract refuses on its own envelope.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796214045,
+      "credential": "credential_le",
+      "delivered": {
+        "schema_version": 1,
+        "kind": "lifecycle-event-delivery",
+        "event": {
+          "schema_version": 1,
+          "kind": "lifecycle-event-record",
+          "event_id": "2ff1a7ff3635c828e955591c7491247f1ff8e9d1100e985bd79a9b0338fcf2c6",
+          "type": "claim.completed",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "occurred_at": "2026-12-02T12:20:00.000Z",
+          "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "tier": "free"
+        },
+        "delivered_at": "2026-12-02T12:20:30.000Z",
+        "signature": "2fcb049b3856f4a4dfdd5ad12c6deb7ca3d40a582d2c138558d02b7b4c05eada",
+        "callback_url": "https://example.invalid/hook"
+      },
+      "ledger": [],
+      "expected_refusal": "delivery_overprivileged"
+    },
+    {
+      "name": "an envelope without its signature is malformed",
+      "hypothetical": true,
+      "note": "unsigned delivery is not delivery: the signature is an envelope field, missing is malformed.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796214045,
+      "credential": "credential_le",
+      "delivered": {
+        "schema_version": 1,
+        "kind": "lifecycle-event-delivery",
+        "event": "canonical_event:claim.completed",
+        "delivered_at": "2026-12-02T12:20:30.000Z"
+      },
+      "ledger": [],
+      "expected_refusal": "delivery_malformed"
+    },
+    {
+      "name": "a provider token riding the event record is refused — no provider credentials, ever",
+      "hypothetical": true,
+      "note": "the milestone's own never-carries: a provider token riding the context refuses by absence from the allowlist.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796214045,
+      "credential": "credential_le",
+      "delivered": {
+        "schema_version": 1,
+        "kind": "lifecycle-event-delivery",
+        "event": {
+          "schema_version": 1,
+          "kind": "lifecycle-event-record",
+          "event_id": "2ff1a7ff3635c828e955591c7491247f1ff8e9d1100e985bd79a9b0338fcf2c6",
+          "type": "claim.completed",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "occurred_at": "2026-12-02T12:20:00.000Z",
+          "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "tier": "free",
+          "provider_token": "ghp_fictionalrehearsaltoken01"
+        },
+        "delivered_at": "2026-12-02T12:20:30.000Z",
+        "signature": "2fcb049b3856f4a4dfdd5ad12c6deb7ca3d40a582d2c138558d02b7b4c05eada"
+      },
+      "ledger": [],
+      "expected_refusal": "event_record_overprivileged"
+    },
+    {
+      "name": "an invented hot_lead event cannot be delivered — the vocabulary is closed",
+      "hypothetical": true,
+      "note": "the record gate refuses the type before the signature is even read.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796226635,
+      "credential": "credential_lo",
+      "delivered": {
+        "schema_version": 1,
+        "kind": "lifecycle-event-delivery",
+        "event": {
+          "schema_version": 1,
+          "kind": "lifecycle-event-record",
+          "event_id": "ac43407e34c5a806eb9b860deb77bca85d83ec7f2a790d8cfd2d2fa710215816",
+          "type": "hot_lead",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "occurred_at": "2026-12-02T15:50:00.000Z",
+          "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b"
+        },
+        "delivered_at": "2026-12-02T15:50:20.000Z",
+        "signature": "c700eb880b3f2dfff665e84a366a080b091c70eda6d253b0b43adef97f75d13a"
+      },
+      "ledger": [],
+      "expected_refusal": "event_type_unknown"
+    },
+    {
+      "name": "a tampered event id does not recompute from its own natural key",
+      "hypothetical": true,
+      "note": "deterministic ids make tampering detectable: one digit off, the id no longer derives from the record's own fields.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796214045,
+      "credential": "credential_le",
+      "delivered": {
+        "schema_version": 1,
+        "kind": "lifecycle-event-delivery",
+        "event": {
+          "schema_version": 1,
+          "kind": "lifecycle-event-record",
+          "event_id": "2ff1a7ff3635c828e955591c7491247f1ff8e9d1100e985bd79a9b0338fcf2ca",
+          "type": "claim.completed",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "occurred_at": "2026-12-02T12:20:00.000Z",
+          "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "tier": "free"
+        },
+        "delivered_at": "2026-12-02T12:20:30.000Z",
+        "signature": "dceeeb013565e69b6f12334110f3ae51b39286ee75981bc776163c289bb1eee7"
+      },
+      "ledger": [],
+      "expected_refusal": "event_record_malformed"
+    },
+    {
+      "name": "the canonical site.published delivery is accepted first at the Lead Engine counter",
+      "seed_story": true,
+      "note": "the L&O-to-LE direction, the same mechanism, the same window, the other rehearsal key.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796226635,
+      "credential": "credential_lo",
+      "delivered": "canonical_delivery:site.published",
+      "ledger": [],
+      "expected": "ok",
+      "expected_first": true
+    },
+    {
+      "name": "a counter without its ledger read refuses malformed",
+      "hypothetical": true,
+      "note": "a missing or unloaded ledger would make an accepted event look first — it refuses instead, the exchange log's own discipline.",
+      "method": "POST",
+      "route": "/v1/lifecycle-events/deliver",
+      "now": 1796214045,
+      "credential": "credential_le",
+      "delivered": "canonical_delivery:claim.completed",
+      "expected_refusal": "delivery_malformed"
+    }
+  ]
+}
