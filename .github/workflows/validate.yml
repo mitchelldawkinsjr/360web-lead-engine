@@ -20,3 +20,4 @@ jobs:
       - run: node tests/lead-query-check.mjs
       - run: node tests/approval-check.mjs
       - run: node tests/preview-links-check.mjs
+      - run: node tests/origin-separation-check.mjs

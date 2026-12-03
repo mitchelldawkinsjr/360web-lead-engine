@@ -50,6 +50,16 @@ versioned contracts and examples that modules and products exchange.
   payments, or impersonation — every resolution refusal answers with one
   indistinguishable safe failure, frozen by
   `node tests/preview-links-check.mjs` (`schema_version: 1`, awaiting sign-off)
+- [Origin separation and serve sandbox](ORIGIN-SEPARATION-AND-SERVE-SANDBOX.md)
+  — the second M3 bullet: the untrusted preview origin split from the
+  authenticated admin/API/claim origins, a byte-frozen serve-sandbox
+  CSP (opaque-origin sandbox, no connect-src, no forms, no embedding)
+  on every response, manifest-gated asset paths, restricted network
+  capabilities over a one-way resolution projection, Host-only
+  authenticated cookies with cross-refused session kinds and no secret
+  serving two origins, and preview/claim chrome served separately so
+  exported files carry no outreach tracking — frozen by
+  `node tests/origin-separation-check.mjs` (`schema_version: 1`, awaiting sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).
