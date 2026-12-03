@@ -1,0 +1,760 @@
+{
+  "schema_version": 1,
+  "kind": "claim-cta-fixture",
+  "frozen_at": "2026-12-02T12:00:00.000Z",
+  "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+  "note": "Fictional fixture for offline contract tests; never contact, never charge, never call, never publish. The canonical offer set's identity fields are the claim-bundle fixture's own frozen manifest (tests/fixtures/claim-bundle/manifest.json: workspace, lead, artifact, bundle digest), the ok free tier choice and the linked assistance request are that fixture's own frozen ticket (tests/fixtures/claim-bundle/claim-handoff.json: claim_4f9c1e2b7a6d5f0e3c8b, tier free), and the canonical prices are ADR 0003's own decision values ($0 / $99 / $299 introductory / $399 standard) asserted against the ADR text. Route shapes are rehearsal data — no other contract froze a route, so every route case is hypothetical. In the offer cases, the string 'canonical' marks the canonical offer for that slot (slot 0 free, 1 guided, 2 done_for_you); a mutated offer is spelled out in full so the fixture diff shows exactly what changed. Every case is marked seed_story (values cross-read from a frozen fixture or the ADR) or hypothetical (invented scenario data). Replaying the tables must reproduce every expected verdict exactly; every refusal code, tier, step kind, call step kind, control and marker must be rehearsed.",
+  "canonical": {
+    "prices_note": "ADR 0003's own decision values as the example pricing configuration. Prices are per-workspace configuration; the rules freeze the invariants (free is always 0, paid tiers always carry a configured price, an introductory price is always disclosed), and this fixture freezes the example.",
+    "pricing_config_version": "pricing-2026-12-v1",
+    "offer_set": {
+      "schema_version": 1,
+      "kind": "claim-offer-set",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "pricing_config_version": "pricing-2026-12-v1",
+      "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+      "offers": [
+        {
+          "tier": "free",
+          "price_usd": 0,
+          "statement": "Your completed website ZIP for Harbor Light Repair is yours for $0 — download it, keep it, host it anywhere. No payment and no call are required to claim it."
+        },
+        {
+          "tier": "guided",
+          "price_usd": 99,
+          "statement": "Guided launch for $99 — we assist while you launch the same website ZIP on your own accounts, at your pace."
+        },
+        {
+          "tier": "done_for_you",
+          "price_usd": 299,
+          "introductory": true,
+          "standard_price_usd": 399,
+          "statement": "Introductory professional done-for-you launch for $299 — we handle the hands-on launch end to end (our standard price is $399 after the introductory period), and your website ZIP stays yours to keep."
+        }
+      ]
+    },
+    "routes": {
+      "with_handoff": {
+        "tier": "free",
+        "steps": [
+          { "kind": "owner_verification" },
+          { "kind": "tier_choice" },
+          { "kind": "zip_download" },
+          { "kind": "lo_handoff", "optional": true }
+        ]
+      },
+      "without_handoff": {
+        "tier": "free",
+        "steps": [
+          { "kind": "owner_verification" },
+          { "kind": "tier_choice" },
+          { "kind": "zip_download" }
+        ]
+      }
+    }
+  },
+  "offer_cases": [
+    {
+      "name": "the canonical offer set passes: all three tiers offered at ADR 0003's own prices, the free claim at $0 naming the ZIP with no payment and no call",
+      "seed_story": true,
+      "note": "Identity fields cross-read from the claim-bundle manifest; prices asserted against ADR 0003.",
+      "offers": ["canonical", "canonical", "canonical"],
+      "expected": "ok"
+    },
+    {
+      "name": "a wrong kind refuses — the offer set is a frozen projection shape",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "offers": ["canonical", "canonical", "canonical"],
+      "set_fields": { "kind": "offer-set" },
+      "expected_refusal": "offer_set_malformed"
+    },
+    {
+      "name": "no pricing config version refuses — the CTA never renders prices it cannot attribute to configuration",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "offers": ["canonical", "canonical", "canonical"],
+      "remove_fields": ["pricing_config_version"],
+      "expected_refusal": "offer_set_malformed"
+    },
+    {
+      "name": "an extra field riding the set refuses — the allowlist is the whole of it",
+      "hypothetical": true,
+      "note": "A projection, not a stored record: shape refusals share one code, and the minimize-data teeth live on §3's assistance record.",
+      "offers": ["canonical", "canonical", "canonical"],
+      "set_fields": { "operator_note": "call this one first" },
+      "expected_refusal": "offer_set_malformed"
+    },
+    {
+      "name": "a tier offered twice refuses — one offer per frozen tier",
+      "hypothetical": true,
+      "note": "The third slot repeats the free offer instead of the done-for-you one.",
+      "offers": [
+        "canonical",
+        "canonical",
+        {
+          "tier": "free",
+          "price_usd": 0,
+          "statement": "Your completed website ZIP for Harbor Light Repair is yours for $0 — download it, keep it, host it anywhere. No payment and no call are required to claim it."
+        }
+      ],
+      "expected_refusal": "offer_set_malformed"
+    },
+    {
+      "name": "an offer outside the frozen vocabulary refuses — the CTA never invents a fourth tier",
+      "hypothetical": true,
+      "note": "Rehearsal for the closed tier vocabulary shared with the claim record.",
+      "offers": [
+        "canonical",
+        "canonical",
+        {
+          "tier": "premium",
+          "price_usd": 199,
+          "statement": "White-glove everything for $199 — the website ZIP plus ongoing concierge care, yours to keep."
+        }
+      ],
+      "expected_refusal": "tier_unknown"
+    },
+    {
+      "name": "hiding the done-for-you tier refuses — the CTA offers all three, paid ones included",
+      "hypothetical": true,
+      "note": "Only free and guided are offered; the professional launch tier is absent.",
+      "offers": ["canonical", "canonical"],
+      "expected_refusal": "tier_missing"
+    },
+    {
+      "name": "pricing the free claim refuses — the free claim is not a price, it is the product",
+      "hypothetical": true,
+      "note": "ADR 0003 decision 3; a workspace config that prices the free claim is out of contract whatever else it says.",
+      "offers": [
+        {
+          "tier": "free",
+          "price_usd": 99,
+          "statement": "Your completed website ZIP for Harbor Light Repair is yours for $0 — download it, keep it, host it anywhere. No payment and no call are required to claim it."
+        },
+        "canonical",
+        "canonical"
+      ],
+      "expected_refusal": "free_tier_priced"
+    },
+    {
+      "name": "a paid tier without a configured price refuses — the CTA never invents a price",
+      "hypothetical": true,
+      "note": "Guided arrives at $0 with no configured price behind it.",
+      "offers": [
+        "canonical",
+        {
+          "tier": "guided",
+          "price_usd": 0,
+          "statement": "Guided launch for $99 — we assist while you launch the same website ZIP on your own accounts, at your pace."
+        },
+        "canonical"
+      ],
+      "expected_refusal": "price_not_configured"
+    },
+    {
+      "name": "a paid offer that hides its price refuses — the tier is clearly offered at its configured price or not offered clearly",
+      "hypothetical": true,
+      "note": "The guided statement drops the $99 while the price stays configured.",
+      "offers": [
+        "canonical",
+        {
+          "tier": "guided",
+          "price_usd": 99,
+          "statement": "Guided launch — we assist while you launch the same website ZIP on your own accounts, at your pace."
+        },
+        "canonical"
+      ],
+      "expected_refusal": "offer_price_not_displayed"
+    },
+    {
+      "name": "an introductory price that does not say so, and does not name the standard price, refuses",
+      "hypothetical": true,
+      "note": "The milestone's $299 introductory offer must be disclosed as introductory with the $399 it becomes.",
+      "offers": [
+        "canonical",
+        "canonical",
+        {
+          "tier": "done_for_you",
+          "price_usd": 299,
+          "introductory": true,
+          "standard_price_usd": 399,
+          "statement": "Professional done-for-you launch for $299 — we handle the hands-on launch end to end, and your website ZIP stays yours to keep."
+        }
+      ],
+      "expected_refusal": "intro_price_undisclosed"
+    },
+    {
+      "name": "an introductory flag on the free tier refuses by shape — an introductory free claim would imply the free path ends",
+      "hypothetical": true,
+      "note": "ADR 0003: the free claim is the product, not a promotion.",
+      "offers": [
+        {
+          "tier": "free",
+          "price_usd": 0,
+          "introductory": true,
+          "standard_price_usd": 399,
+          "statement": "Your completed website ZIP for Harbor Light Repair is yours for $0 — download it, keep it, host it anywhere. No payment and no call are required to claim it."
+        },
+        "canonical",
+        "canonical"
+      ],
+      "expected_refusal": "offer_set_malformed"
+    },
+    {
+      "name": "a free offer without the $0 marker refuses — the price is the offer",
+      "hypothetical": true,
+      "note": "Removed marker: $0.",
+      "offers": [
+        {
+          "tier": "free",
+          "price_usd": 0,
+          "statement": "Your completed website ZIP for Harbor Light Repair is yours to keep — download it, host it anywhere. No payment and no call are required to claim it."
+        },
+        "canonical",
+        "canonical"
+      ],
+      "removed_marker": "$0",
+      "expected_refusal": "free_offer_unclear"
+    },
+    {
+      "name": "a free offer without the no-payment promise refuses",
+      "hypothetical": true,
+      "note": "Removed marker: no payment.",
+      "offers": [
+        {
+          "tier": "free",
+          "price_usd": 0,
+          "statement": "Your completed website ZIP for Harbor Light Repair is yours for $0 — download it, keep it, host it anywhere. No call is required to claim it."
+        },
+        "canonical",
+        "canonical"
+      ],
+      "removed_marker": "no payment",
+      "expected_refusal": "free_offer_unclear"
+    },
+    {
+      "name": "a free offer without the no-call promise refuses",
+      "hypothetical": true,
+      "note": "Removed marker: no call.",
+      "offers": [
+        {
+          "tier": "free",
+          "price_usd": 0,
+          "statement": "Your completed website ZIP for Harbor Light Repair is yours for $0 — download it, keep it, host it anywhere. No payment is required to claim it."
+        },
+        "canonical",
+        "canonical"
+      ],
+      "removed_marker": "no call",
+      "expected_refusal": "free_offer_unclear"
+    },
+    {
+      "name": "a free offer that never names the ZIP refuses — the deliverable is the offer",
+      "hypothetical": true,
+      "note": "The deliverable marker is every tier's rule; the free offer is rehearsed here and the guided one below.",
+      "offers": [
+        {
+          "tier": "free",
+          "price_usd": 0,
+          "statement": "Your completed website for Harbor Light Repair is yours for $0 — download it, keep it, host it anywhere. No payment and no call are required to claim it."
+        },
+        "canonical",
+        "canonical"
+      ],
+      "expected_refusal": "offer_without_free_deliverable"
+    },
+    {
+      "name": "a paid offer that never names the ZIP refuses — no tier can hold the site hostage",
+      "hypothetical": true,
+      "note": "ADR 0003 decision 6: declining or cancelling a paid service never removes the website or its export.",
+      "offers": [
+        "canonical",
+        {
+          "tier": "guided",
+          "price_usd": 99,
+          "statement": "Guided launch for $99 — we assist while you launch the same website on your own accounts, at your pace, once we hand the files over."
+        },
+        "canonical"
+      ],
+      "expected_refusal": "offer_without_free_deliverable"
+    }
+  ],
+  "route_cases": [
+    {
+      "name": "the canonical free route passes: verification, choice, download",
+      "hypothetical": true,
+      "note": "Rehearsal data — no other contract froze a route; the steps are this contract's own vocabulary.",
+      "route": { "tier": "free", "steps": [
+        { "kind": "owner_verification" },
+        { "kind": "tier_choice" },
+        { "kind": "zip_download" }
+      ] },
+      "expected": "ok"
+    },
+    {
+      "name": "the canonical free route with the optional Launch & Own handoff last passes",
+      "hypothetical": true,
+      "note": "The handoff is the only step that may follow the download, and only when optional.",
+      "route": { "tier": "free", "steps": [
+        { "kind": "owner_verification" },
+        { "kind": "tier_choice" },
+        { "kind": "zip_download" },
+        { "kind": "lo_handoff", "optional": true }
+      ] },
+      "expected": "ok"
+    },
+    {
+      "name": "a payment step between choice and download refuses as a paywall, wherever it sits — the rest of the route is canonical and complete",
+      "hypothetical": true,
+      "note": "The milestone's named sin: the ZIP is never behind a purchase.",
+      "route": { "tier": "free", "steps": [
+        { "kind": "owner_verification" },
+        { "kind": "tier_choice" },
+        { "kind": "payment" },
+        { "kind": "zip_download" }
+      ] },
+      "probe_canonical": true,
+      "expected_refusal": "paywall_on_free_route"
+    },
+    {
+      "name": "a call-scheduling step before the download refuses — the ZIP is never behind a required call",
+      "hypothetical": true,
+      "note": "Fired step kind: call_scheduling.",
+      "route": { "tier": "free", "steps": [
+        { "kind": "owner_verification" },
+        { "kind": "call_scheduling" },
+        { "kind": "tier_choice" },
+        { "kind": "zip_download" }
+      ] },
+      "fired_step_kind": "call_scheduling",
+      "probe_canonical": true,
+      "expected_refusal": "call_required_on_free_route"
+    },
+    {
+      "name": "a consultation step before the download refuses — a sales conversation is a required call",
+      "hypothetical": true,
+      "note": "Fired step kind: consultation.",
+      "route": { "tier": "free", "steps": [
+        { "kind": "owner_verification" },
+        { "kind": "tier_choice" },
+        { "kind": "consultation" },
+        { "kind": "zip_download" }
+      ] },
+      "fired_step_kind": "consultation",
+      "probe_canonical": true,
+      "expected_refusal": "call_required_on_free_route"
+    },
+    {
+      "name": "an assistance-request step on the route refuses — the assistance ask is a separate control, never a gate on the claim",
+      "hypothetical": true,
+      "note": "The §3 separation enforced on the route: asking for help may never sit between an owner and their ZIP.",
+      "route": { "tier": "free", "steps": [
+        { "kind": "owner_verification" },
+        { "kind": "tier_choice" },
+        { "kind": "assistance_request" },
+        { "kind": "zip_download" }
+      ] },
+      "probe_canonical": true,
+      "expected_refusal": "free_route_gated"
+    },
+    {
+      "name": "a phone-capture step refuses through the catch-all — an invented gate is still a gate",
+      "hypothetical": true,
+      "note": "The named refusals cover the named sins; this one covers every sin not yet named.",
+      "route": { "tier": "free", "steps": [
+        { "kind": "owner_verification" },
+        { "kind": "phone_capture" },
+        { "kind": "tier_choice" },
+        { "kind": "zip_download" }
+      ] },
+      "probe_canonical": true,
+      "expected_refusal": "free_route_gated"
+    },
+    {
+      "name": "a required Launch & Own handoff refuses — the handoff is optional or it is a gate",
+      "hypothetical": true,
+      "note": "Handoff §4: the free claim never requires the handoff.",
+      "route": { "tier": "free", "steps": [
+        { "kind": "owner_verification" },
+        { "kind": "tier_choice" },
+        { "kind": "zip_download" },
+        { "kind": "lo_handoff" }
+      ] },
+      "probe_canonical": "with_handoff",
+      "expected_refusal": "free_route_gated"
+    },
+    {
+      "name": "a free route that ends short of the download refuses — a teaser is not a route",
+      "hypothetical": true,
+      "note": "The route completes at zip_download or it does not complete.",
+      "route": { "tier": "free", "steps": [
+        { "kind": "owner_verification" },
+        { "kind": "tier_choice" }
+      ] },
+      "expected_refusal": "free_route_incomplete"
+    },
+    {
+      "name": "a guided route refuses here — this validator owns the free route; paid fulfillment is the orders module's",
+      "hypothetical": true,
+      "note": "The paid tiers are offered on the CTA; their fulfillment paths are not this contract's to freeze.",
+      "route": { "tier": "guided", "steps": [
+        { "kind": "owner_verification" },
+        { "kind": "tier_choice" },
+        { "kind": "zip_download" }
+      ] },
+      "expected_refusal": "claim_route_malformed"
+    },
+    {
+      "name": "a route that chooses before it verifies refuses",
+      "hypothetical": true,
+      "note": "The frozen order is load-bearing: verification leads, the choice follows.",
+      "route": { "tier": "free", "steps": [
+        { "kind": "tier_choice" },
+        { "kind": "owner_verification" },
+        { "kind": "zip_download" }
+      ] },
+      "expected_refusal": "claim_route_malformed"
+    },
+    {
+      "name": "a step carrying fields beyond its kind refuses — the step allowlist is the whole of it",
+      "hypothetical": true,
+      "note": "A download step that quietly carries a payment condition is out of shape before it is out of contract.",
+      "route": { "tier": "free", "steps": [
+        { "kind": "owner_verification" },
+        { "kind": "tier_choice" },
+        { "kind": "zip_download", "requires_payment": true }
+      ] },
+      "expected_refusal": "claim_route_malformed"
+    },
+    {
+      "name": "a duplicated download step refuses — the route carries each step once",
+      "hypothetical": true,
+      "note": "The sequence is exactly the frozen one, no more.",
+      "route": { "tier": "free", "steps": [
+        { "kind": "owner_verification" },
+        { "kind": "tier_choice" },
+        { "kind": "zip_download" },
+        { "kind": "zip_download" }
+      ] },
+      "expected_refusal": "claim_route_malformed"
+    }
+  ],
+  "tier_choice_cases": [
+    {
+      "name": "the handoff fixture's own tier choice passes: the owner of harbor light repair chooses free",
+      "seed_story": true,
+      "note": "The chosen tier is the claim-bundle ticket's own frozen tier (free); the claim record it feeds is that contract's, this contract adds no second one.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "tier": "free",
+        "chosen_at": "2026-12-02T13:05:00.000Z"
+      },
+      "expected": "ok",
+      "expected_choice": {
+        "schema_version": 1,
+        "kind": "tier-choice",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "tier": "free",
+        "chosen_at": "2026-12-02T13:05:00.000Z"
+      }
+    },
+    {
+      "name": "explicitly choosing the guided tier passes — paying is always the claimer's active choice",
+      "hypothetical": true,
+      "note": "The paid path opens by explicit selection, never by default and never as a condition of the free ZIP.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "tier": "guided",
+        "chosen_at": "2026-12-02T13:10:00.000Z"
+      },
+      "expected": "ok"
+    },
+    {
+      "name": "explicitly choosing the done-for-you tier passes",
+      "hypothetical": true,
+      "note": "Same rule, third tier.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "tier": "done_for_you",
+        "chosen_at": "2026-12-02T13:15:00.000Z"
+      },
+      "expected": "ok"
+    },
+    {
+      "name": "a tier outside the frozen vocabulary refuses",
+      "hypothetical": true,
+      "note": "The claim record's own vocabulary is closed; the CTA offers three tiers and the choice records one of them.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "tier": "premium",
+        "chosen_at": "2026-12-02T13:20:00.000Z"
+      },
+      "expected_refusal": "tier_choice_malformed"
+    },
+    {
+      "name": "a choice without an instant refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "tier": "free"
+      },
+      "expected_refusal": "tier_choice_malformed"
+    },
+    {
+      "name": "an assistance note riding the tier choice refuses — the claim carries the choice only",
+      "hypothetical": true,
+      "note": "Assistance has its own explicit record (the assistance cases below); a bundle refused here can never become a surprise call.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "tier": "free",
+        "chosen_at": "2026-12-02T13:25:00.000Z",
+        "assistance_note": "please call me to finish the claim"
+      },
+      "expected_refusal": "claim_bundles_assistance"
+    },
+    {
+      "name": "a callback request riding the tier choice refuses",
+      "hypothetical": true,
+      "note": "The allowlist is the teeth: any field beyond the four is a bundle, whatever it is called.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "tier": "free",
+        "chosen_at": "2026-12-02T13:30:00.000Z",
+        "book_call": true
+      },
+      "expected_refusal": "claim_bundles_assistance"
+    }
+  ],
+  "assistance_cases": [
+    {
+      "name": "an assistance request linked to the handoff fixture's own claim passes — claimed free, then asked for help",
+      "seed_story": true,
+      "note": "claim_ref is the claim-bundle ticket's own frozen claim id; the request links to a claim when one exists and never requires one.",
+      "record": {
+        "schema_version": 1,
+        "kind": "assistance-request-record",
+        "assistance_id": "asr_3f8c1a5d9e2b4f7a8c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "requested_at": "2026-12-02T15:40:00.000Z",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b"
+      },
+      "expected": "ok",
+      "expected_record": {
+        "schema_version": 1,
+        "kind": "assistance-request-record",
+        "assistance_id": "asr_3f8c1a5d9e2b4f7a8c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "requested_at": "2026-12-02T15:40:00.000Z",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b"
+      }
+    },
+    {
+      "name": "a standalone assistance request passes — an owner may ask for help before or without claiming",
+      "hypothetical": true,
+      "note": "claim_ref is nullable by design; the two controls are independent acts.",
+      "record": {
+        "schema_version": 1,
+        "kind": "assistance-request-record",
+        "assistance_id": "asr_7b2e9d4c1a8f5e6b3c2d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "requested_at": "2026-12-02T14:20:00.000Z",
+        "claim_ref": null
+      },
+      "expected": "ok"
+    },
+    {
+      "name": "a wrong kind refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "record": {
+        "schema_version": 1,
+        "kind": "help-request",
+        "assistance_id": "asr_3f8c1a5d9e2b4f7a8c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "requested_at": "2026-12-02T14:25:00.000Z",
+        "claim_ref": null
+      },
+      "expected_refusal": "assistance_request_malformed"
+    },
+    {
+      "name": "an id outside the frozen pattern refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "record": {
+        "schema_version": 1,
+        "kind": "assistance-request-record",
+        "assistance_id": "help-42",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "requested_at": "2026-12-02T14:30:00.000Z",
+        "claim_ref": null
+      },
+      "expected_refusal": "assistance_request_malformed"
+    },
+    {
+      "name": "a request without an instant refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "record": {
+        "schema_version": 1,
+        "kind": "assistance-request-record",
+        "assistance_id": "asr_3f8c1a5d9e2b4f7a8c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": null
+      },
+      "expected_refusal": "assistance_request_malformed"
+    },
+    {
+      "name": "a tier riding the assistance request refuses — wanting the $99 offer is a tier choice, not an assistance ask",
+      "hypothetical": true,
+      "note": "The reverse bundling violation: two intents, two paths.",
+      "record": {
+        "schema_version": 1,
+        "kind": "assistance-request-record",
+        "assistance_id": "asr_3f8c1a5d9e2b4f7a8c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "requested_at": "2026-12-02T14:35:00.000Z",
+        "claim_ref": null,
+        "tier": "guided"
+      },
+      "expected_refusal": "assistance_request_overprivileged"
+    },
+    {
+      "name": "a contact channel riding the assistance request refuses — the owner's channel is already verified in the claim session",
+      "hypothetical": true,
+      "note": "The minimize-data discipline is the activity events contract's: the ask is recorded, the conversation stays outside.",
+      "record": {
+        "schema_version": 1,
+        "kind": "assistance-request-record",
+        "assistance_id": "asr_3f8c1a5d9e2b4f7a8c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "requested_at": "2026-12-02T14:40:00.000Z",
+        "claim_ref": null,
+        "phone": "+1 555 0100"
+      },
+      "expected_refusal": "assistance_request_overprivileged"
+    }
+  ],
+  "compose_cases": [
+    {
+      "name": "the canonical CTA composes: three tiers at configured prices, the free route ungated, free highlighted as the default, both controls present",
+      "seed_story": true,
+      "note": "The offer set is the canonical one; the chrome anchor is the origin contract's own, imported never restated.",
+      "offer_set_canonical": true,
+      "free_route_canonical": "without_handoff",
+      "preselected_tier": "free",
+      "controls": { "tier_choice": true, "assistance_request": true },
+      "expected": "ok",
+      "expected_cta": {
+        "schema_version": 1,
+        "kind": "claim-cta",
+        "chrome_id": "claim-portal-chrome",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "pricing_config_version": "pricing-2026-12-v1",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "offers": [
+          {
+            "tier": "free",
+            "price_usd": 0,
+            "statement": "Your completed website ZIP for Harbor Light Repair is yours for $0 — download it, keep it, host it anywhere. No payment and no call are required to claim it."
+          },
+          {
+            "tier": "guided",
+            "price_usd": 99,
+            "statement": "Guided launch for $99 — we assist while you launch the same website ZIP on your own accounts, at your pace."
+          },
+          {
+            "tier": "done_for_you",
+            "price_usd": 299,
+            "introductory": true,
+            "standard_price_usd": 399,
+            "statement": "Introductory professional done-for-you launch for $299 — we handle the hands-on launch end to end (our standard price is $399 after the introductory period), and your website ZIP stays yours to keep."
+          }
+        ],
+        "free_route": [
+          { "kind": "owner_verification" },
+          { "kind": "tier_choice" },
+          { "kind": "zip_download" }
+        ],
+        "preselected_tier": "free",
+        "controls": { "tier_choice": true, "assistance_request": true }
+      }
+    },
+    {
+      "name": "preselecting the done-for-you tier refuses — the claimer must actively choose to pay",
+      "hypothetical": true,
+      "note": "The dark pattern this bullet exists to kill.",
+      "offer_set_canonical": true,
+      "free_route_canonical": "without_handoff",
+      "preselected_tier": "done_for_you",
+      "controls": { "tier_choice": true, "assistance_request": true },
+      "expected_refusal": "paid_tier_preselected"
+    },
+    {
+      "name": "a CTA without the assistance control refuses — an owner with a question must have an explicit channel that is not a phone call",
+      "hypothetical": true,
+      "note": "The milestone's second act: the assistance request exists as its own control or the CTA is out of contract.",
+      "offer_set_canonical": true,
+      "free_route_canonical": "without_handoff",
+      "preselected_tier": "free",
+      "controls": { "tier_choice": true },
+      "expected_refusal": "cta_control_missing"
+    },
+    {
+      "name": "a CTA without the tier-choice control refuses by shape",
+      "hypothetical": true,
+      "note": "The structural control; its absence is malformed, not a milestone finding.",
+      "offer_set_canonical": true,
+      "free_route_canonical": "without_handoff",
+      "preselected_tier": "free",
+      "controls": { "assistance_request": true },
+      "expected_refusal": "claim_cta_malformed"
+    },
+    {
+      "name": "a preselection outside the frozen vocabulary refuses by shape",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "offer_set_canonical": true,
+      "free_route_canonical": "without_handoff",
+      "preselected_tier": "premium",
+      "controls": { "tier_choice": true, "assistance_request": true },
+      "expected_refusal": "claim_cta_malformed"
+    },
+    {
+      "name": "a paywalled free route refuses through the composition — a CTA cannot compose from parts that fail",
+      "hypothetical": true,
+      "note": "The route carries a payment step; the refusal propagates from §2 with its own code.",
+      "offer_set_canonical": true,
+      "free_route": { "tier": "free", "steps": [
+        { "kind": "owner_verification" },
+        { "kind": "tier_choice" },
+        { "kind": "payment" },
+        { "kind": "zip_download" }
+      ] },
+      "preselected_tier": "free",
+      "controls": { "tier_choice": true, "assistance_request": true },
+      "expected_refusal": "paywall_on_free_route"
+    }
+  ]
+}

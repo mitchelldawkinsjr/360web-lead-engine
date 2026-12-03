@@ -24,3 +24,4 @@ jobs:
       - run: node tests/preview-activity-check.mjs
       - run: node tests/notifications-check.mjs
       - run: node tests/outreach-check.mjs
+      - run: node tests/claim-cta-check.mjs

@@ -98,6 +98,20 @@ versioned contracts and examples that modules and products exchange.
   module's frozen surface at all — frozen by
   `node tests/outreach-check.mjs`
   (`schema_version: 1`, awaiting sign-off)
+- [Claim CTA and tier offers](CLAIM-CTA-AND-TIER-OFFERS.md) — the
+  first M4 bullet: the claim CTA offers all three tiers at configured
+  prices — the $0 free claim naming the ZIP with no payment and no
+  call, the $99 guided launch, the $299 introductory professional
+  launch with its $399 standard price disclosed — every tier includes
+  the site so no paid tier can hold it hostage, the free route may
+  demand only verification, choice and download (a payment step is a
+  paywall and a call or consultation step is a required call,
+  wherever they sit), and the assistance request is a separate
+  explicit act: its own control, its own minimize-data record, never a
+  route step, never bundled with the claim in either direction, and a
+  paid tier is never preselected — frozen by
+  `node tests/claim-cta-check.mjs`
+  (`schema_version: 1`, awaiting sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).
