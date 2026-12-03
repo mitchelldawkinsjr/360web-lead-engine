@@ -155,6 +155,21 @@ versioned contracts and examples that modules and products exchange.
   exchange authorizes a delivery only, never a deployment — frozen
   by `node tests/claim-exchange-check.mjs`
   (`schema_version: 1`, awaiting sign-off)
+- [L&O import path, private preview and publication gates](LO-IMPORT-PREVIEW-AND-PUBLICATION-GATES.md)
+  — the fifth M4 bullet: the L&O side of the optional handoff — one
+  existing ZIP security/import path with exactly two doors (the
+  consumed exchange delivery and the owner's manual upload), never a
+  trusted lane or a third door; content preservation, one content
+  identity delivered, staged, previewed and approved — the imported
+  bytes must be the delivered bytes; the private preview as a gate
+  and a binding, never a public anything; separate provider OAuth,
+  the owner's own accounts connected explicitly at L&O with no
+  account field able to ride any shape; explicit publication
+  approval at G6 binding the previewed content; and no automatic repo
+  creation, deployment or account access, with the ZIP
+  download/manual upload remaining the fallback through the same
+  door — frozen by `node tests/lo-import-check.mjs`
+  (`schema_version: 1`, awaiting sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).
