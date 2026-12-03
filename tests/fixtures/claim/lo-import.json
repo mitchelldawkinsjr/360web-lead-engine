@@ -1,0 +1,770 @@
+{
+  "schema_version": 1,
+  "kind": "lo-import-fixture",
+  "frozen_at": "2026-12-02T12:00:00.000Z",
+  "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+  "note": "Fictional fixture for offline contract tests; never contact, never charge, never call, never publish. The canonical import attempt stages the claim-exchange fixture's own canonical delivery (tests/fixtures/claim/claim-exchange.json: the consumed exchange xch_7c3a9e1b5d2f4a608cba, the harbor light repair claim): its delivered manifest is the claim-bundle fixture's own frozen manifest, field for field, and its imported file set is that manifest's own files. The canonical manual attempt stages the direct-download contract's own delivered ZIP — the same frozen file set (one file set, every consumer) uploaded by hand through the same security path, the fallback door the milestone keeps. The staged records, the private preview, the connections, the approval and the expected launch bind the frozen manifest's own bundle_sha256, so the whole canonical journey is one content identity: delivered, staged, previewed and approved bytes agree by construction. The mutated cases' digests, the out-of-vocabulary doors and validators, and every refusal case are invented rehearsal data. In the import cases the string 'canonical' marks the canonical exchange attempt, 'canonical_manual' the canonical manual attempt, and inside an inline attempt 'canonical_manifest' and 'canonical_files' mark the canonical attempt's own delivered manifest and file set; in the publication cases 'canonical_staged' and 'canonical_manual_staged' mark the staged records the import gate projects from the two canonical attempts, 'canonical_preview' the draft-stage preview, 'canonical_approved_preview' the approved-stage preview, 'canonical_connections' the owner's connected accounts and 'canonical_approval' the explicit approval; a null slot marks a moment of the journey that has not happened. In expected values 'canonical_staged', 'canonical_manual_staged' and 'canonical_launch' mark the canonical projections. Every case is marked seed_story (values cross-read from a frozen fixture) or hypothetical (invented scenario data). A green rehearsal says nothing about Launch & Own's live importer, preview worker, provider OAuth or launch jobs; per-deploy evidence is G7's job — and this check stages no byte, connects no account and publishes nothing.",
+  "canonical": {
+    "import_attempt": {
+      "v": 1,
+      "kind": "lo-import-attempt",
+      "source": "exchange_delivery",
+      "validator": "extract-website-zip",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+      "files": [
+        {
+          "path": "index.html",
+          "bytes": 727,
+          "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+        },
+        {
+          "path": "styles.css",
+          "bytes": 331,
+          "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+        }
+      ],
+      "delivered_manifest": {
+        "schema_version": 1,
+        "kind": "site-bundle-manifest",
+        "generator": "360web-lead-engine",
+        "note": "Fictional fixture for offline contract tests. Never contact.",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "entry_point": "index.html",
+        "generated_at": "2026-12-02T12:00:00.000Z",
+        "files": [
+          {
+            "path": "index.html",
+            "bytes": 727,
+            "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+          },
+          {
+            "path": "styles.css",
+            "bytes": 331,
+            "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+          }
+        ],
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      }
+    },
+    "manual_attempt": {
+      "v": 1,
+      "kind": "lo-import-attempt",
+      "source": "manual_upload",
+      "validator": "extract-website-zip",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+      "files": [
+        {
+          "path": "index.html",
+          "bytes": 727,
+          "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+        },
+        {
+          "path": "styles.css",
+          "bytes": 331,
+          "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+        }
+      ],
+      "delivered_manifest": null
+    },
+    "staged": {
+      "v": 1,
+      "kind": "lo-staged-import",
+      "source": "exchange_delivery",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+      "file_count": 2,
+      "total_bytes": 1058
+    },
+    "manual_staged": {
+      "v": 1,
+      "kind": "lo-staged-import",
+      "source": "manual_upload",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+      "file_count": 2,
+      "total_bytes": 1058
+    },
+    "preview": {
+      "v": 1,
+      "kind": "lo-private-preview",
+      "stage": "draft",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+    },
+    "approved_preview": {
+      "v": 1,
+      "kind": "lo-private-preview",
+      "stage": "approved",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+    },
+    "connections": {
+      "github": true,
+      "cloudflare": true
+    },
+    "approval": {
+      "v": 1,
+      "kind": "lo-publication-approval",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+      "approved": true
+    },
+    "expected_launch": {
+      "v": 1,
+      "kind": "lo-launch-authorized",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+    }
+  },
+  "import_cases": [
+    {
+      "name": "the canonical exchange delivery stages through the existing security path — the same door a stranger's upload enters",
+      "seed_story": true,
+      "note": "The claim-exchange fixture's own consumed delivery: the file set is the frozen manifest's own, the staged identity is the delivered manifest's own, and the import verified both against the delivered manifest before staging.",
+      "attempt": "canonical",
+      "expected": "ok",
+      "expected_staged": "canonical_staged"
+    },
+    {
+      "name": "the manual upload of the direct-download contract's own ZIP stages through the same door — the fallback is the same path, never a lesser one",
+      "seed_story": true,
+      "note": "One file set, every consumer: the owner's downloaded ZIP, uploaded by hand, carries no delivered manifest — its authority is the owner's own hands — and stages byte-identically to the automated delivery.",
+      "attempt": "canonical_manual",
+      "expected": "ok",
+      "expected_staged": "canonical_manual_staged"
+    },
+    {
+      "name": "a lost staging answer retries the same import — the import consumes nothing, unlike the ticket's single use",
+      "hypothetical": true,
+      "note": "The exchange is retry-safe and so is the staging: the same delivery stages again to the identical staged record, and nothing about a second import grants anything the first did not.",
+      "attempt": "canonical",
+      "expected": "ok",
+      "expected_staged": "canonical_staged"
+    },
+    {
+      "name": "an api push source refuses — the two doors are the vocabulary, and no third door exists",
+      "hypothetical": true,
+      "note": "A source outside the frozen two fails closed with its own code: no trusted feed, no partner lane, no back office ever stages bytes.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "api_push",
+        "validator": "extract-website-zip",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": "canonical_files",
+        "delivered_manifest": "canonical_manifest"
+      },
+      "expected": "refused",
+      "expected_refusal": "import_source_forbidden"
+    },
+    {
+      "name": "a partner feed source refuses — whatever it calls itself, it is not a door",
+      "hypothetical": true,
+      "note": "The second out-of-vocabulary source rehearses the same tooth: the vocabulary is this contract's to widen, never the importer's caller's to guess.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "partner_feed",
+        "validator": "extract-website-zip",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": "canonical_files",
+        "delivered_manifest": "canonical_manifest"
+      },
+      "expected": "refused",
+      "expected_refusal": "import_source_forbidden"
+    },
+    {
+      "name": "a pre-validated import refuses — a delivery is never pre-trusted past the existing security path",
+      "hypothetical": true,
+      "note": "The bypass tooth: the exchange contract already verified the bytes at redemption, and the import runs the same security path anyway — the seal upstream never substitutes for the door here.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "exchange_delivery",
+        "validator": "pre-validated",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": "canonical_files",
+        "delivered_manifest": "canonical_manifest"
+      },
+      "expected": "refused",
+      "expected_refusal": "import_path_bypassed"
+    },
+    {
+      "name": "an exchange-trusted import refuses — a trusted lane is exactly what the milestone forbids",
+      "hypothetical": true,
+      "note": "The validator literal names L&O's own extractWebsiteZip; any other name is a claim of a shortcut, and the gate has no shortcut to offer.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "exchange_delivery",
+        "validator": "exchange-trusted",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": "canonical_files",
+        "delivered_manifest": "canonical_manifest"
+      },
+      "expected": "refused",
+      "expected_refusal": "import_path_bypassed"
+    },
+    {
+      "name": "a url riding the import attempt refuses — the import fetches nothing and points nowhere",
+      "hypothetical": true,
+      "note": "The anti-grant teeth fire before any value is read: a pointer cannot even enter the shape, so no fetch-by-URL path exists to abuse at this boundary either.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "exchange_delivery",
+        "validator": "extract-website-zip",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": "canonical_files",
+        "delivered_manifest": "canonical_manifest",
+        "url": "https://attacker.example.invalid/fetch-me"
+      },
+      "expected": "refused",
+      "expected_refusal": "import_attempt_overprivileged"
+    },
+    {
+      "name": "a provider account grant riding the import attempt refuses — the exchange delivered bytes, never an account",
+      "hypothetical": true,
+      "note": "Separate provider OAuth has its own half of the journey; nothing an import carries can supply, imply or substitute a provider connection.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "exchange_delivery",
+        "validator": "extract-website-zip",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": "canonical_files",
+        "delivered_manifest": "canonical_manifest",
+        "provider_account": "cloudflare"
+      },
+      "expected": "refused",
+      "expected_refusal": "import_attempt_overprivileged"
+    },
+    {
+      "name": "a repository id riding the import attempt refuses — no repo is created by an import",
+      "hypothetical": true,
+      "note": "No automatic repo creation: the repository is the launch job's own act, after the approval, on the owner's own connected account — an import cannot even name one.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "exchange_delivery",
+        "validator": "extract-website-zip",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": "canonical_files",
+        "delivered_manifest": "canonical_manifest",
+        "repository_id": 12345
+      },
+      "expected": "refused",
+      "expected_refusal": "import_attempt_overprivileged"
+    },
+    {
+      "name": "a publish authorization riding the import attempt refuses — an import grants no publication",
+      "hypothetical": true,
+      "note": "Publication is G6's own explicit act at the end of the journey; an import that arrives pre-authorized is claiming authority no stage of this journey ever had.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "exchange_delivery",
+        "validator": "extract-website-zip",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": "canonical_files",
+        "delivered_manifest": "canonical_manifest",
+        "publish_authorized": true
+      },
+      "expected": "refused",
+      "expected_refusal": "import_attempt_overprivileged"
+    },
+    {
+      "name": "a deploy target riding the delivered manifest refuses — the manifest is content identity, never a hosting instruction",
+      "hypothetical": true,
+      "note": "The delivered manifest re-checked field for field at the import counter: the hosting-configuration rejection the handoff contract froze at the ZIP boundary is the same refusal here at the manifest boundary.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "exchange_delivery",
+        "validator": "extract-website-zip",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": "canonical_files",
+        "delivered_manifest": {
+          "schema_version": 1,
+          "kind": "site-bundle-manifest",
+          "generator": "360web-lead-engine",
+          "note": "Fictional fixture for offline contract tests. Never contact.",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "entry_point": "index.html",
+          "generated_at": "2026-12-02T12:00:00.000Z",
+          "files": "canonical_files",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "deploy_target": "pages"
+        }
+      },
+      "expected": "refused",
+      "expected_refusal": "import_attempt_overprivileged"
+    },
+    {
+      "name": "an invented field inside an imported file entry refuses — the frozen triple is the whole of a file",
+      "hypothetical": true,
+      "note": "The records contract's own {path, bytes, sha256} alone: a call-home url cannot ride a file past this gate any more than it could ride the manifest.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "exchange_delivery",
+        "validator": "extract-website-zip",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": [
+          {
+            "path": "index.html",
+            "bytes": 727,
+            "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c",
+            "url": "https://attacker.example.invalid/call-home"
+          },
+          {
+            "path": "styles.css",
+            "bytes": 331,
+            "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+          }
+        ],
+        "delivered_manifest": "canonical_manifest"
+      },
+      "expected": "refused",
+      "expected_refusal": "import_attempt_overprivileged"
+    },
+    {
+      "name": "an exchange delivery without its manifest refuses — no preservation cross-check, no staging",
+      "hypothetical": true,
+      "note": "The exchange door verifies the imported bytes against the delivered manifest; a delivery that arrives without the manifest cannot run the cross-check and stages nothing.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "exchange_delivery",
+        "validator": "extract-website-zip",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": "canonical_files",
+        "delivered_manifest": null
+      },
+      "expected": "refused",
+      "expected_refusal": "import_attempt_malformed"
+    },
+    {
+      "name": "a manual upload claiming a delivered manifest refuses — the fallback door never had a delivery to verify against",
+      "hypothetical": true,
+      "note": "The manual door's authority is the owner's own hands; a manifest riding it would let a chosen-by-anyone document masquerade as content verification, and the shape refuses the confusion.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "manual_upload",
+        "validator": "extract-website-zip",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": "canonical_files",
+        "delivered_manifest": "canonical_manifest"
+      },
+      "expected": "refused",
+      "expected_refusal": "import_attempt_malformed"
+    },
+    {
+      "name": "a tampered imported file refuses — the imported bytes must be the delivered bytes",
+      "hypothetical": true,
+      "note": "Content preservation: one file's digest disagrees with the delivered manifest's own entry, so the whole set refuses and nothing is staged.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "exchange_delivery",
+        "validator": "extract-website-zip",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": [
+          {
+            "path": "index.html",
+            "bytes": 727,
+            "sha256": "0f1e2d3c4b5a69780f1e2d3c4b5a69780f1e2d3c4b5a69780f1e2d3c4b5a6978"
+          },
+          {
+            "path": "styles.css",
+            "bytes": 331,
+            "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+          }
+        ],
+        "delivered_manifest": "canonical_manifest"
+      },
+      "expected": "refused",
+      "expected_refusal": "import_content_mismatch"
+    },
+    {
+      "name": "a missing imported file refuses — the delivered set and the staged set are the same set or nothing",
+      "hypothetical": true,
+      "note": "Exact set equality: the homepage alone, however well-formed, is not the delivered site.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "exchange_delivery",
+        "validator": "extract-website-zip",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": [
+          {
+            "path": "styles.css",
+            "bytes": 331,
+            "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+          }
+        ],
+        "delivered_manifest": "canonical_manifest"
+      },
+      "expected": "refused",
+      "expected_refusal": "import_content_mismatch"
+    },
+    {
+      "name": "an extra imported file refuses — an addition is a mutation, and the import preserves content",
+      "hypothetical": true,
+      "note": "The import mutates nothing in either direction: bytes the delivery never carried cannot ride it into the staged set.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "exchange_delivery",
+        "validator": "extract-website-zip",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": [
+          {
+            "path": "extra.txt",
+            "bytes": 40,
+            "sha256": "aa112233445566778899001122334455aa112233445566778899001122334455"
+          },
+          {
+            "path": "index.html",
+            "bytes": 727,
+            "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+          },
+          {
+            "path": "styles.css",
+            "bytes": 331,
+            "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+          }
+        ],
+        "delivered_manifest": "canonical_manifest"
+      },
+      "expected": "refused",
+      "expected_refusal": "import_content_mismatch"
+    },
+    {
+      "name": "a staged identity that disagrees with the delivered manifest refuses — the digest is the content's, never the importer's choice",
+      "hypothetical": true,
+      "note": "The files match and the identity lies: a staged record claiming another version's digest for these bytes is a binding violation, refused exactly like a tampered file.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "exchange_delivery",
+        "validator": "extract-website-zip",
+        "bundle_sha256": "59176fd4f5fa24c1aa2fa4c1321da532a46386379efe92e362de96f42c737242",
+        "files": "canonical_files",
+        "delivered_manifest": "canonical_manifest"
+      },
+      "expected": "refused",
+      "expected_refusal": "import_content_mismatch"
+    },
+    {
+      "name": "an unsorted imported file set refuses — the one order both contracts freeze is ascending by path",
+      "hypothetical": true,
+      "note": "The frozen manifest is sorted and extractWebsiteZip returns sorted; an unsorted set is not a shape either contract ever produced.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-attempt",
+        "source": "exchange_delivery",
+        "validator": "extract-website-zip",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": [
+          {
+            "path": "styles.css",
+            "bytes": 331,
+            "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+          },
+          {
+            "path": "index.html",
+            "bytes": 727,
+            "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+          }
+        ],
+        "delivered_manifest": "canonical_manifest"
+      },
+      "expected": "refused",
+      "expected_refusal": "import_attempt_malformed"
+    },
+    {
+      "name": "a wrong kind on the import attempt refuses — the shape names what it is",
+      "hypothetical": true,
+      "note": "An attempt calling itself a request is not an attempt; the identity fields are frozen.",
+      "attempt": {
+        "v": 1,
+        "kind": "lo-import-request",
+        "source": "exchange_delivery",
+        "validator": "extract-website-zip",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "files": "canonical_files",
+        "delivered_manifest": "canonical_manifest"
+      },
+      "expected": "refused",
+      "expected_refusal": "import_attempt_malformed"
+    }
+  ],
+  "publication_cases": [
+    {
+      "name": "the canonical journey publishes: imported through the security path, previewed privately, connected by the owner's own OAuth, approved explicitly — one content identity end to end",
+      "seed_story": true,
+      "note": "The staged import, the preview, the connections and the approval all bind the frozen manifest's own bundle_sha256: delivered bytes, staged bytes, previewed bytes and approved bytes agree by construction, which is the acceptance line (imported bytes match approved preview) made executable.",
+      "staged": "canonical_staged",
+      "preview": "canonical_preview",
+      "connections": "canonical_connections",
+      "approval": "canonical_approval",
+      "expected": "ok",
+      "expected_launch": "canonical_launch"
+    },
+    {
+      "name": "the manual-door journey publishes the same way — the fallback completes the free launch, and no purchase sits anywhere in the shape",
+      "seed_story": true,
+      "note": "The direct-download contract's delivered ZIP, staged by hand, walks the identical G6: the acceptance line's independent customer, completing a free launch with no purchase once the L&O gate is satisfied.",
+      "staged": "canonical_manual_staged",
+      "preview": "canonical_preview",
+      "connections": "canonical_connections",
+      "approval": "canonical_approval",
+      "expected": "ok",
+      "expected_launch": "canonical_launch"
+    },
+    {
+      "name": "a re-approval after a failed deployment reads the approved-stage preview — the retained bytes re-enter G6 with a fresh explicit approval",
+      "hypothetical": true,
+      "note": "L&O's own re-approval flow: the staged bytes were retained to the approved stage when the first approval's deployment failed, and nothing runs again until the owner approves again.",
+      "staged": "canonical_staged",
+      "preview": "canonical_approved_preview",
+      "connections": "canonical_connections",
+      "approval": "canonical_approval",
+      "expected": "ok",
+      "expected_launch": "canonical_launch"
+    },
+    {
+      "name": "nothing staged refuses — nothing publishes that was not imported through the frozen doors",
+      "hypothetical": true,
+      "note": "The journey's first refusal: a publication attempt with no staged import behind it has nothing to preview, approve or launch.",
+      "staged": null,
+      "preview": "canonical_preview",
+      "connections": "canonical_connections",
+      "approval": "canonical_approval",
+      "expected": "refused",
+      "expected_refusal": "publication_unimported"
+    },
+    {
+      "name": "no preview refuses — the owner saw nothing, so nothing publishes",
+      "hypothetical": true,
+      "note": "The private preview is a gate, not a decoration: G6's question (did the customer authorize publication?) presumes the customer saw what they authorized.",
+      "staged": "canonical_staged",
+      "preview": null,
+      "connections": "canonical_connections",
+      "approval": "canonical_approval",
+      "expected": "refused",
+      "expected_refusal": "publication_without_preview"
+    },
+    {
+      "name": "a preview that binds other bytes refuses — the owner never saw what publication would put live",
+      "hypothetical": true,
+      "note": "The preview record is a binding, not a gesture: a staged set and a preview set that disagree are two different sites, and only the previewed one may publish.",
+      "staged": "canonical_staged",
+      "preview": {
+        "v": 1,
+        "kind": "lo-private-preview",
+        "stage": "draft",
+        "bundle_sha256": "59176fd4f5fa24c1aa2fa4c1321da532a46386379efe92e362de96f42c737242"
+      },
+      "connections": "canonical_connections",
+      "approval": "canonical_approval",
+      "expected": "refused",
+      "expected_refusal": "publication_preview_mismatch"
+    },
+    {
+      "name": "a preview stage named public refuses — the two stages are L&O's own draft and approved, and private is the only preview this contract knows",
+      "hypothetical": true,
+      "note": "A stage outside the frozen two fails closed: no shape of this contract can describe a public preview, because none exists before G6.",
+      "staged": "canonical_staged",
+      "preview": {
+        "v": 1,
+        "kind": "lo-private-preview",
+        "stage": "public",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      },
+      "connections": "canonical_connections",
+      "approval": "canonical_approval",
+      "expected": "refused",
+      "expected_refusal": "publication_attempt_malformed"
+    },
+    {
+      "name": "a visibility field riding the preview refuses as overreach — public is not a value this shape can carry",
+      "hypothetical": true,
+      "note": "The invented field is its own refusal: the preview allowlist has no visibility slot for a reason, and claiming one is claiming a boundary this contract never drew.",
+      "staged": "canonical_staged",
+      "preview": {
+        "v": 1,
+        "kind": "lo-private-preview",
+        "stage": "draft",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "visibility": "public"
+      },
+      "connections": "canonical_connections",
+      "approval": "canonical_approval",
+      "expected": "refused",
+      "expected_refusal": "publication_attempt_overprivileged"
+    },
+    {
+      "name": "cloudflare unconnected refuses — the deployment half of the owner's own OAuth is not optional",
+      "hypothetical": true,
+      "note": "Both provider connections are required: the repository needs the one, the deployment the other, and neither can be granted by anything but the owner's own explicit OAuth at L&O.",
+      "staged": "canonical_staged",
+      "preview": "canonical_preview",
+      "connections": {
+        "github": true,
+        "cloudflare": false
+      },
+      "approval": "canonical_approval",
+      "expected": "refused",
+      "expected_refusal": "publication_without_oauth"
+    },
+    {
+      "name": "no connection record at all refuses — there is no automatic account access to fall back on",
+      "hypothetical": true,
+      "note": "The milestone's no-automatic-account-access tooth, rehearsed as absence: no connections read, no publication.",
+      "staged": "canonical_staged",
+      "preview": "canonical_preview",
+      "connections": null,
+      "approval": "canonical_approval",
+      "expected": "refused",
+      "expected_refusal": "publication_without_oauth"
+    },
+    {
+      "name": "no approval record refuses — the one explicit act G6 exists for never happened",
+      "hypothetical": true,
+      "note": "Preview and connections alone authorize nothing: the lifecycle's G6 row asks did the customer authorize publication, and a null answer is no.",
+      "staged": "canonical_staged",
+      "preview": "canonical_preview",
+      "connections": "canonical_connections",
+      "approval": null,
+      "expected": "refused",
+      "expected_refusal": "publication_without_approval"
+    },
+    {
+      "name": "an approval record that is not marked approved is no approval — fail closed, never an error to route around",
+      "hypothetical": true,
+      "note": "An unmarked record reads exactly like a missing one: the gate wants the owner's explicit act, not a record shaped like one.",
+      "staged": "canonical_staged",
+      "preview": "canonical_preview",
+      "connections": "canonical_connections",
+      "approval": {
+        "v": 1,
+        "kind": "lo-publication-approval",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "approved": false
+      },
+      "expected": "refused",
+      "expected_refusal": "publication_without_approval"
+    },
+    {
+      "name": "an approval of other bytes refuses — the site changed since the owner reviewed it, and they must review it again",
+      "hypothetical": true,
+      "note": "The snapshot-mismatch tooth, L&O's own message: the approval binds the content identity it approved, and a staged set that moved underneath it is a new review, never a silent pass.",
+      "staged": "canonical_staged",
+      "preview": "canonical_preview",
+      "connections": "canonical_connections",
+      "approval": {
+        "v": 1,
+        "kind": "lo-publication-approval",
+        "bundle_sha256": "59176fd4f5fa24c1aa2fa4c1321da532a46386379efe92e362de96f42c737242",
+        "approved": true
+      },
+      "expected": "refused",
+      "expected_refusal": "publication_snapshot_mismatch"
+    },
+    {
+      "name": "a repository name riding the publication attempt refuses — the attempt cannot even name a target",
+      "hypothetical": true,
+      "note": "No automatic repo creation: publication resolves its own target from the owner's connected accounts inside L&O's launch job after the approval — the attempt shape has no field that could redirect it.",
+      "staged": "canonical_staged",
+      "preview": "canonical_preview",
+      "connections": "canonical_connections",
+      "approval": "canonical_approval",
+      "repository_name": "esp-harbor-light-repair",
+      "expected": "refused",
+      "expected_refusal": "publication_attempt_overprivileged"
+    },
+    {
+      "name": "provider credentials riding the publication attempt refuse — no shape of this contract ever carries a secret",
+      "hypothetical": true,
+      "note": "The owner's credentials live in L&O's own session store, granted by the owner's own OAuth hand; an attempt that arrives carrying one is an invention, refused before it is read.",
+      "staged": "canonical_staged",
+      "preview": "canonical_preview",
+      "connections": "canonical_connections",
+      "approval": "canonical_approval",
+      "github_token": "ghp_fictionalneverused",
+      "expected": "refused",
+      "expected_refusal": "publication_attempt_overprivileged"
+    },
+    {
+      "name": "a deploy target riding the publication attempt refuses — deployment is the launch job's own act, after the approval",
+      "hypothetical": true,
+      "note": "No automatic deployment: the gate's ok is the last word this contract has, and a target field cannot ride it into a hosting decision.",
+      "staged": "canonical_staged",
+      "preview": "canonical_preview",
+      "connections": "canonical_connections",
+      "approval": "canonical_approval",
+      "deploy_target": "pages",
+      "expected": "refused",
+      "expected_refusal": "publication_attempt_overprivileged"
+    },
+    {
+      "name": "a token riding the connections refuses — the fact of a connection is the journey's business, never the secret behind it",
+      "hypothetical": true,
+      "note": "The connections shape is two booleans; anything more is overreach claiming to be evidence.",
+      "staged": "canonical_staged",
+      "preview": "canonical_preview",
+      "connections": {
+        "github": true,
+        "cloudflare": true,
+        "token": "fictional-session-credential"
+      },
+      "approval": "canonical_approval",
+      "expected": "refused",
+      "expected_refusal": "publication_attempt_overprivileged"
+    },
+    {
+      "name": "a wrong kind on the publication attempt refuses — the identity fields are frozen here too",
+      "hypothetical": true,
+      "note": "An attempt calling itself a request is not an attempt; the four slots are read only after the shape says what it is.",
+      "v": 1,
+      "kind": "lo-publication-request",
+      "staged": "canonical_staged",
+      "preview": "canonical_preview",
+      "connections": "canonical_connections",
+      "approval": "canonical_approval",
+      "expected": "refused",
+      "expected_refusal": "publication_attempt_malformed"
+    },
+    {
+      "name": "an approval of the wrong kind refuses malformed — an approval is what it says it is or it is not read",
+      "hypothetical": true,
+      "note": "A record shaped like an approval but named like a request fails closed on the shape: the gate does not guess what a mislabeled record meant.",
+      "staged": "canonical_staged",
+      "preview": "canonical_preview",
+      "connections": "canonical_connections",
+      "approval": {
+        "v": 1,
+        "kind": "lo-publication-request",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "approved": true
+      },
+      "expected": "refused",
+      "expected_refusal": "publication_attempt_malformed"
+    },
+    {
+      "name": "a non-boolean connection flag refuses malformed — a connection is a fact or the record cannot say it",
+      "hypothetical": true,
+      "note": "A string where the journey's fact should be fails closed on the shape; the gate never guesses whether 'connected' meant true.",
+      "staged": "canonical_staged",
+      "preview": "canonical_preview",
+      "connections": {
+        "github": "connected",
+        "cloudflare": true
+      },
+      "approval": "canonical_approval",
+      "expected": "refused",
+      "expected_refusal": "publication_attempt_malformed"
+    }
+  ]
+}

@@ -28,3 +28,4 @@ jobs:
       - run: node tests/owner-verification-check.mjs
       - run: node tests/direct-download-check.mjs
       - run: node tests/claim-exchange-check.mjs
+      - run: node tests/lo-import-check.mjs
