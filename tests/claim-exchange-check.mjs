@@ -19,6 +19,8 @@ import {
   EXCHANGEABLE_CLAIM_STATES,
   EXCHANGE_REFUSING_STATES,
   DELIVERY_FIELDS,
+  DELIVERY_MANIFEST_FIELDS,
+  DELIVERY_MANIFEST_FILE_FIELDS,
   REFUSAL_CODES,
   authorizeMint,
   authorizeRedemption,
@@ -64,11 +66,17 @@ import { FREE_ROUTE_STEPS } from '../src/claim/claim-cta-rules.mjs';
 //      window must return the identical delivery (retry-safe
 //      consumption), the replay after it and the expired token must
 //      each refuse with their own code, both ownership-ending states
-//      must refuse at both counters, revocation must outrank the
-//      retry, a client-supplied artifact id, a url and a deploy or
-//      account grant must each refuse by shape at the counter they
-//      try to enter, and the missing store must refuse before
-//      anything is consumed,
+//      must refuse at both counters and revocation must outrank the
+//      retry, a minted or presented claim past its own exp must refuse
+//      expired at both counters (handoff §5: expiry is exp passing
+//      before the exchange, so a later-state claim still exchanges), a
+//      token presented before its own iat must refuse, a client-supplied artifact id, a url and a deploy
+//      or account grant must each refuse by shape at the counter they
+//      try to enter — the manifest's own fields included — and the
+//      missing store must refuse before anything is consumed, while a
+//      store read whose recomputed digests disagree with the recorded
+//      ones (a tampered file, a missing or an extra file, a wrong
+//      archive digest) must refuse mismatch without consuming,
 //   5. verifies the module's export surface: exactly the frozen
 //      names, no imports at all, and no fetch-, send-, provisioning-
 //      or deployment-shaped export — the one delivery-shaped name is
@@ -102,7 +110,7 @@ const fail = (message) => { console.error('FAIL: ' + message); process.exit(1); 
 
 // The fixture is contract data: its SHA-256 is pinned here. A change fails
 // this line until the pin is updated deliberately (AGENTS.md freeze policy).
-const FIXTURE_SHA256 = '9801bcf58c6b3346f68f5ff1aca574cc60c09b499e70c96ca1e1d6f186889000';
+const FIXTURE_SHA256 = '760673871f54b261246e546eb4f254454e31e1756b63eafaa207f2afaff0afab';
 
 const fixtureBytes = fs.readFileSync(fixturePath);
 const fixtureSha = createHash('sha256').update(fixtureBytes).digest('hex');
@@ -183,7 +191,10 @@ if (JSON.stringify(REFUSAL_CODES) !== JSON.stringify([
 // The no-PII and no-URL teeth, asserted structurally over the frozen
 // allowlists themselves: the sealed exchange shapes carry no lead
 // identity and no channel value, and no field of the exchange can name
-// anywhere to fetch from.
+// anywhere to fetch from. The delivered manifest is scanned for
+// url-shaped fields too but not for lead_ref: it is the owning
+// manifest's own and carries its lead_ref by design — §7's
+// no-lead-identity claim covers the two sealed shapes.
 for (const [name, allowlist] of [
   ['EXCHANGE_REQUEST_FIELDS', EXCHANGE_REQUEST_FIELDS],
   ['EXCHANGE_TOKEN_FIELDS', EXCHANGE_TOKEN_FIELDS],
@@ -193,6 +204,16 @@ for (const [name, allowlist] of [
   if (allowlist.includes('lead_ref')) {
     fail(name + ' must never carry lead_ref — the exchange shapes carry binding only, never lead identity');
   }
+  for (const field of allowlist) {
+    if (/(url|uri|href|link|address|email|phone|channel|session|cookie)/i.test(field)) {
+      fail(name + ' must never carry a url- or channel-shaped field: ' + field);
+    }
+  }
+}
+for (const [name, allowlist] of [
+  ['DELIVERY_MANIFEST_FIELDS', DELIVERY_MANIFEST_FIELDS],
+  ['DELIVERY_MANIFEST_FILE_FIELDS', DELIVERY_MANIFEST_FILE_FIELDS]
+]) {
   for (const field of allowlist) {
     if (/(url|uri|href|link|address|email|phone|channel|session|cookie)/i.test(field)) {
       fail(name + ' must never carry a url- or channel-shaped field: ' + field);
@@ -216,6 +237,16 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 const handoff = JSON.parse(fs.readFileSync(handoffPath, 'utf8'));
 const ticket = handoff.ticket.claims;
 const canonical = fixture.canonical;
+// The manifest allowlists are the frozen manifest's own field sets, in
+// the fixture's own order — checked rather than restated, so a new
+// field on the owning manifest fails here until this contract is
+// re-frozen.
+if (JSON.stringify(DELIVERY_MANIFEST_FIELDS) !== JSON.stringify(Object.keys(manifest))) {
+  fail('DELIVERY_MANIFEST_FIELDS must be the frozen manifest\'s own exact field set, in its own order');
+}
+if (JSON.stringify(DELIVERY_MANIFEST_FILE_FIELDS) !== JSON.stringify(Object.keys(manifest.files[0]))) {
+  fail('DELIVERY_MANIFEST_FILE_FIELDS must be the frozen manifest\'s own file-entry field set, in its own order');
+}
 if (fixture.workspace_id !== manifest.workspace_id) {
   fail('fixture.workspace_id must be the claim-bundle manifest\'s own');
 }
@@ -283,6 +314,17 @@ const stableStringify = (value) => {
 if (stableStringify(canonical.artifact.manifest) !== stableStringify(manifest)) {
   fail('the canonical artifact\'s manifest must be the claim-bundle fixture\'s own frozen manifest, field for field');
 }
+// The canonical store read is the frozen manifest's own digests: the
+// stored files are the manifest's files field for field, the
+// recomputed bundle digest is the manifest's own, and the computed
+// archive digest is the recorded one.
+if (stableStringify(canonical.artifact.stored.files) !== stableStringify(manifest.files)) {
+  fail('the canonical store read\'s files must be the frozen manifest\'s own, field for field');
+}
+if (canonical.artifact.stored.bundle_sha256 !== manifest.bundle_sha256
+  || canonical.artifact.stored.bundle_zip_sha256 !== canonical.artifact.bundle_zip_sha256) {
+  fail('the canonical store read\'s recomputed digests must be the manifest\'s own bundle digest and the recorded archive digest');
+}
 if (stableStringify(canonical.delivery.manifest) !== stableStringify(manifest)) {
   fail('the canonical delivery\'s manifest must be the claim-bundle fixture\'s own frozen manifest, field for field');
 }
@@ -341,6 +383,7 @@ for (const [file, marker] of [
   [handoffDocPath, 'lead-engine-claim-ticket:v1'],
   [handoffDocPath, "publication happens only at L&O's own gate"],
   [handoffDocPath, 'Hosting configuration is rejected'],
+  [handoffDocPath, 'exp` passed before exchange'],
   [recordsDocPath, 'a server-to-server re-mint uses the 60-second bridge lifetime'],
   [directDownloadDocPath, "terminates at that contract's presentation"],
   [adrPath, 'optional L&O import'],
@@ -395,7 +438,8 @@ if (JSON.stringify(exportedFunctions.sort()) !== JSON.stringify([
   'authorizeMint', 'authorizeRedemption', 'checkDeliveryEnvelope', 'checkExchangeToken'
 ])) fail('the module\'s exported functions drifted from the frozen surface');
 if (JSON.stringify(exportedConstants.sort()) !== JSON.stringify([
-  'CLAIM_EXCHANGE_RULES_VERSION', 'CLAIM_ID_PATTERN', 'DELIVERY_FIELDS', 'EXCHANGE_ID_PATTERN',
+  'CLAIM_EXCHANGE_RULES_VERSION', 'CLAIM_ID_PATTERN', 'DELIVERY_FIELDS',
+  'DELIVERY_MANIFEST_FIELDS', 'DELIVERY_MANIFEST_FILE_FIELDS', 'EXCHANGE_ID_PATTERN',
   'EXCHANGE_REFUSING_STATES', 'EXCHANGE_REQUEST_AAD', 'EXCHANGE_REQUEST_AUDIENCE',
   'EXCHANGE_REQUEST_FIELDS', 'EXCHANGE_ROUTES', 'EXCHANGE_TOKEN_AUDIENCE', 'EXCHANGE_TOKEN_AAD',
   'EXCHANGE_TOKEN_FIELDS', 'EXCHANGE_TOKEN_LIFETIME_SECONDS', 'EXCHANGEABLE_CLAIM_STATES',
@@ -585,17 +629,24 @@ for (const state of EXCHANGE_REFUSING_STATES) {
 console.log('PASS: ' + mintOk + ' bridge request(s) minting a 60-second single-use token projected from the record\'s own binding ('
   + (fixture.mint_cases.length - mintOk) + ' refused — a GET, a query string, a wrong route, the owner-facing ticket\'s AAD and claims, '
   + 'a token AAD, a url riding the request, a foreign audience, a stale and an early and an overlong window, a bad pattern, no log, '
-  + 'a foreign workspace, a tampered claimant, artifact and digest, a revoked and an expired claim and an invented state all rehearsed), '
+  + 'a foreign workspace, a tampered claimant, artifact and digest, a revoked claim, an expired state, a minted and a presented claim '
+  + 'past their own owner-facing lifetime and one whose lifetime cannot be read, and an invented state all rehearsed), '
   + redemptionOk + ' redemption(s) delivering the frozen manifest and digests — the first consumption byte-identical to the in-window '
   + 'retry ('
   + (fixture.redemption_cases.length - redemptionOk) + ' refused — a GET and a query string, an artifact id and a url riding the body, '
   + 'an unopenable blob, the ticket and request AADs, an owner reference riding the token, a foreign audience, an overlong life, no log, '
   + 'a foreign workspace, a tampered version, a claim revoked between mint and redemption, revocation outranking the retry, an expired '
-  + 'claim, a missing store refusing before anything is consumed, a manifest that does not verify and a non-digest archive checksum), '
+  + 'state and a presented claim past its own lifetime at the counter, a token presented before its own iat, a missing store refusing '
+  + 'before anything is consumed, a manifest that does not verify, a non-digest archive checksum, a tampered stored file, a missing and '
+  + 'an extra stored file, a recomputed bundle digest and a computed archive digest that disagree with the recorded ones, a corrupted '
+  + 'empty manifest with a zero archive digest, and a url riding the store\'s manifest), '
   + envelopeOk + ' delivery envelope(s) passing with manifest and digests alone ('
   + (fixture.envelope_cases.length - envelopeOk) + ' refused — a url, a deploy authorization and a provider account riding the envelope, '
-  + 'and three shape failures), all '
+  + 'a url and a provider account riding the manifest and one inside a file entry, a manifest missing its files, '
+  + 'and four shape failures), all '
   + REFUSAL_CODES.length + ' refusal codes and all ' + EXCHANGEABLE_CLAIM_STATES.length + ' exchangeable states rehearsed across '
   + '2 identical passes; the handoff contract\'s nine states still partition exactly and still equal the direct-download module\'s own '
-  + 'partition, the CTA route still carries the lo_handoff step that leads here, the two exchange AADs stay distinct from the '
+  + 'partition, its expiry line (exp passed before exchange) still carries the clock rule both counters read, the manifest and '
+  + 'file-entry allowlists still equal the frozen manifest\'s own field sets, the CTA route still carries the lo_handoff step that leads here, '
+  + 'the two exchange AADs stay distinct from the '
   + 'owner-facing ticket\'s own, and the module surface imports nothing and cannot fetch, send, provision or deploy anything');

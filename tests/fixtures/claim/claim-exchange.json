@@ -3,7 +3,7 @@
   "kind": "claim-exchange-fixture",
   "frozen_at": "2026-12-02T12:00:00.000Z",
   "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
-  "note": "Fictional fixture for offline contract tests; never contact, never charge, never call, never publish. The canonical bridge request carries the claim-bundle fixture's own frozen ticket claims set (tests/fixtures/claim-bundle/claim-handoff.json: claim_4f9c1e2b7a6d5f0e3c8b) in the presented state that ticket has by the handoff contract's own lifecycle after the claimer's redirect and before the exchange; the canonical claim is that ticket's own claims; the canonical token binds the same record's own values; the canonical delivery's manifest is the claim-bundle fixture's own frozen manifest (workspace, lead, artifact, bundle digest), field for field. The exchange_id, the 60-second windows, the frozen clock, the archive digest (bundle_zip_sha256 — the real value is the stored generation record's own, storage §3.3) and every mutated case are invented rehearsal data. The request and token entries are the unsealed plaintexts alongside the AAD each arrived under; a real body carries the base64url AES-256-GCM sealing of exactly this JSON under the shared handoff key. In the mint cases the string 'canonical' marks the canonical presented request or claim for a slot, and 'canonical_expected_mint' marks the canonical mint projection; in the redemption cases 'canonical' marks the canonical body, token, claim, artifact or exchange record, 'canonical_exchange' marks the canonical consumed exchange record, 'canonical_manifest' marks the canonical artifact's own manifest, 'unsealed-failed' marks a blob that does not open, and 'absent' marks a missing store; in the redemption cases' expected values 'canonical_delivery' marks the canonical delivery envelope; in the envelope cases 'canonical' marks the canonical delivery; any other entry is spelled out in full so the fixture diff shows exactly what changed. Every case is marked seed_story (values cross-read from a frozen fixture) or hypothetical (invented scenario data). Replaying the tables must reproduce every expected verdict exactly; every refusal code, exchangeable and refusing claim state, and both audiences must be rehearsed.",
+  "note": "Fictional fixture for offline contract tests; never contact, never charge, never call, never publish. The canonical bridge request carries the claim-bundle fixture's own frozen ticket claims set (tests/fixtures/claim-bundle/claim-handoff.json: claim_4f9c1e2b7a6d5f0e3c8b) in the presented state that ticket has by the handoff contract's own lifecycle after the claimer's redirect and before the exchange; the canonical claim is that ticket's own claims; the canonical token binds the same record's own values; the canonical delivery's manifest is the claim-bundle fixture's own frozen manifest (workspace, lead, artifact, bundle digest), field for field; the canonical artifact record carries the store read's own recomputed digests — the frozen manifest's own files, its own bundle_sha256 and the recorded archive digest as the computed one — and a mutated case's store read spells out exactly what it mutates. The exchange_id, the 60-second windows, the frozen clock, the archive digest (bundle_zip_sha256 — the real value is the stored generation record's own, storage §3.3) and every mutated case are invented rehearsal data. The request and token entries are the unsealed plaintexts alongside the AAD each arrived under; a real body carries the base64url AES-256-GCM sealing of exactly this JSON under the shared handoff key. In the mint cases the string 'canonical' marks the canonical presented request or claim for a slot, and 'canonical_expected_mint' marks the canonical mint projection; in the redemption cases 'canonical' marks the canonical body, token, claim, artifact or exchange record, 'canonical_exchange' marks the canonical consumed exchange record, 'canonical_manifest' marks the canonical artifact's own manifest, 'unsealed-failed' marks a blob that does not open, and 'absent' marks a missing store; in the redemption cases' expected values 'canonical_delivery' marks the canonical delivery envelope; in the envelope cases 'canonical' marks the canonical delivery; any other entry is spelled out in full so the fixture diff shows exactly what changed. Every case is marked seed_story (values cross-read from a frozen fixture) or hypothetical (invented scenario data). Replaying the tables must reproduce every expected verdict exactly; every refusal code, exchangeable and refusing claim state, and both audiences must be rehearsed.",
   "canonical": {
     "now": 1796216410,
     "request": {
@@ -69,7 +69,23 @@
         ],
         "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
       },
-      "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+      "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1",
+      "stored": {
+        "files": [
+          {
+            "path": "index.html",
+            "bytes": 727,
+            "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+          },
+          {
+            "path": "styles.css",
+            "bytes": 331,
+            "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+          }
+        ],
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+      }
     },
     "exchange": {
       "v": 1,
@@ -270,6 +286,28 @@
           "iat": 1796212800,
           "exp": 1796299200,
           "state": "replay_denied"
+        }
+      ],
+      "expected": "ok",
+      "expected_mint": "canonical_expected_mint"
+    },
+    {
+      "name": "a delivered claim whose owner-facing lifetime passed still exchanges — handoff §5: expiry is exp passing before the exchange, and a delivered claim crossed first",
+      "hypothetical": true,
+      "note": "The clock rule reads only the pre-exchange states: minted and presented. A claim already delivered stays re-mintable after its lifetime passes — the bytes reached L&O and the owner's handoff channel does not close with the 24-hour ticket.",
+      "presented": "canonical",
+      "claims": [
+        {
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "tier": "free",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "iat": 1796212800,
+          "exp": 1796216400,
+          "state": "delivered"
         }
       ],
       "expected": "ok",
@@ -606,6 +644,72 @@
           "iat": 1796212800,
           "exp": 1796299200,
           "state": "expired"
+        }
+      ],
+      "expected": "refused",
+      "expected_refusal": "claim_expired"
+    },
+    {
+      "name": "a minted claim whose owner-facing lifetime passed refuses — exp passing before the exchange is expiry, whatever the state row still says",
+      "hypothetical": true,
+      "note": "The state row never moved, but the clock did: handoff §5's expiry is exp passing before exchange, so a claim still minted past its exp is expired at the counter.",
+      "presented": "canonical",
+      "claims": [
+        {
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "tier": "free",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "iat": 1796212800,
+          "exp": 1796216400,
+          "state": "minted"
+        }
+      ],
+      "expected": "refused",
+      "expected_refusal": "claim_expired"
+    },
+    {
+      "name": "a presented claim past its exp refuses the mint the same way — the redirect happened, the exchange never did",
+      "hypothetical": true,
+      "note": "The bridge request is live and the binding verifies; the claim's own lifetime closed before L&O ever opened the ticket's fetch, and the bridge lifetime never extends it.",
+      "presented": "canonical",
+      "claims": [
+        {
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "tier": "free",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "iat": 1796212800,
+          "exp": 1796216400,
+          "state": "presented"
+        }
+      ],
+      "expected": "refused",
+      "expected_refusal": "claim_expired"
+    },
+    {
+      "name": "a presented claim whose exp cannot be read as an integer refuses expired — a lifetime that cannot be read cannot be live",
+      "hypothetical": true,
+      "note": "The clock rule fails closed on a record that cannot state its own lifetime, exactly as on one whose lifetime passed.",
+      "presented": "canonical",
+      "claims": [
+        {
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "tier": "free",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "iat": 1796212800,
+          "exp": "1796299200",
+          "state": "presented"
         }
       ],
       "expected": "refused",
@@ -1033,7 +1137,18 @@
           ],
           "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
         },
-        "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+        "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1",
+        "stored": {
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+            }
+          ],
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+        }
       },
       "exchanges": [],
       "expected": "refused",
@@ -1047,7 +1162,305 @@
       "claims": ["canonical"],
       "artifact": {
         "manifest": "canonical_manifest",
-        "bundle_zip_sha256": "not-a-digest"
+        "bundle_zip_sha256": "not-a-digest",
+        "stored": {
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+            },
+            {
+              "path": "styles.css",
+              "bytes": 331,
+              "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+            }
+          ],
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+        }
+      },
+      "exchanges": [],
+      "expected": "refused",
+      "expected_refusal": "bundle_mismatch"
+    },
+    {
+      "name": "a presented claim past its exp refuses at the counter — the re-read carries the clock rule the mint read",
+      "hypothetical": true,
+      "note": "The token is live and the binding verifies; the claim's own lifetime closed before any exchange, and the counter's re-read says so whatever the state row still says.",
+      "token": "canonical",
+      "claims": [
+        {
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "tier": "free",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "iat": 1796212800,
+          "exp": 1796216400,
+          "state": "presented"
+        }
+      ],
+      "artifact": "canonical",
+      "exchanges": [],
+      "expected": "refused",
+      "expected_refusal": "claim_expired"
+    },
+    {
+      "name": "a token presented before its own iat refuses — the live window is [iat, exp) at the counter too",
+      "hypothetical": true,
+      "note": "A future-dated seal is not a live token: the window opens at iat, and the counter checks the clock against it exactly as the mint checks its own window.",
+      "now": 1796216404,
+      "token": "canonical",
+      "claims": ["canonical"],
+      "artifact": "canonical",
+      "exchanges": [],
+      "expected": "refused",
+      "expected_refusal": "exchange_token_invalid"
+    },
+    {
+      "name": "a stored file whose digest does not match the manifest's refuses — per-file SHA-256 equality, recomputed from the stored bytes",
+      "hypothetical": true,
+      "note": "The store read answers with styles.css's recomputed digest changed: the bytes on disk are not the manifest's bytes, and the gate sees the difference before anything is consumed.",
+      "token": "canonical",
+      "claims": ["canonical"],
+      "artifact": {
+        "manifest": "canonical_manifest",
+        "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1",
+        "stored": {
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+            },
+            {
+              "path": "styles.css",
+              "bytes": 331,
+              "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d0e"
+            }
+          ],
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+        }
+      },
+      "exchanges": [],
+      "expected": "refused",
+      "expected_refusal": "bundle_mismatch"
+    },
+    {
+      "name": "a stored file missing from the read refuses — the manifest's file set is exactly the archive's",
+      "hypothetical": true,
+      "note": "The store read supplies only index.html; styles.css is gone from the read, and a manifest that names a file the store cannot produce does not verify.",
+      "token": "canonical",
+      "claims": ["canonical"],
+      "artifact": {
+        "manifest": "canonical_manifest",
+        "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1",
+        "stored": {
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+            }
+          ],
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+        }
+      },
+      "exchanges": [],
+      "expected": "refused",
+      "expected_refusal": "bundle_mismatch"
+    },
+    {
+      "name": "an extra stored file refuses — nothing rides the archive the manifest does not name",
+      "hypothetical": true,
+      "note": "The store read supplies a third file the manifest never named; exact file-set equality refuses it exactly like a missing one.",
+      "token": "canonical",
+      "claims": ["canonical"],
+      "artifact": {
+        "manifest": "canonical_manifest",
+        "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1",
+        "stored": {
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+            },
+            {
+              "path": "styles.css",
+              "bytes": 331,
+              "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+            },
+            {
+              "path": "notes.txt",
+              "bytes": 40,
+              "sha256": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+            }
+          ],
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+        }
+      },
+      "exchanges": [],
+      "expected": "refused",
+      "expected_refusal": "bundle_mismatch"
+    },
+    {
+      "name": "an archive digest that disagrees with the stored bytes refuses — the computed and recorded digests must be the same value",
+      "hypothetical": true,
+      "note": "The recorded generation digest is well-formed hex but the bytes on disk hash to something else; the checksum the envelope would carry cannot promise what the received bytes reproduce.",
+      "token": "canonical",
+      "claims": ["canonical"],
+      "artifact": {
+        "manifest": "canonical_manifest",
+        "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1",
+        "stored": {
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+            },
+            {
+              "path": "styles.css",
+              "bytes": 331,
+              "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+            }
+          ],
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "bundle_zip_sha256": "c77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+        }
+      },
+      "exchanges": [],
+      "expected": "refused",
+      "expected_refusal": "bundle_mismatch"
+    },
+    {
+      "name": "a recomputed bundle digest that disagrees with the manifest's refuses — the read's arithmetic must reproduce the recorded identity",
+      "hypothetical": true,
+      "note": "The store read's recomputed bundle_sha256 is not the manifest's own; the bytes behind the read are not the bytes the manifest describes, whatever the file entries say.",
+      "token": "canonical",
+      "claims": ["canonical"],
+      "artifact": {
+        "manifest": "canonical_manifest",
+        "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1",
+        "stored": {
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+            },
+            {
+              "path": "styles.css",
+              "bytes": 331,
+              "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+            }
+          ],
+          "bundle_sha256": "cb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+        }
+      },
+      "exchanges": [],
+      "expected": "refused",
+      "expected_refusal": "bundle_mismatch"
+    },
+    {
+      "name": "a corrupted manifest — an empty file set and a zero archive digest — refuses: the store read's own digests expose it",
+      "hypothetical": true,
+      "note": "A manifest that lists no files and a well-shaped all-zero archive digest cannot survive a store read that still carries the real files and the real computed digests; the probe that motivated read-time digests fails closed.",
+      "token": "canonical",
+      "claims": ["canonical"],
+      "artifact": {
+        "manifest": {
+          "schema_version": 1,
+          "kind": "site-bundle-manifest",
+          "generator": "360web-lead-engine",
+          "note": "Fictional fixture for offline contract tests. Never contact.",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "entry_point": "index.html",
+          "generated_at": "2026-12-02T12:00:00.000Z",
+          "files": [],
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+        },
+        "bundle_zip_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "stored": {
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+            },
+            {
+              "path": "styles.css",
+              "bytes": 331,
+              "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+            }
+          ],
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+        }
+      },
+      "exchanges": [],
+      "expected": "refused",
+      "expected_refusal": "bundle_mismatch"
+    },
+    {
+      "name": "a url riding the store's manifest refuses — no URL field anywhere in the exchange, the manifest included",
+      "hypothetical": true,
+      "note": "The manifest rides the delivery, so an invented field inside it is an invented field on the exchange; the store's manifest answers to the same allowlist the delivered envelope does.",
+      "token": "canonical",
+      "claims": ["canonical"],
+      "artifact": {
+        "manifest": {
+          "schema_version": 1,
+          "kind": "site-bundle-manifest",
+          "generator": "360web-lead-engine",
+          "note": "Fictional fixture for offline contract tests. Never contact.",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "entry_point": "index.html",
+          "generated_at": "2026-12-02T12:00:00.000Z",
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+            },
+            {
+              "path": "styles.css",
+              "bytes": 331,
+              "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+            }
+          ],
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "url": "https://attacker.example.invalid/fetch-me"
+        },
+        "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1",
+        "stored": {
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+            },
+            {
+              "path": "styles.css",
+              "bytes": 331,
+              "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+            }
+          ],
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+        }
       },
       "exchanges": [],
       "expected": "refused",
@@ -1147,6 +1560,145 @@
       },
       "expected": "refused",
       "expected_refusal": "exchange_delivery_malformed"
+    },
+    {
+      "name": "a url riding the delivery's manifest refuses overprivileged — the manifest's fields are allowlisted exactly like the envelope's own",
+      "hypothetical": true,
+      "note": "An invented field inside the manifest is an invented field on the exchange: the contract has no URL field anywhere, and the manifest cannot carry what the envelope cannot.",
+      "envelope": {
+        "schema_version": 1,
+        "kind": "claim-exchange-delivery",
+        "exchange_id": "xch_7c3a9e1b5d2f4a608cba",
+        "manifest": {
+          "schema_version": 1,
+          "kind": "site-bundle-manifest",
+          "generator": "360web-lead-engine",
+          "note": "Fictional fixture for offline contract tests. Never contact.",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "entry_point": "index.html",
+          "generated_at": "2026-12-02T12:00:00.000Z",
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+            },
+            {
+              "path": "styles.css",
+              "bytes": 331,
+              "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+            }
+          ],
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "url": "https://attacker.example.invalid/fetch-me"
+        },
+        "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+      },
+      "expected": "refused",
+      "expected_refusal": "exchange_delivery_overprivileged"
+    },
+    {
+      "name": "a provider account riding the manifest refuses overprivileged — a grant cannot hide inside the manifest either",
+      "hypothetical": true,
+      "note": "The exchange grants no account, repository or publication right, wherever inside the delivery it claims to.",
+      "envelope": {
+        "schema_version": 1,
+        "kind": "claim-exchange-delivery",
+        "exchange_id": "xch_7c3a9e1b5d2f4a608cba",
+        "manifest": {
+          "schema_version": 1,
+          "kind": "site-bundle-manifest",
+          "generator": "360web-lead-engine",
+          "note": "Fictional fixture for offline contract tests. Never contact.",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "entry_point": "index.html",
+          "generated_at": "2026-12-02T12:00:00.000Z",
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+            },
+            {
+              "path": "styles.css",
+              "bytes": 331,
+              "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+            }
+          ],
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "provider_account": "lo-account-7841"
+        },
+        "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+      },
+      "expected": "refused",
+      "expected_refusal": "exchange_delivery_overprivileged"
+    },
+    {
+      "name": "a manifest missing its files refuses malformed — the manifest is the frozen manifest's own shape, field for field",
+      "hypothetical": true,
+      "note": "Bytes without the file set they describe are not a delivery anyone can verify; the manifest's own allowlist refuses the missing field exactly like the envelope's does.",
+      "envelope": {
+        "schema_version": 1,
+        "kind": "claim-exchange-delivery",
+        "exchange_id": "xch_7c3a9e1b5d2f4a608cba",
+        "manifest": {
+          "schema_version": 1,
+          "kind": "site-bundle-manifest",
+          "generator": "360web-lead-engine",
+          "note": "Fictional fixture for offline contract tests. Never contact.",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "entry_point": "index.html",
+          "generated_at": "2026-12-02T12:00:00.000Z",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+        },
+        "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+      },
+      "expected": "refused",
+      "expected_refusal": "exchange_delivery_malformed"
+    },
+    {
+      "name": "a url riding a manifest file entry refuses overprivileged — file entries are the frozen triple alone",
+      "hypothetical": true,
+      "note": "The per-file allowlist is path, bytes and sha256; a pointer cannot enter even there.",
+      "envelope": {
+        "schema_version": 1,
+        "kind": "claim-exchange-delivery",
+        "exchange_id": "xch_7c3a9e1b5d2f4a608cba",
+        "manifest": {
+          "schema_version": 1,
+          "kind": "site-bundle-manifest",
+          "generator": "360web-lead-engine",
+          "note": "Fictional fixture for offline contract tests. Never contact.",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "entry_point": "index.html",
+          "generated_at": "2026-12-02T12:00:00.000Z",
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c",
+              "url": "https://attacker.example.invalid/fetch-me"
+            },
+            {
+              "path": "styles.css",
+              "bytes": 331,
+              "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+            }
+          ],
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+        },
+        "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+      },
+      "expected": "refused",
+      "expected_refusal": "exchange_delivery_overprivileged"
     }
   ]
 }

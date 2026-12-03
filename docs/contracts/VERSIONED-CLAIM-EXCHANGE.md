@@ -86,7 +86,10 @@ carries the claim-bundle fixture's own frozen ticket claims set
 `presented` state that ticket has by the handoff contract's own lifecycle
 after the claimer's redirect and before the exchange; the canonical exchange
 token binds the same record's own values; the canonical delivery's manifest
-is that fixture's own frozen `manifest.json`. Replaying the tables must
+is that fixture's own frozen `manifest.json`; the canonical artifact record
+carries the store read's own recomputed digests — the frozen manifest's own
+files, its own `bundle_sha256`, and the recorded archive digest as the
+computed one. Replaying the tables must
 reproduce every expected verdict exactly, twice identically, and every
 frozen refusal code, exchangeable claim state and audience must be
 rehearsed. A green rehearsal says nothing about a live bridge, a real
@@ -162,9 +165,10 @@ Decision table, in this order; the first refusal wins:
 | 5 | refuse `claim_unauthorized` | no record in this workspace's own claim log carries the request's `claim_id` — a record from another workspace is not a match at all |
 | 6 | refuse `artifact_version_mismatch` | the record binds a different `owner_ref`, `artifact_id` or `bundle_sha256` than the request names — the client-supplied ids are claims to verify, never addresses to resolve |
 | 7 | refuse `claim_revoked` | the record is `revoked` — verification withdrawn or owner opted out after mint ([handoff §5](SITE-BUNDLE-AND-CLAIM-HANDOFF.md) meaning, unchanged) |
-| 8 | refuse `claim_expired` | the record is `expired` — the claim's own owner-facing lifetime passed |
+| 8 | refuse `claim_expired` | the record is `expired` — the state itself says the claim's own owner-facing lifetime passed |
 | 9 | refuse `claim_unauthorized` | an out-of-vocabulary state fails closed; the vocabulary is the handoff contract's to widen, never this gate's to guess |
-| 10 | **mint** | the token template: `v`/`kind` frozen, `aud: launch-and-own`, the binding **projected from the record's own values**, a fresh `exchange_id`, and an `iat`/`exp` window ≤ 60 s |
+| 10 | refuse `claim_expired` | the record is in a pre-exchange live state (`minted` or `presented`) and its `exp` is not an integer greater than `now` — the claim's own owner-facing lifetime passed **before any exchange happened** ([handoff §5](SITE-BUNDLE-AND-CLAIM-HANDOFF.md): expiry is `exp` passing before the exchange). The state row has not moved yet; the clock has, and the clock wins. The later states — `exchanged`, `delivered`, `launched`, `abandoned`, `replay_denied` — already crossed before their lifetime could pass, and stay re-mintable |
+| 11 | **mint** | the token template: `v`/`kind` frozen, `aud: launch-and-own`, the binding **projected from the record's own values**, a fresh `exchange_id`, and an `iat`/`exp` window ≤ 60 s |
 
 Two mint rules are load-bearing:
 
@@ -207,14 +211,19 @@ Decision table, in this order; the first refusal wins:
 | 7 | refuse `claim_unauthorized` | no record in this workspace's own claim log carries the token's `claim_id` — **the record is re-read at the counter**, never cached from the mint |
 | 8 | refuse `artifact_version_mismatch` | the record binds a different `artifact_id` or `bundle_sha256` than the token names |
 | 9 | refuse `claim_revoked` | the record is `revoked` — even to an in-window retry: revocation is immediate at the counter, so a claim revoked between mint and redemption never delivers |
-| 10 | refuse `claim_expired` | the record is `expired` |
+| 10 | refuse `claim_expired` | the record is `expired` — the state itself |
 | 11 | refuse `claim_unauthorized` | an out-of-vocabulary state fails closed |
-| 12 | refuse `bundle_unavailable` / `bundle_mismatch` | the store cannot answer: no stored version answers this binding, or the stored manifest and digests do not verify against the claim's binding — **fail closed, and nothing is consumed when nothing can be delivered** |
-| 13 | **consumption (§6)** | an exchange record for this `exchange_id` exists → the window decides: within it, the identical delivery again; at or past `exp`, `exchange_replay_denied`. No record → within the window, consume once and deliver; at or past `exp`, `exchange_token_expired` |
+| 12 | refuse `claim_expired` | the record is in a pre-exchange live state (`minted` or `presented`) and its `exp` is not an integer greater than `now` — the same clock rule as the mint's row 10, re-read at the counter: the owner-facing lifetime passed before any exchange, whatever the state row still says. The later states stay re-mintable |
+| 13 | refuse `bundle_unavailable` / `bundle_mismatch` | the store cannot answer, or the store read does not verify: no stored version answers this binding, the read does not supply the digests computed from the stored bytes, the manifest is not the frozen manifest's own shape, or any supplied digest disagrees — per-file SHA-256, the file set, the recomputed `bundle_sha256`, the computed archive digest against the recorded one (§5) — **fail closed, and nothing is consumed when nothing can be delivered** |
+| 14 | refuse `exchange_token_invalid` | the clock is before the token's own `iat` — the live window is `[iat, exp)` (§2), and a token presented before its own window opened is not yet live at this counter, whatever its seal says |
+| 15 | **consumption (§6)** | an exchange record for this `exchange_id` exists → the window decides: within it, the identical delivery again; at or past `exp`, `exchange_replay_denied`. No record → within the window, consume once and deliver; at or past `exp`, `exchange_token_expired` |
 
-The re-read at rows 7–11 is the TOCTOU tooth: the mint's approval is worth
+The re-read at rows 7–12 is the TOCTOU tooth: the mint's approval is worth
 nothing at the counter, and a claim that died in the seconds between mint
-and redemption refuses at the counter, not after the bytes are gone.
+and redemption refuses at the counter, not after the bytes are gone. The
+opened-token checks at rows 3–6 are §2's own shape gate — one frozen
+validator runs at both the seal and the counter, so the mint-time and
+counter-time token checks cannot drift apart.
 
 ## 5. The delivery — private artifact retrieval, verified both ways
 
@@ -227,7 +236,7 @@ Lead Engine's own storage, resolved only from the claim record's binding:
 |---|---|---|
 | `schema_version` / `kind` | `1` / `claim-exchange-delivery` | `exchange_delivery_malformed` |
 | `exchange_id` | the consuming token's own | `exchange_delivery_malformed` |
-| `manifest` | the [out-of-band manifest](ARTIFACT-AND-CLAIM-RECORDS.md) §2, unchanged — `files` with per-file SHA-256, `bundle_sha256` by the shared digest formula | `bundle_mismatch` if it does not verify against the claim's binding |
+| `manifest` | the [out-of-band manifest](ARTIFACT-AND-CLAIM-RECORDS.md) §2, unchanged — `files` with per-file SHA-256, `bundle_sha256` by the shared digest formula; allowlisted field for field like the envelope itself | `bundle_mismatch` if it does not verify against the claim's binding; `exchange_delivery_overprivileged` for an invented field, `exchange_delivery_malformed` for a missing one |
 | `bundle_zip_sha256` | the stored deterministic archive's own digest ([storage §3.3](ARTIFACT-VERSIONS-AND-STORAGE.md)) — the checksum the received archive bytes must reproduce | `bundle_mismatch` |
 
   **An invented field riding the envelope refuses
@@ -235,6 +244,18 @@ Lead Engine's own storage, resolved only from the claim record's binding:
   grant, a deploy or publish authorization. The teeth are the allowlist: the
   delivery hands over the artifact, it never points anywhere, and it never
   grants anything.
+
+- **The manifest inside is allowlisted by its own frozen field set.** The
+  delivered manifest is the [out-of-band manifest](ARTIFACT-AND-CLAIM-RECORDS.md)
+  §2, unchanged — and it is checked field for field against that contract's
+  frozen shape, exactly like the envelope around it: an invented field (a
+  URL, an account or repository grant, a deploy or publish authorization)
+  riding the manifest, or one of its file entries, refuses
+  `exchange_delivery_overprivileged`; a missing frozen field refuses
+  `exchange_delivery_malformed`. The manifest carries the owning manifest's
+  own `lead_ref`, by design — §7's no-lead-identity claim is about the two
+  sealed shapes, and the delivered manifest is the frozen manifest,
+  unchanged, allowlisted so nothing else can ride it.
 
 - **The bytes ride the response.** The archive is the stored
   deterministic `bundle.zip` ([storage §4](ARTIFACT-VERSIONS-AND-STORAGE.md)),
@@ -245,11 +266,19 @@ Lead Engine's own storage, resolved only from the claim record's binding:
   exchange to abuse, and no fetch-by-URL code path to harden.
 
 - **Checksum and manifest verification, both sides.** Lead Engine
-  re-verifies the store before serving: per-file SHA-256 equality with the
-  manifest, `bundle_sha256` by the [handoff
-  §3](SITE-BUNDLE-AND-CLAIM-HANDOFF.md) formula, `bundle_zip_sha256` against
-  the stored archive — any mismatch fails closed (`bundle_mismatch`) and
-  nothing is delivered or consumed. L&O re-verifies on receipt, exactly as
+  re-verifies the store before serving — and the store read must carry its
+  own proof: the digests computed from the stored bytes at read time (each
+  file's `path`/`bytes`/SHA-256, the recomputed `bundle_sha256` by the
+  [handoff §3](SITE-BUNDLE-AND-CLAIM-HANDOFF.md) formula, the computed
+  `bundle_zip_sha256`) alongside the recorded archive digest
+  ([storage §3.3](ARTIFACT-VERSIONS-AND-STORAGE.md)). The gate cross-checks
+  every value: per-file SHA-256 equality with the manifest, exact file-set
+  equality (an empty file set, a tampered file, a missing or an extra file —
+  any difference refuses), the recomputed `bundle_sha256` equal to the
+  manifest's own, the computed archive digest equal to the recorded one —
+  any mismatch fails closed (`bundle_mismatch`) and nothing is delivered or
+  consumed. A read that cannot supply the recomputed digests cannot answer
+  at all (`bundle_unavailable`). L&O re-verifies on receipt, exactly as
   the handoff contract already froze (its §4 step 3): recompute
   `bundle_sha256` from the received file set, reject on mismatch, import
   nothing. Neither side trusts the other's arithmetic; both run it.
@@ -308,9 +337,13 @@ The milestone's three named sins are refused structurally, not by policy:
    the sealed blobs ride request bodies; the frozen route literals carry no
    query component, and the check refuses a query string on either route.
    Nothing identity-shaped ever rides a URL at this boundary — and the
-   exchange shapes carry no channel values and no lead identity at all:
-   `lead_ref` is absent from both sealed field sets by design, so the
-   exchange cannot leak what it never carried.
+   two sealed shapes, the bridge request and the token, carry no channel
+   values and no lead identity at all: `lead_ref` is absent from both
+   sealed field sets by design, so neither sealed shape can leak what it
+   never carried. The delivered manifest is the frozen manifest's own and
+   carries its `lead_ref` as the owning contract's own field does —
+   allowlisted field for field in the envelope check (§5), so nothing
+   else can ride it either.
 3. **Never trusting client-supplied artifact IDs.** Every artifact id
    arrives inside a seal, is cross-checked against the workspace's own
    claim record, and the resolution is always from the record — the
@@ -361,7 +394,13 @@ The milestone's own sentence, made executable in three teeth:
 1. **Bridge transport hardening beyond the shared key** — mTLS or signed
    requests between the two backends, rate limits, and IP allowlists at the
    platform layer; the sealed pattern is the contract's, the transport
-   beneath it is the platform's.
+   beneath it is the platform's. Named risk for that layer: today the
+   mint's only caller authentication is the shared-key seal, so a captured
+   bridge request can be re-presented within its own 60-second window to
+   mint another token — the mint is repeatable by design (§3) and the
+   window is the only replay bound. A request nonce, or caller
+   authentication beyond the seal, is the platform layer's call; the
+   offline gate here stays pure and adds no vocabulary for it.
 2. **Where exchange records persist** — the D1 mirror (platform
    workstream) or an R2 prefix, mirroring the activity and preview
    contracts' own open points; append-only, workspace-scoped.
@@ -402,11 +441,15 @@ The milestone's own sentence, made executable in three teeth:
   replays every table twice, requiring byte-identical output. It
   cross-reads the handoff fixture's ticket and manifest, asserts the
   handoff contract still carries its server-to-server fetch, re-mint and
-  publication-gate lines, parses the handoff §5 state table to require the
-  partition still covers its nine exactly, requires the direct download
-  module's own exported partition to still match this one, and requires the
-  two exchange AADs to differ from the owner-facing ticket's own AAD — the
-  per-purpose teeth, checked rather than assumed.
+  publication-gate lines and its §5 expiry meaning (`exp` passed before
+  exchange — the clock rule both counters read), parses the handoff §5
+  state table to require the partition still covers its nine exactly,
+  requires the direct download module's own exported partition to still
+  match this one, requires the module's manifest and file-entry
+  allowlists to still equal the frozen manifest's own field sets in the
+  fixture's own order, and requires the two exchange AADs to differ from
+  the owner-facing ticket's own AAD — the per-purpose teeth, checked
+  rather than assumed.
 - The module surface is verified pure: no imports at all, and no fetch-,
   send-, provisioning- or deployment-shaped export — the one
   delivery-shaped name is the envelope's own frozen noun, and the function
