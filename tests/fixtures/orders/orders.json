@@ -3,7 +3,7 @@
   "kind": "orders-fixture",
   "frozen_at": "2026-12-03T12:00:00.000Z",
   "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
-  "note": "Fictional fixture for offline contract tests; never contact, never charge, never book, never publish. The story is the harbor light repair claim family's own, on one clock: the owner claimed free (the claim-bundle fixture's own ticket), asked for help (the lifecycle-events fixture's own frozen assistance ask asr_3f8c1a5d9e2b4f7a8c3d), talked (requested, scheduled, held), requested the guided launch, accepted it at the claim CTA fixture's own configured price ($99 under pricing-2026-12-v1, themselves ADR 0003's decision values), paid out-of-band (an operator recorded the transaction), and the order was fulfilled. The canonical guided order IS the lifecycle-events fixture's own canonical purchase root (ord_5e7a2c9b4d1f8a3e6b0c, purchased at 2026-12-02T18:20:00.000Z) — the projection case must reproduce it field for field and pass that contract's own emission gate, which the check cross-validates. The superseded $129 guided price row, the declined and cancelled consultation twins, the done-for-you twins, the cancelled order twins and every refusal case are invented rehearsal data. Every case is marked seed_story (values cross-read from a frozen fixture or the ADR) or hypothetical (invented scenario data). In the record cases a mutated record is spelled out in full so the fixture diff shows exactly what changed; in the transition, update, attribution and projection tables the previous snapshot, the base order and the canonical transaction arrive as named references to the canonical or twin records, and the changed snapshot is spelled out in full. Replaying the tables must reproduce every expected verdict exactly; every refusal code, consultation status, transition, order/payment/fulfilment status and both paid kinds must be rehearsed.",
+  "note": "Fictional fixture for offline contract tests; never contact, never charge, never book, never publish. The story is the harbor light repair claim family's own, on one clock: the owner claimed free (the claim-bundle fixture's own ticket), asked for help (the lifecycle-events fixture's own frozen assistance ask asr_3f8c1a5d9e2b4f7a8c3d), talked (requested, scheduled, held), requested the guided launch, accepted it at the claim CTA fixture's own configured price ($99 under pricing-2026-12-v1, themselves ADR 0003's decision values), paid out-of-band (an operator recorded the transaction, and the canonical paid snapshot freezes that transaction id txn_2b3c4d5e6f7a8b9c0d1e), and the order was fulfilled. The canonical guided order IS the lifecycle-events fixture's own canonical purchase root (ord_5e7a2c9b4d1f8a3e6b0c, purchased at 2026-12-02T18:20:00.000Z) — the projection case must reproduce it field for field and pass that contract's own emission gate, which the check cross-validates. The superseded $129 guided price row, the declined and cancelled consultation twins, the done-for-you twins, the cancelled order twins and every refusal case are invented rehearsal data. Every case is marked seed_story (values cross-read from a frozen fixture or the ADR) or hypothetical (invented scenario data). In the record cases a mutated record is spelled out in full so the fixture diff shows exactly what changed; in the transition, update, attribution and projection tables the previous snapshot, the base order and the canonical transaction arrive as named references to the canonical or twin records, and the changed snapshot is spelled out in full. Replaying the tables must reproduce every expected verdict exactly; every refusal code, consultation status, transition, order/payment/fulfilment status and both paid kinds must be rehearsed.",
   "canonical": {
     "consultation_requested": {
       "schema_version": 1,
@@ -66,7 +66,8 @@
       "order_status": "open",
       "payment_status": "unpaid",
       "fulfilment_status": "not_started",
-      "status_changed_at": "2026-12-02T18:00:00.000Z"
+      "status_changed_at": "2026-12-02T18:00:00.000Z",
+      "paid_transaction_ref": null
     },
     "transaction": {
       "schema_version": 1,
@@ -94,7 +95,8 @@
       "order_status": "open",
       "payment_status": "paid",
       "fulfilment_status": "not_started",
-      "status_changed_at": "2026-12-02T18:25:00.000Z"
+      "status_changed_at": "2026-12-02T18:25:00.000Z",
+      "paid_transaction_ref": "txn_2b3c4d5e6f7a8b9c0d1e"
     },
     "order_in_progress": {
       "schema_version": 1,
@@ -111,7 +113,8 @@
       "order_status": "open",
       "payment_status": "paid",
       "fulfilment_status": "in_progress",
-      "status_changed_at": "2026-12-02T18:30:00.000Z"
+      "status_changed_at": "2026-12-02T18:30:00.000Z",
+      "paid_transaction_ref": "txn_2b3c4d5e6f7a8b9c0d1e"
     },
     "order_delivered": {
       "schema_version": 1,
@@ -128,7 +131,8 @@
       "order_status": "open",
       "payment_status": "paid",
       "fulfilment_status": "delivered",
-      "status_changed_at": "2026-12-03T12:00:00.000Z"
+      "status_changed_at": "2026-12-03T12:00:00.000Z",
+      "paid_transaction_ref": "txn_2b3c4d5e6f7a8b9c0d1e"
     },
     "price_history": [
       {
@@ -294,7 +298,8 @@
       "order_status": "open",
       "payment_status": "unpaid",
       "fulfilment_status": "not_started",
-      "status_changed_at": "2026-12-03T09:00:00.000Z"
+      "status_changed_at": "2026-12-03T09:00:00.000Z",
+      "paid_transaction_ref": null
     },
     "cancelled_order": {
       "schema_version": 1,
@@ -311,7 +316,8 @@
       "order_status": "cancelled",
       "payment_status": "unpaid",
       "fulfilment_status": "not_started",
-      "status_changed_at": "2026-12-03T09:30:00.000Z"
+      "status_changed_at": "2026-12-03T09:30:00.000Z",
+      "paid_transaction_ref": null
     },
     "fulfilment_cancelled_order": {
       "schema_version": 1,
@@ -328,7 +334,8 @@
       "order_status": "open",
       "payment_status": "unpaid",
       "fulfilment_status": "cancelled",
-      "status_changed_at": "2026-12-03T09:35:00.000Z"
+      "status_changed_at": "2026-12-03T09:35:00.000Z",
+      "paid_transaction_ref": null
     },
     "in_progress_paid_order": {
       "schema_version": 1,
@@ -345,7 +352,8 @@
       "order_status": "open",
       "payment_status": "paid",
       "fulfilment_status": "in_progress",
-      "status_changed_at": "2026-12-03T10:00:00.000Z"
+      "status_changed_at": "2026-12-03T10:00:00.000Z",
+      "paid_transaction_ref": "txn_9e0f1a2b3c4d5e6f7a8b"
     },
     "fulfilment_cancelled_paid_order": {
       "schema_version": 1,
@@ -362,7 +370,8 @@
       "order_status": "open",
       "payment_status": "paid",
       "fulfilment_status": "cancelled",
-      "status_changed_at": "2026-12-03T10:30:00.000Z"
+      "status_changed_at": "2026-12-03T10:30:00.000Z",
+      "paid_transaction_ref": "txn_9e0f1a2b3c4d5e6f7a8b"
     },
     "done_for_you_request": {
       "schema_version": 1,
@@ -389,7 +398,8 @@
       "order_status": "open",
       "payment_status": "unpaid",
       "fulfilment_status": "not_started",
-      "status_changed_at": "2026-12-02T20:00:00.000Z"
+      "status_changed_at": "2026-12-02T20:00:00.000Z",
+      "paid_transaction_ref": null
     },
     "done_for_you_transaction": {
       "schema_version": 1,
@@ -417,7 +427,8 @@
       "order_status": "open",
       "payment_status": "paid",
       "fulfilment_status": "not_started",
-      "status_changed_at": "2026-12-02T20:25:00.000Z"
+      "status_changed_at": "2026-12-02T20:25:00.000Z",
+      "paid_transaction_ref": "txn_6f7a8b9c0d1e2f3a4b5c"
     },
     "wrong_order_transaction": {
       "schema_version": 1,
@@ -988,7 +999,8 @@
         "payment_status": "unpaid",
         "fulfilment_status": "not_started",
         "status_changed_at": "2026-12-02T18:00:00.000Z",
-        "checkout_url": "https://checkout.example.com/pay"
+        "checkout_url": "https://checkout.example.com/pay",
+        "paid_transaction_ref": null
       },
       "expected_refusal": "service_order_overprivileged"
     },
@@ -1011,7 +1023,8 @@
         "order_status": "closed",
         "payment_status": "unpaid",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-12-02T18:00:00.000Z"
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "paid_transaction_ref": null
       },
       "expected_refusal": "order_status_unknown"
     },
@@ -1034,7 +1047,8 @@
         "order_status": "open",
         "payment_status": "refunded",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-12-02T18:00:00.000Z"
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "paid_transaction_ref": null
       },
       "expected_refusal": "order_status_unknown"
     },
@@ -1057,7 +1071,8 @@
         "order_status": "open",
         "payment_status": "unpaid",
         "fulfilment_status": "shipped",
-        "status_changed_at": "2026-12-02T18:00:00.000Z"
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "paid_transaction_ref": null
       },
       "expected_refusal": "order_status_unknown"
     },
@@ -1080,7 +1095,8 @@
         "order_status": "open",
         "payment_status": "unpaid",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-12-02T18:00:00.000Z"
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "paid_transaction_ref": null
       },
       "expected_refusal": "service_unknown"
     },
@@ -1103,7 +1119,8 @@
         "order_status": "open",
         "payment_status": "unpaid",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-12-02T18:00:00.000Z"
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "paid_transaction_ref": null
       },
       "expected_refusal": "service_order_malformed"
     },
@@ -1126,7 +1143,8 @@
         "order_status": "open",
         "payment_status": "unpaid",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-12-02T18:00:00.000Z"
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "paid_transaction_ref": null
       },
       "expected_refusal": "service_order_malformed"
     },
@@ -1149,7 +1167,8 @@
         "order_status": "open",
         "payment_status": "unpaid",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-12-02T18:00:00.000Z"
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "paid_transaction_ref": null
       },
       "expected_refusal": "service_order_malformed"
     },
@@ -1172,7 +1191,56 @@
         "order_status": "open",
         "payment_status": "unpaid",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-12-02T18:00:00.000Z"
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "paid_transaction_ref": null
+      },
+      "expected_refusal": "service_order_malformed"
+    },
+    {
+      "name": "a paid order without its frozen transaction ref refuses — a paid order names exactly one transaction",
+      "hypothetical": true,
+      "note": "The conditional pairing: paid means the ref the paid transition froze is present; the binding is structural, not optional.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "paid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:25:00.000Z",
+        "paid_transaction_ref": null
+      },
+      "expected_refusal": "service_order_malformed"
+    },
+    {
+      "name": "an unpaid order carrying a transaction ref refuses — no payment, no binding",
+      "hypothetical": true,
+      "note": "The conditional pairing's other side: the ref arrives with the paid transition and never before it.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "paid_transaction_ref": "txn_2b3c4d5e6f7a8b9c0d1e"
       },
       "expected_refusal": "service_order_malformed"
     }
@@ -1303,7 +1371,8 @@
         "order_status": "open",
         "payment_status": "unpaid",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-12-02T18:40:00.000Z"
+        "status_changed_at": "2026-12-02T18:40:00.000Z",
+        "paid_transaction_ref": null
       },
       "expected_refusal": "order_update_malformed"
     },
@@ -1327,7 +1396,8 @@
         "order_status": "open",
         "payment_status": "paid",
         "fulfilment_status": "in_progress",
-        "status_changed_at": "2026-12-02T18:26:00.000Z"
+        "status_changed_at": "2026-12-02T18:26:00.000Z",
+        "paid_transaction_ref": "txn_2b3c4d5e6f7a8b9c0d1e"
       },
       "expected_refusal": "order_update_malformed"
     },
@@ -1351,7 +1421,8 @@
         "order_status": "open",
         "payment_status": "unpaid",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-12-03T10:00:00.000Z"
+        "status_changed_at": "2026-12-03T10:00:00.000Z",
+        "paid_transaction_ref": null
       },
       "expected_refusal": "order_transition_unknown"
     },
@@ -1375,7 +1446,8 @@
         "order_status": "open",
         "payment_status": "unpaid",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-12-02T18:30:00.000Z"
+        "status_changed_at": "2026-12-02T18:30:00.000Z",
+        "paid_transaction_ref": null
       },
       "expected_refusal": "order_transition_unknown"
     },
@@ -1399,7 +1471,8 @@
         "order_status": "open",
         "payment_status": "paid",
         "fulfilment_status": "delivered",
-        "status_changed_at": "2026-12-02T18:26:00.000Z"
+        "status_changed_at": "2026-12-02T18:26:00.000Z",
+        "paid_transaction_ref": "txn_2b3c4d5e6f7a8b9c0d1e"
       },
       "expected_refusal": "order_transition_unknown"
     },
@@ -1423,7 +1496,8 @@
         "order_status": "open",
         "payment_status": "unpaid",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-12-02T18:40:00.000Z"
+        "status_changed_at": "2026-12-02T18:40:00.000Z",
+        "paid_transaction_ref": null
       },
       "expected_refusal": "order_update_malformed"
     },
@@ -1456,7 +1530,8 @@
         "order_status": "open",
         "payment_status": "paid",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-12-02T18:00:00.000Z"
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "paid_transaction_ref": "txn_2b3c4d5e6f7a8b9c0d1e"
       },
       "expected_refusal": "order_update_malformed"
     },
@@ -1480,7 +1555,8 @@
         "order_status": "open",
         "payment_status": "unpaid",
         "fulfilment_status": "in_progress",
-        "status_changed_at": "2026-12-02T18:40:00.000Z"
+        "status_changed_at": "2026-12-02T18:40:00.000Z",
+        "paid_transaction_ref": null
       },
       "expected_refusal": "order_update_malformed"
     },
@@ -1503,6 +1579,76 @@
         "provider": "stripe"
       },
       "expected_refusal": "payment_transaction_overprivileged"
+    },
+    {
+      "name": "unpaid → paid freezing a transaction other than the one presented refuses",
+      "hypothetical": true,
+      "note": "The snapshot claims one transaction moved the track while the recorded transaction is another: the transition freezes exactly the presented transaction id.",
+      "previous": "order_open",
+      "next": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "paid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:25:00.000Z",
+        "paid_transaction_ref": "txn_3c4d5e6f7a8b9c0d1e2f"
+      },
+      "transaction": "canonical",
+      "expected_refusal": "payment_transaction_mismatch"
+    },
+    {
+      "name": "unpaid → paid with a transaction recorded after the act that marked it paid refuses",
+      "hypothetical": true,
+      "note": "The operator records the money first and the order follows it: a recorded moment after the snapshot's own act is out of order.",
+      "previous": "order_open",
+      "next": "order_paid",
+      "transaction": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 99,
+        "reference": "INV-2026-1202-HLR",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T18:30:00.000Z"
+      },
+      "expected_refusal": "payment_after_transition"
+    },
+    {
+      "name": "an update that edits the frozen transaction ref through the fulfilment track refuses — the binding moves only with the payment track",
+      "hypothetical": true,
+      "note": "Tampering rehearsal: outside the paid transition the frozen ref is as immutable as the offer.",
+      "previous": "order_paid",
+      "next": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "paid",
+        "fulfilment_status": "in_progress",
+        "status_changed_at": "2026-12-02T18:30:00.000Z",
+        "paid_transaction_ref": "txn_3c4d5e6f7a8b9c0d1e2f"
+      },
+      "expected_refusal": "order_update_malformed"
     }
   ],
   "payment_transaction_cases": [
@@ -1577,6 +1723,23 @@
         "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
         "amount_usd": 99,
         "reference": "https://checkout.example.com/pay/ord_5e7a2c9b4d1f8a3e6b0c",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T18:20:00.000Z"
+      },
+      "expected_refusal": "payment_reference_is_url"
+    },
+    {
+      "name": "a url-shaped reference behind a leading space refuses — the gate reads the normalized value",
+      "hypothetical": true,
+      "note": "Whitespace cannot smuggle a checkout link past the refusal: the reference is url-checked as its trimmed value.",
+      "record": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 99,
+        "reference": " https://checkout.example.com/pay/ord_5e7a2c9b4d1f8a3e6b0c",
         "recorded_by": "operator-dana",
         "recorded_at": "2026-12-02T18:20:00.000Z"
       },
@@ -1898,7 +2061,8 @@
         "order_status": "open",
         "payment_status": "unpaid",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-10-15T10:00:00.000Z"
+        "status_changed_at": "2026-10-15T10:00:00.000Z",
+        "paid_transaction_ref": null
       },
       "history": "canonical",
       "expected": "ok",
@@ -1931,7 +2095,8 @@
         "order_status": "open",
         "payment_status": "unpaid",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-12-02T18:00:00.000Z"
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "paid_transaction_ref": null
       },
       "history": "canonical",
       "expected_refusal": "price_not_in_history"
@@ -1955,7 +2120,8 @@
         "order_status": "open",
         "payment_status": "unpaid",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-09-15T10:00:00.000Z"
+        "status_changed_at": "2026-09-15T10:00:00.000Z",
+        "paid_transaction_ref": null
       },
       "history": "canonical",
       "expected_refusal": "price_not_in_history"
@@ -1979,9 +2145,28 @@
         "order_status": "open",
         "payment_status": "unpaid",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-12-02T18:00:00.000Z"
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "paid_transaction_ref": null
       },
       "history": "canonical",
+      "expected_refusal": "price_not_in_history"
+    },
+    {
+      "name": "an order checked against another workspace's history refuses — however well the row matches",
+      "hypothetical": true,
+      "note": "One workspace's configuration cannot attribute another workspace's order: the matching service, price and version are another workspace's matching row.",
+      "order": "canonical",
+      "history": [
+        {
+          "schema_version": 1,
+          "kind": "price-history-record",
+          "workspace_id": "7e2d4f56-1b9c-4d38-9f52-4c1e7a8b9d03",
+          "service": "guided",
+          "price_usd": 99,
+          "pricing_config_version": "pricing-2026-12-v1",
+          "effective_from": "2026-11-01T00:00:00.000Z"
+        }
+      ],
       "expected_refusal": "price_not_in_history"
     },
     {
@@ -2048,7 +2233,8 @@
         "order_status": "open",
         "payment_status": "unpaid",
         "fulfilment_status": "not_started",
-        "status_changed_at": "2026-12-02T18:00:00.000Z"
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "paid_transaction_ref": null
       },
       "history": "canonical",
       "expected_refusal": "service_order_malformed"
@@ -2157,6 +2343,42 @@
         "card_last4": "4242"
       },
       "expected_refusal": "payment_transaction_overprivileged"
+    },
+    {
+      "name": "an order projecting with a substituted transaction refuses — however well it matches",
+      "hypothetical": true,
+      "note": "A second transaction with the same order, workspace and amount cannot stand in for the one the paid transition froze: the reported paid moment is not movable by substitution.",
+      "order": "order_paid",
+      "transaction": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_3c4d5e6f7a8b9c0d1e2f",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 99,
+        "reference": "INV-2026-1202-HLR-DUP",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T18:22:00.000Z"
+      },
+      "expected_refusal": "payment_transaction_mismatch"
+    },
+    {
+      "name": "an order projecting with its frozen transaction recorded after the paid transition refuses",
+      "hypothetical": true,
+      "note": "The money cannot move after the act that marked the order paid: the paid moment is at or before the transition, or the pair is inconsistent.",
+      "order": "order_paid",
+      "transaction": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 99,
+        "reference": "INV-2026-1202-HLR",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T18:30:00.000Z"
+      },
+      "expected_refusal": "payment_after_transition"
     }
   ]
 }

@@ -191,9 +191,12 @@ versioned contracts and examples that modules and products exchange.
   append-only snapshots, the three manual
   order/payment/fulfilment status tracks with one recorded act per
   update, the append-only price history with per-order
-  price-and-version attribution, the named-operator payment
-  transaction as the only thing that can mark an order paid, and the
-  purchase projected from the paid moment only — the events
+  price-and-version attribution bound to the order's own workspace,
+  the named-operator payment transaction as the only thing that can
+  mark an order paid (the transition freezing its id onto the
+  snapshot, and the projection reading that frozen binding only — a
+  substituted transaction cannot move the reported paid moment), and
+  the purchase projected from the paid moment only — the events
   contract's own root, cross-validated through its own emission gate —
   with no checkout-shaped field, reference or export anywhere: paid
   checkout integration only after owner approval — frozen by

@@ -52,7 +52,11 @@ import { projectEvent } from '../src/events/lifecycle-events-rules.mjs';
 //      canonical guided order IS that root, field for field, and the
 //      projection must pass that contract's own emission gate and
 //      reproduce its own canonical service.purchased event, id
-//      included), and ADR 0003's own decision lines,
+//      included), the canonical paid snapshot's frozen transaction id
+//      (the unpaid → paid transition binds exactly the recorded
+//      transaction, and the projection reads that binding only — a
+//      substituted transaction or a late recorded moment cannot move
+//      the reported paid instant), and ADR 0003's own decision lines,
 //   3. replays the service request, consultation record, consultation
 //      transition, order record, order update, payment transaction,
 //      price history, price attribution and projection tables and
@@ -89,7 +93,7 @@ const fail = (message) => { console.error('FAIL: ' + message); process.exit(1); 
 
 // The fixture is contract data: its SHA-256 is pinned here. A change fails
 // this line until the pin is updated deliberately (AGENTS.md freeze policy).
-const FIXTURE_SHA256 = '6782a70d24af3fab053aa18054a9508e24213dc5637c5565bee989961fd2b890';
+const FIXTURE_SHA256 = '182d7268b72515a94c4a30d92df693cc0f49e3ba0bf2c2c5b65b4a3319cc89da';
 
 const fixtureBytes = fs.readFileSync(fixturePath);
 const fixtureSha = createHash('sha256').update(fixtureBytes).digest('hex');
@@ -129,7 +133,8 @@ if (JSON.stringify(SERVICE_ORDER_FIELDS) !== JSON.stringify([
   'schema_version', 'kind', 'order_id', 'workspace_id', 'lead_ref',
   'claim_ref', 'request_ref', 'service', 'accepted_price_usd',
   'pricing_config_version', 'accepted_at',
-  'order_status', 'payment_status', 'fulfilment_status', 'status_changed_at'
+  'order_status', 'payment_status', 'fulfilment_status', 'status_changed_at',
+  'paid_transaction_ref'
 ])) fail('SERVICE_ORDER_FIELDS drifted from the frozen record allowlist');
 if (JSON.stringify(ORDER_STATUS_VALUES) !== JSON.stringify(['open', 'cancelled'])) {
   fail('ORDER_STATUS_VALUES drifted from the frozen status vocabulary');
@@ -170,9 +175,10 @@ if (JSON.stringify(REFUSAL_CODES) !== JSON.stringify([
   'consultation_transition_unknown',
   'service_order_malformed', 'service_order_overprivileged', 'order_status_unknown',
   'order_update_malformed', 'order_transition_unknown', 'order_not_paid',
-  'payment_before_acceptance',
+  'payment_before_acceptance', 'payment_after_transition',
   'payment_transaction_malformed', 'payment_transaction_overprivileged',
   'payment_reference_is_url', 'payment_order_mismatch', 'payment_amount_mismatch',
+  'payment_transaction_mismatch',
   'price_history_malformed', 'price_history_conflict', 'price_not_in_history'
 ])) fail('REFUSAL_CODES drifted from the frozen refusal vocabulary');
 
@@ -201,6 +207,9 @@ if (canonical.consultation_requested.assistance_ref !== events.canonical.assista
 }
 if (canonical.transaction.recorded_at !== events.canonical.order.purchased_at) {
   fail('the canonical transaction\'s recorded moment must be the events fixture\'s own purchased moment');
+}
+if (canonical.order_paid.paid_transaction_ref !== canonical.transaction.transaction_id) {
+  fail('the canonical paid snapshot must freeze the canonical transaction\'s id');
 }
 const ctaSet = claimCta.canonical.offer_set;
 if (ctaSet.pricing_config_version !== canonical.order_open.pricing_config_version) {
@@ -605,13 +614,13 @@ console.log('PASS: ' + okCounts['service request'] + ' service request(s) record
   + okCounts['order record'] + ' order snapshot(s) at frozen accepted prices ('
   + (fixture.order_record_cases.length - okCounts['order record']) + ' refused — checkout urls, unknown statuses and free-riding orders included), '
   + okCounts['order update'] + ' manual order update(s) moving one track at a time across order, payment and fulfilment ('
-  + (fixture.order_update_cases.length - okCounts['order update']) + ' refused — the intent-marked-paid sin, cross-order transactions, amount mismatches, tampering and multi-track updates included), '
+  + (fixture.order_update_cases.length - okCounts['order update']) + ' refused — the intent-marked-paid sin, cross-order and substituted transactions, amount mismatches, late recordings, tampering and multi-track updates included), '
   + okCounts['payment transaction'] + ' payment transaction(s) recorded by a named operator ('
   + (fixture.payment_transaction_cases.length - okCounts['payment transaction']) + ' refused — url references, providers and cards rejected), '
   + okCounts['price history'] + ' price histor(y/ies) with ' + okCounts['price attribution'] + ' attributed order(s) ('
   + (fixture.price_history_cases.length - okCounts['price history']) + ' and '
   + (fixture.price_attribution_cases.length - okCounts['price attribution']) + ' refused — conflicts, free rows and unattributable prices included), '
   + okCounts['projection'] + ' purchase projection(s) from the money side only ('
-  + (fixture.projection_cases.length - okCounts['projection']) + ' refused, unpaid orders projecting nothing), the canonical root reproducing the lifecycle events fixture\'s own canonical purchase and its own emission gate accepting it, all '
+  + (fixture.projection_cases.length - okCounts['projection']) + ' refused — unpaid orders, substituted transactions and late recordings projecting nothing), the canonical root reproducing the lifecycle events fixture\'s own canonical purchase and its own emission gate accepting it, all '
   + REFUSAL_CODES.length + ' refusal codes, ' + CONSULTATION_STATUSES.length + ' consultation statuses with all '
   + Object.values(CONSULTATION_TRANSITIONS).flat().length + ' transitions, and every order, payment and fulfilment status and transition rehearsed across 2 identical passes; the module surface imports only the sibling contracts\' own vocabularies and cannot charge, checkout or collect anything');
