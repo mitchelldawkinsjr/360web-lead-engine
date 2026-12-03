@@ -1,0 +1,427 @@
+{
+  "schema_version": 1,
+  "kind": "owner-verification-fixture",
+  "frozen_at": "2026-12-02T12:00:00.000Z",
+  "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+  "note": "Fictional fixture for offline contract tests; never contact, never charge, never call, never publish. The canonical verification record is the record behind the claim-bundle fixture's own frozen ticket (tests/fixtures/claim-bundle/claim-handoff.json: owner_ref ovr_2d7e9a4c1b6f8d3e5a0c), completed before that ticket's mint (iat 2026-12-02T12:00:00Z); the canonical claim is that ticket's own claims set (claim_4f9c1e2b7a6d5f0e3c8b); the canonical attempt's identity fields are the claim-bundle manifest's own (workspace, lead, artifact, bundle digest). The second workspace, the newer artifact version and every refused record are invented scenario data. In the authorization cases, the string 'canonical' marks the canonical verification record or claim for that slot; any other entry is spelled out in full so the fixture diff shows exactly what changed. Every case is marked seed_story (values cross-read from a frozen fixture or the ADR) or hypothetical (invented scenario data). Replaying the tables must reproduce every expected verdict exactly; every refusal code, method, channel kind and idempotent outcome must be rehearsed.",
+  "canonical": {
+    "verification": {
+      "schema_version": 1,
+      "kind": "owner-verification-record",
+      "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "method": "email_challenge",
+      "channel_kind": "public_email",
+      "completed_at": "2026-12-02T11:45:00.000Z"
+    },
+    "claim": {
+      "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+      "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+    },
+    "attempt": {
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+      "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c"
+    }
+  },
+  "verification_cases": [
+    {
+      "name": "the canonical email challenge passes: control of harbor light repair's verified public email, the record behind the handoff ticket's own owner_ref, completed before the mint",
+      "seed_story": true,
+      "note": "owner_ref, workspace, lead, artifact and claim cross-read from the claim-bundle fixture's own manifest and ticket.",
+      "record": {
+        "schema_version": 1,
+        "kind": "owner-verification-record",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "method": "email_challenge",
+        "channel_kind": "public_email",
+        "completed_at": "2026-12-02T11:45:00.000Z"
+      },
+      "expected": "ok",
+      "expected_record": {
+        "schema_version": 1,
+        "kind": "owner-verification-record",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "method": "email_challenge",
+        "channel_kind": "public_email",
+        "completed_at": "2026-12-02T11:45:00.000Z"
+      }
+    },
+    {
+      "name": "a manual review for the ambiguous case passes: the challenge bounced, an operator reviewed the evidence and recorded the judgment",
+      "hypothetical": true,
+      "note": "The second method, the milestone's own: ambiguity routes to review, never around verification; the record names the human who made the judgment.",
+      "record": {
+        "schema_version": 1,
+        "kind": "owner-verification-record",
+        "owner_ref": "ovr_a1b2c3d4e5f60718293a",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "method": "manual_review",
+        "channel_kind": "public_email",
+        "completed_at": "2026-12-02T10:15:00.000Z",
+        "reviewed_by": "fictional-operator-dana"
+      },
+      "expected": "ok",
+      "expected_record": {
+        "schema_version": 1,
+        "kind": "owner-verification-record",
+        "owner_ref": "ovr_a1b2c3d4e5f60718293a",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "method": "manual_review",
+        "channel_kind": "public_email",
+        "completed_at": "2026-12-02T10:15:00.000Z",
+        "reviewed_by": "fictional-operator-dana"
+      }
+    },
+    {
+      "name": "a link-visit method refuses — no link alone grants ownership, and a visit is not on the method list",
+      "hypothetical": true,
+      "note": "The milestone's named sin: possession or knowledge of the preview link verifies nobody, whatever the activity log says about the visit.",
+      "record": {
+        "schema_version": 1,
+        "kind": "owner-verification-record",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "method": "link_visit",
+        "channel_kind": "public_email",
+        "completed_at": "2026-12-02T09:30:00.000Z"
+      },
+      "expected_refusal": "verification_method_unknown"
+    },
+    {
+      "name": "an engagement type as a method refuses — likely-human interaction is activity vocabulary and can never become verification vocabulary",
+      "hypothetical": true,
+      "note": "The disjointness teeth rehearsed: they clicked like a human is not they verified like an owner; the check derives the guard from the activity contract's own exported vocabulary.",
+      "record": {
+        "schema_version": 1,
+        "kind": "owner-verification-record",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "method": "likely_human_interaction",
+        "channel_kind": "public_email",
+        "completed_at": "2026-12-02T09:35:00.000Z"
+      },
+      "expected_refusal": "verification_method_unknown"
+    },
+    {
+      "name": "the channel value riding the record refuses — the record carries the channel kind, never the address",
+      "hypothetical": true,
+      "note": "The minimize-data teeth: the address stays in the lead store under the public contact contract's rules; the value here is a fictional .example address.",
+      "record": {
+        "schema_version": 1,
+        "kind": "owner-verification-record",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "method": "email_challenge",
+        "channel_kind": "public_email",
+        "completed_at": "2026-12-02T11:45:00.000Z",
+        "channel_value": "claims@harborlightrepair.example"
+      },
+      "expected_refusal": "verification_record_overprivileged"
+    },
+    {
+      "name": "a preview link token riding the record refuses — the link is not verification evidence and may not imply it",
+      "hypothetical": true,
+      "note": "The no-link rule on the record surface: the token is engagement vocabulary's input, never verification's.",
+      "record": {
+        "schema_version": 1,
+        "kind": "owner-verification-record",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "method": "email_challenge",
+        "channel_kind": "public_email",
+        "completed_at": "2026-12-02T11:45:00.000Z",
+        "preview_token": "plink_1a2b3c4d5e6f7a8b9c0d"
+      },
+      "expected_refusal": "verification_record_overprivileged"
+    },
+    {
+      "name": "a channel kind whose control v1 does not verify refuses — contact_url is a real channel but not a verifiable one",
+      "hypothetical": true,
+      "note": "The closed channel vocabulary mirrors the public contact contract's own: a new verifiable kind needs source rules and a version bump, never a silent addition.",
+      "record": {
+        "schema_version": 1,
+        "kind": "owner-verification-record",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "method": "email_challenge",
+        "channel_kind": "contact_url",
+        "completed_at": "2026-12-02T11:45:00.000Z"
+      },
+      "expected_refusal": "verification_channel_unknown"
+    },
+    {
+      "name": "a manual review without a reviewer refuses — a human judgment names the human who made it",
+      "hypothetical": true,
+      "note": "AGENTS.md non-negotiable: verification stays a human judgment recorded in the data; an anonymous judgment is not one.",
+      "record": {
+        "schema_version": 1,
+        "kind": "owner-verification-record",
+        "owner_ref": "ovr_a1b2c3d4e5f60718293a",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "method": "manual_review",
+        "channel_kind": "public_email",
+        "completed_at": "2026-12-02T10:15:00.000Z"
+      },
+      "expected_refusal": "manual_review_without_reviewer"
+    },
+    {
+      "name": "an email challenge carrying a reviewer refuses by shape — the challenge is completed by the claimant's response, not by an operator",
+      "hypothetical": true,
+      "note": "The strict pairing: if an operator had to judge it, it was ambiguous, and ambiguous cases are manual reviews.",
+      "record": {
+        "schema_version": 1,
+        "kind": "owner-verification-record",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "method": "email_challenge",
+        "channel_kind": "public_email",
+        "completed_at": "2026-12-02T11:45:00.000Z",
+        "reviewed_by": "fictional-operator-dana"
+      },
+      "expected_refusal": "verification_record_malformed"
+    },
+    {
+      "name": "a wrong kind refuses — the record is a frozen shape",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "record": {
+        "schema_version": 1,
+        "kind": "owner-verified",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "method": "email_challenge",
+        "channel_kind": "public_email",
+        "completed_at": "2026-12-02T11:45:00.000Z"
+      },
+      "expected_refusal": "verification_record_malformed"
+    },
+    {
+      "name": "an owner_ref outside the frozen pattern refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only; the pattern is the claim ticket's own.",
+      "record": {
+        "schema_version": 1,
+        "kind": "owner-verification-record",
+        "owner_ref": "ovr_123",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "method": "email_challenge",
+        "channel_kind": "public_email",
+        "completed_at": "2026-12-02T11:45:00.000Z"
+      },
+      "expected_refusal": "verification_record_malformed"
+    },
+    {
+      "name": "a record without a completion instant refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only; completed_at is the completion, not the request.",
+      "record": {
+        "schema_version": 1,
+        "kind": "owner-verification-record",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "method": "email_challenge",
+        "channel_kind": "public_email"
+      },
+      "expected_refusal": "verification_record_malformed"
+    }
+  ],
+  "authorization_cases": [
+    {
+      "name": "the re-attempt is idempotent: the same workspace, claimant and immutable artifact version return the handoff fixture's own frozen claim, never a second one",
+      "seed_story": true,
+      "note": "The attempt, the verification record and the existing claim are all the claim-bundle fixture's own; the returned claim id is that ticket's own claim_4f9c1e2b7a6d5f0e3c8b.",
+      "attempt": "canonical",
+      "verifications": ["canonical"],
+      "claims": ["canonical"],
+      "expected": "ok",
+      "expected_idempotent": true,
+      "expected_claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "expected_binding": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c"
+      }
+    },
+    {
+      "name": "the first claim authorizes fresh: the verified owner's attempt against an empty claim log",
+      "hypothetical": true,
+      "note": "The same binding, no existing claim — the Claims module records it under its own contract.",
+      "attempt": "canonical",
+      "verifications": ["canonical"],
+      "claims": [],
+      "expected": "ok",
+      "expected_idempotent": false,
+      "expected_binding": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c"
+      }
+    },
+    {
+      "name": "a newer immutable artifact version authorizes as its own claim — a different version is a different claim, and the older one stays addressable for audit",
+      "hypothetical": true,
+      "note": "The same verified owner re-claims after a requalify froze a new version; supersession is the artifact lifecycle's, never a silent rebind.",
+      "attempt": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "c9e1f3a2-6b58-4d47-8e2c-1f0a5b7d3e96",
+        "bundle_sha256": "4d8a2c6e9b1f3a7d5c0e8b2a6f4d1c9e7b3a5f8d2c6e0b4a8f2d6c9e1b3a7f5d",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c"
+      },
+      "verifications": ["canonical"],
+      "claims": ["canonical"],
+      "expected": "ok",
+      "expected_idempotent": false,
+      "expected_binding": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "c9e1f3a2-6b58-4d47-8e2c-1f0a5b7d3e96",
+        "bundle_sha256": "4d8a2c6e9b1f3a7d5c0e8b2a6f4d1c9e7b3a5f8d2c6e0b4a8f2d6c9e1b3a7f5d",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c"
+      }
+    },
+    {
+      "name": "an attempt with no verification record refuses — whatever link, session or portal the claimer arrived through",
+      "hypothetical": true,
+      "note": "The no-link-alone-grants-ownership refusal: the claim entry link opens a session, never an ownership.",
+      "attempt": "canonical",
+      "verifications": [],
+      "claims": [],
+      "expected_refusal": "owner_unverified"
+    },
+    {
+      "name": "a log whose only entry claims a link visit as verification refuses — a refusing record verifies nobody",
+      "hypothetical": true,
+      "note": "The sin rehearsed at the authorization level too: the entry refuses its own check and so never becomes a candidate.",
+      "attempt": "canonical",
+      "verifications": [
+        {
+          "schema_version": 1,
+          "kind": "owner-verification-record",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "method": "link_visit",
+          "channel_kind": "public_email",
+          "completed_at": "2026-12-02T09:30:00.000Z"
+        }
+      ],
+      "claims": [],
+      "expected_refusal": "owner_unverified"
+    },
+    {
+      "name": "an owner_ref verified in another workspace verifies nothing here — the lookup never crosses workspaces",
+      "hypothetical": true,
+      "note": "Scope every model and query by workspace_id from day one; the record is well-formed for its own workspace and still refuses this one.",
+      "attempt": "canonical",
+      "verifications": [
+        {
+          "schema_version": 1,
+          "kind": "owner-verification-record",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "workspace_id": "0e9d8c7b-6a5f-4e3d-2c1b-0a9e8d7c6b5f",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "method": "email_challenge",
+          "channel_kind": "public_email",
+          "completed_at": "2026-12-02T11:45:00.000Z"
+        }
+      ],
+      "claims": [],
+      "expected_refusal": "owner_unverified"
+    },
+    {
+      "name": "a verification record that binds another lead refuses — the claimant is bound to the lead whose channel they control",
+      "hypothetical": true,
+      "note": "The same claimant reference verified for green ridge landscaping authorizes nothing for harbor light repair.",
+      "attempt": "canonical",
+      "verifications": [
+        {
+          "schema_version": 1,
+          "kind": "owner-verification-record",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:green ridge landscaping:cedar park",
+          "method": "email_challenge",
+          "channel_kind": "public_email",
+          "completed_at": "2026-12-02T11:40:00.000Z"
+        }
+      ],
+      "claims": [],
+      "expected_refusal": "claim_binding_mismatch"
+    },
+    {
+      "name": "the same artifact_id with a different bundle digest refuses — the artifact version is immutable, and a changed digest under the same id is tampering, not a version",
+      "hypothetical": true,
+      "note": "The binding key's fourth tooth: idempotency replays the identical version or it refuses.",
+      "attempt": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "ff621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c"
+      },
+      "verifications": ["canonical"],
+      "claims": ["canonical"],
+      "expected_refusal": "claim_binding_mismatch"
+    },
+    {
+      "name": "a preview link token riding the attempt refuses — the attempt carries binding, never evidence",
+      "hypothetical": true,
+      "note": "Evidence of control lives in the verification record; a token implying it refuses by shape before it can mean anything.",
+      "attempt": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "preview_token": "plink_1a2b3c4d5e6f7a8b9c0d"
+      },
+      "verifications": ["canonical"],
+      "claims": [],
+      "expected_refusal": "claim_attempt_malformed"
+    },
+    {
+      "name": "a bundle digest outside the 64-hex pattern refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only; the digest pattern is the artifact record's own.",
+      "attempt": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "not-a-sha256-digest",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c"
+      },
+      "verifications": ["canonical"],
+      "claims": [],
+      "expected_refusal": "claim_attempt_malformed"
+    }
+  ]
+}
