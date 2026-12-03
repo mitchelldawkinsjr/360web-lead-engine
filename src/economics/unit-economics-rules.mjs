@@ -66,18 +66,27 @@
 // settlement it names — current or prior — refuses by the match's
 // own name instead of moving money backwards across the window or
 // counting attachment before the order was paid. A sixth discipline
-// carries corrections honestly: the operator-recorded families'
-// entry id is the send's or the session's own stable identity —
-// kind, workspace, lead, channel or activity, canonical instant;
-// the measured values never enter the key — so a correction
-// appended for a fact already in the log recomputes the identity
-// it corrects and supersedes it explicitly: the last appended
-// record of an identity is the effective measurement, the only one
-// any total aggregates, and the corrections are counted in their
-// family's corrections line rather than silently dropped. An
-// identical replay of what the log already says refuses
-// record_duplicate — a fact handed twice still never double
-// counts — and one send corrected is one send, never two.
+// carries identity honestly: the operator-recorded families' entry
+// id is the occurrence's own stable identity — kind, workspace,
+// lead, channel or activity, occurrence id — and the recorded
+// instant never enters the key; validated and canonicalized, its
+// one job is period membership, so two independent operators
+// logging the same activity for the same lead at the same instant
+// are two occurrences with two ids and both count, never one
+// identity whose second spelling overwrites the first or refuses.
+// A seventh discipline carries revisions honestly: every appended
+// record of an identity is a revision whose own stable identity is
+// the content it asserts — the measured values and the canonical
+// instant — so a correction, a revision whose content the
+// identity's log has never carried, targets the current effective
+// revision, supersedes it in append order and is counted in its
+// family's corrections line, the last appended revision being the
+// only measurement any total aggregates; and a replayed revision —
+// the effective one verbatim or a stale superseded spelling, an
+// original replayed after its correction — refuses
+// record_duplicate, so a stale cost or stale minutes can never be
+// restored over what a correction superseded. One send corrected is
+// one send, never two.
 //
 // Layering: the generation cost facts are the storage contract's
 // own generation records (cost_micro_usd per attempt, all attempts
@@ -129,13 +138,22 @@ export const GENERATION_COST_FIELDS = [
 // records what the channel actually charged; the operator's own
 // minutes belong to the support time family, never here. The
 // channel vocabulary is closed: v1 outreach is email drafts, and a
-// second channel is a schema_version bump, never a widening.
+// second channel is a schema_version bump, never a widening. Every
+// send carries its own stable occurrence id, assigned once by the
+// recording operator — the identity two independent sends never
+// share, however alike their recorded instants.
 export const OUTREACH_COST_KIND = 'outreach-cost-record';
 export const OUTREACH_COST_FIELDS = [
   'schema_version', 'kind', 'entry_id', 'workspace_id', 'lead_ref', 'channel',
-  'messages', 'cost_micro_usd', 'occurred_at', 'recorded_by'
+  'occurrence_id', 'messages', 'cost_micro_usd', 'occurred_at', 'recorded_by'
 ];
 export const OUTREACH_CHANNELS = ['email'];
+// §2 The occurrence id — the send's or the session's own stable
+// identity, the one field two independent events sharing an
+// instant never share. Assigned once by the recording operator and
+// frozen in shape like every sibling id: a three-letter prefix and
+// twenty lowercase hex.
+export const OCCURRENCE_ID_PATTERN = /^ocr_[0-9a-f]{20}$/;
 
 // §2 The support time record — this contract's own family. Time is
 // minutes, never money: a cost field riding a time record refuses
@@ -143,11 +161,15 @@ export const OUTREACH_CHANNELS = ['email'];
 // the declared rate, an estimate the rollup must disclose. The
 // activity vocabulary is closed and covers the pilot operator's
 // whole burden — preparing outreach, following up, helping an
-// owner through the free claim, and delivering paid work.
+// owner through the free claim, and delivering paid work. Every
+// session carries its own stable occurrence id, assigned once by
+// the recording operator — the identity two independent operators
+// timing the same activity for the same lead at the same instant
+// never share.
 export const SUPPORT_TIME_KIND = 'support-time-record';
 export const SUPPORT_TIME_FIELDS = [
   'schema_version', 'kind', 'entry_id', 'workspace_id', 'lead_ref', 'activity',
-  'minutes', 'occurred_at', 'recorded_by'
+  'occurrence_id', 'minutes', 'occurred_at', 'recorded_by'
 ];
 export const SUPPORT_ACTIVITIES = ['outreach_prep', 'follow_up', 'claim_help', 'paid_service_delivery'];
 
@@ -313,25 +335,50 @@ const shapeRefusal = (record, allowlist, malformedCode, overprivilegedCode) => {
 
 // §2 The entry id is the SHA-256 of the record's own natural key —
 // the kind, the workspace, the lead, the channel or activity and
-// the canonical instant — the send's or the session's own stable
+// the occurrence id — the send's or the session's own stable
 // identity (the activity contract's own derivation, this family's
-// own). The measured values never enter the key: a corrected cost
-// or an adjusted minute count recomputes the identity it corrects,
-// so an appended correction supersedes by identity instead of
-// minting a second fact, and only the effective measurement — the
-// last appended record of an identity — ever aggregates. An
-// identical replay produces a byte-identical record and refuses by
-// construction, and so does the same fact replayed under an
-// equivalent offset: the instant enters as the epoch millisecond,
-// so two spellings of one send are one fact with one id, never two
-// entries.
+// own). Neither the measured values nor the recorded instant enter
+// the key: a corrected cost, an adjusted minute count and even a
+// re-dated spelling all recompute the identity they correct, so an
+// appended revision supersedes by identity instead of minting a
+// second fact, and only the effective measurement — the last
+// appended revision of an identity — ever aggregates. The
+// recorded instant keeps one job: validated on the canonical clock,
+// it places the record in its reporting period, never identifies
+// it — so two independent operators logging the same activity for
+// the same lead at the same instant are two occurrences with two
+// entry ids and both count, and one send replayed under an
+// equivalent offset recomputes one entry id and refuses by
+// construction.
 const outreachNaturalKey = (record) => [
   record.kind, record.workspace_id, record.lead_ref, record.channel,
-  String(canonicalInstantMs(record.occurred_at))
+  record.occurrence_id
 ].join('\u0000');
 const supportNaturalKey = (record) => [
   record.kind, record.workspace_id, record.lead_ref, record.activity,
+  record.occurrence_id
+].join('\u0000');
+
+// §2 A revision's own stable identity: the content the record
+// asserts for its occurrence — the measured values and the
+// canonical instant — U+0000-joined, scoped under the occurrence's
+// own entry id, which the rollup's revision sets are keyed by. Two
+// records of one identity asserting the same content are one
+// revision handed twice, whatever operator's name they carry; a
+// record asserting content the identity's log has never carried is
+// a new revision — a correction. The set of revision identities
+// already asserted is what the replay guard reads: a correction
+// targets the current effective revision (the last appended, in
+// append order), and any revision the log already carries — the
+// effective one verbatim or a stale superseded spelling — refuses
+// record_duplicate, so the original's replay after its correction
+// restores nothing.
+const outreachRevisionKey = (record) => [
+  String(record.messages), String(record.cost_micro_usd),
   String(canonicalInstantMs(record.occurred_at))
+].join('\u0000');
+const supportRevisionKey = (record) => [
+  String(record.minutes), String(canonicalInstantMs(record.occurred_at))
 ].join('\u0000');
 
 export function economicsEntryId(record = {}) {
@@ -365,6 +412,9 @@ export function checkOutreachCostRecord(record = {}) {
     return { ok: false, refusal: 'record_malformed' };
   }
   if (!OUTREACH_CHANNELS.includes(record.channel)) {
+    return { ok: false, refusal: 'record_malformed' };
+  }
+  if (!matchesPattern(record.occurrence_id, OCCURRENCE_ID_PATTERN)) {
     return { ok: false, refusal: 'record_malformed' };
   }
   if (!Number.isSafeInteger(record.messages) || record.messages < 1) {
@@ -405,6 +455,9 @@ export function checkSupportTimeRecord(record = {}) {
     return { ok: false, refusal: 'record_malformed' };
   }
   if (!SUPPORT_ACTIVITIES.includes(record.activity)) {
+    return { ok: false, refusal: 'record_malformed' };
+  }
+  if (!matchesPattern(record.occurrence_id, OCCURRENCE_ID_PATTERN)) {
     return { ok: false, refusal: 'record_malformed' };
   }
   if (!Number.isSafeInteger(record.minutes) || record.minutes < 1) {
@@ -655,16 +708,19 @@ export function rollupEconomics(input = {}) {
   }
 
   // The outreach cost facts: what the channel charged, per send. The
-  // entry id is the send's own stable identity, so the list is read
-  // as an append-only log by identity: an appended record carrying
-  // new measured values for an identity already in the log is an
-  // explicit correction — it supersedes the earlier spelling, the
-  // last appended record of an identity is the effective
-  // measurement, and only the effective records aggregate, one send
-  // never two. An identical replay of what the log already says —
-  // the same identity and the same messages and cost — refuses
-  // record_duplicate, so a fact handed twice still never double
-  // counts.
+  // entry id is the occurrence's own stable identity, so the list
+  // is read as an append-only log by identity: every appended
+  // record of an identity is a revision, its own stable identity
+  // the content it asserts — messages, cost and canonical instant —
+  // and the last appended revision is the effective measurement,
+  // the only one any total aggregates. A correction is a revision
+  // whose content the identity's log has never carried: it targets
+  // the current effective revision and supersedes it in append
+  // order, counted in the corrections line. A replayed revision
+  // refuses record_duplicate — the effective one verbatim, and a
+  // stale superseded spelling too: an original replayed after its
+  // correction restores nothing, never the superseded cost. One
+  // send corrected is one send, never two.
   const outreach = { messages: 0, cost_micro_usd: 0, entries: 0, corrections: 0 };
   const effectiveOutreach = new Map();
   for (const record of input.outreach_cost_records) {
@@ -678,15 +734,20 @@ export function rollupEconomics(input = {}) {
     if (!inPeriod(verdict.record.occurred_at)) {
       return { ok: false, refusal: 'record_out_of_period' };
     }
-    const values = verdict.record.messages + '\u0000' + verdict.record.cost_micro_usd;
+    const revision = outreachRevisionKey(verdict.record);
     const prior = effectiveOutreach.get(verdict.record.entry_id);
     if (prior) {
-      if (prior.values === values) {
+      if (prior.revisions.has(revision)) {
         return { ok: false, refusal: 'record_duplicate' };
       }
       outreach.corrections += 1;
+      prior.revisions.add(revision);
+      prior.record = verdict.record;
+    } else {
+      effectiveOutreach.set(verdict.record.entry_id, {
+        revisions: new Set([revision]), record: verdict.record
+      });
     }
-    effectiveOutreach.set(verdict.record.entry_id, { values, record: verdict.record });
   }
   for (const { record } of effectiveOutreach.values()) {
     outreach.entries += 1;
@@ -703,12 +764,18 @@ export function rollupEconomics(input = {}) {
   }
 
   // The support time facts: minutes, and only minutes. Supersession
-  // here too — the entry id is the session's own stable identity,
-  // so an appended adjustment of the minutes recomputes the
-  // identity it corrects and supersedes the earlier spelling; the
-  // effective session is the last appended record of its identity,
-  // the corrections are counted, and an identical replay of what
-  // the log already says refuses record_duplicate.
+  // here too — the entry id is the occurrence's own stable
+  // identity, so every appended record of an identity is a
+  // revision, its own stable identity the content it asserts —
+  // minutes and canonical instant — and the effective session is
+  // the last appended revision of its identity. A correction is a
+  // revision the identity's log has never carried: it targets the
+  // current effective and supersedes in append order, the
+  // corrections are counted, and a replayed revision refuses
+  // record_duplicate — the effective one verbatim or a stale
+  // superseded spelling, an original replayed after its correction
+  // restoring no superseded minutes into the burden the scale-up
+  // gate exists to see.
   const support = { entries: 0, minutes: 0, corrections: 0 };
   const effectiveSupport = new Map();
   for (const record of input.support_time_records) {
@@ -722,15 +789,20 @@ export function rollupEconomics(input = {}) {
     if (!inPeriod(verdict.record.occurred_at)) {
       return { ok: false, refusal: 'record_out_of_period' };
     }
-    const values = String(verdict.record.minutes);
+    const revision = supportRevisionKey(verdict.record);
     const prior = effectiveSupport.get(verdict.record.entry_id);
     if (prior) {
-      if (prior.values === values) {
+      if (prior.revisions.has(revision)) {
         return { ok: false, refusal: 'record_duplicate' };
       }
       support.corrections += 1;
+      prior.revisions.add(revision);
+      prior.record = verdict.record;
+    } else {
+      effectiveSupport.set(verdict.record.entry_id, {
+        revisions: new Set([revision]), record: verdict.record
+      });
     }
-    effectiveSupport.set(verdict.record.entry_id, { values, record: verdict.record });
   }
   for (const { record } of effectiveSupport.values()) {
     support.entries += 1;

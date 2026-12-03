@@ -13,6 +13,7 @@ import {
   OUTREACH_COST_KIND,
   OUTREACH_COST_FIELDS,
   OUTREACH_CHANNELS,
+  OCCURRENCE_ID_PATTERN,
   SUPPORT_TIME_KIND,
   SUPPORT_TIME_FIELDS,
   SUPPORT_ACTIVITIES,
@@ -159,9 +160,28 @@ import { PAID_TIERS } from '../src/claim/claim-cta-rules.mjs';
 //      distinct sends each count; a settlement whose offset
 //      minutes leave the grammar refuses at the period's own
 //      boundary instead of sliding into the previous period's
-//      revenue; and the two years (0026 and 1926) Date.UTC's
-//      two-digit remapping used to collapse into one instant keep
-//      distinct entry ids and both count.
+//      revenue; and the years 0026 and 1926 — the pair the epoch
+//      conversion's two-digit remapping used to collapse into one
+//      instant — stay two distinct validated instants, both
+//      counting, with each century session's own occurrence id
+//      keeping two identities.
+//   12. rehearses the occurrence-identity and revision fixup's own
+//      teeth: every send and support session carries its own
+//      stable occurrence id, and the entry id hashes kind,
+//      workspace, lead, channel or activity and that occurrence —
+//      never the recorded instant, which keeps only its
+//      period-membership job — so two independent events that
+//      share one recorded instant (two sends, two operators'
+//      sessions, two equal-minute sessions) keep two identities
+//      and both count, while a re-dated spelling of one occurrence
+//      recomputes the identity it corrects. Corrections are
+//      revisions whose own stable identity is the content they
+//      assert, so an original followed by its correction and a
+//      stale replay of the original refuses record_duplicate in
+//      both operator families, never restoring the superseded
+//      cost or minutes; and the occurrence id's own gates rehearse
+//      too — a human-spelled id outside the frozen shape and an
+//      array holding a valid id both refuse as malformed records.
 // A fixture change fails the pin until it is updated deliberately with
 // the full fixture diff in the pull request (AGENTS.md freeze policy;
 // never re-freeze to make an unexplained failure green).
@@ -197,7 +217,7 @@ const fail = (message) => { console.error('FAIL: ' + message); process.exit(1); 
 // The fixture is contract data: its SHA-256 is pinned here. A change
 // fails this line until the pin is updated deliberately (AGENTS.md
 // freeze policy).
-const FIXTURE_SHA256 = '8fcb0f8a88cf8602c6dab5109f6f1e18130ef269665bebe45d16632c13207ec7';
+const FIXTURE_SHA256 = '2236b51e7d3ec8db4b9e9158119410cc1bf236e882520111117c0bdccd207457';
 
 const fixtureBytes = fs.readFileSync(fixturePath);
 const fixtureSha = createHash('sha256').update(fixtureBytes).digest('hex');
@@ -245,7 +265,7 @@ if (JSON.stringify(GENERATION_COST_FIELDS) !== JSON.stringify([
 if (OUTREACH_COST_KIND !== 'outreach-cost-record') fail('OUTREACH_COST_KIND drifted from the frozen literal');
 if (JSON.stringify(OUTREACH_COST_FIELDS) !== JSON.stringify([
   'schema_version', 'kind', 'entry_id', 'workspace_id', 'lead_ref', 'channel',
-  'messages', 'cost_micro_usd', 'occurred_at', 'recorded_by'
+  'occurrence_id', 'messages', 'cost_micro_usd', 'occurred_at', 'recorded_by'
 ])) fail('OUTREACH_COST_FIELDS drifted from the frozen allowlist');
 if (JSON.stringify(OUTREACH_CHANNELS) !== JSON.stringify(['email'])) {
   fail('OUTREACH_CHANNELS drifted — v1 is email drafts; a second channel is a schema_version bump, never a widening');
@@ -253,7 +273,7 @@ if (JSON.stringify(OUTREACH_CHANNELS) !== JSON.stringify(['email'])) {
 if (SUPPORT_TIME_KIND !== 'support-time-record') fail('SUPPORT_TIME_KIND drifted from the frozen literal');
 if (JSON.stringify(SUPPORT_TIME_FIELDS) !== JSON.stringify([
   'schema_version', 'kind', 'entry_id', 'workspace_id', 'lead_ref', 'activity',
-  'minutes', 'occurred_at', 'recorded_by'
+  'occurrence_id', 'minutes', 'occurred_at', 'recorded_by'
 ])) fail('SUPPORT_TIME_FIELDS drifted from the frozen allowlist');
 if (JSON.stringify(SUPPORT_ACTIVITIES) !== JSON.stringify([
   'outreach_prep', 'follow_up', 'claim_help', 'paid_service_delivery'
@@ -337,7 +357,8 @@ for (const field of OUTREACH_COST_FIELDS) {
 // time is estimable, an assumed outcome never is.
 for (const [pattern, good, bad] of [
   [REFUND_ID_PATTERN, 'rfd_a3f8c2d94e6b1a7f5c0d', 'rfd_short'],
-  [AGREEMENT_ID_PATTERN, 'agr_b7d4e6a1c25f84f39d0a', 'agr_short']
+  [AGREEMENT_ID_PATTERN, 'agr_b7d4e6a1c25f84f39d0a', 'agr_short'],
+  [OCCURRENCE_ID_PATTERN, 'ocr_a3f8c2d94e6b1a7f5c0d', 'ocr_short']
 ]) {
   if (!pattern.test(good) || pattern.test(bad)) fail('an id pattern drifted from its frozen shape');
 }
@@ -527,12 +548,16 @@ for (const record of [...canonical.outreach_cost_records, ...canonical.support_t
 }
 
 // The identity fixup's own teeth, asserted structurally: the entry
-// id is the send's or the session's own stable identity, so the
-// measured values never move it — a corrected cost or an adjusted
-// minute count recomputes the identity it corrects, while a
-// different send or a different year is a different identity. Years
-// 0026 and 1926 are the pair Date.UTC's two-digit-year remapping
-// used to collapse onto one instant and one id.
+// id is the occurrence's own stable identity — the kind, workspace,
+// lead, channel or activity and occurrence id — so neither the
+// measured values nor the recorded instant ever move it: a
+// corrected cost, an adjusted minute count and even a re-dated
+// spelling all recompute the identity they correct, while two
+// independent occurrences never share one id however alike their
+// instants, and the years 0026 and 1926 stay two distinct validated
+// instants — the pair the epoch conversion's two-digit remapping
+// used to collapse — with the clock placing each session in its
+// period, never identifying it.
 const repairSendIdentity = economicsEntryId(repairSend);
 const correctedSend = {
   ...repairSend, messages: repairSend.messages + 1, cost_micro_usd: repairSend.cost_micro_usd + 450000
@@ -540,14 +565,21 @@ const correctedSend = {
 if (economicsEntryId(correctedSend) !== repairSendIdentity) {
   fail('measured values must never enter the entry id — a correction recomputes the identity it corrects');
 }
-const secondSend = { ...repairSend, occurred_at: '2026-12-09T09:00:00.000Z' };
+const redatedSend = { ...repairSend, occurred_at: '2026-12-09T09:00:00.000Z' };
+if (economicsEntryId(redatedSend) !== repairSendIdentity) {
+  fail('the recorded instant must never enter the entry id — a re-dated correction recomputes the identity it corrects, never mints a second send');
+}
+const secondSend = { ...repairSend, occurrence_id: 'ocr_b4e9d2c8a5f13b7d6e2f' };
 if (economicsEntryId(secondSend) === repairSendIdentity) {
-  fail('a different send is a different identity — a second send must never share the first\'s entry id');
+  fail('a different occurrence is a different identity — two independent sends must never share one entry id, however alike their instants');
+}
+if (!(Date.parse('0026-12-02T10:00:00.000Z') < Date.parse('1926-12-02T10:00:00.000Z'))) {
+  fail('years 0026 and 1926 are distinct real instants — the two-digit remapping may not collapse the clock readings either');
 }
 const year0026Session = { ...claimHelp, occurred_at: '0026-12-02T10:00:00.000Z' };
 const year1926Session = { ...claimHelp, occurred_at: '1926-12-02T10:00:00.000Z' };
-if (economicsEntryId(year0026Session) === economicsEntryId(year1926Session)) {
-  fail('years 0026 and 1926 are distinct valid instants — Date.UTC\'s two-digit-year remapping may not collapse them into one entry id');
+if (economicsEntryId(year0026Session) !== economicsEntryId(year1926Session)) {
+  fail('a session re-dated across the centuries is one occurrence — the clock places it, never identifies it');
 }
 for (const entry of canonical.assumption_set.entries) {
   if (entry.basis !== 'estimate') {
@@ -644,10 +676,11 @@ if (JSON.stringify(exportedConstants.sort()) !== JSON.stringify([
   'AGREEMENT_ID_PATTERN', 'ASSUMPTION_ENTRY_FIELDS', 'ASSUMPTION_KIND', 'ASSUMPTION_NAMES',
   'ASSUMPTION_SET_FIELDS', 'ATTACHMENT_FIELDS', 'ATTACHMENT_KIND', 'BASIS_KINDS',
   'ESTIMATED_MARGIN_COMPONENTS', 'FORBIDDEN_ASSUMPTION_NAME_PATTERN', 'GENERATION_COST_FIELDS',
-  'GENERATION_COST_KIND', 'INSTANT_PATTERN', 'MARGIN_BASIS', 'ORDER_STATUSES', 'OUTREACH_CHANNELS',
-  'OUTREACH_COST_FIELDS', 'OUTREACH_COST_KIND', 'REFUND_FIELDS', 'REFUND_ID_PATTERN',
-  'REFUND_KIND', 'REFUSAL_CODES', 'ROLLUP_KIND', 'SETTLEMENT_FIELDS', 'SETTLEMENT_KIND',
-  'SUPPORT_ACTIVITIES', 'SUPPORT_TIME_FIELDS', 'SUPPORT_TIME_KIND', 'UNIT_ECONOMICS_RULES_VERSION'
+  'GENERATION_COST_KIND', 'INSTANT_PATTERN', 'MARGIN_BASIS', 'OCCURRENCE_ID_PATTERN',
+  'ORDER_STATUSES', 'OUTREACH_CHANNELS', 'OUTREACH_COST_FIELDS', 'OUTREACH_COST_KIND',
+  'REFUND_FIELDS', 'REFUND_ID_PATTERN', 'REFUND_KIND', 'REFUSAL_CODES', 'ROLLUP_KIND',
+  'SETTLEMENT_FIELDS', 'SETTLEMENT_KIND', 'SUPPORT_ACTIVITIES', 'SUPPORT_TIME_FIELDS',
+  'SUPPORT_TIME_KIND', 'UNIT_ECONOMICS_RULES_VERSION'
 ].sort())) fail('the module\'s exported constants drifted from the frozen surface');
 // The safe-integer discipline, asserted structurally: no measure
 // anywhere in the module may pass through Number.isInteger, which
@@ -908,7 +941,7 @@ if (unrehearsedStatuses.length > 0) fail('order statuses never rehearsed: ' + un
 console.log('PASS: ' + assumptionOk + ' assumption set(s) declared, ' + recordOk + ' record(s) admitted, '
   + rollupOk + ' rollup(s) computed across 2 identical passes ('
   + (fixture.assumption_cases.length - assumptionOk) + ' assumption refusal(s) — a measurement-posing belief, an assumed conversion, a fabricated target, an unfrozen rate, a zero, negative, fractional or unsafe rate, invented fields, a missing rate and automation\'s declaration all rehearsed; '
-  + (fixture.record_cases.length - recordOk) + ' record refusal(s) — an estimate riding a record, an out-of-vocabulary channel or activity, empty or unsafe measures, a zone-less instant, tampered ids and automation\'s records all rehearsed; '
-  + (fixture.rollup_cases.length - rollupOk) + ' rollup refusal(s) — an inverted or zone-less period, cross-workspace records, an out-of-period settlement, a duplicate order or send under equivalent offsets, an unmatched or cap-crossing refund (a prior period\'s refunds carried into the cap), an unpaid attachment, a pending order, the free claim, a zero amount, invented fields, a foreign kind, ids that are not primitive strings, an arithmetic overflow and the assumption gate\'s own refusals at the rollup\'s door all rehearsed), all '
-  + REFUSAL_CODES.length + ' refusal codes, both bases, both declared rates, the outreach channel, all four support activities, all five approval states and both order statuses rehearsed; the ok rollups carry money in exact integer micro-USD — a US$99.50 payment with a US$0.50 partial refund, a January refund and a January attachment naming December\'s carried prior settlement, and two agreements on one paid order reporting a 10000-permyriad rate over one attached order; the canonical story is one clock across four frozen fixtures with every entry id recomputing from its canonical-instant natural key, the canonical month is honestly red at '
+  + (fixture.record_cases.length - recordOk) + ' record refusal(s) — an estimate riding a record, an out-of-vocabulary channel or activity, empty or unsafe measures, a zone-less instant, tampered ids, an occurrence id outside the frozen shape, an occurrence id that is not a primitive string and automation\'s records all rehearsed; '
+  + (fixture.rollup_cases.length - rollupOk) + ' rollup refusal(s) — an inverted or zone-less period, cross-workspace records, an out-of-period settlement, a duplicate order, a send under equivalent offsets, a corrected send or session replayed (the effective revision verbatim or the stale original after its correction), an unmatched or cap-crossing refund (a prior period\'s refunds carried into the cap), an unpaid attachment, a pending order, the free claim, a zero amount, invented fields, a foreign kind, ids that are not primitive strings, an arithmetic overflow and the assumption gate\'s own refusals at the rollup\'s door all rehearsed), all '
+  + REFUSAL_CODES.length + ' refusal codes, both bases, both declared rates, the outreach channel, all four support activities, all five approval states and both order statuses rehearsed; the ok rollups carry money in exact integer micro-USD — a US$99.50 payment with a US$0.50 partial refund, a January refund and a January attachment naming December\'s carried prior settlement, two agreements on one paid order reporting a 10000-permyriad rate over one attached order, and two independent events sharing one recorded instant — two sends, two operators\' sessions and two equal-minute sessions — both counting; the canonical story is one clock across four frozen fixtures with every entry id recomputing from its occurrence natural key, the measured values and the recorded instant never in it, the canonical month is honestly red at '
   + (canonicalRollup.contribution_margin.margin_micro_usd / 1000000).toFixed(2) + ' USD margin with its estimated component named, the storage cross-reads are the artifact fixtures\' own records field for field, the owning documents still carry their boundary lines, and the module\'s surface imports only the sibling contracts\' own frozen vocabularies plus node:crypto, gates every measure on Number.isSafeInteger, and cannot fetch, send, charge or publish anything');
