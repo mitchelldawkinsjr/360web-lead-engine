@@ -1,0 +1,590 @@
+{
+  "schema_version": 1,
+  "kind": "preview-activity-fixture",
+  "frozen_at": "2026-12-06T23:00:00.000Z",
+  "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+  "lead_ref": "mi:green ridge landscaping:cedar park",
+  "business_name": "Green Ridge Landscaping",
+  "city": "Cedar Park",
+  "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+  "preview_host": "previews.360web-lead-engine.example.invalid",
+  "live_link_token": "mT5bWq8yKd3nRf6vXc2sJh9p",
+  "expired_link_token": "kR7vN3mQ9wXzL5pH2tYbCe8d",
+  "note": "Fictional fixture for offline contract tests; never contact. The workspace, lead and pinned version cross-read tests/fixtures/artifacts/ (the artifact versions and storage contract's frozen versions of the same fictional lead), and the visited link cross-reads the preview links contract's frozen live-link record, so the replayed request log can only serve that contract's stored bytes. User agents are rehearsal constants: the human ones are generic browser spellings, the robotic ones are public scanner signatures; none persists into any event record. Entries marked hypothetical carry a path the frozen manifest does not store (the frozen site has one page) — the classification rule is frozen, not the fixture site's shape, and the check refuses an unmarked entry whose path is not a manifest entry. Replaying request_log must reproduce expected_events and expected_drops exactly, and a second replay must be byte-identical: repeat events dedupe by construction. Every drop reason and refusal code must be rehearsed; the proofpoint fetch, the HEAD probe, the expired-link and unknown-token 404s, and the burst and retry shapes never produce events.",
+  "request_log": [
+    {
+      "at": "2026-12-02T18:20:01.000Z",
+      "method": "GET",
+      "token": "mT5bWq8yKd3nRf6vXc2sJh9p",
+      "path": "index.html",
+      "status": 200,
+      "user_agent": "Mozilla/5.0 (Proofpoint/1.0; +https://www.proofpoint.com)",
+      "note": "The recipient's email security gateway re-fetches the link before the human ever opens it. It produces no event."
+    },
+    {
+      "at": "2026-12-03T14:00:00.000Z",
+      "method": "GET",
+      "token": "mT5bWq8yKd3nRf6vXc2sJh9p",
+      "path": "index.html",
+      "status": 200,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
+    },
+    {
+      "at": "2026-12-03T14:00:00.400Z",
+      "method": "GET",
+      "token": "mT5bWq8yKd3nRf6vXc2sJh9p",
+      "path": "css/site.css",
+      "status": 200,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
+    },
+    {
+      "at": "2026-12-03T14:00:00.600Z",
+      "method": "GET",
+      "token": "mT5bWq8yKd3nRf6vXc2sJh9p",
+      "path": "js/site.js",
+      "status": 200,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
+    },
+    {
+      "at": "2026-12-03T14:00:00.700Z",
+      "method": "GET",
+      "token": "mT5bWq8yKd3nRf6vXc2sJh9p",
+      "path": "assets/hero.svg",
+      "status": 200,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
+    },
+    {
+      "at": "2026-12-03T14:00:41.000Z",
+      "method": "GET",
+      "token": "mT5bWq8yKd3nRf6vXc2sJh9p",
+      "path": "index.html",
+      "status": 200,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15",
+      "note": "A refresh 41 seconds in: same path inside the dedupe window."
+    },
+    {
+      "at": "2026-12-04T09:30:00.000Z",
+      "method": "GET",
+      "token": "mT5bWq8yKd3nRf6vXc2sJh9p",
+      "path": "index.html",
+      "status": 200,
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0"
+    },
+    {
+      "at": "2026-12-04T09:30:00.500Z",
+      "method": "GET",
+      "token": "mT5bWq8yKd3nRf6vXc2sJh9p",
+      "path": "css/site.css",
+      "status": 200,
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0"
+    },
+    {
+      "at": "2026-12-04T09:30:00.700Z",
+      "method": "GET",
+      "token": "mT5bWq8yKd3nRf6vXc2sJh9p",
+      "path": "js/site.js",
+      "status": 200,
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0"
+    },
+    {
+      "at": "2026-12-05T16:10:00.000Z",
+      "method": "GET",
+      "token": "mT5bWq8yKd3nRf6vXc2sJh9p",
+      "path": "index.html",
+      "status": 200,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
+    },
+    {
+      "at": "2026-12-05T16:10:00.600Z",
+      "method": "GET",
+      "token": "mT5bWq8yKd3nRf6vXc2sJh9p",
+      "path": "css/site.css",
+      "status": 200,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15",
+      "note": "Only one asset follows the page, so the render shape stays incomplete and the session's likely-human signal waits on the read shape."
+    },
+    {
+      "at": "2026-12-05T16:12:30.000Z",
+      "method": "GET",
+      "token": "mT5bWq8yKd3nRf6vXc2sJh9p",
+      "path": "pricing.html",
+      "status": 200,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15",
+      "hypothetical": true,
+      "note": "Hypothetical manifest page: the frozen version has one page, so this serve could not happen on the frozen bytes. The read shape and pricing classification are what is rehearsed."
+    },
+    {
+      "at": "2026-12-05T16:13:00.000Z",
+      "method": "GET",
+      "token": "mT5bWq8yKd3nRf6vXc2sJh9p",
+      "path": "pricing.html",
+      "status": 200,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15",
+      "hypothetical": true,
+      "note": "Retry of the same page 30 seconds later: deduped."
+    },
+    {
+      "at": "2026-12-05T16:13:30.000Z",
+      "method": "HEAD",
+      "token": "mT5bWq8yKd3nRf6vXc2sJh9p",
+      "path": "index.html",
+      "status": 200,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15",
+      "note": "A HEAD serves headers without a body and is never a visit signal."
+    },
+    {
+      "at": "2026-12-05T16:15:00.000Z",
+      "method": "GET",
+      "token": "kR7vN3mQ9wXzL5pH2tYbCe8d",
+      "path": "index.html",
+      "status": 404,
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15",
+      "note": "The preview links fixture's expired first link: the origin answers the one indistinguishable safe failure."
+    },
+    {
+      "at": "2026-12-06T10:00:00.000Z",
+      "method": "GET",
+      "token": "zZ9yX8wWvV7uUtT6sSsRr5qQqQ4pP3nN",
+      "path": "wp-login.php",
+      "status": 404,
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      "note": "A scanner probing a path that has never existed: same safe failure, no signal."
+    }
+  ],
+  "expected_events": [
+    {
+      "name": "first-session raw visit — unverified, could still be a fetch nobody human made",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "e1eef707abb7dd47e6bfd91e3e87415f3dc39782a3b27fd54fef46959cee5e06",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "raw_visit",
+        "source": "origin-log",
+        "occurred_at": "2026-12-03T14:00:00.000Z",
+        "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3"
+      }
+    },
+    {
+      "name": "render shape: a browser rendered the entry page (two asset fetches inside the burst window)",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "likely_human_interaction",
+        "source": "origin-log",
+        "occurred_at": "2026-12-03T14:00:00.600Z",
+        "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3"
+      }
+    },
+    {
+      "name": "a second session the next day is a return visit, not another raw visit",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "9ad55399a8e77b5800ce1ac87359031dc928655468d00774c37fece6ca3f5a7b",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "return_visit",
+        "source": "origin-log",
+        "occurred_at": "2026-12-04T09:30:00.000Z",
+        "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3",
+        "visit_number": 2
+      }
+    },
+    {
+      "name": "render shape again on the return visit",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "28262589a08ceb978f236dd9b153d823414eeeffaba5c87c8210ff0090f37314",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "likely_human_interaction",
+        "source": "origin-log",
+        "occurred_at": "2026-12-04T09:30:00.700Z",
+        "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3"
+      }
+    },
+    {
+      "name": "third session return visit",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "325442d16d420ec7be4a4a2dfe0bb4716eddb5e66070f97430fb1a6d7b8b94e3",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "return_visit",
+        "source": "origin-log",
+        "occurred_at": "2026-12-05T16:10:00.000Z",
+        "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3",
+        "visit_number": 3
+      }
+    },
+    {
+      "name": "read shape: a second distinct page at reading pace (150 seconds later)",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "124bc84287b17d657db02564d7133486c2dd807c60f4ed2a09cbcc13fd3229d5",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "likely_human_interaction",
+        "source": "origin-log",
+        "occurred_at": "2026-12-05T16:12:30.000Z",
+        "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3"
+      }
+    },
+    {
+      "name": "the second page was a pricing page",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "e0e6bb519a0d9eeab372dfa6b251aa63960818f9db26833801b63a8ee51e1988",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "pricing_view",
+        "source": "origin-log",
+        "occurred_at": "2026-12-05T16:12:30.000Z",
+        "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3",
+        "path": "pricing.html"
+      }
+    }
+  ],
+  "expected_drops": [
+    { "at": "2026-12-02T18:20:01.000Z", "drop": "filtered_bot" },
+    { "at": "2026-12-03T14:00:00.400Z", "drop": "filtered_burst" },
+    { "at": "2026-12-03T14:00:00.600Z", "drop": "filtered_burst" },
+    { "at": "2026-12-03T14:00:00.700Z", "drop": "filtered_burst" },
+    { "at": "2026-12-03T14:00:41.000Z", "drop": "deduped_retry" },
+    { "at": "2026-12-04T09:30:00.500Z", "drop": "filtered_burst" },
+    { "at": "2026-12-04T09:30:00.700Z", "drop": "filtered_burst" },
+    { "at": "2026-12-05T16:10:00.600Z", "drop": "filtered_burst" },
+    { "at": "2026-12-05T16:13:00.000Z", "drop": "deduped_retry" },
+    { "at": "2026-12-05T16:13:30.000Z", "drop": "not_activity" },
+    { "at": "2026-12-05T16:15:00.000Z", "drop": "not_activity" },
+    { "at": "2026-12-06T10:00:00.000Z", "drop": "not_activity" }
+  ],
+  "drop_cases": [
+    {
+      "name": "the origin serves static files only: no POST is ever activity",
+      "entry": { "at": "2026-12-03T10:00:00.000Z", "method": "POST", "token": "mT5bWq8yKd3nRf6vXc2sJh9p", "path": "index.html", "status": 200, "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15" },
+      "expected_drop": "not_activity"
+    },
+    {
+      "name": "a HEAD serves headers, not a visit",
+      "entry": { "at": "2026-12-03T10:00:00.000Z", "method": "HEAD", "token": "mT5bWq8yKd3nRf6vXc2sJh9p", "path": "index.html", "status": 200, "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15" },
+      "expected_drop": "not_activity"
+    },
+    {
+      "name": "a resolution refusal answered with the safe failure carries no signal",
+      "entry": { "at": "2026-12-03T10:00:00.000Z", "method": "GET", "token": "mT5bWq8yKd3nRf6vXc2sJh9p", "path": "index.html", "status": 404, "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15" },
+      "expected_drop": "not_activity"
+    },
+    {
+      "name": "a declared crawler is never a human signal",
+      "entry": { "at": "2026-12-03T10:00:00.000Z", "method": "GET", "token": "mT5bWq8yKd3nRf6vXc2sJh9p", "path": "index.html", "status": 200, "user_agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" },
+      "expected_drop": "filtered_bot"
+    },
+    {
+      "name": "a command-line fetcher",
+      "entry": { "at": "2026-12-03T10:00:00.000Z", "method": "GET", "token": "mT5bWq8yKd3nRf6vXc2sJh9p", "path": "index.html", "status": 200, "user_agent": "curl/8.7.1" },
+      "expected_drop": "filtered_bot"
+    },
+    {
+      "name": "a link checker",
+      "entry": { "at": "2026-12-03T10:00:00.000Z", "method": "GET", "token": "mT5bWq8yKd3nRf6vXc2sJh9p", "path": "index.html", "status": 200, "user_agent": "Mozilla/5.0 (compatible; linkchecker/10.0; +https://linkchecker.github.io)" },
+      "expected_drop": "filtered_bot"
+    },
+    {
+      "name": "a chat client previewing the link a human pasted elsewhere",
+      "entry": { "at": "2026-12-03T10:00:00.000Z", "method": "GET", "token": "mT5bWq8yKd3nRf6vXc2sJh9p", "path": "index.html", "status": 200, "user_agent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)" },
+      "expected_drop": "filtered_bot"
+    },
+    {
+      "name": "a fetch 1.5 seconds after the previous activity is prefetch or enumeration",
+      "entry": { "at": "2026-12-03T14:00:01.500Z", "method": "GET", "token": "mT5bWq8yKd3nRf6vXc2sJh9p", "path": "LICENSES.txt", "status": 200, "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15" },
+      "last_activity": { "at": "2026-12-03T14:00:00.000Z", "method": "GET", "token": "mT5bWq8yKd3nRf6vXc2sJh9p", "path": "index.html", "status": 200 },
+      "expected_drop": "filtered_burst"
+    },
+    {
+      "name": "the same path re-served inside the dedupe window is one event's worth",
+      "entry": { "at": "2026-12-05T16:13:00.000Z", "method": "GET", "token": "mT5bWq8yKd3nRf6vXc2sJh9p", "path": "pricing.html", "status": 200, "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15" },
+      "prior_serves": { "pricing.html": "2026-12-05T16:12:30.000Z" },
+      "last_activity": { "at": "2026-12-05T16:12:31.000Z", "method": "GET", "token": "mT5bWq8yKd3nRf6vXc2sJh9p", "path": "css/site.css", "status": 200 },
+      "expected_drop": "deduped_retry"
+    },
+    {
+      "name": "a fresh page at reading pace after a distinct path is activity",
+      "entry": { "at": "2026-12-05T16:12:30.000Z", "method": "GET", "token": "mT5bWq8yKd3nRf6vXc2sJh9p", "path": "pricing.html", "status": 200, "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15" },
+      "last_activity": { "at": "2026-12-05T16:10:00.600Z", "method": "GET", "token": "mT5bWq8yKd3nRf6vXc2sJh9p", "path": "css/site.css", "status": 200 },
+      "expected": "ok"
+    }
+  ],
+  "pricing_cases": [
+    { "name": "a pricing page", "path": "pricing.html", "expected": true },
+    { "name": "a plans page", "path": "plans/index.html", "expected": true },
+    { "name": "a rates page", "path": "services-and-rates.html", "expected": true },
+    { "name": "the entry page is not a pricing view", "path": "index.html", "expected": false },
+    { "name": "an asset is never a pricing view", "path": "css/site.css", "expected": false }
+  ],
+  "record_cases": [
+    {
+      "name": "an assistance request logged by an operator from an email reply",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "71cab53ba1181884068a73e24fba910949ec2665169986bf35e74d27d6332d26",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "assistance_request",
+        "source": "operator-recorded",
+        "occurred_at": "2026-12-05T18:40:00.000Z",
+        "channel_kind": "email-reply",
+        "recorded_by": "Dana H."
+      },
+      "expected": "ok"
+    },
+    {
+      "name": "a consultation request logged from a phone call",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "beb2e0002e619fb6c749f789b6bf7a208942dc958cf954ddba256d966ab914d8",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "consultation_request",
+        "source": "operator-recorded",
+        "occurred_at": "2026-12-06T11:15:00.000Z",
+        "channel_kind": "phone-call",
+        "recorded_by": "Dana H."
+      },
+      "expected": "ok"
+    },
+    {
+      "name": "a claim started, projected from the claim flow's own records",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "b166c7fd27c95f3dbc1c8df4bbdc3f932654b3dff6f03f89a2953ad1b0a9437f",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "claim_started",
+        "source": "claim-flow",
+        "occurred_at": "2026-12-06T12:00:00.000Z",
+        "claim_ref": "claim-4f6a9c2e-8b1d-4f77-9a30-5d2c8e1b7a3f"
+      },
+      "expected": "ok"
+    },
+    {
+      "name": "a claim completed",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "bfc9e20ac62d4c05b728d68b4b1729ebbef0d273c9a4647d1d5443feb7109b6d",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "claim_completed",
+        "source": "claim-flow",
+        "occurred_at": "2026-12-06T12:20:00.000Z",
+        "claim_ref": "claim-4f6a9c2e-8b1d-4f77-9a30-5d2c8e1b7a3f"
+      },
+      "expected": "ok"
+    },
+    {
+      "name": "an operator-recorded event may not carry the message body",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "71cab53ba1181884068a73e24fba910949ec2665169986bf35e74d27d6332d26",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "assistance_request",
+        "source": "operator-recorded",
+        "occurred_at": "2026-12-05T18:40:00.000Z",
+        "channel_kind": "email-reply",
+        "recorded_by": "Dana H.",
+        "reply_text": "Hi — how would we actually get this site live for our crew?"
+      },
+      "expected_refusal": "event_record_overprivileged"
+    },
+    {
+      "name": "no event ever carries a visitor address",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "e1eef707abb7dd47e6bfd91e3e87415f3dc39782a3b27fd54fef46959cee5e06",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "raw_visit",
+        "source": "origin-log",
+        "occurred_at": "2026-12-03T14:00:00.000Z",
+        "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3",
+        "visitor_ip": "203.0.113.7"
+      },
+      "expected_refusal": "event_record_overprivileged"
+    },
+    {
+      "name": "no event ever carries the declared user agent",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "e0e6bb519a0d9eeab372dfa6b251aa63960818f9db26833801b63a8ee51e1988",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "pricing_view",
+        "source": "origin-log",
+        "occurred_at": "2026-12-05T16:12:30.000Z",
+        "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3",
+        "path": "pricing.html",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
+      },
+      "expected_refusal": "event_record_overprivileged"
+    },
+    {
+      "name": "no event ever carries a contact channel",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "likely_human_interaction",
+        "source": "origin-log",
+        "occurred_at": "2026-12-03T14:00:00.600Z",
+        "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3",
+        "contact_email": "owner@greenridge.example.invalid"
+      },
+      "expected_refusal": "event_record_overprivileged"
+    },
+    {
+      "name": "a consumer cannot invent a hot-lead event type",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "0000000000000000000000000000000000000000000000000000000000000000",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "hot_lead",
+        "source": "origin-log",
+        "occurred_at": "2026-12-03T14:00:00.000Z",
+        "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3"
+      },
+      "expected_refusal": "event_record_malformed"
+    },
+    {
+      "name": "an origin-log type cannot arrive through the operator's hands",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "e1eef707abb7dd47e6bfd91e3e87415f3dc39782a3b27fd54fef46959cee5e06",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "raw_visit",
+        "source": "operator-recorded",
+        "occurred_at": "2026-12-03T14:00:00.000Z",
+        "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3"
+      },
+      "expected_refusal": "event_record_malformed"
+    },
+    {
+      "name": "an origin-log event pins a link hash, not a guess",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "dba66e4d5729f3a93d6fb7712a394400e2bb879d02a2bab8da3fba2b722c1dc8",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "likely_human_interaction",
+        "source": "origin-log",
+        "occurred_at": "2026-12-03T14:00:00.600Z",
+        "token_sha256": "not-a-sha256"
+      },
+      "expected_refusal": "event_record_malformed"
+    },
+    {
+      "name": "a return visit is the second session or later",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "9ad55399a8e77b5800ce1ac87359031dc928655468d00774c37fece6ca3f5a7b",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "return_visit",
+        "source": "origin-log",
+        "occurred_at": "2026-12-04T09:30:00.000Z",
+        "token_sha256": "4e3822c70ba2a2f55aa8697575ed16b799f05448eb9b52567fd93a392d297fa3",
+        "visit_number": 1
+      },
+      "expected_refusal": "event_record_malformed"
+    },
+    {
+      "name": "a claim event names the claim it projects from",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "b166c7fd27c95f3dbc1c8df4bbdc3f932654b3dff6f03f89a2953ad1b0a9437f",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "claim_started",
+        "source": "claim-flow",
+        "occurred_at": "2026-12-06T12:00:00.000Z"
+      },
+      "expected_refusal": "event_record_malformed"
+    },
+    {
+      "name": "an operator-recorded event names a channel the contract froze",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "71cab53ba1181884068a73e24fba910949ec2665169986bf35e74d27d6332d26",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "assistance_request",
+        "source": "operator-recorded",
+        "occurred_at": "2026-12-05T18:40:00.000Z",
+        "channel_kind": "sms",
+        "recorded_by": "Dana H."
+      },
+      "expected_refusal": "event_record_malformed"
+    },
+    {
+      "name": "a tampered event id no longer recomputes from its own key",
+      "record": {
+        "schema_version": 1,
+        "kind": "engagement-event-record",
+        "event_id": "71cab53ba1181884068a73e24fba910949ec2665169986bf35e74d27d6332d27",
+        "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "lead_ref": "mi:green ridge landscaping:cedar park",
+        "event_type": "assistance_request",
+        "source": "operator-recorded",
+        "occurred_at": "2026-12-05T18:40:00.000Z",
+        "channel_kind": "email-reply",
+        "recorded_by": "Dana H."
+      },
+      "expected_refusal": "event_record_malformed"
+    }
+  ],
+  "notice_cases": [
+    { "name": "the canonical served page carries the visible activity notice", "content_kind": "canonical", "expected": "ok" },
+    { "name": "a wrapped page never given the notice", "content_kind": "no-notice", "expected_refusal": "activity_notice_missing" },
+    { "name": "a notice buried in the head instead of following the banner", "content_kind": "in-head", "expected_refusal": "activity_notice_missing" },
+    { "name": "a notice hidden by an inline style", "content_kind": "hidden", "expected_refusal": "activity_notice_hidden" },
+    { "name": "a notice that drops the disclosure markers", "content_kind": "wording", "expected_refusal": "activity_notice_wording" },
+    { "name": "a notice carrying a link becomes its own outreach vector", "content_kind": "with-link", "expected_refusal": "activity_notice_not_text" }
+  ],
+  "identity_cases": [
+    { "name": "a qualifying human engagement may notify the operator", "event_type": "likely_human_interaction", "derived_action": "notify-operator", "expected": "ok" },
+    { "name": "a pricing view may order the review queue", "event_type": "pricing_view", "derived_action": "prioritize-queue", "expected": "ok" },
+    { "name": "a completed claim may annotate the timeline", "event_type": "claim_completed", "derived_action": "annotate-timeline", "expected": "ok" },
+    { "name": "a raw visit alone never notifies: a scanner-like GET does not trigger hot-lead status", "event_type": "raw_visit", "derived_action": "notify-operator", "expected_refusal": "event_not_qualifying" },
+    { "name": "no event confirms identity", "event_type": "likely_human_interaction", "derived_action": "confirm-identity", "expected_refusal": "visit_is_not_identity" },
+    { "name": "no event flips contact verification", "event_type": "raw_visit", "derived_action": "set-contact-verified", "expected_refusal": "visit_is_not_identity" },
+    { "name": "no event flips operating verification", "event_type": "likely_human_interaction", "derived_action": "mark-operating-verified", "expected_refusal": "visit_is_not_identity" },
+    { "name": "no event sends outreach autonomously", "event_type": "claim_started", "derived_action": "auto-send-outreach", "expected_refusal": "visit_is_not_identity" },
+    { "name": "an uncontracted event type drives nothing", "event_type": "hot_lead", "derived_action": "prioritize-queue", "expected_refusal": "visit_is_not_identity" }
+  ]
+}
