@@ -51,8 +51,9 @@ repository — not a rewrite and not a second product in this checkout.
    `node tests/public-contact-check.mjs`,
    `node tests/resolve-index-conflicts-check.mjs`,
    `node tests/ingestion-check.mjs`, `node tests/lead-query-check.mjs`,
-   `node tests/approval-check.mjs`, and
-   `node tests/preview-links-check.mjs`.
+   `node tests/approval-check.mjs`,
+   `node tests/preview-links-check.mjs`, and
+   `node tests/origin-separation-check.mjs`.
    Report exact commands and results. Never claim a live system or external
    account was validated from an offline test.
 5. **Request the right review.** Human gates in
@@ -81,6 +82,7 @@ node tests/ingestion-check.mjs   # frozen n8n-ingestion fixture; idempotent inge
 node tests/lead-query-check.mjs  # frozen lead-query fixture; workspace scoping, read model, review queues, transitions, batches
 node tests/approval-check.mjs   # frozen generation-approval fixture; G3 approve/reject/regenerate table, outreach eligibility, retry cap and budget
 node tests/preview-links-check.mjs  # frozen preview-links fixture; opaque issuance/supersession, fail-closed resolution, unofficial serve-time chrome
+node tests/origin-separation-check.mjs  # frozen origin-separation fixture; untrusted/authenticated origin split, sandbox CSP, manifest-gated asset paths, cookie/session and chrome separation
 ```
 
 When `git merge origin/main` conflicts in an index file (`AGENTS.md`, `README.md`,

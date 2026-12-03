@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "kind": "origin-separation-fixture",
+  "frozen_at": "2026-12-02T21:30:00.000Z",
+  "workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+  "lead_ref": "mi:green ridge landscaping:cedar park",
+  "business_name": "Green Ridge Landscaping",
+  "city": "Cedar Park",
+  "artifact_id": "b7f3a2c1-4d5e-4f60-8a9b-0c1d2e3f4a5b",
+  "hosts": {
+    "preview": "previews.360web-lead-engine.example.invalid",
+    "claim": "claim.360web-lead-engine.example.invalid",
+    "admin_api": "app.360web-lead-engine.example.invalid"
+  },
+  "note": "Fictional fixture for offline contract tests; never contact. Hosts live under example.invalid. The workspace, lead, pinned version, servable asset paths and resolution projection cross-read the artifact storage contract's frozen versions (tests/fixtures/artifacts/) and the preview links contract's frozen live-link record (tests/fixtures/preview/preview-links.json), so the three contracts cannot drift apart silently. The canonical untrusted response headers and preview chrome bytes are the owning rules modules' own constants, built by the check, never restated here. Violation cases carry only the shapes needed to fire one rule each; every refusal on the untrusted origin answers with the preview contract's one indistinguishable safe failure.",
+  "asset_path_cases": [
+    {
+      "name": "a traversal into the out-of-band manifest",
+      "request_path": "../manifest.json",
+      "expected_refusal": "unsafe_path"
+    },
+    {
+      "name": "a backslash-encoded traversal",
+      "request_path": "..\\..\\generation.json",
+      "expected_refusal": "unsafe_path"
+    },
+    {
+      "name": "a percent-encoded traversal",
+      "request_path": "%2e%2e/asset-licenses.json",
+      "expected_refusal": "unsafe_path"
+    },
+    {
+      "name": "an absolute path",
+      "request_path": "/index.html",
+      "expected_refusal": "unsafe_path"
+    },
+    {
+      "name": "a control byte inside the path",
+      "request_path": "inde\u0000x.html",
+      "expected_refusal": "unsafe_path"
+    },
+    {
+      "name": "an undecodable path",
+      "request_path": "index%zz.html",
+      "expected_refusal": "malformed_path"
+    },
+    {
+      "name": "a case-variant manifest path",
+      "request_path": "INDEX.HTML",
+      "expected_refusal": "path_not_in_manifest"
+    },
+    {
+      "name": "the internal generation record by name",
+      "request_path": "generation.json",
+      "expected_refusal": "path_not_in_manifest"
+    },
+    {
+      "name": "the stored ZIP by name",
+      "request_path": "bundle.zip",
+      "expected_refusal": "path_not_in_manifest"
+    },
+    {
+      "name": "a file the manifest does not list",
+      "request_path": "js/site.js.bak",
+      "expected_refusal": "path_not_in_manifest"
+    },
+    {
+      "name": "a double-encoded shape that never matches",
+      "request_path": "%252e%252e/bundle.zip",
+      "expected_refusal": "path_not_in_manifest"
+    }
+  ],
+  "untrusted_response_cases": [
+    {
+      "name": "a served page with the composed frozen header set",
+      "method": "GET",
+      "content_kind": "canonical-wrap",
+      "expected": "ok"
+    },
+    {
+      "name": "the safe failure carries the same sandbox set",
+      "method": "GET",
+      "content_kind": "safe-failure",
+      "expected": "ok"
+    },
+    {
+      "name": "HEAD answers with headers and no body",
+      "method": "HEAD",
+      "content_kind": "safe-failure",
+      "expected": "ok"
+    },
+    {
+      "name": "any cookie on the untrusted origin",
+      "method": "GET",
+      "content_kind": "canonical-wrap",
+      "set_cookies": ["__Host-ownerclaim=e30aa9f1; Path=/"],
+      "expected_refusal": "cookie_on_untrusted_origin"
+    },
+    {
+      "name": "a claim control posted at the preview origin",
+      "method": "POST",
+      "content_kind": "canonical-wrap",
+      "expected_refusal": "claim_control_on_untrusted_origin"
+    },
+    {
+      "name": "a response without the sandbox CSP",
+      "method": "GET",
+      "content_kind": "canonical-wrap",
+      "remove_headers": ["Content-Security-Policy"],
+      "expected_refusal": "sandbox_csp_missing"
+    },
+    {
+      "name": "a loosened CSP is not the frozen one",
+      "method": "GET",
+      "content_kind": "canonical-wrap",
+      "set_headers": {
+        "Content-Security-Policy": "default-src 'self'; style-src *; script-src * 'unsafe-inline'; img-src *"
+      },
+      "expected_refusal": "sandbox_csp_missing"
+    },
+    {
+      "name": "a tracking header riding the response",
+      "method": "GET",
+      "content_kind": "canonical-wrap",
+      "set_headers": {
+        "X-Engagement-Beacon": "https://beam.example.invalid/collect?utm_source=preview"
+      },
+      "expected_refusal": "tracking_in_chrome"
+    },
+    {
+      "name": "a tracking script inside the served chrome",
+      "method": "GET",
+      "content_kind": "canonical-wrap",
+      "content_suffix": "<script src=\"https://www.googletagmanager.com/gtag/js\"></script>",
+      "expected_refusal": "tracking_in_chrome"
+    }
+  ],
+  "cookie_cases": [
+    {
+      "name": "an owner-claim session cookie, Host-only and Secure",
+      "origin": "claim",
+      "cookie": {
+        "name": "__Host-ownerclaim",
+        "domain_attribute": null,
+        "secure": true,
+        "http_only": true,
+        "samesite": "Lax"
+      },
+      "expected": "ok"
+    },
+    {
+      "name": "an operator session cookie, Host-only and Secure",
+      "origin": "admin-api",
+      "cookie": {
+        "name": "__Host-operator",
+        "domain_attribute": null,
+        "secure": true,
+        "http_only": true,
+        "samesite": "Strict"
+      },
+      "expected": "ok"
+    },
+    {
+      "name": "a Domain attribute spanning the platform host",
+      "origin": "claim",
+      "cookie": {
+        "name": "__Host-ownerclaim",
+        "domain_attribute": "360web-lead-engine.example.invalid",
+        "secure": true,
+        "http_only": true,
+        "samesite": "Lax"
+      },
+      "expected_refusal": "cookie_not_host_only"
+    },
+    {
+      "name": "a session cookie without Secure",
+      "origin": "claim",
+      "cookie": {
+        "name": "__Host-ownerclaim",
+        "domain_attribute": null,
+        "secure": false,
+        "http_only": true,
+        "samesite": "Lax"
+      },
+      "expected_refusal": "cookie_not_secure"
+    },
+    {
+      "name": "a session cookie without HttpOnly",
+      "origin": "admin-api",
+      "cookie": {
+        "name": "__Host-operator",
+        "domain_attribute": null,
+        "secure": true,
+        "http_only": false,
+        "samesite": "Strict"
+      },
+      "expected_refusal": "cookie_not_http_only"
+    },
+    {
+      "name": "an owner session with SameSite=None",
+      "origin": "claim",
+      "cookie": {
+        "name": "__Host-ownerclaim",
+        "domain_attribute": null,
+        "secure": true,
+        "http_only": true,
+        "samesite": "None"
+      },
+      "expected_refusal": "cookie_samesite_mismatch"
+    },
+    {
+      "name": "an operator session with SameSite=Lax",
+      "origin": "admin-api",
+      "cookie": {
+        "name": "__Host-operator",
+        "domain_attribute": null,
+        "secure": true,
+        "http_only": true,
+        "samesite": "Lax"
+      },
+      "expected_refusal": "cookie_samesite_mismatch"
+    }
+  ],
+  "session_scope_cases": [
+    {
+      "name": "the preview origin never accepts a session",
+      "origin": "preview",
+      "session": "owner-claim",
+      "expected_refusal": "session_wrong_origin"
+    },
+    {
+      "name": "the preview origin serves anonymous requests only",
+      "origin": "preview",
+      "session": null,
+      "expected": "ok"
+    },
+    {
+      "name": "the claim origin accepts the owner session",
+      "origin": "claim",
+      "session": "owner-claim",
+      "expected": "ok"
+    },
+    {
+      "name": "an operator session on the claim origin",
+      "origin": "claim",
+      "session": "operator",
+      "expected_refusal": "session_wrong_origin"
+    },
+    {
+      "name": "the admin/API origin accepts the operator session",
+      "origin": "admin-api",
+      "session": "operator",
+      "expected": "ok"
+    },
+    {
+      "name": "an owner session on the admin/API origin",
+      "origin": "admin-api",
+      "session": "owner-claim",
+      "expected_refusal": "session_wrong_origin"
+    }
+  ],
+  "projection_cases": [
+    {
+      "name": "the frozen resolution projection",
+      "extra": null,
+      "expected": "ok"
+    },
+    {
+      "name": "a projection carrying the recipient contact",
+      "extra": { "lead": { "contact_email": "hello@example.invalid" } },
+      "expected_refusal": "projection_overprivileged"
+    },
+    {
+      "name": "a projection carrying a claim ticket key",
+      "extra": { "link": { "claim_ticket_key": "64hexsharedkeyrehearsalonly0000000000000" } },
+      "expected_refusal": "projection_overprivileged"
+    },
+    {
+      "name": "a projection carrying the revocation reason",
+      "extra": { "link": { "revoke_reason": "Owner asked to take the concept preview down." } },
+      "expected_refusal": "projection_overprivileged"
+    },
+    {
+      "name": "a projection carrying the suppression reason",
+      "extra": { "lead": { "suppression_reason": "Requested no further contact." } },
+      "expected_refusal": "projection_overprivileged"
+    },
+    {
+      "name": "a projection carrying the generation cost",
+      "extra": { "version": { "cost_micro_usd": 1000000 } },
+      "expected_refusal": "projection_overprivileged"
+    }
+  ],
+  "chrome_cases": [
+    {
+      "name": "the canonical preview chrome on the preview origin",
+      "served_by": "preview",
+      "chrome": "preview",
+      "content_kind": "canonical-wrap",
+      "expected": "ok"
+    },
+    {
+      "name": "claim chrome on the claim origin",
+      "served_by": "claim",
+      "chrome": "claim",
+      "content": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Claim your website</title></head><body><div id=\"claim-portal-chrome\"><p>Verify you own Green Ridge Landscaping and take the website files with you. The claim is free; no payment is required.</p></div></body></html>",
+      "expected": "ok"
+    },
+    {
+      "name": "claim chrome served by the preview origin",
+      "served_by": "preview",
+      "chrome": "claim",
+      "content": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Claim your website</title></head><body><div id=\"claim-portal-chrome\"><p>Verify you own Green Ridge Landscaping and take the website files with you.</p></div></body></html>",
+      "expected_refusal": "chrome_crossed_origins"
+    },
+    {
+      "name": "preview chrome served by the claim origin",
+      "served_by": "claim",
+      "chrome": "preview",
+      "content_kind": "canonical-wrap",
+      "expected_refusal": "chrome_crossed_origins"
+    },
+    {
+      "name": "preview chrome served by the admin/API origin",
+      "served_by": "admin-api",
+      "chrome": "preview",
+      "content_kind": "canonical-wrap",
+      "expected_refusal": "chrome_crossed_origins"
+    },
+    {
+      "name": "the preview banner id inside claim chrome",
+      "served_by": "claim",
+      "chrome": "claim",
+      "content": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Claim your website</title></head><body><div id=\"unofficial-preview-banner\"></div><div id=\"claim-portal-chrome\"><p>Verify you own Green Ridge Landscaping and take the website files with you.</p></div></body></html>",
+      "expected_refusal": "chrome_crossed_origins"
+    },
+    {
+      "name": "the claim id inside preview chrome",
+      "served_by": "preview",
+      "chrome": "preview",
+      "content_kind": "canonical-wrap",
+      "content_suffix": "<div id=\"claim-portal-chrome\"></div>",
+      "expected_refusal": "chrome_crossed_origins"
+    },
+    {
+      "name": "a tracking pixel inside claim chrome",
+      "served_by": "claim",
+      "chrome": "claim",
+      "content": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Claim your website</title></head><body><div id=\"claim-portal-chrome\"><p>Verify you own Green Ridge Landscaping and take the website files with you.</p></div><img src=\"https://analytics.example.invalid/pixel.gif?utm_medium=email\" width=\"1\" height=\"1\"></body></html>",
+      "expected_refusal": "tracking_in_chrome"
+    }
+  ]
+}
