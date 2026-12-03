@@ -60,6 +60,16 @@ versioned contracts and examples that modules and products exchange.
   serving two origins, and preview/claim chrome served separately so
   exported files carry no outreach tracking — frozen by
   `node tests/origin-separation-check.mjs` (`schema_version: 1`, awaiting sign-off)
+- [Preview activity events](PREVIEW-ACTIVITY-EVENTS.md) — the third M3
+  bullet: the closed event vocabulary (raw visit unverified, likely
+  human interaction, return visit, pricing view, assistance request,
+  consultation request, claim started/completed), the minimize-data
+  record allowlist with deterministic replay-stable event ids, the
+  scanner/bot and burst/retry filters, the transparent serve-time
+  activity notice, and the structural never-identity invariant — a
+  link visit never confirms identity and a raw visit never notifies —
+  frozen by `node tests/preview-activity-check.mjs`
+  (`schema_version: 1`, awaiting sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).

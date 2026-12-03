@@ -211,12 +211,16 @@ check cannot drift.
   response: expiry and revocation must take effect on the next request,
   and no shared cache or CDN may hold prospect content — or the failure
   page — under a token.
-- **No tracking in the chrome.** The chrome is banner + meta + headers
-  only: no scripts, pixels, beacons, or fingerprinting of any kind. The
-  only signal a visit produces is the origin's own request log, which
-  the events workstream owns and the milestone already bounds ("a
-  scanner-like GET does not trigger hot-lead status"; "never treat link
-  visit as confirmed identity").
+- **No tracking in the chrome.** The chrome is banner + activity
+  notice + meta + headers: the activity notice is the [activity
+  events contract](PREVIEW-ACTIVITY-EVENTS.md) §5's frozen visible
+  disclosure text — the one further text element this chrome carries,
+  recorded in both contracts — and beyond it: no scripts, pixels,
+  beacons, or fingerprinting of any kind. The only signal a visit
+  produces is the origin's own request log, which the events
+  workstream owns and the milestone already bounds ("a scanner-like
+  GET does not trigger hot-lead status"; "never treat link visit as
+  confirmed identity").
 - **No active business forms or payments.** The preview origin handles
   only GET/HEAD of static files (`method_not_handled` is the
   enforcement) — it implements no form handler, no checkout, no payment
