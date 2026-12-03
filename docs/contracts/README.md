@@ -185,6 +185,20 @@ versioned contracts and examples that modules and products exchange.
   open point 1 at sign-off — frozen by
   `node tests/lifecycle-events-check.mjs`
   (`schema_version: 1`, awaiting sign-off)
+- [Service orders and paid tracking](SERVICE-ORDERS-AND-PAID-TRACKING.md)
+  — the first M5 bullet: guided/done-for-you requests as intent-only
+  records, consultation tracking on a closed status table with
+  append-only snapshots, the three manual
+  order/payment/fulfilment status tracks with one recorded act per
+  update, the append-only price history with per-order
+  price-and-version attribution, the named-operator payment
+  transaction as the only thing that can mark an order paid, and the
+  purchase projected from the paid moment only — the events
+  contract's own root, cross-validated through its own emission gate —
+  with no checkout-shaped field, reference or export anywhere: paid
+  checkout integration only after owner approval — frozen by
+  `node tests/orders-check.mjs`
+  (`schema_version: 1`, awaiting sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).

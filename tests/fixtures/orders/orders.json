@@ -1,0 +1,2162 @@
+{
+  "schema_version": 1,
+  "kind": "orders-fixture",
+  "frozen_at": "2026-12-03T12:00:00.000Z",
+  "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+  "note": "Fictional fixture for offline contract tests; never contact, never charge, never book, never publish. The story is the harbor light repair claim family's own, on one clock: the owner claimed free (the claim-bundle fixture's own ticket), asked for help (the lifecycle-events fixture's own frozen assistance ask asr_3f8c1a5d9e2b4f7a8c3d), talked (requested, scheduled, held), requested the guided launch, accepted it at the claim CTA fixture's own configured price ($99 under pricing-2026-12-v1, themselves ADR 0003's decision values), paid out-of-band (an operator recorded the transaction), and the order was fulfilled. The canonical guided order IS the lifecycle-events fixture's own canonical purchase root (ord_5e7a2c9b4d1f8a3e6b0c, purchased at 2026-12-02T18:20:00.000Z) — the projection case must reproduce it field for field and pass that contract's own emission gate, which the check cross-validates. The superseded $129 guided price row, the declined and cancelled consultation twins, the done-for-you twins, the cancelled order twins and every refusal case are invented rehearsal data. Every case is marked seed_story (values cross-read from a frozen fixture or the ADR) or hypothetical (invented scenario data). In the record cases a mutated record is spelled out in full so the fixture diff shows exactly what changed; in the transition, update, attribution and projection tables the previous snapshot, the base order and the canonical transaction arrive as named references to the canonical or twin records, and the changed snapshot is spelled out in full. Replaying the tables must reproduce every expected verdict exactly; every refusal code, consultation status, transition, order/payment/fulfilment status and both paid kinds must be rehearsed.",
+  "canonical": {
+    "consultation_requested": {
+      "schema_version": 1,
+      "kind": "consultation-record",
+      "consultation_id": "con_4a5b6c7d8e9f0a1b2c3d",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "assistance_ref": "asr_3f8c1a5d9e2b4f7a8c3d",
+      "status": "requested",
+      "scheduled_for": null,
+      "status_at": "2026-12-02T15:45:00.000Z"
+    },
+    "consultation_scheduled": {
+      "schema_version": 1,
+      "kind": "consultation-record",
+      "consultation_id": "con_4a5b6c7d8e9f0a1b2c3d",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "assistance_ref": "asr_3f8c1a5d9e2b4f7a8c3d",
+      "status": "scheduled",
+      "scheduled_for": "2026-12-02T17:00:00.000Z",
+      "status_at": "2026-12-02T16:00:00.000Z"
+    },
+    "consultation_held": {
+      "schema_version": 1,
+      "kind": "consultation-record",
+      "consultation_id": "con_4a5b6c7d8e9f0a1b2c3d",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "assistance_ref": "asr_3f8c1a5d9e2b4f7a8c3d",
+      "status": "held",
+      "scheduled_for": null,
+      "status_at": "2026-12-02T17:05:00.000Z"
+    },
+    "service_request": {
+      "schema_version": 1,
+      "kind": "service-request-record",
+      "request_id": "srq_1a2b3c4d5e6f7a8b9c0d",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "service": "guided",
+      "requested_at": "2026-12-02T17:30:00.000Z",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b"
+    },
+    "order_open": {
+      "schema_version": 1,
+      "kind": "service-order-record",
+      "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+      "service": "guided",
+      "accepted_price_usd": 99,
+      "pricing_config_version": "pricing-2026-12-v1",
+      "accepted_at": "2026-12-02T18:00:00.000Z",
+      "order_status": "open",
+      "payment_status": "unpaid",
+      "fulfilment_status": "not_started",
+      "status_changed_at": "2026-12-02T18:00:00.000Z"
+    },
+    "transaction": {
+      "schema_version": 1,
+      "kind": "payment-transaction-record",
+      "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+      "amount_usd": 99,
+      "reference": "INV-2026-1202-HLR",
+      "recorded_by": "operator-dana",
+      "recorded_at": "2026-12-02T18:20:00.000Z"
+    },
+    "order_paid": {
+      "schema_version": 1,
+      "kind": "service-order-record",
+      "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+      "service": "guided",
+      "accepted_price_usd": 99,
+      "pricing_config_version": "pricing-2026-12-v1",
+      "accepted_at": "2026-12-02T18:00:00.000Z",
+      "order_status": "open",
+      "payment_status": "paid",
+      "fulfilment_status": "not_started",
+      "status_changed_at": "2026-12-02T18:25:00.000Z"
+    },
+    "order_in_progress": {
+      "schema_version": 1,
+      "kind": "service-order-record",
+      "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+      "service": "guided",
+      "accepted_price_usd": 99,
+      "pricing_config_version": "pricing-2026-12-v1",
+      "accepted_at": "2026-12-02T18:00:00.000Z",
+      "order_status": "open",
+      "payment_status": "paid",
+      "fulfilment_status": "in_progress",
+      "status_changed_at": "2026-12-02T18:30:00.000Z"
+    },
+    "order_delivered": {
+      "schema_version": 1,
+      "kind": "service-order-record",
+      "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+      "service": "guided",
+      "accepted_price_usd": 99,
+      "pricing_config_version": "pricing-2026-12-v1",
+      "accepted_at": "2026-12-02T18:00:00.000Z",
+      "order_status": "open",
+      "payment_status": "paid",
+      "fulfilment_status": "delivered",
+      "status_changed_at": "2026-12-03T12:00:00.000Z"
+    },
+    "price_history": [
+      {
+        "schema_version": 1,
+        "kind": "price-history-record",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "service": "guided",
+        "price_usd": 129,
+        "pricing_config_version": "pricing-2026-10-v1",
+        "effective_from": "2026-10-01T00:00:00.000Z"
+      },
+      {
+        "schema_version": 1,
+        "kind": "price-history-record",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "service": "guided",
+        "price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "effective_from": "2026-11-01T00:00:00.000Z"
+      },
+      {
+        "schema_version": 1,
+        "kind": "price-history-record",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "service": "done_for_you",
+        "price_usd": 299,
+        "introductory": true,
+        "standard_price_usd": 399,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "effective_from": "2026-11-01T00:00:00.000Z"
+      }
+    ],
+    "purchase_root": {
+      "kind": "paid-service-order-record",
+      "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "service": "guided",
+      "purchased_at": "2026-12-02T18:20:00.000Z"
+    }
+  },
+  "twins": {
+    "declined_consultation_requested": {
+      "schema_version": 1,
+      "kind": "consultation-record",
+      "consultation_id": "con_7d8e9f0a1b2c3d4e5f6a",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "assistance_ref": null,
+      "status": "requested",
+      "scheduled_for": null,
+      "status_at": "2026-12-02T19:00:00.000Z"
+    },
+    "declined_consultation_scheduled": {
+      "schema_version": 1,
+      "kind": "consultation-record",
+      "consultation_id": "con_7d8e9f0a1b2c3d4e5f6a",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "assistance_ref": null,
+      "status": "scheduled",
+      "scheduled_for": "2026-12-03T10:00:00.000Z",
+      "status_at": "2026-12-02T19:15:00.000Z"
+    },
+    "declined_consultation_held": {
+      "schema_version": 1,
+      "kind": "consultation-record",
+      "consultation_id": "con_7d8e9f0a1b2c3d4e5f6a",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "assistance_ref": null,
+      "status": "held",
+      "scheduled_for": null,
+      "status_at": "2026-12-03T10:05:00.000Z"
+    },
+    "declined_consultation_declined": {
+      "schema_version": 1,
+      "kind": "consultation-record",
+      "consultation_id": "con_7d8e9f0a1b2c3d4e5f6a",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "assistance_ref": null,
+      "status": "declined",
+      "scheduled_for": null,
+      "status_at": "2026-12-03T10:40:00.000Z"
+    },
+    "cancelled_consultation_requested": {
+      "schema_version": 1,
+      "kind": "consultation-record",
+      "consultation_id": "con_9e0f1a2b3c4d5e6f7a8b",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": null,
+      "assistance_ref": null,
+      "status": "requested",
+      "scheduled_for": null,
+      "status_at": "2026-12-02T19:30:00.000Z"
+    },
+    "cancelled_consultation_cancelled": {
+      "schema_version": 1,
+      "kind": "consultation-record",
+      "consultation_id": "con_9e0f1a2b3c4d5e6f7a8b",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": null,
+      "assistance_ref": null,
+      "status": "cancelled",
+      "scheduled_for": null,
+      "status_at": "2026-12-02T20:00:00.000Z"
+    },
+    "scheduled_cancel_consultation_requested": {
+      "schema_version": 1,
+      "kind": "consultation-record",
+      "consultation_id": "con_a1b2c3d4e5f6a7b8c9d0",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": null,
+      "assistance_ref": "asr_3f8c1a5d9e2b4f7a8c3d",
+      "status": "requested",
+      "scheduled_for": null,
+      "status_at": "2026-12-02T20:10:00.000Z"
+    },
+    "scheduled_cancel_consultation_scheduled": {
+      "schema_version": 1,
+      "kind": "consultation-record",
+      "consultation_id": "con_a1b2c3d4e5f6a7b8c9d0",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": null,
+      "assistance_ref": "asr_3f8c1a5d9e2b4f7a8c3d",
+      "status": "scheduled",
+      "scheduled_for": "2026-12-03T11:00:00.000Z",
+      "status_at": "2026-12-02T20:20:00.000Z"
+    },
+    "scheduled_cancel_consultation_cancelled": {
+      "schema_version": 1,
+      "kind": "consultation-record",
+      "consultation_id": "con_a1b2c3d4e5f6a7b8c9d0",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": null,
+      "assistance_ref": "asr_3f8c1a5d9e2b4f7a8c3d",
+      "status": "cancelled",
+      "scheduled_for": null,
+      "status_at": "2026-12-02T21:00:00.000Z"
+    },
+    "cancelled_order_open": {
+      "schema_version": 1,
+      "kind": "service-order-record",
+      "order_id": "ord_7c8d9e0f1a2b3c4d5e6f",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+      "service": "guided",
+      "accepted_price_usd": 99,
+      "pricing_config_version": "pricing-2026-12-v1",
+      "accepted_at": "2026-12-03T09:00:00.000Z",
+      "order_status": "open",
+      "payment_status": "unpaid",
+      "fulfilment_status": "not_started",
+      "status_changed_at": "2026-12-03T09:00:00.000Z"
+    },
+    "cancelled_order": {
+      "schema_version": 1,
+      "kind": "service-order-record",
+      "order_id": "ord_7c8d9e0f1a2b3c4d5e6f",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+      "service": "guided",
+      "accepted_price_usd": 99,
+      "pricing_config_version": "pricing-2026-12-v1",
+      "accepted_at": "2026-12-03T09:00:00.000Z",
+      "order_status": "cancelled",
+      "payment_status": "unpaid",
+      "fulfilment_status": "not_started",
+      "status_changed_at": "2026-12-03T09:30:00.000Z"
+    },
+    "fulfilment_cancelled_order": {
+      "schema_version": 1,
+      "kind": "service-order-record",
+      "order_id": "ord_7c8d9e0f1a2b3c4d5e6f",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+      "service": "guided",
+      "accepted_price_usd": 99,
+      "pricing_config_version": "pricing-2026-12-v1",
+      "accepted_at": "2026-12-03T09:00:00.000Z",
+      "order_status": "open",
+      "payment_status": "unpaid",
+      "fulfilment_status": "cancelled",
+      "status_changed_at": "2026-12-03T09:35:00.000Z"
+    },
+    "in_progress_paid_order": {
+      "schema_version": 1,
+      "kind": "service-order-record",
+      "order_id": "ord_8d9e0f1a2b3c4d5e6f7a",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+      "service": "guided",
+      "accepted_price_usd": 99,
+      "pricing_config_version": "pricing-2026-12-v1",
+      "accepted_at": "2026-12-03T08:00:00.000Z",
+      "order_status": "open",
+      "payment_status": "paid",
+      "fulfilment_status": "in_progress",
+      "status_changed_at": "2026-12-03T10:00:00.000Z"
+    },
+    "fulfilment_cancelled_paid_order": {
+      "schema_version": 1,
+      "kind": "service-order-record",
+      "order_id": "ord_8d9e0f1a2b3c4d5e6f7a",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+      "service": "guided",
+      "accepted_price_usd": 99,
+      "pricing_config_version": "pricing-2026-12-v1",
+      "accepted_at": "2026-12-03T08:00:00.000Z",
+      "order_status": "open",
+      "payment_status": "paid",
+      "fulfilment_status": "cancelled",
+      "status_changed_at": "2026-12-03T10:30:00.000Z"
+    },
+    "done_for_you_request": {
+      "schema_version": 1,
+      "kind": "service-request-record",
+      "request_id": "srq_9f0e1d2c3b4a59687a6b",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "service": "done_for_you",
+      "requested_at": "2026-12-02T19:40:00.000Z",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b"
+    },
+    "done_for_you_order": {
+      "schema_version": 1,
+      "kind": "service-order-record",
+      "order_id": "ord_3e4f5a6b7c8d9e0f1a2b",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "request_ref": "srq_9f0e1d2c3b4a59687a6b",
+      "service": "done_for_you",
+      "accepted_price_usd": 299,
+      "pricing_config_version": "pricing-2026-12-v1",
+      "accepted_at": "2026-12-02T20:00:00.000Z",
+      "order_status": "open",
+      "payment_status": "unpaid",
+      "fulfilment_status": "not_started",
+      "status_changed_at": "2026-12-02T20:00:00.000Z"
+    },
+    "done_for_you_transaction": {
+      "schema_version": 1,
+      "kind": "payment-transaction-record",
+      "transaction_id": "txn_6f7a8b9c0d1e2f3a4b5c",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "order_id": "ord_3e4f5a6b7c8d9e0f1a2b",
+      "amount_usd": 299,
+      "reference": "INV-2026-1202-HLR-2",
+      "recorded_by": "operator-dana",
+      "recorded_at": "2026-12-02T20:20:00.000Z"
+    },
+    "done_for_you_order_paid": {
+      "schema_version": 1,
+      "kind": "service-order-record",
+      "order_id": "ord_3e4f5a6b7c8d9e0f1a2b",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "request_ref": "srq_9f0e1d2c3b4a59687a6b",
+      "service": "done_for_you",
+      "accepted_price_usd": 299,
+      "pricing_config_version": "pricing-2026-12-v1",
+      "accepted_at": "2026-12-02T20:00:00.000Z",
+      "order_status": "open",
+      "payment_status": "paid",
+      "fulfilment_status": "not_started",
+      "status_changed_at": "2026-12-02T20:25:00.000Z"
+    },
+    "wrong_order_transaction": {
+      "schema_version": 1,
+      "kind": "payment-transaction-record",
+      "transaction_id": "txn_4d5e6f7a8b9c0d1e2f3a",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "order_id": "ord_7c8d9e0f1a2b3c4d5e6f",
+      "amount_usd": 99,
+      "reference": "INV-2026-1203-HLR",
+      "recorded_by": "operator-dana",
+      "recorded_at": "2026-12-02T18:20:00.000Z"
+    }
+  },
+  "service_request_cases": [
+    {
+      "name": "the canonical guided request passes — the owner asked for the $99 launch after the held consultation",
+      "seed_story": true,
+      "note": "The claim ref is the harbor light fixture family's own; the story sits on the same clock as the claim CTA and lifecycle events fixtures.",
+      "record": "canonical",
+      "expected": "ok",
+      "expected_record": {
+        "schema_version": 1,
+        "kind": "service-request-record",
+        "request_id": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "service": "guided",
+        "requested_at": "2026-12-02T17:30:00.000Z",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b"
+      }
+    },
+    {
+      "name": "a done-for-you request passes — both paid kinds are requestable intents",
+      "hypothetical": true,
+      "note": "The twin request behind the done-for-you order twin.",
+      "record": "done_for_you_request",
+      "expected": "ok"
+    },
+    {
+      "name": "a standalone request without a claim passes — an owner may ask inbound before claiming",
+      "hypothetical": true,
+      "note": "claim_ref is nullable by design, mirroring the assistance record's own.",
+      "record": {
+        "schema_version": 1,
+        "kind": "service-request-record",
+        "request_id": "srq_5a6b7c8d9e0f1a2b3c4d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "service": "guided",
+        "requested_at": "2026-12-02T19:50:00.000Z",
+        "claim_ref": null
+      },
+      "expected": "ok"
+    },
+    {
+      "name": "a wrong kind refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "record": {
+        "schema_version": 1,
+        "kind": "help-ticket",
+        "request_id": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "service": "guided",
+        "requested_at": "2026-12-02T19:50:00.000Z",
+        "claim_ref": null
+      },
+      "expected_refusal": "service_request_malformed"
+    },
+    {
+      "name": "an id outside the frozen pattern refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "record": {
+        "schema_version": 1,
+        "kind": "service-request-record",
+        "request_id": "req-42",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "service": "guided",
+        "requested_at": "2026-12-02T19:50:00.000Z",
+        "claim_ref": null
+      },
+      "expected_refusal": "service_request_malformed"
+    },
+    {
+      "name": "a request without an instant refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "record": {
+        "schema_version": 1,
+        "kind": "service-request-record",
+        "request_id": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "service": "guided",
+        "claim_ref": null
+      },
+      "expected_refusal": "service_request_malformed"
+    },
+    {
+      "name": "a free service request refuses — the free claim is the product, not a paid service",
+      "hypothetical": true,
+      "note": "The service vocabulary is the claim CTA contract's own paid tiers; the free route is the CTA's, never this record's.",
+      "record": {
+        "schema_version": 1,
+        "kind": "service-request-record",
+        "request_id": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "service": "free",
+        "requested_at": "2026-12-02T19:50:00.000Z",
+        "claim_ref": null
+      },
+      "expected_refusal": "service_unknown"
+    },
+    {
+      "name": "an invented fourth service refuses — the CTA would never have displayed it",
+      "hypothetical": true,
+      "note": "Growth services beyond the two launch tiers are a schema_version bump (open point 3), never a silent widening.",
+      "record": {
+        "schema_version": 1,
+        "kind": "service-request-record",
+        "request_id": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "service": "seo_plan",
+        "requested_at": "2026-12-02T19:50:00.000Z",
+        "claim_ref": null
+      },
+      "expected_refusal": "service_unknown"
+    },
+    {
+      "name": "a price riding the request refuses — a request is an intent, never a quote",
+      "hypothetical": true,
+      "note": "The intent family carries no price: money rides the transaction family only (§5's separation stated at the intake).",
+      "record": {
+        "schema_version": 1,
+        "kind": "service-request-record",
+        "request_id": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "service": "guided",
+        "requested_at": "2026-12-02T19:50:00.000Z",
+        "claim_ref": null,
+        "price_usd": 99
+      },
+      "expected_refusal": "service_request_overprivileged"
+    },
+    {
+      "name": "a checkout url riding the request refuses — there is no checkout in v1 and none may sneak in here",
+      "hypothetical": true,
+      "note": "The checkout gate's teeth start at the intake: no url-shaped field exists on any record in this contract.",
+      "record": {
+        "schema_version": 1,
+        "kind": "service-request-record",
+        "request_id": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "service": "guided",
+        "requested_at": "2026-12-02T19:50:00.000Z",
+        "claim_ref": null,
+        "checkout_url": "https://checkout.example.com/pay"
+      },
+      "expected_refusal": "service_request_overprivileged"
+    }
+  ],
+  "consultation_record_cases": [
+    {
+      "name": "the canonical requested consultation passes — linked to the lifecycle events fixture's own assistance ask",
+      "seed_story": true,
+      "note": "assistance_ref is the events fixture's own frozen assistance record id.",
+      "record": "consultation_requested",
+      "expected": "ok"
+    },
+    {
+      "name": "the canonical scheduled consultation passes — the appointment time lives on the scheduled snapshot",
+      "seed_story": true,
+      "note": "scheduled_for is required when and only when the status is scheduled.",
+      "record": "consultation_scheduled",
+      "expected": "ok"
+    },
+    {
+      "name": "the canonical held consultation passes",
+      "seed_story": true,
+      "note": "The talk happened; the sale, if any, is other records' story (the service request's).",
+      "record": "consultation_held",
+      "expected": "ok"
+    },
+    {
+      "name": "a wrong kind refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "record": {
+        "schema_version": 1,
+        "kind": "call-log",
+        "consultation_id": "con_4a5b6c7d8e9f0a1b2c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "assistance_ref": null,
+        "status": "requested",
+        "scheduled_for": null,
+        "status_at": "2026-12-02T19:50:00.000Z"
+      },
+      "expected_refusal": "consultation_record_malformed"
+    },
+    {
+      "name": "a status outside the closed vocabulary refuses",
+      "hypothetical": true,
+      "note": "The five statuses are the whole of it; a sixth is a contract change.",
+      "record": {
+        "schema_version": 1,
+        "kind": "consultation-record",
+        "consultation_id": "con_4a5b6c7d8e9f0a1b2c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "assistance_ref": null,
+        "status": "booked",
+        "scheduled_for": null,
+        "status_at": "2026-12-02T19:50:00.000Z"
+      },
+      "expected_refusal": "consultation_status_unknown"
+    },
+    {
+      "name": "a note riding the consultation refuses — the conversation stays outside",
+      "hypothetical": true,
+      "note": "The minimize-data discipline the activity contract froze for the ask, kept for the talk.",
+      "record": {
+        "schema_version": 1,
+        "kind": "consultation-record",
+        "consultation_id": "con_4a5b6c7d8e9f0a1b2c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "assistance_ref": null,
+        "status": "held",
+        "scheduled_for": null,
+        "status_at": "2026-12-02T17:05:00.000Z",
+        "note": "owner asked about hosting, mentioned a budget"
+      },
+      "expected_refusal": "consultation_record_overprivileged"
+    },
+    {
+      "name": "a price riding the consultation refuses — a talk is a conversation, not a quote",
+      "hypothetical": true,
+      "note": "Prices live in configuration and freeze on orders, never on consultations.",
+      "record": {
+        "schema_version": 1,
+        "kind": "consultation-record",
+        "consultation_id": "con_4a5b6c7d8e9f0a1b2c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "assistance_ref": null,
+        "status": "held",
+        "scheduled_for": null,
+        "status_at": "2026-12-02T17:05:00.000Z",
+        "quoted_price_usd": 99
+      },
+      "expected_refusal": "consultation_record_overprivileged"
+    },
+    {
+      "name": "a scheduled consultation without an appointment time refuses",
+      "hypothetical": true,
+      "note": "The conditional pairing: scheduled_for is required when scheduled.",
+      "record": {
+        "schema_version": 1,
+        "kind": "consultation-record",
+        "consultation_id": "con_4a5b6c7d8e9f0a1b2c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "assistance_ref": null,
+        "status": "scheduled",
+        "scheduled_for": null,
+        "status_at": "2026-12-02T16:00:00.000Z"
+      },
+      "expected_refusal": "consultation_record_malformed"
+    },
+    {
+      "name": "a requested consultation carrying an appointment time refuses",
+      "hypothetical": true,
+      "note": "The conditional pairing's other side: the time lives on the scheduled snapshot and nowhere else.",
+      "record": {
+        "schema_version": 1,
+        "kind": "consultation-record",
+        "consultation_id": "con_4a5b6c7d8e9f0a1b2c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "assistance_ref": null,
+        "status": "requested",
+        "scheduled_for": "2026-12-02T17:00:00.000Z",
+        "status_at": "2026-12-02T15:45:00.000Z"
+      },
+      "expected_refusal": "consultation_record_malformed"
+    },
+    {
+      "name": "a standalone consultation passes — an inbound ask with no claim and no assistance link",
+      "hypothetical": true,
+      "note": "Both link fields are nullable by design; the activity contract's operator-recorded ask is one source, not the only one.",
+      "record": {
+        "schema_version": 1,
+        "kind": "consultation-record",
+        "consultation_id": "con_9e0f1a2b3c4d5e6f7a8b",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": null,
+        "assistance_ref": null,
+        "status": "requested",
+        "scheduled_for": null,
+        "status_at": "2026-12-02T19:30:00.000Z"
+      },
+      "expected": "ok"
+    },
+    {
+      "name": "an assistance ref outside the CTA contract's own pattern refuses",
+      "hypothetical": true,
+      "note": "The link, when present, is the assistance record's own id shape — imported, never restated.",
+      "record": {
+        "schema_version": 1,
+        "kind": "consultation-record",
+        "consultation_id": "con_4a5b6c7d8e9f0a1b2c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": null,
+        "assistance_ref": "ask-7",
+        "status": "requested",
+        "scheduled_for": null,
+        "status_at": "2026-12-02T19:30:00.000Z"
+      },
+      "expected_refusal": "consultation_record_malformed"
+    },
+    {
+      "name": "an id outside the frozen pattern refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "record": {
+        "schema_version": 1,
+        "kind": "consultation-record",
+        "consultation_id": "call-11",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": null,
+        "assistance_ref": null,
+        "status": "requested",
+        "scheduled_for": null,
+        "status_at": "2026-12-02T19:30:00.000Z"
+      },
+      "expected_refusal": "consultation_record_malformed"
+    }
+  ],
+  "consultation_transition_cases": [
+    {
+      "name": "requested → scheduled passes — the canonical consultation gets its appointment",
+      "seed_story": true,
+      "note": "The clock advances and the appointment time arrives with the status.",
+      "previous": "consultation_requested",
+      "next": "consultation_scheduled",
+      "expected": "ok"
+    },
+    {
+      "name": "scheduled → held passes — the talk happened",
+      "seed_story": true,
+      "note": "The appointment time lived on the scheduled snapshot; the held snapshot does not repeat it.",
+      "previous": "consultation_scheduled",
+      "next": "consultation_held",
+      "expected": "ok"
+    },
+    {
+      "name": "held → declined passes — the owner heard the talk and declined the paid service",
+      "hypothetical": true,
+      "note": "The declined twin's talk; a declined consultation is a tracking outcome, never a suppression.",
+      "previous": "declined_consultation_held",
+      "next": "declined_consultation_declined",
+      "expected": "ok"
+    },
+    {
+      "name": "requested → cancelled passes — the owner changed their mind before any appointment",
+      "hypothetical": true,
+      "note": "The cancelled twin's ask.",
+      "previous": "cancelled_consultation_requested",
+      "next": "cancelled_consultation_cancelled",
+      "expected": "ok"
+    },
+    {
+      "name": "scheduled → cancelled passes — an appointment can still be cancelled",
+      "hypothetical": true,
+      "note": "The scheduled-cancel twin; a reschedule today is cancel plus a new consultation (open point 5).",
+      "previous": "scheduled_cancel_consultation_scheduled",
+      "next": "scheduled_cancel_consultation_cancelled",
+      "expected": "ok"
+    },
+    {
+      "name": "requested → held refuses — a skipped step is not the frozen path",
+      "hypothetical": true,
+      "note": "The table is the only path; scheduling precedes holding.",
+      "previous": "consultation_requested",
+      "next": {
+        "schema_version": 1,
+        "kind": "consultation-record",
+        "consultation_id": "con_4a5b6c7d8e9f0a1b2c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "assistance_ref": "asr_3f8c1a5d9e2b4f7a8c3d",
+        "status": "held",
+        "scheduled_for": null,
+        "status_at": "2026-12-02T16:30:00.000Z"
+      },
+      "expected_refusal": "consultation_transition_unknown"
+    },
+    {
+      "name": "requested → requested refuses — a no-op is not a transition",
+      "hypothetical": true,
+      "note": "The clock advances but the status does not; there is nothing to record.",
+      "previous": "consultation_requested",
+      "next": {
+        "schema_version": 1,
+        "kind": "consultation-record",
+        "consultation_id": "con_4a5b6c7d8e9f0a1b2c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "assistance_ref": "asr_3f8c1a5d9e2b4f7a8c3d",
+        "status": "requested",
+        "scheduled_for": null,
+        "status_at": "2026-12-02T15:50:00.000Z"
+      },
+      "expected_refusal": "consultation_transition_unknown"
+    },
+    {
+      "name": "cancelled → scheduled refuses — a terminal status has no exits",
+      "hypothetical": true,
+      "note": "A cancelled consultation that needs to happen again is a new consultation.",
+      "previous": "cancelled_consultation_cancelled",
+      "next": {
+        "schema_version": 1,
+        "kind": "consultation-record",
+        "consultation_id": "con_9e0f1a2b3c4d5e6f7a8b",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": null,
+        "assistance_ref": null,
+        "status": "scheduled",
+        "scheduled_for": "2026-12-03T10:00:00.000Z",
+        "status_at": "2026-12-02T20:30:00.000Z"
+      },
+      "expected_refusal": "consultation_transition_unknown"
+    },
+    {
+      "name": "a snapshot from another consultation refuses — identity is immutable",
+      "hypothetical": true,
+      "note": "The next snapshot borrows the declined twin's id.",
+      "previous": "consultation_requested",
+      "next": {
+        "schema_version": 1,
+        "kind": "consultation-record",
+        "consultation_id": "con_7d8e9f0a1b2c3d4e5f6a",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "assistance_ref": null,
+        "status": "scheduled",
+        "scheduled_for": "2026-12-02T17:00:00.000Z",
+        "status_at": "2026-12-02T16:00:00.000Z"
+      },
+      "expected_refusal": "consultation_transition_malformed"
+    },
+    {
+      "name": "a transition whose clock does not advance refuses",
+      "hypothetical": true,
+      "note": "Append-only means later; the same instant is not a new snapshot.",
+      "previous": "consultation_requested",
+      "next": {
+        "schema_version": 1,
+        "kind": "consultation-record",
+        "consultation_id": "con_4a5b6c7d8e9f0a1b2c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "assistance_ref": "asr_3f8c1a5d9e2b4f7a8c3d",
+        "status": "scheduled",
+        "scheduled_for": "2026-12-02T17:00:00.000Z",
+        "status_at": "2026-12-02T15:45:00.000Z"
+      },
+      "expected_refusal": "consultation_transition_malformed"
+    },
+    {
+      "name": "a transition that rewrites the lead refuses — the link fields are immutable",
+      "hypothetical": true,
+      "note": "The next snapshot names another lead; a consultation cannot change owners mid-talk.",
+      "previous": "consultation_requested",
+      "next": {
+        "schema_version": 1,
+        "kind": "consultation-record",
+        "consultation_id": "con_4a5b6c7d8e9f0a1b2c3d",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:lakeside cleaning:grandrapids",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "assistance_ref": "asr_3f8c1a5d9e2b4f7a8c3d",
+        "status": "scheduled",
+        "scheduled_for": "2026-12-02T17:00:00.000Z",
+        "status_at": "2026-12-02T16:00:00.000Z"
+      },
+      "expected_refusal": "consultation_transition_malformed"
+    }
+  ],
+  "order_record_cases": [
+    {
+      "name": "the canonical opening snapshot passes — the guided offer accepted at the CTA fixture's own configured price",
+      "seed_story": true,
+      "note": "order_id is the lifecycle events fixture's own canonical order id; the accepted price and version are the claim CTA fixture's own.",
+      "order": "order_open",
+      "expected": "ok",
+      "expected_order": "order_open"
+    },
+    {
+      "name": "a done-for-you order passes — accepted at the introductory $299 under the same config version",
+      "hypothetical": true,
+      "note": "The twin order behind the done-for-you purchase projection.",
+      "order": "done_for_you_order",
+      "expected": "ok"
+    },
+    {
+      "name": "a wrong kind refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "order": {
+        "schema_version": 1,
+        "kind": "purchase-order",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z"
+      },
+      "expected_refusal": "service_order_malformed"
+    },
+    {
+      "name": "a checkout url riding the order refuses — there is no checkout in v1",
+      "hypothetical": true,
+      "note": "The checkout gate's teeth on the order shape itself.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z",
+        "checkout_url": "https://checkout.example.com/pay"
+      },
+      "expected_refusal": "service_order_overprivileged"
+    },
+    {
+      "name": "an order status outside the closed vocabulary refuses",
+      "hypothetical": true,
+      "note": "Fired track: order_status.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "closed",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z"
+      },
+      "expected_refusal": "order_status_unknown"
+    },
+    {
+      "name": "a payment status outside the closed vocabulary refuses — refunds are not a silent fifth value",
+      "hypothetical": true,
+      "note": "Fired track: payment_status. Refunds are the reporting workstream's bullet and a schema_version bump here (open point 2).",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "refunded",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z"
+      },
+      "expected_refusal": "order_status_unknown"
+    },
+    {
+      "name": "a fulfilment status outside the closed vocabulary refuses",
+      "hypothetical": true,
+      "note": "Fired track: fulfilment_status.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "shipped",
+        "status_changed_at": "2026-12-02T18:00:00.000Z"
+      },
+      "expected_refusal": "order_status_unknown"
+    },
+    {
+      "name": "a free-riding order refuses — the free claim is not a paid service",
+      "hypothetical": true,
+      "note": "The events contract refuses the same sin on its own root (service_not_paid); here the vocabulary refuses it earlier.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "free",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z"
+      },
+      "expected_refusal": "service_unknown"
+    },
+    {
+      "name": "an order without a claim refuses — a paid launch serves a claimed artifact",
+      "hypothetical": true,
+      "note": "The events contract's purchase root requires a claim; an order that could never project one does not exist here.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": null,
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z"
+      },
+      "expected_refusal": "service_order_malformed"
+    },
+    {
+      "name": "an accepted price of zero refuses — a paid service at $0 is a contradiction",
+      "hypothetical": true,
+      "note": "The free claim is the product; a $0 order would be a second free path with extra steps.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 0,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z"
+      },
+      "expected_refusal": "service_order_malformed"
+    },
+    {
+      "name": "a request ref outside the frozen pattern refuses",
+      "hypothetical": true,
+      "note": "Every order begins as somebody's recorded request — attribution is structural.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "ask-7",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z"
+      },
+      "expected_refusal": "service_order_malformed"
+    },
+    {
+      "name": "an order id outside the events contract's own pattern refuses",
+      "hypothetical": true,
+      "note": "The id pattern is imported from the lifecycle events contract so the projection can never drift.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "order-42",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z"
+      },
+      "expected_refusal": "service_order_malformed"
+    }
+  ],
+  "order_update_cases": [
+    {
+      "name": "unpaid → paid with the recorded transaction passes — actual money moved the track",
+      "seed_story": true,
+      "note": "The canonical payment: the operator recorded the out-of-band payment and the order's payment track followed it.",
+      "previous": "order_open",
+      "next": "order_paid",
+      "transaction": "canonical",
+      "expected": "ok",
+      "expected_order": "order_paid"
+    },
+    {
+      "name": "not_started → in_progress passes — fulfilment began after the payment",
+      "seed_story": true,
+      "note": "One track, one act; no transaction rides a fulfilment update.",
+      "previous": "order_paid",
+      "next": "order_in_progress",
+      "expected": "ok"
+    },
+    {
+      "name": "in_progress → delivered passes — the guided launch completed",
+      "seed_story": true,
+      "note": "The canonical story's last snapshot.",
+      "previous": "order_in_progress",
+      "next": "order_delivered",
+      "expected": "ok"
+    },
+    {
+      "name": "open → cancelled passes — an unpaid order can still be cancelled",
+      "hypothetical": true,
+      "note": "The cancelled twin; cancellation touches the service only, never the claim or the ZIP (ADR 0003 decision 6).",
+      "previous": "cancelled_order_open",
+      "next": "cancelled_order",
+      "expected": "ok"
+    },
+    {
+      "name": "not_started → cancelled passes — fulfilment can stop before it starts",
+      "hypothetical": true,
+      "note": "The same twin's fulfilment branch.",
+      "previous": "cancelled_order_open",
+      "next": "fulfilment_cancelled_order",
+      "expected": "ok"
+    },
+    {
+      "name": "in_progress → cancelled passes — fulfilment can stop mid-work",
+      "hypothetical": true,
+      "note": "The paid in-progress twin; the payment already recorded stays recorded.",
+      "previous": "in_progress_paid_order",
+      "next": "fulfilment_cancelled_paid_order",
+      "expected": "ok"
+    },
+    {
+      "name": "unpaid → paid without a transaction refuses — an intent can never mark an order paid",
+      "seed_story": true,
+      "note": "The separation with its own name: however long the intent side has existed, only a recorded transaction moves the payment track.",
+      "previous": "order_open",
+      "next": "order_paid",
+      "expected_refusal": "order_not_paid"
+    },
+    {
+      "name": "unpaid → paid with another order's transaction refuses",
+      "hypothetical": true,
+      "note": "The transaction binds an order; cross-order payment is not payment.",
+      "previous": "order_open",
+      "next": "order_paid",
+      "transaction": "wrong_order_transaction",
+      "expected_refusal": "payment_order_mismatch"
+    },
+    {
+      "name": "unpaid → paid with a transaction that disagrees with the accepted price refuses",
+      "hypothetical": true,
+      "note": "The accepted price is the frozen offer; a payment that is not the offer's price is a data error.",
+      "previous": "order_open",
+      "next": "order_paid",
+      "transaction": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 149,
+        "reference": "INV-2026-1202-HLR",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T18:20:00.000Z"
+      },
+      "expected_refusal": "payment_amount_mismatch"
+    },
+    {
+      "name": "unpaid → paid with a transaction recorded before the acceptance refuses",
+      "hypothetical": true,
+      "note": "A payment that precedes the offer it pays for is out of order.",
+      "previous": "order_open",
+      "next": "order_paid",
+      "transaction": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 99,
+        "reference": "INV-2026-1202-HLR",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T17:59:00.000Z"
+      },
+      "expected_refusal": "payment_before_acceptance"
+    },
+    {
+      "name": "a no-op update refuses — nothing moved, nothing was recorded",
+      "hypothetical": true,
+      "note": "The clock advances but every track stands still.",
+      "previous": "order_open",
+      "next": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:40:00.000Z"
+      },
+      "expected_refusal": "order_update_malformed"
+    },
+    {
+      "name": "two tracks moving at once refuse — one recorded act moves one track",
+      "hypothetical": true,
+      "note": "Payment and fulfilment both move in a single snapshot; the audit trail stays one act per row.",
+      "previous": "order_open",
+      "next": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "paid",
+        "fulfilment_status": "in_progress",
+        "status_changed_at": "2026-12-02T18:26:00.000Z"
+      },
+      "expected_refusal": "order_update_malformed"
+    },
+    {
+      "name": "cancelled → open refuses — a terminal order status has no exits",
+      "hypothetical": true,
+      "note": "A cancelled order that happens anyway is a new order.",
+      "previous": "cancelled_order",
+      "next": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_7c8d9e0f1a2b3c4d5e6f",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-03T09:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-03T10:00:00.000Z"
+      },
+      "expected_refusal": "order_transition_unknown"
+    },
+    {
+      "name": "paid → unpaid refuses — v1 has no un-payment",
+      "hypothetical": true,
+      "note": "A refund is the reporting workstream's bullet and a schema_version bump, never a backwards transition.",
+      "previous": "order_paid",
+      "next": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:30:00.000Z"
+      },
+      "expected_refusal": "order_transition_unknown"
+    },
+    {
+      "name": "not_started → delivered refuses — fulfilment has steps, not leaps",
+      "hypothetical": true,
+      "note": "In-progress precedes delivered on the frozen table.",
+      "previous": "order_paid",
+      "next": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "paid",
+        "fulfilment_status": "delivered",
+        "status_changed_at": "2026-12-02T18:26:00.000Z"
+      },
+      "expected_refusal": "order_transition_unknown"
+    },
+    {
+      "name": "an update that edits the accepted price refuses — tampering is not an update",
+      "hypothetical": true,
+      "note": "The offer is immutable; a price change is a new config row and, if ever accepted, a new order.",
+      "previous": "order_open",
+      "next": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 79,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:40:00.000Z"
+      },
+      "expected_refusal": "order_update_malformed"
+    },
+    {
+      "name": "a transaction riding a fulfilment update refuses — a payment that pays no track is out of shape",
+      "hypothetical": true,
+      "note": "The canonical transaction arrives with the in-progress update.",
+      "previous": "order_paid",
+      "next": "order_in_progress",
+      "transaction": "canonical",
+      "expected_refusal": "order_update_malformed"
+    },
+    {
+      "name": "an update whose clock does not advance refuses",
+      "hypothetical": true,
+      "note": "The payment moves but the snapshot instant does not.",
+      "previous": "order_open",
+      "next": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "paid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z"
+      },
+      "expected_refusal": "order_update_malformed"
+    },
+    {
+      "name": "an update from another order refuses — identity is immutable",
+      "hypothetical": true,
+      "note": "The next snapshot borrows the cancelled twin's order id.",
+      "previous": "order_open",
+      "next": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_7c8d9e0f1a2b3c4d5e6f",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "in_progress",
+        "status_changed_at": "2026-12-02T18:40:00.000Z"
+      },
+      "expected_refusal": "order_update_malformed"
+    },
+    {
+      "name": "an overprivileged transaction riding a payment update refuses through its own gate",
+      "hypothetical": true,
+      "note": "A provider field on the transaction: the payment record's validator fires before any binding is read.",
+      "previous": "order_open",
+      "next": "order_paid",
+      "transaction": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 99,
+        "reference": "INV-2026-1202-HLR",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T18:20:00.000Z",
+        "provider": "stripe"
+      },
+      "expected_refusal": "payment_transaction_overprivileged"
+    }
+  ],
+  "payment_transaction_cases": [
+    {
+      "name": "the canonical transaction passes — an operator recorded the out-of-band payment of the accepted price",
+      "seed_story": true,
+      "note": "recorded_at is the actual paid moment the purchase projection carries; the reference names the evidence, never a url.",
+      "record": "canonical",
+      "expected": "ok",
+      "expected_record": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 99,
+        "reference": "INV-2026-1202-HLR",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T18:20:00.000Z"
+      }
+    },
+    {
+      "name": "the done-for-you transaction passes — both paid kinds' payments record the same way",
+      "hypothetical": true,
+      "note": "The twin transaction behind the done-for-you purchase projection.",
+      "record": "done_for_you_transaction",
+      "expected": "ok"
+    },
+    {
+      "name": "a wrong kind refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "record": {
+        "schema_version": 1,
+        "kind": "payment-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 99,
+        "reference": "INV-2026-1202-HLR",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T18:20:00.000Z"
+      },
+      "expected_refusal": "payment_transaction_malformed"
+    },
+    {
+      "name": "an id outside the frozen pattern refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "record": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "pay-42",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 99,
+        "reference": "INV-2026-1202-HLR",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T18:20:00.000Z"
+      },
+      "expected_refusal": "payment_transaction_malformed"
+    },
+    {
+      "name": "a url-shaped reference refuses its own refusal — no checkout link can ever ride this record",
+      "hypothetical": true,
+      "note": "The checkout gate's sharpest tooth: even the evidence field cannot carry a payment url.",
+      "record": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 99,
+        "reference": "https://checkout.example.com/pay/ord_5e7a2c9b4d1f8a3e6b0c",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T18:20:00.000Z"
+      },
+      "expected_refusal": "payment_reference_is_url"
+    },
+    {
+      "name": "a provider riding the transaction refuses — payment details stay outside this contract",
+      "hypothetical": true,
+      "note": "Whoever processed the payment keeps its own records; this record carries the fact, not the channel.",
+      "record": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 99,
+        "reference": "INV-2026-1202-HLR",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T18:20:00.000Z",
+        "provider": "stripe"
+      },
+      "expected_refusal": "payment_transaction_overprivileged"
+    },
+    {
+      "name": "a card field riding the transaction refuses",
+      "hypothetical": true,
+      "note": "No card, bank or credential shape exists on any record here.",
+      "record": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 99,
+        "reference": "INV-2026-1202-HLR",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T18:20:00.000Z",
+        "card_last4": "4242"
+      },
+      "expected_refusal": "payment_transaction_overprivileged"
+    },
+    {
+      "name": "a zero amount refuses — money did not move",
+      "hypothetical": true,
+      "note": "The free claim is not a price and not a transaction.",
+      "record": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 0,
+        "reference": "INV-2026-1202-HLR",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T18:20:00.000Z"
+      },
+      "expected_refusal": "payment_transaction_malformed"
+    },
+    {
+      "name": "a transaction without a named operator refuses — manual means a human recorded it",
+      "hypothetical": true,
+      "note": "A payment nobody recorded is not a payment.",
+      "record": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 99,
+        "reference": "INV-2026-1202-HLR",
+        "recorded_at": "2026-12-02T18:20:00.000Z"
+      },
+      "expected_refusal": "payment_transaction_malformed"
+    },
+    {
+      "name": "a blank reference refuses — the evidence must be nameable",
+      "hypothetical": true,
+      "note": "An unnameable payment cannot be audited.",
+      "record": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 99,
+        "reference": "  ",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T18:20:00.000Z"
+      },
+      "expected_refusal": "payment_transaction_malformed"
+    }
+  ],
+  "price_history_cases": [
+    {
+      "name": "the canonical history passes — a superseded guided row, the configured $99 row, and the introductory done-for-you row",
+      "seed_story": true,
+      "note": "The $99 and $299/$399 rows are the claim CTA fixture's own configured prices under pricing-2026-12-v1; the superseded $129 row is invented rehearsal data.",
+      "history": "canonical",
+      "expected": "ok"
+    },
+    {
+      "name": "two rows for the same service at the same effective instant refuse — an ambiguous history cannot resolve",
+      "hypothetical": true,
+      "note": "The conflict pair: guided at $99 and $89 both effective 2026-11-01.",
+      "history": [
+        {
+          "schema_version": 1,
+          "kind": "price-history-record",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "service": "guided",
+          "price_usd": 99,
+          "pricing_config_version": "pricing-2026-12-v1",
+          "effective_from": "2026-11-01T00:00:00.000Z"
+        },
+        {
+          "schema_version": 1,
+          "kind": "price-history-record",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "service": "guided",
+          "price_usd": 89,
+          "pricing_config_version": "pricing-2026-12-v2",
+          "effective_from": "2026-11-01T00:00:00.000Z"
+        }
+      ],
+      "expected_refusal": "price_history_conflict"
+    },
+    {
+      "name": "a wrong kind refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "history": [
+        {
+          "schema_version": 1,
+          "kind": "price-record",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "service": "guided",
+          "price_usd": 99,
+          "pricing_config_version": "pricing-2026-12-v1",
+          "effective_from": "2026-11-01T00:00:00.000Z"
+        }
+      ],
+      "expected_refusal": "price_history_malformed"
+    },
+    {
+      "name": "a free row refuses — the free claim has no price history",
+      "hypothetical": true,
+      "note": "The free claim is the product (ADR 0003); pricing it was already refused on the CTA and refuses here too.",
+      "history": [
+        {
+          "schema_version": 1,
+          "kind": "price-history-record",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "service": "free",
+          "price_usd": 0,
+          "pricing_config_version": "pricing-2026-12-v1",
+          "effective_from": "2026-11-01T00:00:00.000Z"
+        }
+      ],
+      "expected_refusal": "price_history_malformed"
+    },
+    {
+      "name": "a zero price refuses — a configured paid price is positive",
+      "hypothetical": true,
+      "note": "A $0 paid row would imply a free path through the paid tiers.",
+      "history": [
+        {
+          "schema_version": 1,
+          "kind": "price-history-record",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "service": "guided",
+          "price_usd": 0,
+          "pricing_config_version": "pricing-2026-12-v1",
+          "effective_from": "2026-11-01T00:00:00.000Z"
+        }
+      ],
+      "expected_refusal": "price_history_malformed"
+    },
+    {
+      "name": "an introductory flag that is not true refuses",
+      "hypothetical": true,
+      "note": "The field exists in exactly one shape: introductory true with a higher standard price.",
+      "history": [
+        {
+          "schema_version": 1,
+          "kind": "price-history-record",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "service": "done_for_you",
+          "price_usd": 299,
+          "introductory": false,
+          "pricing_config_version": "pricing-2026-12-v1",
+          "effective_from": "2026-11-01T00:00:00.000Z"
+        }
+      ],
+      "expected_refusal": "price_history_malformed"
+    },
+    {
+      "name": "a standard price at or below the introductory price refuses",
+      "hypothetical": true,
+      "note": "The CTA offer's own rule, mirrored on the config row.",
+      "history": [
+        {
+          "schema_version": 1,
+          "kind": "price-history-record",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "service": "done_for_you",
+          "price_usd": 299,
+          "introductory": true,
+          "standard_price_usd": 299,
+          "pricing_config_version": "pricing-2026-12-v1",
+          "effective_from": "2026-11-01T00:00:00.000Z"
+        }
+      ],
+      "expected_refusal": "price_history_malformed"
+    },
+    {
+      "name": "a standard price without the introductory flag refuses",
+      "hypothetical": true,
+      "note": "The pair arrives together or not at all.",
+      "history": [
+        {
+          "schema_version": 1,
+          "kind": "price-history-record",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "service": "guided",
+          "price_usd": 99,
+          "standard_price_usd": 129,
+          "pricing_config_version": "pricing-2026-12-v1",
+          "effective_from": "2026-11-01T00:00:00.000Z"
+        }
+      ],
+      "expected_refusal": "price_history_malformed"
+    },
+    {
+      "name": "a history from two workspaces refuses",
+      "hypothetical": true,
+      "note": "Workspace scoping from day one: one history, one workspace.",
+      "history": [
+        {
+          "schema_version": 1,
+          "kind": "price-history-record",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "service": "guided",
+          "price_usd": 99,
+          "pricing_config_version": "pricing-2026-12-v1",
+          "effective_from": "2026-11-01T00:00:00.000Z"
+        },
+        {
+          "schema_version": 1,
+          "kind": "price-history-record",
+          "workspace_id": "7e2d4f56-1b9c-4d38-9f52-4c1e7a8b9d03",
+          "service": "guided",
+          "price_usd": 99,
+          "pricing_config_version": "pricing-2026-12-v1",
+          "effective_from": "2026-12-01T00:00:00.000Z"
+        }
+      ],
+      "expected_refusal": "price_history_malformed"
+    },
+    {
+      "name": "an extra field on a row refuses",
+      "hypothetical": true,
+      "note": "Configuration data answers to shape too.",
+      "history": [
+        {
+          "schema_version": 1,
+          "kind": "price-history-record",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "service": "guided",
+          "price_usd": 99,
+          "pricing_config_version": "pricing-2026-12-v1",
+          "effective_from": "2026-11-01T00:00:00.000Z",
+          "operator_note": "keep at 99 through december"
+        }
+      ],
+      "expected_refusal": "price_history_malformed"
+    },
+    {
+      "name": "an empty history refuses",
+      "hypothetical": true,
+      "note": "A workspace with no configured prices has no history to check, not a passing empty one.",
+      "history": [],
+      "expected_refusal": "price_history_malformed"
+    }
+  ],
+  "price_attribution_cases": [
+    {
+      "name": "the canonical order attributes — the $99 row in force at acceptance carries its price and version",
+      "seed_story": true,
+      "note": "The superseded $129 row is not in force on 2026-12-02; the $99 row is.",
+      "order": "canonical",
+      "history": "canonical",
+      "expected": "ok",
+      "expected_row": {
+        "schema_version": 1,
+        "kind": "price-history-record",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "service": "guided",
+        "price_usd": 99,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "effective_from": "2026-11-01T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "an order accepted while the superseded row was in force attributes to that row — history is retained",
+      "hypothetical": true,
+      "note": "Attribution resolves at the accepted instant, not at today's.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_4d5e6f7a8b9c0d1e2f3a",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_5d6e7f8a9b0c1d2e3f4a",
+        "service": "guided",
+        "accepted_price_usd": 129,
+        "pricing_config_version": "pricing-2026-10-v1",
+        "accepted_at": "2026-10-15T10:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-10-15T10:00:00.000Z"
+      },
+      "history": "canonical",
+      "expected": "ok",
+      "expected_row": {
+        "schema_version": 1,
+        "kind": "price-history-record",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "service": "guided",
+        "price_usd": 129,
+        "pricing_config_version": "pricing-2026-10-v1",
+        "effective_from": "2026-10-01T00:00:00.000Z"
+      }
+    },
+    {
+      "name": "an order whose version was never configured refuses — attribution is price and version together",
+      "hypothetical": true,
+      "note": "The $99 was real but not under this version; a mismatched pair is a price someone typed in.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_4d5e6f7a8b9c0d1e2f3a",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_5d6e7f8a9b0c1d2e3f4a",
+        "service": "guided",
+        "accepted_price_usd": 99,
+        "pricing_config_version": "pricing-2026-10-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z"
+      },
+      "history": "canonical",
+      "expected_refusal": "price_not_in_history"
+    },
+    {
+      "name": "an order accepted before any row was in force refuses",
+      "hypothetical": true,
+      "note": "No configuration, no order — the module never invents a price.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_4d5e6f7a8b9c0d1e2f3a",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_5d6e7f8a9b0c1d2e3f4a",
+        "service": "guided",
+        "accepted_price_usd": 129,
+        "pricing_config_version": "pricing-2026-10-v1",
+        "accepted_at": "2026-09-15T10:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-09-15T10:00:00.000Z"
+      },
+      "history": "canonical",
+      "expected_refusal": "price_not_in_history"
+    },
+    {
+      "name": "an order at a price no row ever carried refuses",
+      "hypothetical": true,
+      "note": "$149 was never configured; the module refuses the invention.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_4d5e6f7a8b9c0d1e2f3a",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_5d6e7f8a9b0c1d2e3f4a",
+        "service": "guided",
+        "accepted_price_usd": 149,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z"
+      },
+      "history": "canonical",
+      "expected_refusal": "price_not_in_history"
+    },
+    {
+      "name": "an order checked against a conflicted history refuses through the history's own gate",
+      "hypothetical": true,
+      "note": "The conflict pair from the history table, behind an otherwise canonical order.",
+      "order": "canonical",
+      "history": [
+        {
+          "schema_version": 1,
+          "kind": "price-history-record",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "service": "guided",
+          "price_usd": 99,
+          "pricing_config_version": "pricing-2026-12-v1",
+          "effective_from": "2026-11-01T00:00:00.000Z"
+        },
+        {
+          "schema_version": 1,
+          "kind": "price-history-record",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "service": "guided",
+          "price_usd": 89,
+          "pricing_config_version": "pricing-2026-12-v2",
+          "effective_from": "2026-11-01T00:00:00.000Z"
+        }
+      ],
+      "expected_refusal": "price_history_conflict"
+    },
+    {
+      "name": "an order checked against a malformed history refuses through the history's own gate",
+      "hypothetical": true,
+      "note": "The $0 row from the history table, behind an otherwise canonical order.",
+      "order": "canonical",
+      "history": [
+        {
+          "schema_version": 1,
+          "kind": "price-history-record",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "service": "guided",
+          "price_usd": 0,
+          "pricing_config_version": "pricing-2026-12-v1",
+          "effective_from": "2026-11-01T00:00:00.000Z"
+        }
+      ],
+      "expected_refusal": "price_history_malformed"
+    },
+    {
+      "name": "a malformed order refuses through its own gate before any history is read",
+      "hypothetical": true,
+      "note": "The $0 accepted price from the order table.",
+      "order": {
+        "schema_version": 1,
+        "kind": "service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "request_ref": "srq_1a2b3c4d5e6f7a8b9c0d",
+        "service": "guided",
+        "accepted_price_usd": 0,
+        "pricing_config_version": "pricing-2026-12-v1",
+        "accepted_at": "2026-12-02T18:00:00.000Z",
+        "order_status": "open",
+        "payment_status": "unpaid",
+        "fulfilment_status": "not_started",
+        "status_changed_at": "2026-12-02T18:00:00.000Z"
+      },
+      "history": "canonical",
+      "expected_refusal": "service_order_malformed"
+    }
+  ],
+  "projection_cases": [
+    {
+      "name": "the canonical paid order projects the lifecycle events fixture's own purchase root, field for field",
+      "seed_story": true,
+      "note": "purchased_at is the transaction's recorded moment — the actual paid instant, never the request's, the acceptance's or the update's.",
+      "order": "order_paid",
+      "transaction": "canonical",
+      "expected": "ok",
+      "expected_root": {
+        "kind": "paid-service-order-record",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "service": "guided",
+        "purchased_at": "2026-12-02T18:20:00.000Z"
+      }
+    },
+    {
+      "name": "the done-for-you paid order projects the same shape — both paid kinds rehearse",
+      "hypothetical": true,
+      "note": "The twin order and transaction.",
+      "order": "done_for_you_order_paid",
+      "transaction": "done_for_you_transaction",
+      "expected": "ok",
+      "expected_root": {
+        "kind": "paid-service-order-record",
+        "order_id": "ord_3e4f5a6b7c8d9e0f1a2b",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "service": "done_for_you",
+        "purchased_at": "2026-12-02T20:20:00.000Z"
+      }
+    },
+    {
+      "name": "an unpaid order projects nothing — however long the intent side has existed",
+      "seed_story": true,
+      "note": "The canonical opening snapshot: the request exists, the order exists, the money does not.",
+      "order": "order_open",
+      "transaction": "canonical",
+      "expected_refusal": "order_not_paid"
+    },
+    {
+      "name": "an order projecting with another order's transaction refuses",
+      "hypothetical": true,
+      "note": "The binding the events contract's audience discipline mirrors.",
+      "order": "order_paid",
+      "transaction": "wrong_order_transaction",
+      "expected_refusal": "payment_order_mismatch"
+    },
+    {
+      "name": "an order projecting with a transaction that disagrees with the accepted price refuses",
+      "hypothetical": true,
+      "note": "The projection carries the offer's price discipline even though the root carries no price.",
+      "order": "order_paid",
+      "transaction": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 149,
+        "reference": "INV-2026-1202-HLR",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T18:20:00.000Z"
+      },
+      "expected_refusal": "payment_amount_mismatch"
+    },
+    {
+      "name": "an order projecting with a transaction recorded before the acceptance refuses",
+      "hypothetical": true,
+      "note": "The purchase moment cannot precede the offer it purchased.",
+      "order": "order_paid",
+      "transaction": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 99,
+        "reference": "INV-2026-1202-HLR",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T17:59:00.000Z"
+      },
+      "expected_refusal": "payment_before_acceptance"
+    },
+    {
+      "name": "an order projecting with an overprivileged transaction refuses through the transaction's own gate",
+      "hypothetical": true,
+      "note": "A provider field riding the payment: refused before the projection reads a byte.",
+      "order": "order_paid",
+      "transaction": {
+        "schema_version": 1,
+        "kind": "payment-transaction-record",
+        "transaction_id": "txn_2b3c4d5e6f7a8b9c0d1e",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "amount_usd": 99,
+        "reference": "INV-2026-1202-HLR",
+        "recorded_by": "operator-dana",
+        "recorded_at": "2026-12-02T18:20:00.000Z",
+        "card_last4": "4242"
+      },
+      "expected_refusal": "payment_transaction_overprivileged"
+    }
+  ]
+}
