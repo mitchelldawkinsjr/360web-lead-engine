@@ -3,11 +3,13 @@
   "kind": "scale-gate-fixture",
   "frozen_at": "2026-12-03T12:00:00.000Z",
   "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
-  "note": "Fictional fixture for offline contract tests; never contact, never charge, never publish, never claim anything is live. Every number here is invented rehearsal data marked hypothetical — the measured counts, the spend, the support minutes and the acceptance instants are a story about the gate's rules, never results about a real pilot: the contract's whole point is that no projection may pose as results, and this fixture projects nothing. The only cross-read is the workspace id (the harbor light family's own, from the frozen orders fixture) so the story stays in one fictional workspace; no module of any sibling workstream is imported anywhere — the gate reads frozen evidence numbers, it never re-derives them. The story, on one clock: an agent prepared the gate evidence at 10:00; an independent reviewer had accepted the four L&O integration features at 09:15 (the fifth feature, imported-editing-assistant, is the epic's own named pending feature and stays not_accepted in the pending twin); the owner reviewed real results, cost per acquisition, support burden and privacy/compliance between 11:00 and 11:15; the gate proceeds only when all five reviews are recorded, observed, accepted and independent. The canonical CPA story is deliberately plain arithmetic: $87.50 of observed spend over 25 generated previews is $3.50 per generated lead, measured against the results record's own generated count (the basis tie); the qualified and paid bases rehearse the epic's other two words; the zero-acquisitions twin is a pilot that acquired nothing on its chosen basis — an undefined CPA that holds the gate rather than an invented zero. Every refusal case is an invented scenario: the estimate that poses as results, the typed-in CPA, the CPA that disagrees with the results record's own count, the backdated review, the self-approved evidence, the failed privacy check an owner tried to accept around, the unresolved blocker, the pending L&O feature, the non-independent acceptor, the blanket production-ready claim, and the claim that asserts readiness about a feature no acceptance record carries at all. Replaying the tables must reproduce every verdict exactly, twice identically. A green rehearsal says nothing about a live pilot, a real owner review, a live L&O acceptance or any public claim: per-deploy scale-up evidence is the owner's own act, and this module can hold a gate and can never open one.",
+  "note": "Fictional fixture for offline contract tests; never contact, never charge, never publish, never claim anything is live. Every number here is invented rehearsal data marked hypothetical — the measured counts, the spend, the support minutes and the acceptance instants are a story about the gate's rules, never results about a real pilot: the contract's whole point is that no projection may pose as results, and this fixture projects nothing. The only cross-read is the workspace id (the harbor light family's own, from the frozen orders fixture) so the story stays in one fictional workspace, and every review record carries that workspace id with the four owner reviews also carrying the pilot id — the scope tie: the other-workspace and other-pilot twins are the deliberate exceptions that rehearse its refusal; no module of any sibling workstream is imported anywhere — the gate reads frozen evidence numbers, it never re-derives them. The story, on one clock: an agent prepared the gate evidence at 10:00; an independent reviewer had accepted the four L&O integration features at 09:15 (the fifth feature, imported-editing-assistant, is the epic's own named pending feature and stays not_accepted in the pending twin); the owner reviewed real results, cost per acquisition, support burden and privacy/compliance between 11:00 and 11:15; the gate proceeds only when all five reviews are recorded, observed, accepted, in scope and independent. The canonical CPA story is deliberately plain arithmetic: $87.50 of observed spend over 25 generated previews is $3.50 per generated lead, measured against the results record's own generated count (the basis tie); the qualified and paid bases rehearse the epic's other two words; the zero-acquisitions twin is a pilot that acquired nothing on its chosen basis — an undefined CPA that holds the gate rather than an invented zero. Every refusal case is an invented scenario: the estimate that poses as results, the typed-in CPA, the CPA that disagrees with the results record's own count, the backdated review, the self-approved evidence — spelled plainly and re-spelled in upper case with a trailing space, because names compare through one normalizer — the review recorded in another workspace and the CPA measured on another pilot, the failed privacy check an owner tried to accept around, the unresolved blocker, the pending L&O feature, the non-independent acceptor (the preparer's re-spelled name, an implementer's re-spelled name), the readiness claim leaning on the one acceptance the gate itself would refuse, the blanket production-ready claim, the claim that asserts readiness about a feature no acceptance record carries at all, and the readiness phrase dodged with a double space, a line wrap and a non-breaking hyphen — normalization collapses all three back onto the frozen phrase. Replaying the tables must reproduce every verdict exactly, twice identically. A green rehearsal says nothing about a live pilot, a real owner review, a live L&O acceptance or any public claim: per-deploy scale-up evidence is the owner's own act; this module answers hold on incomplete evidence, its proceed is only ever the observation that the evidence is complete, and opening the gate — deciding to scale — is never its own.",
   "canonical": {
     "results_review": {
       "schema_version": 1,
       "kind": "pilot-results-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "measured": {
         "discovered": 100,
@@ -30,6 +32,8 @@
     "cpa_review": {
       "schema_version": 1,
       "kind": "cost-per-acquisition-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "basis": "generated",
       "spend_usd_cents": 8750,
@@ -42,6 +46,8 @@
     "cpa_review_qualified": {
       "schema_version": 1,
       "kind": "cost-per-acquisition-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "basis": "qualified",
       "spend_usd_cents": 8750,
@@ -54,6 +60,8 @@
     "cpa_review_paid": {
       "schema_version": 1,
       "kind": "cost-per-acquisition-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "basis": "paid",
       "spend_usd_cents": 8750,
@@ -66,6 +74,8 @@
     "support_review": {
       "schema_version": 1,
       "kind": "support-burden-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "support_minutes_total": 480,
       "support_requests_total": 31,
@@ -77,11 +87,25 @@
     "privacy_review": {
       "schema_version": 1,
       "kind": "privacy-compliance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "checks": [
-        { "check": "contact_boundary", "outcome": "pass" },
-        { "check": "opt_out_suppression", "outcome": "pass" },
-        { "check": "activity_notice_minimization", "outcome": "pass" },
-        { "check": "artifact_minimization", "outcome": "pass" }
+        {
+          "check": "contact_boundary",
+          "outcome": "pass"
+        },
+        {
+          "check": "opt_out_suppression",
+          "outcome": "pass"
+        },
+        {
+          "check": "activity_notice_minimization",
+          "outcome": "pass"
+        },
+        {
+          "check": "artifact_minimization",
+          "outcome": "pass"
+        }
       ],
       "unresolved_blockers": [],
       "owner_decision": "accept",
@@ -91,13 +115,30 @@
     "lo_acceptance": {
       "schema_version": 1,
       "kind": "lo-acceptance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
       "acceptor": "review-mara",
       "accepted_at": "2026-12-03T09:15:00.000Z",
       "features": [
-        { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
-        { "feature": "private-preview-publication-gates", "status": "accepted", "implementer": "lo-implementer-ada" },
-        { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" },
-        { "feature": "consented-lifecycle-events-delivery", "status": "accepted", "implementer": "lo-implementer-june" }
+        {
+          "feature": "zip-security-import-path",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        },
+        {
+          "feature": "private-preview-publication-gates",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        },
+        {
+          "feature": "claim-token-exchange-redeem",
+          "status": "accepted",
+          "implementer": "lo-implementer-june"
+        },
+        {
+          "feature": "consented-lifecycle-events-delivery",
+          "status": "accepted",
+          "implementer": "lo-implementer-june"
+        }
       ]
     },
     "evidence": {
@@ -110,6 +151,8 @@
       "results_review": {
         "schema_version": 1,
         "kind": "pilot-results-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "measurement_kind": "observed",
         "measured": {
           "discovered": 100,
@@ -132,6 +175,8 @@
       "cpa_review": {
         "schema_version": 1,
         "kind": "cost-per-acquisition-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "measurement_kind": "observed",
         "basis": "generated",
         "spend_usd_cents": 8750,
@@ -144,6 +189,8 @@
       "support_review": {
         "schema_version": 1,
         "kind": "support-burden-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "measurement_kind": "observed",
         "support_minutes_total": 480,
         "support_requests_total": 31,
@@ -155,11 +202,25 @@
       "privacy_review": {
         "schema_version": 1,
         "kind": "privacy-compliance-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "checks": [
-          { "check": "contact_boundary", "outcome": "pass" },
-          { "check": "opt_out_suppression", "outcome": "pass" },
-          { "check": "activity_notice_minimization", "outcome": "pass" },
-          { "check": "artifact_minimization", "outcome": "pass" }
+          {
+            "check": "contact_boundary",
+            "outcome": "pass"
+          },
+          {
+            "check": "opt_out_suppression",
+            "outcome": "pass"
+          },
+          {
+            "check": "activity_notice_minimization",
+            "outcome": "pass"
+          },
+          {
+            "check": "artifact_minimization",
+            "outcome": "pass"
+          }
         ],
         "unresolved_blockers": [],
         "owner_decision": "accept",
@@ -169,13 +230,30 @@
       "lo_acceptance_review": {
         "schema_version": 1,
         "kind": "lo-acceptance-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "acceptor": "review-mara",
         "accepted_at": "2026-12-03T09:15:00.000Z",
         "features": [
-          { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
-          { "feature": "private-preview-publication-gates", "status": "accepted", "implementer": "lo-implementer-ada" },
-          { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" },
-          { "feature": "consented-lifecycle-events-delivery", "status": "accepted", "implementer": "lo-implementer-june" }
+          {
+            "feature": "zip-security-import-path",
+            "status": "accepted",
+            "implementer": "lo-implementer-ada"
+          },
+          {
+            "feature": "private-preview-publication-gates",
+            "status": "accepted",
+            "implementer": "lo-implementer-ada"
+          },
+          {
+            "feature": "claim-token-exchange-redeem",
+            "status": "accepted",
+            "implementer": "lo-implementer-june"
+          },
+          {
+            "feature": "consented-lifecycle-events-delivery",
+            "status": "accepted",
+            "implementer": "lo-implementer-june"
+          }
         ]
       }
     },
@@ -183,7 +261,13 @@
       "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
       "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "prepared_by": "seos-agent-br",
-      "reviews": ["results", "cost_per_acquisition", "support_burden", "privacy_compliance", "lo_acceptance"],
+      "reviews": [
+        "results",
+        "cost_per_acquisition",
+        "support_burden",
+        "privacy_compliance",
+        "lo_acceptance"
+      ],
       "cpa_basis": "generated",
       "cpa_usd_cents": 350,
       "accepted_features": 4
@@ -193,6 +277,8 @@
     "results_review_estimated": {
       "schema_version": 1,
       "kind": "pilot-results-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "estimate",
       "measured": {
         "discovered": 100,
@@ -215,6 +301,8 @@
     "results_review_rejected": {
       "schema_version": 1,
       "kind": "pilot-results-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "measured": {
         "discovered": 100,
@@ -237,6 +325,8 @@
     "results_review_early": {
       "schema_version": 1,
       "kind": "pilot-results-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "measured": {
         "discovered": 100,
@@ -259,6 +349,8 @@
     "results_review_zero_measured": {
       "schema_version": 1,
       "kind": "pilot-results-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "measured": {
         "discovered": 100,
@@ -281,6 +373,8 @@
     "results_review_missing_stage": {
       "schema_version": 1,
       "kind": "pilot-results-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "measured": {
         "discovered": 100,
@@ -302,6 +396,8 @@
     "results_review_negative": {
       "schema_version": 1,
       "kind": "pilot-results-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "measured": {
         "discovered": 100,
@@ -324,6 +420,8 @@
     "results_review_fractional": {
       "schema_version": 1,
       "kind": "pilot-results-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "measured": {
         "discovered": 100.5,
@@ -346,6 +444,8 @@
     "results_review_unknown_decision": {
       "schema_version": 1,
       "kind": "pilot-results-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "measured": {
         "discovered": 100,
@@ -368,6 +468,8 @@
     "results_review_bad_time": {
       "schema_version": 1,
       "kind": "pilot-results-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "measured": {
         "discovered": 100,
@@ -387,9 +489,82 @@
       "reviewed_by": "owner-mitchell",
       "reviewed_at": "yesterday-after-lunch"
     },
+    "results_review_other_workspace": {
+      "schema_version": 1,
+      "kind": "pilot-results-review",
+      "workspace_id": "6d2e3f45-0b8e-4f69-9c32-4d1e7fa03b52",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
+      "measurement_kind": "observed",
+      "measured": {
+        "discovered": 100,
+        "qualified": 42,
+        "generated": 25,
+        "approved": 25,
+        "contacted": 25,
+        "engaged": 9,
+        "claimed": 4,
+        "imported": 3,
+        "published": 3,
+        "paid_assistance": 1
+      },
+      "failures_recorded": 7,
+      "interviews_recorded": 3,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:00:00.000Z"
+    },
+    "results_review_missing_pilot": {
+      "schema_version": 1,
+      "kind": "pilot-results-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "measurement_kind": "observed",
+      "measured": {
+        "discovered": 100,
+        "qualified": 42,
+        "generated": 25,
+        "approved": 25,
+        "contacted": 25,
+        "engaged": 9,
+        "claimed": 4,
+        "imported": 3,
+        "published": 3,
+        "paid_assistance": 1
+      },
+      "failures_recorded": 7,
+      "interviews_recorded": 3,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:00:00.000Z"
+    },
+    "results_review_naive_time": {
+      "schema_version": 1,
+      "kind": "pilot-results-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
+      "measurement_kind": "observed",
+      "measured": {
+        "discovered": 100,
+        "qualified": 42,
+        "generated": 25,
+        "approved": 25,
+        "contacted": 25,
+        "engaged": 9,
+        "claimed": 4,
+        "imported": 3,
+        "published": 3,
+        "paid_assistance": 1
+      },
+      "failures_recorded": 7,
+      "interviews_recorded": 3,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:00:00.000"
+    },
     "cpa_review_rejected": {
       "schema_version": 1,
       "kind": "cost-per-acquisition-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "basis": "generated",
       "spend_usd_cents": 8750,
@@ -402,6 +577,8 @@
     "cpa_review_zero": {
       "schema_version": 1,
       "kind": "cost-per-acquisition-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "basis": "generated",
       "spend_usd_cents": 8750,
@@ -414,6 +591,8 @@
     "cpa_review_zero_with_cpa": {
       "schema_version": 1,
       "kind": "cost-per-acquisition-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "basis": "generated",
       "spend_usd_cents": 8750,
@@ -426,6 +605,8 @@
     "cpa_review_mismatch": {
       "schema_version": 1,
       "kind": "cost-per-acquisition-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "basis": "generated",
       "spend_usd_cents": 8750,
@@ -438,6 +619,8 @@
     "cpa_review_estimate": {
       "schema_version": 1,
       "kind": "cost-per-acquisition-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "estimate",
       "basis": "generated",
       "spend_usd_cents": 8750,
@@ -450,6 +633,8 @@
     "cpa_review_unknown_basis": {
       "schema_version": 1,
       "kind": "cost-per-acquisition-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "basis": "per_click",
       "spend_usd_cents": 8750,
@@ -462,6 +647,8 @@
     "cpa_review_negative_spend": {
       "schema_version": 1,
       "kind": "cost-per-acquisition-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "basis": "generated",
       "spend_usd_cents": -1,
@@ -474,6 +661,8 @@
     "cpa_review_basis_mismatch": {
       "schema_version": 1,
       "kind": "cost-per-acquisition-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "basis": "paid",
       "spend_usd_cents": 8750,
@@ -483,9 +672,25 @@
       "reviewed_by": "owner-mitchell",
       "reviewed_at": "2026-12-03T11:05:00.000Z"
     },
+    "cpa_review_other_pilot": {
+      "schema_version": 1,
+      "kind": "cost-per-acquisition-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_ffffffffffffffffffff",
+      "measurement_kind": "observed",
+      "basis": "generated",
+      "spend_usd_cents": 8750,
+      "acquisitions": 25,
+      "cpa_usd_cents": 350,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:05:00.000Z"
+    },
     "support_review_estimated": {
       "schema_version": 1,
       "kind": "support-burden-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "estimate",
       "support_minutes_total": 480,
       "support_requests_total": 31,
@@ -497,6 +702,8 @@
     "support_review_rejected": {
       "schema_version": 1,
       "kind": "support-burden-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "support_minutes_total": 480,
       "support_requests_total": 31,
@@ -508,6 +715,8 @@
     "support_review_negative": {
       "schema_version": 1,
       "kind": "support-burden-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "support_minutes_total": -5,
       "support_requests_total": 31,
@@ -519,6 +728,8 @@
     "support_review_fractional": {
       "schema_version": 1,
       "kind": "support-burden-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "measurement_kind": "observed",
       "support_minutes_total": 480,
       "support_requests_total": 2.5,
@@ -530,11 +741,25 @@
     "privacy_review_failed_check": {
       "schema_version": 1,
       "kind": "privacy-compliance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "checks": [
-        { "check": "contact_boundary", "outcome": "fail" },
-        { "check": "opt_out_suppression", "outcome": "pass" },
-        { "check": "activity_notice_minimization", "outcome": "pass" },
-        { "check": "artifact_minimization", "outcome": "pass" }
+        {
+          "check": "contact_boundary",
+          "outcome": "fail"
+        },
+        {
+          "check": "opt_out_suppression",
+          "outcome": "pass"
+        },
+        {
+          "check": "activity_notice_minimization",
+          "outcome": "pass"
+        },
+        {
+          "check": "artifact_minimization",
+          "outcome": "pass"
+        }
       ],
       "unresolved_blockers": [],
       "owner_decision": "accept",
@@ -544,10 +769,21 @@
     "privacy_review_missing_kind": {
       "schema_version": 1,
       "kind": "privacy-compliance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "checks": [
-        { "check": "contact_boundary", "outcome": "pass" },
-        { "check": "opt_out_suppression", "outcome": "pass" },
-        { "check": "activity_notice_minimization", "outcome": "pass" }
+        {
+          "check": "contact_boundary",
+          "outcome": "pass"
+        },
+        {
+          "check": "opt_out_suppression",
+          "outcome": "pass"
+        },
+        {
+          "check": "activity_notice_minimization",
+          "outcome": "pass"
+        }
       ],
       "unresolved_blockers": [],
       "owner_decision": "accept",
@@ -557,11 +793,25 @@
     "privacy_review_unknown_kind": {
       "schema_version": 1,
       "kind": "privacy-compliance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "checks": [
-        { "check": "contact_boundary", "outcome": "pass" },
-        { "check": "opt_out_suppression", "outcome": "pass" },
-        { "check": "gdpr_paperwork", "outcome": "pass" },
-        { "check": "artifact_minimization", "outcome": "pass" }
+        {
+          "check": "contact_boundary",
+          "outcome": "pass"
+        },
+        {
+          "check": "opt_out_suppression",
+          "outcome": "pass"
+        },
+        {
+          "check": "gdpr_paperwork",
+          "outcome": "pass"
+        },
+        {
+          "check": "artifact_minimization",
+          "outcome": "pass"
+        }
       ],
       "unresolved_blockers": [],
       "owner_decision": "accept",
@@ -571,11 +821,25 @@
     "privacy_review_bad_outcome": {
       "schema_version": 1,
       "kind": "privacy-compliance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "checks": [
-        { "check": "contact_boundary", "outcome": "warn" },
-        { "check": "opt_out_suppression", "outcome": "pass" },
-        { "check": "activity_notice_minimization", "outcome": "pass" },
-        { "check": "artifact_minimization", "outcome": "pass" }
+        {
+          "check": "contact_boundary",
+          "outcome": "warn"
+        },
+        {
+          "check": "opt_out_suppression",
+          "outcome": "pass"
+        },
+        {
+          "check": "activity_notice_minimization",
+          "outcome": "pass"
+        },
+        {
+          "check": "artifact_minimization",
+          "outcome": "pass"
+        }
       ],
       "unresolved_blockers": [],
       "owner_decision": "accept",
@@ -585,11 +849,25 @@
     "privacy_review_duplicate_kind": {
       "schema_version": 1,
       "kind": "privacy-compliance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "checks": [
-        { "check": "contact_boundary", "outcome": "pass" },
-        { "check": "opt_out_suppression", "outcome": "pass" },
-        { "check": "opt_out_suppression", "outcome": "pass" },
-        { "check": "artifact_minimization", "outcome": "pass" }
+        {
+          "check": "contact_boundary",
+          "outcome": "pass"
+        },
+        {
+          "check": "opt_out_suppression",
+          "outcome": "pass"
+        },
+        {
+          "check": "opt_out_suppression",
+          "outcome": "pass"
+        },
+        {
+          "check": "artifact_minimization",
+          "outcome": "pass"
+        }
       ],
       "unresolved_blockers": [],
       "owner_decision": "accept",
@@ -599,6 +877,8 @@
     "privacy_review_empty_checks": {
       "schema_version": 1,
       "kind": "privacy-compliance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "checks": [],
       "unresolved_blockers": [],
       "owner_decision": "accept",
@@ -608,14 +888,30 @@
     "privacy_review_blocker": {
       "schema_version": 1,
       "kind": "privacy-compliance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "checks": [
-        { "check": "contact_boundary", "outcome": "pass" },
-        { "check": "opt_out_suppression", "outcome": "pass" },
-        { "check": "activity_notice_minimization", "outcome": "pass" },
-        { "check": "artifact_minimization", "outcome": "pass" }
+        {
+          "check": "contact_boundary",
+          "outcome": "pass"
+        },
+        {
+          "check": "opt_out_suppression",
+          "outcome": "pass"
+        },
+        {
+          "check": "activity_notice_minimization",
+          "outcome": "pass"
+        },
+        {
+          "check": "artifact_minimization",
+          "outcome": "pass"
+        }
       ],
       "unresolved_blockers": [
-        { "description": "Batch 12 outreach re-check log is missing one opt-out row; the re-run is pending before any further scale." }
+        {
+          "description": "Batch 12 outreach re-check log is missing one opt-out row; the re-run is pending before any further scale."
+        }
       ],
       "owner_decision": "accept",
       "reviewed_by": "owner-mitchell",
@@ -624,14 +920,30 @@
     "privacy_review_blocker_malformed": {
       "schema_version": 1,
       "kind": "privacy-compliance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "checks": [
-        { "check": "contact_boundary", "outcome": "pass" },
-        { "check": "opt_out_suppression", "outcome": "pass" },
-        { "check": "activity_notice_minimization", "outcome": "pass" },
-        { "check": "artifact_minimization", "outcome": "pass" }
+        {
+          "check": "contact_boundary",
+          "outcome": "pass"
+        },
+        {
+          "check": "opt_out_suppression",
+          "outcome": "pass"
+        },
+        {
+          "check": "activity_notice_minimization",
+          "outcome": "pass"
+        },
+        {
+          "check": "artifact_minimization",
+          "outcome": "pass"
+        }
       ],
       "unresolved_blockers": [
-        { "description": "" }
+        {
+          "description": ""
+        }
       ],
       "owner_decision": "accept",
       "reviewed_by": "owner-mitchell",
@@ -640,11 +952,25 @@
     "privacy_review_rejected": {
       "schema_version": 1,
       "kind": "privacy-compliance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
       "checks": [
-        { "check": "contact_boundary", "outcome": "pass" },
-        { "check": "opt_out_suppression", "outcome": "pass" },
-        { "check": "activity_notice_minimization", "outcome": "pass" },
-        { "check": "artifact_minimization", "outcome": "pass" }
+        {
+          "check": "contact_boundary",
+          "outcome": "pass"
+        },
+        {
+          "check": "opt_out_suppression",
+          "outcome": "pass"
+        },
+        {
+          "check": "activity_notice_minimization",
+          "outcome": "pass"
+        },
+        {
+          "check": "artifact_minimization",
+          "outcome": "pass"
+        }
       ],
       "unresolved_blockers": [],
       "owner_decision": "reject",
@@ -654,43 +980,99 @@
     "lo_acceptance_pending_feature": {
       "schema_version": 1,
       "kind": "lo-acceptance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
       "acceptor": "review-mara",
       "accepted_at": "2026-12-03T09:15:00.000Z",
       "features": [
-        { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
-        { "feature": "private-preview-publication-gates", "status": "accepted", "implementer": "lo-implementer-ada" },
-        { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" },
-        { "feature": "consented-lifecycle-events-delivery", "status": "accepted", "implementer": "lo-implementer-june" },
-        { "feature": "imported-editing-assistant", "status": "not_accepted", "implementer": "lo-implementer-ada" }
+        {
+          "feature": "zip-security-import-path",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        },
+        {
+          "feature": "private-preview-publication-gates",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        },
+        {
+          "feature": "claim-token-exchange-redeem",
+          "status": "accepted",
+          "implementer": "lo-implementer-june"
+        },
+        {
+          "feature": "consented-lifecycle-events-delivery",
+          "status": "accepted",
+          "implementer": "lo-implementer-june"
+        },
+        {
+          "feature": "imported-editing-assistant",
+          "status": "not_accepted",
+          "implementer": "lo-implementer-ada"
+        }
       ]
     },
     "lo_acceptance_self_accepted": {
       "schema_version": 1,
       "kind": "lo-acceptance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
       "acceptor": "seos-agent-br",
       "accepted_at": "2026-12-03T09:15:00.000Z",
       "features": [
-        { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
-        { "feature": "private-preview-publication-gates", "status": "accepted", "implementer": "lo-implementer-ada" },
-        { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" },
-        { "feature": "consented-lifecycle-events-delivery", "status": "accepted", "implementer": "lo-implementer-june" }
+        {
+          "feature": "zip-security-import-path",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        },
+        {
+          "feature": "private-preview-publication-gates",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        },
+        {
+          "feature": "claim-token-exchange-redeem",
+          "status": "accepted",
+          "implementer": "lo-implementer-june"
+        },
+        {
+          "feature": "consented-lifecycle-events-delivery",
+          "status": "accepted",
+          "implementer": "lo-implementer-june"
+        }
       ]
     },
     "lo_acceptance_implementer_accepted": {
       "schema_version": 1,
       "kind": "lo-acceptance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
       "acceptor": "lo-implementer-ada",
       "accepted_at": "2026-12-03T09:15:00.000Z",
       "features": [
-        { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
-        { "feature": "private-preview-publication-gates", "status": "accepted", "implementer": "lo-implementer-ada" },
-        { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" },
-        { "feature": "consented-lifecycle-events-delivery", "status": "accepted", "implementer": "lo-implementer-june" }
+        {
+          "feature": "zip-security-import-path",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        },
+        {
+          "feature": "private-preview-publication-gates",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        },
+        {
+          "feature": "claim-token-exchange-redeem",
+          "status": "accepted",
+          "implementer": "lo-implementer-june"
+        },
+        {
+          "feature": "consented-lifecycle-events-delivery",
+          "status": "accepted",
+          "implementer": "lo-implementer-june"
+        }
       ]
     },
     "lo_acceptance_empty": {
       "schema_version": 1,
       "kind": "lo-acceptance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
       "acceptor": "review-mara",
       "accepted_at": "2026-12-03T09:15:00.000Z",
       "features": []
@@ -698,31 +1080,158 @@
     "lo_acceptance_duplicate_feature": {
       "schema_version": 1,
       "kind": "lo-acceptance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
       "acceptor": "review-mara",
       "accepted_at": "2026-12-03T09:15:00.000Z",
       "features": [
-        { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
-        { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
-        { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" }
+        {
+          "feature": "zip-security-import-path",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        },
+        {
+          "feature": "zip-security-import-path",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        },
+        {
+          "feature": "claim-token-exchange-redeem",
+          "status": "accepted",
+          "implementer": "lo-implementer-june"
+        }
       ]
     },
     "lo_acceptance_unknown_status": {
       "schema_version": 1,
       "kind": "lo-acceptance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
       "acceptor": "review-mara",
       "accepted_at": "2026-12-03T09:15:00.000Z",
       "features": [
-        { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
-        { "feature": "private-preview-publication-gates", "status": "beta", "implementer": "lo-implementer-ada" }
+        {
+          "feature": "zip-security-import-path",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        },
+        {
+          "feature": "private-preview-publication-gates",
+          "status": "beta",
+          "implementer": "lo-implementer-ada"
+        }
       ]
     },
     "lo_acceptance_bad_time": {
       "schema_version": 1,
       "kind": "lo-acceptance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
       "acceptor": "review-mara",
       "accepted_at": "never",
       "features": [
-        { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" }
+        {
+          "feature": "zip-security-import-path",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        }
+      ]
+    },
+    "lo_acceptance_other_workspace": {
+      "schema_version": 1,
+      "kind": "lo-acceptance-review",
+      "workspace_id": "6d2e3f45-0b8e-4f69-9c32-4d1e7fa03b52",
+      "acceptor": "review-mara",
+      "accepted_at": "2026-12-03T09:15:00.000Z",
+      "features": [
+        {
+          "feature": "zip-security-import-path",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        },
+        {
+          "feature": "private-preview-publication-gates",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        },
+        {
+          "feature": "claim-token-exchange-redeem",
+          "status": "accepted",
+          "implementer": "lo-implementer-june"
+        },
+        {
+          "feature": "consented-lifecycle-events-delivery",
+          "status": "accepted",
+          "implementer": "lo-implementer-june"
+        }
+      ]
+    },
+    "lo_acceptance_implementer_case_variant": {
+      "schema_version": 1,
+      "kind": "lo-acceptance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "acceptor": "review-mara",
+      "accepted_at": "2026-12-03T09:15:00.000Z",
+      "features": [
+        {
+          "feature": "zip-security-import-path",
+          "status": "accepted",
+          "implementer": "  REVIEW-MARA "
+        },
+        {
+          "feature": "private-preview-publication-gates",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        },
+        {
+          "feature": "claim-token-exchange-redeem",
+          "status": "accepted",
+          "implementer": "lo-implementer-june"
+        },
+        {
+          "feature": "consented-lifecycle-events-delivery",
+          "status": "accepted",
+          "implementer": "lo-implementer-june"
+        }
+      ]
+    },
+    "lo_acceptance_acceptor_case_variant_of_preparer": {
+      "schema_version": 1,
+      "kind": "lo-acceptance-review",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "acceptor": "  SEOS-AGENT-BR ",
+      "accepted_at": "2026-12-03T09:15:00.000Z",
+      "features": [
+        {
+          "feature": "zip-security-import-path",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        },
+        {
+          "feature": "private-preview-publication-gates",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        },
+        {
+          "feature": "claim-token-exchange-redeem",
+          "status": "accepted",
+          "implementer": "lo-implementer-june"
+        },
+        {
+          "feature": "consented-lifecycle-events-delivery",
+          "status": "accepted",
+          "implementer": "lo-implementer-june"
+        }
+      ]
+    },
+    "lo_acceptance_missing_workspace": {
+      "schema_version": 1,
+      "kind": "lo-acceptance-review",
+      "acceptor": "review-mara",
+      "accepted_at": "2026-12-03T09:15:00.000Z",
+      "features": [
+        {
+          "feature": "zip-security-import-path",
+          "status": "accepted",
+          "implementer": "lo-implementer-ada"
+        }
       ]
     },
     "evidence_self_approved": {
@@ -735,6 +1244,8 @@
       "results_review": {
         "schema_version": 1,
         "kind": "pilot-results-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "measurement_kind": "observed",
         "measured": {
           "discovered": 100,
@@ -757,6 +1268,8 @@
       "cpa_review": {
         "schema_version": 1,
         "kind": "cost-per-acquisition-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "measurement_kind": "observed",
         "basis": "generated",
         "spend_usd_cents": 8750,
@@ -769,6 +1282,8 @@
       "support_review": {
         "schema_version": 1,
         "kind": "support-burden-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "measurement_kind": "observed",
         "support_minutes_total": 480,
         "support_requests_total": 31,
@@ -780,11 +1295,25 @@
       "privacy_review": {
         "schema_version": 1,
         "kind": "privacy-compliance-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "checks": [
-          { "check": "contact_boundary", "outcome": "pass" },
-          { "check": "opt_out_suppression", "outcome": "pass" },
-          { "check": "activity_notice_minimization", "outcome": "pass" },
-          { "check": "artifact_minimization", "outcome": "pass" }
+          {
+            "check": "contact_boundary",
+            "outcome": "pass"
+          },
+          {
+            "check": "opt_out_suppression",
+            "outcome": "pass"
+          },
+          {
+            "check": "activity_notice_minimization",
+            "outcome": "pass"
+          },
+          {
+            "check": "artifact_minimization",
+            "outcome": "pass"
+          }
         ],
         "unresolved_blockers": [],
         "owner_decision": "accept",
@@ -794,13 +1323,146 @@
       "lo_acceptance_review": {
         "schema_version": 1,
         "kind": "lo-acceptance-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "acceptor": "review-mara",
         "accepted_at": "2026-12-03T09:15:00.000Z",
         "features": [
-          { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
-          { "feature": "private-preview-publication-gates", "status": "accepted", "implementer": "lo-implementer-ada" },
-          { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" },
-          { "feature": "consented-lifecycle-events-delivery", "status": "accepted", "implementer": "lo-implementer-june" }
+          {
+            "feature": "zip-security-import-path",
+            "status": "accepted",
+            "implementer": "lo-implementer-ada"
+          },
+          {
+            "feature": "private-preview-publication-gates",
+            "status": "accepted",
+            "implementer": "lo-implementer-ada"
+          },
+          {
+            "feature": "claim-token-exchange-redeem",
+            "status": "accepted",
+            "implementer": "lo-implementer-june"
+          },
+          {
+            "feature": "consented-lifecycle-events-delivery",
+            "status": "accepted",
+            "implementer": "lo-implementer-june"
+          }
+        ]
+      }
+    },
+    "evidence_self_approved_normalized": {
+      "schema_version": 1,
+      "kind": "scale-gate-evidence",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
+      "prepared_by": "seos-agent-br",
+      "prepared_at": "2026-12-03T10:00:00.000Z",
+      "results_review": {
+        "schema_version": 1,
+        "kind": "pilot-results-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
+        "measurement_kind": "observed",
+        "measured": {
+          "discovered": 100,
+          "qualified": 42,
+          "generated": 25,
+          "approved": 25,
+          "contacted": 25,
+          "engaged": 9,
+          "claimed": 4,
+          "imported": 3,
+          "published": 3,
+          "paid_assistance": 1
+        },
+        "failures_recorded": 7,
+        "interviews_recorded": 3,
+        "owner_decision": "accept",
+        "reviewed_by": "  SEOS-AGENT-BR ",
+        "reviewed_at": "2026-12-03T11:00:00.000Z"
+      },
+      "cpa_review": {
+        "schema_version": 1,
+        "kind": "cost-per-acquisition-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
+        "measurement_kind": "observed",
+        "basis": "generated",
+        "spend_usd_cents": 8750,
+        "acquisitions": 25,
+        "cpa_usd_cents": 350,
+        "owner_decision": "accept",
+        "reviewed_by": "  SEOS-AGENT-BR ",
+        "reviewed_at": "2026-12-03T11:05:00.000Z"
+      },
+      "support_review": {
+        "schema_version": 1,
+        "kind": "support-burden-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
+        "measurement_kind": "observed",
+        "support_minutes_total": 480,
+        "support_requests_total": 31,
+        "open_unresolved": 0,
+        "owner_decision": "accept",
+        "reviewed_by": "  SEOS-AGENT-BR ",
+        "reviewed_at": "2026-12-03T11:10:00.000Z"
+      },
+      "privacy_review": {
+        "schema_version": 1,
+        "kind": "privacy-compliance-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
+        "checks": [
+          {
+            "check": "contact_boundary",
+            "outcome": "pass"
+          },
+          {
+            "check": "opt_out_suppression",
+            "outcome": "pass"
+          },
+          {
+            "check": "activity_notice_minimization",
+            "outcome": "pass"
+          },
+          {
+            "check": "artifact_minimization",
+            "outcome": "pass"
+          }
+        ],
+        "unresolved_blockers": [],
+        "owner_decision": "accept",
+        "reviewed_by": "  SEOS-AGENT-BR ",
+        "reviewed_at": "2026-12-03T11:15:00.000Z"
+      },
+      "lo_acceptance_review": {
+        "schema_version": 1,
+        "kind": "lo-acceptance-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "acceptor": "review-mara",
+        "accepted_at": "2026-12-03T09:15:00.000Z",
+        "features": [
+          {
+            "feature": "zip-security-import-path",
+            "status": "accepted",
+            "implementer": "lo-implementer-ada"
+          },
+          {
+            "feature": "private-preview-publication-gates",
+            "status": "accepted",
+            "implementer": "lo-implementer-ada"
+          },
+          {
+            "feature": "claim-token-exchange-redeem",
+            "status": "accepted",
+            "implementer": "lo-implementer-june"
+          },
+          {
+            "feature": "consented-lifecycle-events-delivery",
+            "status": "accepted",
+            "implementer": "lo-implementer-june"
+          }
         ]
       }
     },
@@ -826,6 +1488,8 @@
       "results_review": {
         "schema_version": 1,
         "kind": "pilot-results-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "measurement_kind": "observed",
         "measured": {
           "discovered": 100,
@@ -848,6 +1512,8 @@
       "cpa_review": {
         "schema_version": 1,
         "kind": "cost-per-acquisition-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "measurement_kind": "observed",
         "basis": "generated",
         "spend_usd_cents": 8750,
@@ -860,6 +1526,8 @@
       "support_review": {
         "schema_version": 1,
         "kind": "support-burden-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "measurement_kind": "observed",
         "support_minutes_total": 480,
         "support_requests_total": 31,
@@ -871,11 +1539,25 @@
       "privacy_review": {
         "schema_version": 1,
         "kind": "privacy-compliance-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "checks": [
-          { "check": "contact_boundary", "outcome": "pass" },
-          { "check": "opt_out_suppression", "outcome": "pass" },
-          { "check": "activity_notice_minimization", "outcome": "pass" },
-          { "check": "artifact_minimization", "outcome": "pass" }
+          {
+            "check": "contact_boundary",
+            "outcome": "pass"
+          },
+          {
+            "check": "opt_out_suppression",
+            "outcome": "pass"
+          },
+          {
+            "check": "activity_notice_minimization",
+            "outcome": "pass"
+          },
+          {
+            "check": "artifact_minimization",
+            "outcome": "pass"
+          }
         ],
         "unresolved_blockers": [],
         "owner_decision": "accept",
@@ -885,13 +1567,30 @@
       "lo_acceptance_review": {
         "schema_version": 1,
         "kind": "lo-acceptance-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "acceptor": "review-mara",
         "accepted_at": "2026-12-03T09:15:00.000Z",
         "features": [
-          { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
-          { "feature": "private-preview-publication-gates", "status": "accepted", "implementer": "lo-implementer-ada" },
-          { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" },
-          { "feature": "consented-lifecycle-events-delivery", "status": "accepted", "implementer": "lo-implementer-june" }
+          {
+            "feature": "zip-security-import-path",
+            "status": "accepted",
+            "implementer": "lo-implementer-ada"
+          },
+          {
+            "feature": "private-preview-publication-gates",
+            "status": "accepted",
+            "implementer": "lo-implementer-ada"
+          },
+          {
+            "feature": "claim-token-exchange-redeem",
+            "status": "accepted",
+            "implementer": "lo-implementer-june"
+          },
+          {
+            "feature": "consented-lifecycle-events-delivery",
+            "status": "accepted",
+            "implementer": "lo-implementer-june"
+          }
         ]
       }
     },
@@ -906,6 +1605,8 @@
       "results_review": {
         "schema_version": 1,
         "kind": "pilot-results-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "measurement_kind": "observed",
         "measured": {
           "discovered": 100,
@@ -928,6 +1629,8 @@
       "cpa_review": {
         "schema_version": 1,
         "kind": "cost-per-acquisition-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "measurement_kind": "observed",
         "basis": "generated",
         "spend_usd_cents": 8750,
@@ -940,6 +1643,8 @@
       "support_review": {
         "schema_version": 1,
         "kind": "support-burden-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "measurement_kind": "observed",
         "support_minutes_total": 480,
         "support_requests_total": 31,
@@ -951,11 +1656,25 @@
       "privacy_review": {
         "schema_version": 1,
         "kind": "privacy-compliance-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "checks": [
-          { "check": "contact_boundary", "outcome": "pass" },
-          { "check": "opt_out_suppression", "outcome": "pass" },
-          { "check": "activity_notice_minimization", "outcome": "pass" },
-          { "check": "artifact_minimization", "outcome": "pass" }
+          {
+            "check": "contact_boundary",
+            "outcome": "pass"
+          },
+          {
+            "check": "opt_out_suppression",
+            "outcome": "pass"
+          },
+          {
+            "check": "activity_notice_minimization",
+            "outcome": "pass"
+          },
+          {
+            "check": "artifact_minimization",
+            "outcome": "pass"
+          }
         ],
         "unresolved_blockers": [],
         "owner_decision": "accept",
@@ -965,13 +1684,30 @@
       "lo_acceptance_review": {
         "schema_version": 1,
         "kind": "lo-acceptance-review",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "acceptor": "review-mara",
         "accepted_at": "2026-12-03T09:15:00.000Z",
         "features": [
-          { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
-          { "feature": "private-preview-publication-gates", "status": "accepted", "implementer": "lo-implementer-ada" },
-          { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" },
-          { "feature": "consented-lifecycle-events-delivery", "status": "accepted", "implementer": "lo-implementer-june" }
+          {
+            "feature": "zip-security-import-path",
+            "status": "accepted",
+            "implementer": "lo-implementer-ada"
+          },
+          {
+            "feature": "private-preview-publication-gates",
+            "status": "accepted",
+            "implementer": "lo-implementer-ada"
+          },
+          {
+            "feature": "claim-token-exchange-redeem",
+            "status": "accepted",
+            "implementer": "lo-implementer-june"
+          },
+          {
+            "feature": "consented-lifecycle-events-delivery",
+            "status": "accepted",
+            "implementer": "lo-implementer-june"
+          }
         ]
       }
     }
@@ -1045,6 +1781,29 @@
       "expected_refusal": "results_review_malformed",
       "hypothetical": true,
       "note": "A review instant that is not an instant."
+    },
+    {
+      "name": "other_workspace_results_is_a_valid_record",
+      "record": "results_review_other_workspace",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "A record from another workspace is well-formed as a record: it is another workspace's review, and the gate refuses the scope tie, never the shape."
+    },
+    {
+      "name": "missing_pilot_scope_refuses",
+      "record": "results_review_missing_pilot",
+      "expected": "refusal",
+      "expected_refusal": "results_review_malformed",
+      "hypothetical": true,
+      "note": "An owner review without its own pilot id cannot be tied to any envelope: the scope fields are part of the record's shape."
+    },
+    {
+      "name": "timezone_less_instant_refuses",
+      "record": "results_review_naive_time",
+      "expected": "refusal",
+      "expected_refusal": "results_review_malformed",
+      "hypothetical": true,
+      "note": "An instant without Z or an explicit offset would be read in the host's local time: the record refuses it rather than let a chronology depend on the host."
     }
   ],
   "cpa_review_cases": [
@@ -1122,6 +1881,13 @@
       "expected_refusal": "cpa_review_malformed",
       "hypothetical": true,
       "note": "Observed spend is non-negative; a negative total is not a measurement."
+    },
+    {
+      "name": "other_pilot_cpa_is_a_valid_record",
+      "record": "cpa_review_other_pilot",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "A measured CPA from another pilot is well-formed as a record: its arithmetic is consistent, and the gate refuses the pilot tie, never the arithmetic."
     }
   ],
   "support_review_cases": [
@@ -1301,12 +2067,47 @@
       "expected_refusal": "lo_acceptance_malformed",
       "hypothetical": true,
       "note": "An acceptance instant that is not an instant."
+    },
+    {
+      "name": "other_workspace_acceptance_is_a_valid_record",
+      "record": "lo_acceptance_other_workspace",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "An acceptance recorded in another workspace is well-shaped: the gate refuses the workspace tie, never the acceptance itself."
+    },
+    {
+      "name": "acceptor_case_variant_of_implementer_is_a_valid_record",
+      "record": "lo_acceptance_implementer_case_variant",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "An implementer row naming the acceptor in upper case with surrounding spaces: well-shaped, and not independent — names compare through one normalizer, so this is the same person."
+    },
+    {
+      "name": "acceptor_case_variant_of_preparer_is_a_valid_record",
+      "record": "lo_acceptance_acceptor_case_variant_of_preparer",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "The evidence preparer's own name, re-spelled, as acceptor: a well-shaped record whose independence the gate refuses."
+    },
+    {
+      "name": "missing_workspace_scope_refuses",
+      "record": "lo_acceptance_missing_workspace",
+      "expected": "refusal",
+      "expected_refusal": "lo_acceptance_malformed",
+      "hypothetical": true,
+      "note": "An acceptance without its own workspace id cannot be tied to any envelope."
     }
   ],
   "gate_cases": [
     {
       "name": "canonical_proceeds",
-      "reviews": { "results": "canonical", "cpa": "canonical", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "canonical",
+        "cpa": "canonical",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "canonical"
+      },
       "expected": "ok",
       "expected_gate": "canonical",
       "hypothetical": true,
@@ -1314,13 +2115,25 @@
     },
     {
       "name": "qualified_basis_proceeds",
-      "reviews": { "results": "canonical", "cpa": "cpa_review_qualified", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "canonical",
+        "cpa": "cpa_review_qualified",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "canonical"
+      },
       "expected": "ok",
       "expected_gate": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "prepared_by": "seos-agent-br",
-        "reviews": ["results", "cost_per_acquisition", "support_burden", "privacy_compliance", "lo_acceptance"],
+        "reviews": [
+          "results",
+          "cost_per_acquisition",
+          "support_burden",
+          "privacy_compliance",
+          "lo_acceptance"
+        ],
         "cpa_basis": "qualified",
         "cpa_usd_cents": 208,
         "accepted_features": 4
@@ -1330,13 +2143,25 @@
     },
     {
       "name": "paid_basis_proceeds",
-      "reviews": { "results": "canonical", "cpa": "cpa_review_paid", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "canonical",
+        "cpa": "cpa_review_paid",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "canonical"
+      },
       "expected": "ok",
       "expected_gate": {
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
         "prepared_by": "seos-agent-br",
-        "reviews": ["results", "cost_per_acquisition", "support_burden", "privacy_compliance", "lo_acceptance"],
+        "reviews": [
+          "results",
+          "cost_per_acquisition",
+          "support_burden",
+          "privacy_compliance",
+          "lo_acceptance"
+        ],
         "cpa_basis": "paid",
         "cpa_usd_cents": 8750,
         "accepted_features": 4
@@ -1346,17 +2171,33 @@
     },
     {
       "name": "estimated_results_hold",
-      "reviews": { "results": "results_review_estimated", "cpa": "canonical", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "results_review_estimated",
+        "cpa": "canonical",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "canonical"
+      },
       "expected": "refusal",
-      "expected_refusals": ["results_are_estimates"],
+      "expected_refusals": [
+        "results_are_estimates"
+      ],
       "hypothetical": true,
       "note": "One estimate in the envelope holds the gate with that one code."
     },
     {
       "name": "rejected_results_hold",
-      "reviews": { "results": "results_review_rejected", "cpa": "canonical", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "results_review_rejected",
+        "cpa": "canonical",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "canonical"
+      },
       "expected": "refusal",
-      "expected_refusals": ["results_not_accepted"],
+      "expected_refusals": [
+        "results_not_accepted"
+      ],
       "hypothetical": true,
       "note": "The owner reviewed the real results and said no: the gate holds."
     },
@@ -1364,127 +2205,249 @@
       "name": "self_approved_hold",
       "evidence": "evidence_self_approved",
       "expected": "refusal",
-      "expected_refusals": ["self_approval"],
+      "expected_refusals": [
+        "self_approval"
+      ],
       "hypothetical": true,
       "note": "The preparer's own name on all four owner reviews: one refusal code, deduplicated — an agent may prepare evidence and may not approve it."
     },
     {
       "name": "review_before_evidence_hold",
-      "reviews": { "results": "results_review_early", "cpa": "canonical", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "results_review_early",
+        "cpa": "canonical",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "canonical"
+      },
       "expected": "refusal",
-      "expected_refusals": ["review_before_evidence"],
+      "expected_refusals": [
+        "review_before_evidence"
+      ],
       "hypothetical": true,
       "note": "A review that predates the evidence it reviews is a fabricated approval."
     },
     {
       "name": "estimated_cpa_hold",
-      "reviews": { "results": "canonical", "cpa": "cpa_review_estimate", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "canonical",
+        "cpa": "cpa_review_estimate",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "canonical"
+      },
       "expected": "refusal",
-      "expected_refusals": ["cpa_are_estimates"],
+      "expected_refusals": [
+        "cpa_are_estimates"
+      ],
       "hypothetical": true,
       "note": "An estimated CPA holds the gate however good the results look."
     },
     {
       "name": "rejected_cpa_hold",
-      "reviews": { "results": "canonical", "cpa": "cpa_review_rejected", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "canonical",
+        "cpa": "cpa_review_rejected",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "canonical"
+      },
       "expected": "refusal",
-      "expected_refusals": ["cpa_not_accepted"],
+      "expected_refusals": [
+        "cpa_not_accepted"
+      ],
       "hypothetical": true,
       "note": "The owner rejected the measured cost per acquisition: the gate holds."
     },
     {
       "name": "zero_acquisitions_hold",
-      "reviews": { "results": "results_review_zero_measured", "cpa": "cpa_review_zero", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "results_review_zero_measured",
+        "cpa": "cpa_review_zero",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "canonical"
+      },
       "expected": "refusal",
-      "expected_refusals": ["cpa_undefined"],
+      "expected_refusals": [
+        "cpa_undefined"
+      ],
       "hypothetical": true,
       "note": "A pilot that acquired nothing on the chosen basis: the CPA is undefined and the gate holds on undefined, never on an invented zero."
     },
     {
       "name": "cpa_basis_mismatch_hold",
-      "reviews": { "results": "canonical", "cpa": "cpa_review_basis_mismatch", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "canonical",
+        "cpa": "cpa_review_basis_mismatch",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "canonical"
+      },
       "expected": "refusal",
-      "expected_refusals": ["cpa_basis_mismatch"],
+      "expected_refusals": [
+        "cpa_basis_mismatch"
+      ],
       "hypothetical": true,
       "note": "The CPA's own arithmetic is consistent but its acquisitions disagree with the results record's own paid count: the basis tie refuses the second opinion."
     },
     {
       "name": "unknown_cpa_basis_hold",
-      "reviews": { "results": "canonical", "cpa": "cpa_review_unknown_basis", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "canonical",
+        "cpa": "cpa_review_unknown_basis",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "canonical"
+      },
       "expected": "refusal",
-      "expected_refusals": ["cpa_basis_unknown"],
+      "expected_refusals": [
+        "cpa_basis_unknown"
+      ],
       "hypothetical": true,
       "note": "An invented fourth basis holds the gate."
     },
     {
       "name": "estimated_support_hold",
-      "reviews": { "results": "canonical", "cpa": "canonical", "support": "support_review_estimated", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "canonical",
+        "cpa": "canonical",
+        "support": "support_review_estimated",
+        "privacy": "canonical",
+        "lo_acceptance": "canonical"
+      },
       "expected": "refusal",
-      "expected_refusals": ["support_are_estimates"],
+      "expected_refusals": [
+        "support_are_estimates"
+      ],
       "hypothetical": true,
       "note": "An estimated support burden holds the gate."
     },
     {
       "name": "rejected_support_hold",
-      "reviews": { "results": "canonical", "cpa": "canonical", "support": "support_review_rejected", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "canonical",
+        "cpa": "canonical",
+        "support": "support_review_rejected",
+        "privacy": "canonical",
+        "lo_acceptance": "canonical"
+      },
       "expected": "refusal",
-      "expected_refusals": ["support_not_accepted"],
+      "expected_refusals": [
+        "support_not_accepted"
+      ],
       "hypothetical": true,
       "note": "The owner rejected the measured support burden: the gate holds."
     },
     {
       "name": "failed_privacy_check_hold",
-      "reviews": { "results": "canonical", "cpa": "canonical", "support": "canonical", "privacy": "privacy_review_failed_check", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "canonical",
+        "cpa": "canonical",
+        "support": "canonical",
+        "privacy": "privacy_review_failed_check",
+        "lo_acceptance": "canonical"
+      },
       "expected": "refusal",
-      "expected_refusals": ["privacy_check_failed"],
+      "expected_refusals": [
+        "privacy_check_failed"
+      ],
       "hypothetical": true,
       "note": "A failed contact-boundary check holds the gate with the owner's decision reading accept: a failed check is not owner-waivable."
     },
     {
       "name": "missing_privacy_check_hold",
-      "reviews": { "results": "canonical", "cpa": "canonical", "support": "canonical", "privacy": "privacy_review_missing_kind", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "canonical",
+        "cpa": "canonical",
+        "support": "canonical",
+        "privacy": "privacy_review_missing_kind",
+        "lo_acceptance": "canonical"
+      },
       "expected": "refusal",
-      "expected_refusals": ["privacy_check_missing"],
+      "expected_refusals": [
+        "privacy_check_missing"
+      ],
       "hypothetical": true,
       "note": "Artifact minimization uncarried: an incomplete posture holds the gate even though nothing failed."
     },
     {
       "name": "privacy_blocker_hold",
-      "reviews": { "results": "canonical", "cpa": "canonical", "support": "canonical", "privacy": "privacy_review_blocker", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "canonical",
+        "cpa": "canonical",
+        "support": "canonical",
+        "privacy": "privacy_review_blocker",
+        "lo_acceptance": "canonical"
+      },
       "expected": "refusal",
-      "expected_refusals": ["privacy_blocker_unresolved"],
+      "expected_refusals": [
+        "privacy_blocker_unresolved"
+      ],
       "hypothetical": true,
       "note": "One named unresolved blocker holds the gate with every check passing."
     },
     {
       "name": "rejected_privacy_hold",
-      "reviews": { "results": "canonical", "cpa": "canonical", "support": "canonical", "privacy": "privacy_review_rejected", "lo_acceptance": "canonical" },
+      "reviews": {
+        "results": "canonical",
+        "cpa": "canonical",
+        "support": "canonical",
+        "privacy": "privacy_review_rejected",
+        "lo_acceptance": "canonical"
+      },
       "expected": "refusal",
-      "expected_refusals": ["privacy_not_accepted"],
+      "expected_refusals": [
+        "privacy_not_accepted"
+      ],
       "hypothetical": true,
       "note": "The owner rejected the privacy posture: the gate holds."
     },
     {
       "name": "pending_lo_feature_hold",
-      "reviews": { "results": "canonical", "cpa": "canonical", "support": "canonical", "privacy": "canonical", "lo_acceptance": "lo_acceptance_pending_feature" },
+      "reviews": {
+        "results": "canonical",
+        "cpa": "canonical",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "lo_acceptance_pending_feature"
+      },
       "expected": "refusal",
-      "expected_refusals": ["lo_feature_unaccepted"],
+      "expected_refusals": [
+        "lo_feature_unaccepted"
+      ],
       "hypothetical": true,
       "note": "The epic's own named pending feature holds the gate: independent L&O acceptance is one of the five reviews, and it is not done."
     },
     {
       "name": "lo_self_acceptance_hold",
-      "reviews": { "results": "canonical", "cpa": "canonical", "support": "canonical", "privacy": "canonical", "lo_acceptance": "lo_acceptance_self_accepted" },
+      "reviews": {
+        "results": "canonical",
+        "cpa": "canonical",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "lo_acceptance_self_accepted"
+      },
       "expected": "refusal",
-      "expected_refusals": ["lo_acceptance_not_independent"],
+      "expected_refusals": [
+        "lo_acceptance_not_independent"
+      ],
       "hypothetical": true,
       "note": "The evidence preparer accepted the L&O features: not independent."
     },
     {
       "name": "lo_implementer_acceptance_hold",
-      "reviews": { "results": "canonical", "cpa": "canonical", "support": "canonical", "privacy": "canonical", "lo_acceptance": "lo_acceptance_implementer_accepted" },
+      "reviews": {
+        "results": "canonical",
+        "cpa": "canonical",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "lo_acceptance_implementer_accepted"
+      },
       "expected": "refusal",
-      "expected_refusals": ["lo_acceptance_not_independent"],
+      "expected_refusals": [
+        "lo_acceptance_not_independent"
+      ],
       "hypothetical": true,
       "note": "A feature's own implementer accepted it: not independent."
     },
@@ -1492,7 +2455,13 @@
       "name": "all_reviews_malformed_hold",
       "evidence": "evidence_all_malformed",
       "expected": "refusal",
-      "expected_refusals": ["results_review_malformed", "cpa_review_malformed", "support_review_malformed", "privacy_review_malformed", "lo_acceptance_malformed"],
+      "expected_refusals": [
+        "results_review_malformed",
+        "cpa_review_malformed",
+        "support_review_malformed",
+        "privacy_review_malformed",
+        "lo_acceptance_malformed"
+      ],
       "hypothetical": true,
       "note": "An envelope with no reviews at all names every review's own refusal: the gate names every blocker it holds on."
     },
@@ -1500,7 +2469,9 @@
       "name": "envelope_malformed_hold",
       "evidence": "evidence_envelope_malformed",
       "expected": "refusal",
-      "expected_refusals": ["scale_gate_malformed"],
+      "expected_refusals": [
+        "scale_gate_malformed"
+      ],
       "hypothetical": true,
       "note": "A shapeless envelope: no prepared_at, no gate."
     },
@@ -1508,17 +2479,119 @@
       "name": "envelope_overprivileged_hold",
       "evidence": "evidence_envelope_overprivileged",
       "expected": "refusal",
-      "expected_refusals": ["scale_gate_overprivileged"],
+      "expected_refusals": [
+        "scale_gate_overprivileged"
+      ],
       "hypothetical": true,
       "note": "An approved_by_owner field riding the envelope: approval is the owner's act, never a field someone can set."
     },
     {
       "name": "multiple_blockers_aggregate",
-      "reviews": { "results": "results_review_rejected", "cpa": "canonical", "support": "canonical", "privacy": "privacy_review_failed_check", "lo_acceptance": "lo_acceptance_pending_feature" },
+      "reviews": {
+        "results": "results_review_rejected",
+        "cpa": "canonical",
+        "support": "canonical",
+        "privacy": "privacy_review_failed_check",
+        "lo_acceptance": "lo_acceptance_pending_feature"
+      },
       "expected": "refusal",
-      "expected_refusals": ["results_not_accepted", "privacy_check_failed", "lo_feature_unaccepted"],
+      "expected_refusals": [
+        "results_not_accepted",
+        "privacy_check_failed",
+        "lo_feature_unaccepted"
+      ],
       "hypothetical": true,
       "note": "Three independent blockers in one envelope: the refusal list names all three, in review order, so nothing hides behind the first refusal."
+    },
+    {
+      "name": "results_from_other_workspace_hold",
+      "reviews": {
+        "results": "results_review_other_workspace",
+        "cpa": "canonical",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "canonical"
+      },
+      "expected": "refusal",
+      "expected_refusals": [
+        "review_scope_mismatch"
+      ],
+      "hypothetical": true,
+      "note": "Owner approvals recorded in another workspace cannot gate this workspace's scale-up: the scope tie refuses the replay, whatever the numbers say."
+    },
+    {
+      "name": "cpa_from_other_pilot_hold",
+      "reviews": {
+        "results": "canonical",
+        "cpa": "cpa_review_other_pilot",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "canonical"
+      },
+      "expected": "refusal",
+      "expected_refusals": [
+        "review_scope_mismatch"
+      ],
+      "hypothetical": true,
+      "note": "A measured CPA from another pilot is not this pilot's CPA, however consistent its arithmetic."
+    },
+    {
+      "name": "lo_acceptance_from_other_workspace_hold",
+      "reviews": {
+        "results": "canonical",
+        "cpa": "canonical",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "lo_acceptance_other_workspace"
+      },
+      "expected": "refusal",
+      "expected_refusals": [
+        "review_scope_mismatch"
+      ],
+      "hypothetical": true,
+      "note": "An L&O acceptance recorded in another workspace cannot back this workspace's scale-up."
+    },
+    {
+      "name": "normalized_self_approval_hold",
+      "evidence": "evidence_self_approved_normalized",
+      "expected": "refusal",
+      "expected_refusals": [
+        "self_approval"
+      ],
+      "hypothetical": true,
+      "note": "The preparer's own name re-spelled in upper case with a leading and trailing space on all four owner reviews: one self_approval — the rule is about who someone is, never how a record spelled them."
+    },
+    {
+      "name": "normalized_acceptor_variant_of_preparer_hold",
+      "reviews": {
+        "results": "canonical",
+        "cpa": "canonical",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "lo_acceptance_acceptor_case_variant_of_preparer"
+      },
+      "expected": "refusal",
+      "expected_refusals": [
+        "lo_acceptance_not_independent"
+      ],
+      "hypothetical": true,
+      "note": "The acceptor's name is the preparer's name re-spelled: the same person through the one name normalizer, so not independent."
+    },
+    {
+      "name": "normalized_implementer_acceptance_hold",
+      "reviews": {
+        "results": "canonical",
+        "cpa": "canonical",
+        "support": "canonical",
+        "privacy": "canonical",
+        "lo_acceptance": "lo_acceptance_implementer_case_variant"
+      },
+      "expected": "refusal",
+      "expected_refusals": [
+        "lo_acceptance_not_independent"
+      ],
+      "hypothetical": true,
+      "note": "An implementer row naming the acceptor in another case and spacing: the same person, so the acceptance is not independent."
     }
   ],
   "claim_cases": [
@@ -1529,7 +2602,9 @@
         "kind": "public-claim-record",
         "claim_id": "clm_1a2b3c4d5e6f7a8b9c0d",
         "text": "The zip-security-import-path is production ready.",
-        "features": ["zip-security-import-path"]
+        "features": [
+          "zip-security-import-path"
+        ]
       },
       "acceptance": "canonical",
       "expected": "ok",
@@ -1543,7 +2618,9 @@
         "kind": "public-claim-record",
         "claim_id": "clm_2b3c4d5e6f7a8b9c0d1e",
         "text": "The imported-editing-assistant is in beta while its acceptance is pending.",
-        "features": ["imported-editing-assistant"]
+        "features": [
+          "imported-editing-assistant"
+        ]
       },
       "acceptance": "lo_acceptance_pending_feature",
       "expected": "ok",
@@ -1557,7 +2634,9 @@
         "kind": "public-claim-record",
         "claim_id": "clm_3c4d5e6f7a8b9c0d1e2f",
         "text": "The imported-editing-assistant is production ready.",
-        "features": ["imported-editing-assistant"]
+        "features": [
+          "imported-editing-assistant"
+        ]
       },
       "acceptance": "lo_acceptance_pending_feature",
       "expected": "refusal",
@@ -1587,7 +2666,9 @@
         "kind": "public-claim-record",
         "claim_id": "clm_5e6f7a8b9c0d1e2f3a4b",
         "text": "The nonexistent-integration is generally available.",
-        "features": ["nonexistent-integration"]
+        "features": [
+          "nonexistent-integration"
+        ]
       },
       "acceptance": "canonical",
       "expected": "refusal",
@@ -1631,7 +2712,9 @@
         "kind": "public-claim-record",
         "claim_id": "clm_8b9c0d1e2f3a4b5c6d7e",
         "text": "The claim-token-exchange-redeem path is production-ready.",
-        "features": ["claim-token-exchange-redeem"]
+        "features": [
+          "claim-token-exchange-redeem"
+        ]
       },
       "acceptance": "lo_acceptance_pending_feature",
       "expected": "ok",
@@ -1659,7 +2742,9 @@
         "kind": "marketing-note",
         "claim_id": "clm_0d1e2f3a4b5c6d7e8f9a",
         "text": "The zip-security-import-path is production ready.",
-        "features": ["zip-security-import-path"]
+        "features": [
+          "zip-security-import-path"
+        ]
       },
       "acceptance": "canonical",
       "expected": "refusal",
@@ -1674,7 +2759,10 @@
         "kind": "public-claim-record",
         "claim_id": "clm_1e2f3a4b5c6d7e8f9a0b",
         "text": "The zip-security-import-path is production ready.",
-        "features": ["zip-security-import-path", 42]
+        "features": [
+          "zip-security-import-path",
+          42
+        ]
       },
       "acceptance": "canonical",
       "expected": "refusal",
@@ -1689,13 +2777,100 @@
         "kind": "public-claim-record",
         "claim_id": "clm_2f3a4b5c6d7e8f9a0b1c",
         "text": "The zip-security-import-path is production ready.",
-        "features": ["zip-security-import-path"]
+        "features": [
+          "zip-security-import-path"
+        ]
       },
       "acceptance": "lo_acceptance_empty",
       "expected": "refusal",
       "expected_refusal": "lo_acceptance_malformed",
       "hypothetical": true,
       "note": "The screen never screens against a shapeless acceptance: the acceptance record answers to its own validator first."
+    },
+    {
+      "name": "non_independent_acceptance_refuses",
+      "claim": {
+        "schema_version": 1,
+        "kind": "public-claim-record",
+        "claim_id": "clm_3a4b5c6d7e8f9a0b1c2d",
+        "text": "The zip-security-import-path is production ready.",
+        "features": [
+          "zip-security-import-path"
+        ]
+      },
+      "acceptance": "lo_acceptance_implementer_accepted",
+      "expected": "refusal",
+      "expected_refusal": "lo_acceptance_not_independent",
+      "hypothetical": true,
+      "note": "The screen shares §6's independence rule: a readiness claim may never lean on the one acceptance the gate itself would refuse — here the acceptor implemented what they accepted."
+    },
+    {
+      "name": "non_independent_acceptance_case_variant_refuses",
+      "claim": {
+        "schema_version": 1,
+        "kind": "public-claim-record",
+        "claim_id": "clm_4b5c6d7e8f9a0b1c2d3e",
+        "text": "The zip-security-import-path is production ready.",
+        "features": [
+          "zip-security-import-path"
+        ]
+      },
+      "acceptance": "lo_acceptance_implementer_case_variant",
+      "expected": "refusal",
+      "expected_refusal": "lo_acceptance_not_independent",
+      "hypothetical": true,
+      "note": "The same refusal through the one name normalizer: the implementer row and the acceptor are the same person, differently spelled."
+    },
+    {
+      "name": "double_space_readiness_refuses",
+      "claim": {
+        "schema_version": 1,
+        "kind": "public-claim-record",
+        "claim_id": "clm_5c6d7e8f9a0b1c2d3e4f",
+        "text": "The imported-editing-assistant is production  ready.",
+        "features": [
+          "imported-editing-assistant"
+        ]
+      },
+      "acceptance": "lo_acceptance_pending_feature",
+      "expected": "refusal",
+      "expected_refusal": "claim_overstates_feature",
+      "hypothetical": true,
+      "note": "A double space cannot un-assert readiness: the phrases match normalized copy, and the normalized copy says production ready."
+    },
+    {
+      "name": "wrapped_line_readiness_refuses",
+      "claim": {
+        "schema_version": 1,
+        "kind": "public-claim-record",
+        "claim_id": "clm_6d7e8f9a0b1c2d3e4f5a",
+        "text": "The imported-editing-assistant is production\nready.",
+        "features": [
+          "imported-editing-assistant"
+        ]
+      },
+      "acceptance": "lo_acceptance_pending_feature",
+      "expected": "refusal",
+      "expected_refusal": "claim_overstates_feature",
+      "hypothetical": true,
+      "note": "Copy wrapped across a line cannot un-assert readiness: whitespace runs collapse before the phrases match."
+    },
+    {
+      "name": "nonbreaking_hyphen_readiness_refuses",
+      "claim": {
+        "schema_version": 1,
+        "kind": "public-claim-record",
+        "claim_id": "clm_7e8f9a0b1c2d3e4f5a6b",
+        "text": "The imported-editing-assistant is production‑ready.",
+        "features": [
+          "imported-editing-assistant"
+        ]
+      },
+      "acceptance": "lo_acceptance_pending_feature",
+      "expected": "refusal",
+      "expected_refusal": "claim_overstates_feature",
+      "hypothetical": true,
+      "note": "A non-breaking hyphen cannot un-assert readiness: Unicode dashes collapse with whitespace before the phrases match."
     }
   ]
 }

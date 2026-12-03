@@ -3,9 +3,11 @@
 **Status:** Proposed, revision 1 (`schema_version: 1`). Awaiting owner sign-off
 ([lifecycle and review gates](../architecture/LIFECYCLE-AND-REVIEW-GATES.md))
 — and the sign-off this contract shapes is itself an owner act in the G7/G8
-family: an agent may assemble the evidence below and may never approve it,
-and the module that enforces this contract can answer `hold` and can never
-answer `proceed` on anyone's behalf. Until it is signed off, no module code
+family: an agent may assemble the evidence below and may never approve it.
+The module that enforces this contract answers `hold` on incomplete
+evidence, and its `proceed` means only that the evidence is complete — it
+is never an approval, and the scale-up decision on top of it stays the
+owner's. Until it is signed off, no module code
 may claim to implement it beyond the frozen rules module and offline check
 below. The milestone's own closing words govern the whole contract: **No
 public claim that unfinished L&O features are production-ready** — the
@@ -86,16 +88,26 @@ fixture projects nothing. The canonical CPA story is plain arithmetic
 lead, measured against the results record's own generated count); the
 refusal cases rehearse the estimate that poses as results, the typed-in
 CPA, the CPA that disagrees with the results record's own count, the
-backdated review, the self-approved evidence, the failed privacy check an
-owner tried to accept around, the named unresolved blocker, the pending
-L&O feature, both non-independent acceptors, the blanket production-ready
-claim, and the claim that asserts readiness about a feature no acceptance
-record carries at all. Replaying the tables must reproduce every verdict
+backdated review, the self-approved evidence — spelled plainly and
+re-spelled in upper case with a trailing space, because names compare
+through one normalizer — the review recorded in another workspace and
+the CPA measured on another pilot, the failed privacy check an owner
+tried to accept around, the named unresolved blocker, the pending
+L&O feature, both non-independent acceptors, the readiness claim that
+leans on the one acceptance the gate itself would refuse, the blanket
+production-ready claim, the claim that asserts readiness about a
+feature no acceptance record carries at all, and the readiness phrase
+dodged with a double space, a line wrap and a non-breaking hyphen —
+normalization collapses all three back onto the frozen phrase.
+Replaying the tables must reproduce every verdict
 exactly, twice identically, and every frozen refusal code, funnel stage,
 CPA basis, privacy check kind, owner decision and readiness phrase must be
 rehearsed so no dead vocabulary can accrete. A green rehearsal says
 nothing about a live pilot, a real owner review, a live L&O acceptance or
-any public claim: the module can hold a gate and can never open one.
+any public claim: the module answers `hold` on incomplete evidence, and
+its `proceed` is only ever the observation that the evidence is
+complete — opening the gate, deciding to scale, is the owner's act and
+never the module's.
 
 ## 1. The gate
 
@@ -118,7 +130,7 @@ five review records:
 | `privacy_review` | §5, the privacy and compliance posture |
 | `lo_acceptance_review` | §6, the independent L&O acceptance |
 
-Four rules cut across all five reviews:
+Five rules cut across all five reviews:
 
 - **Fail-closed and aggregate.** The decision vocabulary is closed
   (`hold` / `proceed`) and `hold` is the default. Every failed rule
@@ -126,16 +138,33 @@ Four rules cut across all five reviews:
   blocker hides behind the first refusal; only an empty list answers
   `proceed`, and `proceed` means the evidence is complete — the
   scale-up decision on top of it stays the owner's.
+- **One workspace, one pilot.** Every review record carries the
+  envelope's own `workspace_id`, the four owner reviews carry its own
+  `pilot_id`, and any disagreement answers `review_scope_mismatch`:
+  owner approvals and an L&O acceptance recorded against one workspace
+  and one pilot cannot be replayed against another — every model is
+  scoped by `workspace_id` from day one
+  ([AGENTS.md](../../AGENTS.md)), and a review from anywhere else is
+  not this envelope's review, whatever its numbers say. The L&O
+  acceptance carries the workspace tie but no `pilot_id`: it accepts
+  features, not one pilot's run of them.
 - **No self-approval.** The four owner reviews carry `reviewed_by`, and
   that name may never be the envelope's own `prepared_by`
   (`self_approval`): an agent may prepare evidence and may not approve
-  it. There is no `approved_by_owner` field anywhere, and an attempt to
+  it. Names compare through one normalizer (NFKC, then trim, then
+  lower case) — the rule is about who someone is, never about how a
+  record spelled them, so a re-spelled name is the same person. There
+  is no `approved_by_owner` field anywhere, and an attempt to
   smuggle one answers `scale_gate_overprivileged`.
 - **No backdated approvals.** An owner review postdates the evidence it
   reviews (`review_before_evidence`): a `reviewed_at` before
-  `prepared_at` is a fabricated approval. The L&O acceptance is exempt —
-  an independent record made before the envelope was assembled is
-  exactly what independence looks like.
+  `prepared_at` is a fabricated approval. Every instant the contract
+  records is ISO 8601 carrying its own timezone — `Z` or an explicit
+  numeric offset; a timezone-less value answers the record's own
+  `*_malformed`, so no chronology check ever depends on a host reading
+  an instant in local time. The L&O acceptance is exempt from the
+  chronology rule — an independent record made before the envelope was
+  assembled is exactly what independence looks like.
 - **Observed only.** The results, CPA and support reviews carry a
   `measurement_kind`, and only `observed` passes — an estimate refuses
   with its own code in each review, because the milestone's distinction
@@ -239,17 +268,23 @@ twice is an ambiguous posture the record refuses.
 
 ## 6. Independent L&O acceptance
 
-The L&O acceptance record is the independent half of the gate: a named
+The L&O acceptance record is the independent half of the gate: its
+workspace's own `workspace_id` (§1's scope tie; no `pilot_id` — an
+acceptance is about features, not one pilot's run of them), a named
 `acceptor`, an `accepted_at`, and one row per L&O feature with that
 feature's own `implementer` and `status`. Three rules:
 
 - **Independence is structural.** The acceptor may be neither the
-  envelope's own `prepared_by` nor the implementer of any feature they
-  accepted (`lo_acceptance_not_independent`): the evidence preparer and
-  the feature builder are the two parties whose acceptance is worth
-  least. Who the independent acceptor is — the L&O owner, an
-  independent customer, a named third party — is the owner's call at
-  sign-off (open point 1); the structural rule holds whoever it is.
+  envelope's own `prepared_by` nor the implementer of any feature row
+  the record carries (`lo_acceptance_not_independent`): the evidence
+  preparer and the feature builder are the two parties whose acceptance
+  is worth least. Names compare through the one normalizer §1 freezes
+  (NFKC, then trim, then lower case) — a re-spelled name is the same
+  person — and the acceptor-versus-implementer half of this rule is the
+  half §7's claim screen shares. Who the independent acceptor is — the
+  L&O owner, an independent customer, a named third party — is the
+  owner's call at sign-off (open point 1); the structural rule holds
+  whoever it is.
 - **Every feature accepted.** The scale-up depends on each feature the
   record lists, so a single `not_accepted` row answers
   `lo_feature_unaccepted` — the epic's own pending
@@ -277,9 +312,14 @@ The screen's rules:
 - **No assertion, no refusal.** A claim that carries none of the frozen
   readiness phrases — `production ready`, `production-ready`,
   `generally available`, `generally-available`, `fully operational` — is
-  always in contract. Beta, preview and roadmap framings are always
-  allowed; under-claiming is never a violation. Adding a phrase is a
-  contract change and a fixture re-freeze, never a silent edit.
+  always in contract. The phrases match normalized copy, never raw
+  bytes: NFKC, then runs of whitespace and Unicode dashes collapse to
+  one space, so a double space, a wrapped line or a non-breaking hyphen
+  asserts exactly what the plainly-spelled phrase asserts — no
+  typographical dodge can un-assert readiness. Beta, preview and
+  roadmap framings are always allowed; under-claiming is never a
+  violation. Adding a phrase is a contract change and a fixture
+  re-freeze, never a silent edit.
 - **Readiness needs an accepted feature.** A claim that asserts
   readiness names its scope: every declared feature, and every feature
   whose exact identifier the text carries, must be a feature the
@@ -290,6 +330,12 @@ The screen's rules:
   acceptance record carries at all answers `claim_feature_unknown` —
   the strongest form of the rule: production readiness requires an
   acceptance record to exist.
+- **Independence propagates.** The screen shares §6's
+  acceptor-versus-implementer rule (`lo_acceptance_not_independent`):
+  the one acceptance the gate itself would refuse can never back a
+  public claim. The acceptor-versus-preparer half needs an envelope;
+  the screen sees none, so a preparer's own acceptance record is
+  refused by the gate and invisible to the screen.
 - **Blanket claims cover everything.** A readiness assertion that
   names no feature at all is a blanket claim, and it answers
   `claim_unscoped_readiness` while any feature in the acceptance
@@ -299,6 +345,14 @@ The screen's rules:
 
 The screen never screens against a shapeless acceptance: the acceptance
 record answers to its own §6 validator first, and its refusal propagates.
+
+The screen's limit, recorded plainly: it judges the named scope, never
+the rhetoric. A claim whose declared and text-mentioned features are all
+accepted passes even when its wording sounds broader — "everything is
+production-ready", said about one accepted feature, is to this screen a
+scoped claim about that feature. The frozen rule is the milestone's own
+(no unfinished L&O feature called production-ready); copy broader than
+its facts is an owner review question, never a frozen refusal.
 
 ## 8. What a green rehearsal is not
 

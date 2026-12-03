@@ -55,11 +55,12 @@ import {
 //      map onto invariants the landed contracts already own, the
 //      observed/estimate distinction, the closed owner-decision and
 //      L&O feature status vocabularies, the five production-readiness
-//      phrases, and the whole refusal list,
+//      phrases, and the whole refusal list — scope tie, name
+//      normalization and timezone-carrying instants included,
 //   3. verifies the module's export surface: exactly the frozen
 //      names, zero import lines, and no publish-, launch-, deploy-,
 //      approve- or transport-shaped export at all — the module
-//      structurally can hold a gate and can never open one,
+//      structurally can hold a gate and can never approve one,
 //   4. replays the five review record tables, the gate table and the
 //      public claims table and requires every verdict to reproduce
 //      exactly — including the gate's aggregate refusal lists, in
@@ -80,7 +81,9 @@ import {
 // acceptance or any public claim: the scale-up decision itself is the
 // owner's act (G7/G8 in the lifecycle and review gates), and an
 // agent may prepare this evidence and never approve it. The module
-// can answer hold; only the owner can answer proceed.
+// answers hold on incomplete evidence; its proceed is only ever the
+// observation that the evidence is complete — never an approval, and
+// never the owner's decision.
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fixturePath = path.join(root, 'tests', 'fixtures', 'scale-gate', 'scale-gate.json');
@@ -90,7 +93,7 @@ const fail = (message) => { console.error('FAIL: ' + message); process.exit(1); 
 
 // The fixture is contract data: its SHA-256 is pinned here. A change fails
 // this line until the pin is updated deliberately (AGENTS.md freeze policy).
-const FIXTURE_SHA256 = '27a3f4abb3d5c24e1e1d654642d9aa37b67446c40deda6deae2b81ba2a5aab55';
+const FIXTURE_SHA256 = '42507fce934237b294207dedfc32cc2f6ec21e77f11630e687efc329172b6364';
 
 const fixtureBytes = fs.readFileSync(fixturePath);
 const fixtureSha = createHash('sha256').update(fixtureBytes).digest('hex');
@@ -127,22 +130,22 @@ if (JSON.stringify(SCALE_GATE_EVIDENCE_FIELDS) !== JSON.stringify([
   'results_review', 'cpa_review', 'support_review', 'privacy_review', 'lo_acceptance_review'
 ])) fail('SCALE_GATE_EVIDENCE_FIELDS drifted from the frozen envelope allowlist');
 if (JSON.stringify(RESULTS_REVIEW_FIELDS) !== JSON.stringify([
-  'schema_version', 'kind', 'measurement_kind', 'measured',
+  'schema_version', 'kind', 'workspace_id', 'pilot_id', 'measurement_kind', 'measured',
   'failures_recorded', 'interviews_recorded',
   'owner_decision', 'reviewed_by', 'reviewed_at'
 ])) fail('RESULTS_REVIEW_FIELDS drifted from the frozen record allowlist');
 if (JSON.stringify(CPA_REVIEW_FIELDS) !== JSON.stringify([
-  'schema_version', 'kind', 'measurement_kind', 'basis',
+  'schema_version', 'kind', 'workspace_id', 'pilot_id', 'measurement_kind', 'basis',
   'spend_usd_cents', 'acquisitions', 'cpa_usd_cents',
   'owner_decision', 'reviewed_by', 'reviewed_at'
 ])) fail('CPA_REVIEW_FIELDS drifted from the frozen record allowlist');
 if (JSON.stringify(SUPPORT_REVIEW_FIELDS) !== JSON.stringify([
-  'schema_version', 'kind', 'measurement_kind',
+  'schema_version', 'kind', 'workspace_id', 'pilot_id', 'measurement_kind',
   'support_minutes_total', 'support_requests_total', 'open_unresolved',
   'owner_decision', 'reviewed_by', 'reviewed_at'
 ])) fail('SUPPORT_REVIEW_FIELDS drifted from the frozen record allowlist');
 if (JSON.stringify(PRIVACY_REVIEW_FIELDS) !== JSON.stringify([
-  'schema_version', 'kind', 'checks', 'unresolved_blockers',
+  'schema_version', 'kind', 'workspace_id', 'pilot_id', 'checks', 'unresolved_blockers',
   'owner_decision', 'reviewed_by', 'reviewed_at'
 ])) fail('PRIVACY_REVIEW_FIELDS drifted from the frozen record allowlist');
 if (JSON.stringify(PRIVACY_CHECK_FIELDS) !== JSON.stringify(['check', 'outcome'])) {
@@ -152,7 +155,7 @@ if (JSON.stringify(PRIVACY_BLOCKER_FIELDS) !== JSON.stringify(['description'])) 
   fail('PRIVACY_BLOCKER_FIELDS drifted from the frozen blocker allowlist');
 }
 if (JSON.stringify(LO_ACCEPTANCE_FIELDS) !== JSON.stringify([
-  'schema_version', 'kind', 'acceptor', 'accepted_at', 'features'
+  'schema_version', 'kind', 'workspace_id', 'acceptor', 'accepted_at', 'features'
 ])) fail('LO_ACCEPTANCE_FIELDS drifted from the frozen record allowlist');
 if (JSON.stringify(LO_FEATURE_FIELDS) !== JSON.stringify(['feature', 'status', 'implementer'])) {
   fail('LO_FEATURE_FIELDS drifted from the frozen feature allowlist');
@@ -197,7 +200,7 @@ if (JSON.stringify([...REFUSAL_CODES].sort()) !== JSON.stringify([
   'privacy_blocker_unresolved', 'privacy_check_failed', 'privacy_check_missing', 'privacy_check_unknown',
   'privacy_not_accepted', 'privacy_review_malformed',
   'results_are_estimates', 'results_not_accepted', 'results_review_malformed',
-  'review_before_evidence', 'scale_gate_malformed', 'scale_gate_overprivileged',
+  'review_before_evidence', 'review_scope_mismatch', 'scale_gate_malformed', 'scale_gate_overprivileged',
   'self_approval', 'support_are_estimates', 'support_not_accepted', 'support_review_malformed'
 ])) fail('REFUSAL_CODES drifted from the frozen refusal vocabulary');
 
@@ -293,6 +296,13 @@ const resolveGate = (value) => {
   if (value === 'canonical') return canonical.expected_gate;
   fail('unknown expected_gate reference: ' + value);
 };
+// §7's readiness phrases match normalized copy — NFKC, then runs of
+// whitespace and Unicode dashes collapsed to one space — so the
+// rehearsal credits the phrase a claim actually asserts, never just
+// its raw-byte spelling (the module's own rule, mirrored here).
+const normalizeClaimCopy = (value) => (typeof value === 'string'
+  ? value.normalize('NFKC').toLowerCase().replace(/[\s\p{Pd}]+/gu, ' ')
+  : value);
 const resolveAcceptance = (value) => {
   if (value === 'canonical') return canonical.lo_acceptance;
   const acceptance = twins[value];
@@ -371,9 +381,9 @@ const runGateCase = (c) => {
 const runClaimCase = (c) => {
   requireMarked(c, 'claim case');
   const acceptance = resolveAcceptance(c.acceptance);
-  const lower = c.claim.text.toLowerCase();
+  const normalizedText = normalizeClaimCopy(c.claim.text);
   for (const phrase of READINESS_PHRASES) {
-    if (lower.includes(phrase)) seenReadinessPhrases.add(phrase);
+    if (normalizedText.includes(normalizeClaimCopy(phrase))) seenReadinessPhrases.add(phrase);
   }
   return { verdict: checkPublicClaim(c.claim, acceptance), claim: c.claim };
 };
@@ -511,7 +521,7 @@ const unspokenPhrases = READINESS_PHRASES.filter((phrase) => !seenReadinessPhras
 if (unspokenPhrases.length > 0) fail('production-readiness phrases never exercised in a claim case: ' + unspokenPhrases.join(', '));
 
 console.log('PASS: ' + okCounts['results review'] + ' results review(s) recorded, observed over all ten of the epic\'s own funnel stages with failures and interviews carried ('
-  + (fixture.results_review_cases.length - okCounts['results review']) + ' refused — estimates, missing stages, negative and fractional cohorts, invented decisions and unreadable instants included), '
+  + (fixture.results_review_cases.length - okCounts['results review']) + ' refused — estimates, missing stages, negative and fractional cohorts, invented decisions, unreadable and timezone-less instants included), '
   + okCounts['cpa review'] + ' cost-per-acquisition review(s) measured on the epic\'s own generated, qualified and paid bases, the CPA computed from the record\'s own spend and acquisitions ('
   + (fixture.cpa_review_cases.length - okCounts['cpa review']) + ' refused — typed-in CPAs, CPAs asserted over zero acquisitions, invented bases, estimates and negative spend included), '
   + okCounts['support review'] + ' support burden review(s) with minutes, requests and the open unresolved tail observed ('
@@ -519,10 +529,10 @@ console.log('PASS: ' + okCounts['results review'] + ' results review(s) recorded
   + okCounts['privacy review'] + ' privacy/compliance review(s) over the four frozen check kinds with failed checks and named blockers rehearsed as honest records the gate holds on ('
   + (fixture.privacy_review_cases.length - okCounts['privacy review']) + ' refused — unknown kinds and outcomes, duplicate kinds, empty postures and wordless blockers included), '
   + okCounts['lo acceptance'] + ' L&O acceptance record(s) with the epic\'s own pending feature honestly not_accepted ('
-  + (fixture.lo_acceptance_cases.length - okCounts['lo acceptance']) + ' refused — empty acceptances, duplicate rows, invented statuses and unreadable instants included), '
+  + (fixture.lo_acceptance_cases.length - okCounts['lo acceptance']) + ' refused — empty acceptances, duplicate rows, invented statuses, unreadable instants and missing workspace scope included), '
   + okCounts['gate'] + ' evidence envelope(s) answering proceed with the canonical gate reproduced exactly ('
-  + (fixture.gate_cases.length - okCounts['gate']) + ' holding — the estimate in every review\'s own refusal code, the rejected owner decision, the self-approved evidence, the backdated review, the undefined CPA, the basis tie, the unwaivable failed check, the missing kind, the named blocker, the pending feature, both non-independent acceptances, the shapeless and the overprivileged envelope, and three blockers aggregated in one refusal list included), '
+  + (fixture.gate_cases.length - okCounts['gate']) + ' holding — the estimate in every review\'s own refusal code, the rejected owner decision, the self-approved evidence plainly and re-spelled, the backdated review, the undefined CPA, the basis tie, the review recorded in another workspace and the CPA measured on another pilot, the unwaivable failed check, the missing kind, the named blocker, the pending feature, both non-independent acceptors through the one name normalizer, the shapeless and the overprivileged envelope, and three blockers aggregated in one refusal list included), '
   + okCounts['claim'] + ' public claim(s) screened against the acceptance records with every readiness phrase exercised ('
-  + (fixture.claim_cases.length - okCounts['claim']) + ' refused — the pending feature overstated by declaration and by text mention, readiness about a feature no acceptance record carries, the blanket claim over a pending sibling, and shapeless claims and acceptances included), all '
+  + (fixture.claim_cases.length - okCounts['claim']) + ' refused — the pending feature overstated by declaration and by text mention, readiness leaning on a non-independent acceptance, readiness dodged with a double space, a line wrap and a non-breaking hyphen, readiness about a feature no acceptance record carries, the blanket claim over a pending sibling, and shapeless claims and acceptances included), all '
   + REFUSAL_CODES.length + ' refusal codes, all ' + FUNNEL_STAGES.length + ' funnel stages, all ' + CPA_BASES.length
-  + ' CPA bases, all ' + PRIVACY_CHECK_KINDS.length + ' privacy check kinds with both outcomes, both L&O statuses, both owner decisions and both measurement kinds rehearsed across 2 identical passes; the module surface imports nothing at all and can hold a gate, never open one');
+  + ' CPA bases, all ' + PRIVACY_CHECK_KINDS.length + ' privacy check kinds with both outcomes, both L&O statuses, both owner decisions and both measurement kinds rehearsed across 2 identical passes; the module surface imports nothing at all — it answers hold on incomplete evidence, and its proceed is only ever the evidence being complete, never an approval');

@@ -4,12 +4,14 @@
 // privacy/compliance and independent L&O acceptance — and no public
 // claim that unfinished L&O features are production-ready. The gate
 // is fail-closed by construction: an evidence envelope that is
-// missing, estimated, self-approved, backdated, unattributed,
-// blocker-carrying or non-independent answers `hold` with a stable
-// refusal list, and only an envelope with nothing to refuse answers
-// `proceed`. Nothing here can approve anything: the module decides
-// whether the five reviews are recorded, observed and independent —
-// the scale-up decision itself stays the owner's act
+// missing, estimated, self-approved, backdated, out-of-scope,
+// unattributed, blocker-carrying or non-independent answers `hold`
+// with a stable refusal list, and only an envelope with nothing to
+// refuse answers `proceed` — which is only ever the observation that
+// the evidence is complete, never an approval. Nothing here can
+// approve anything: the module decides whether the five reviews are
+// recorded, observed, accepted, in scope and independent — the
+// scale-up decision itself stays the owner's act
 // (docs/architecture/LIFECYCLE-AND-REVIEW-GATES.md, G7/G8), and an
 // agent may prepare this evidence and never approve it.
 //
@@ -27,7 +29,13 @@
 // (§5), independent L&O acceptance where the acceptor is neither the
 // evidence preparer nor the feature implementer (§6), and the public
 // claims screen that refuses production-readiness language for any
-// L&O feature the acceptance record has not accepted (§7).
+// L&O feature the acceptance record has not accepted (§7). Every
+// review record is scoped to the envelope's own workspace and pilot
+// (§1 — the scope tie: a review recorded anywhere else is not this
+// envelope's review, whatever its numbers say), person names compare
+// through one normalizer so a re-spelled name is the same person, and
+// every instant carries its own timezone so no chronology depends on
+// the host reading it in local time.
 //
 // The vocabulary imported by name, never by code: the ten funnel
 // stages are the epic's own dashboard-funnel words (discovered →
@@ -44,9 +52,13 @@ export const SCALE_GATE_RULES_VERSION = 1;
 
 // The envelope: one workspace, one measured pilot, one named
 // preparer, five review records. The preparer assembles evidence; the
-// reviews decide. The same name may never do both (self_approval
-// below) and an owner review may never predate the evidence it
-// reviews (review_before_evidence).
+// reviews decide. Every review record carries the envelope's own
+// workspace_id and the four owner reviews carry its own pilot_id (the
+// scope tie below) — approvals recorded for another workspace or
+// pilot cannot be replayed against this envelope. The same name may
+// never both prepare and review (self_approval below) and an owner
+// review may never predate the evidence it reviews
+// (review_before_evidence).
 export const PILOT_ID_PATTERN = /^pilot_[0-9a-f]{20}$/;
 export const SCALE_GATE_EVIDENCE_FIELDS = [
   'schema_version', 'kind', 'workspace_id', 'pilot_id', 'prepared_by', 'prepared_at',
@@ -60,7 +72,7 @@ export const SCALE_GATE_EVIDENCE_FIELDS = [
 // revenue-target field can ride the record — a projection posing as
 // results is exactly what the gate exists to refuse.
 export const RESULTS_REVIEW_FIELDS = [
-  'schema_version', 'kind', 'measurement_kind', 'measured',
+  'schema_version', 'kind', 'workspace_id', 'pilot_id', 'measurement_kind', 'measured',
   'failures_recorded', 'interviews_recorded',
   'owner_decision', 'reviewed_by', 'reviewed_at'
 ];
@@ -82,7 +94,7 @@ export const MEASUREMENT_KINDS = ['observed', 'estimate'];
 // field is checked against the arithmetic (spend / acquisitions), so
 // a typed-in CPA can never sit on top of borrowed counts.
 export const CPA_REVIEW_FIELDS = [
-  'schema_version', 'kind', 'measurement_kind', 'basis',
+  'schema_version', 'kind', 'workspace_id', 'pilot_id', 'measurement_kind', 'basis',
   'spend_usd_cents', 'acquisitions', 'cpa_usd_cents',
   'owner_decision', 'reviewed_by', 'reviewed_at'
 ];
@@ -92,7 +104,7 @@ export const CPA_BASES = ['generated', 'qualified', 'paid'];
 // open unresolved tail, and the owner's decision taken with those
 // numbers in view.
 export const SUPPORT_REVIEW_FIELDS = [
-  'schema_version', 'kind', 'measurement_kind',
+  'schema_version', 'kind', 'workspace_id', 'pilot_id', 'measurement_kind',
   'support_minutes_total', 'support_requests_total', 'open_unresolved',
   'owner_decision', 'reviewed_by', 'reviewed_at'
 ];
@@ -102,7 +114,7 @@ export const SUPPORT_REVIEW_FIELDS = [
 // blockers list. A failed check or an unresolved blocker is not
 // owner-waivable: the refusal fires whatever owner_decision says.
 export const PRIVACY_REVIEW_FIELDS = [
-  'schema_version', 'kind', 'checks', 'unresolved_blockers',
+  'schema_version', 'kind', 'workspace_id', 'pilot_id', 'checks', 'unresolved_blockers',
   'owner_decision', 'reviewed_by', 'reviewed_at'
 ];
 export const PRIVACY_CHECK_FIELDS = ['check', 'outcome'];
@@ -119,9 +131,11 @@ export const PRIVACY_CHECK_OUTCOMES = ['pass', 'fail'];
 // L&O feature with its own implementer and status. An acceptance of
 // nothing is malformed, and independence is structural: the acceptor
 // may be neither the evidence preparer nor the implementer of any
-// feature they accepted.
+// feature row the record carries. The record carries the workspace's
+// own workspace_id (§1's scope tie) and is the one review with no
+// pilot_id — it accepts features, not one pilot's run of them.
 export const LO_ACCEPTANCE_FIELDS = [
-  'schema_version', 'kind', 'acceptor', 'accepted_at', 'features'
+  'schema_version', 'kind', 'workspace_id', 'acceptor', 'accepted_at', 'features'
 ];
 export const LO_FEATURE_FIELDS = ['feature', 'status', 'implementer'];
 export const LO_FEATURE_STATUSES = ['accepted', 'not_accepted'];
@@ -162,14 +176,46 @@ export const REFUSAL_CODES = [
   'privacy_review_malformed', 'privacy_check_unknown', 'privacy_check_missing',
   'privacy_check_failed', 'privacy_blocker_unresolved', 'privacy_not_accepted',
   'lo_acceptance_malformed', 'lo_feature_unaccepted', 'lo_acceptance_not_independent',
-  'self_approval', 'review_before_evidence',
+  'self_approval', 'review_before_evidence', 'review_scope_mismatch',
   'claim_malformed', 'claim_feature_unknown', 'claim_overstates_feature',
   'claim_unscoped_readiness'
 ];
 
 const isNonEmptyString = (value) => typeof value === 'string' && value.trim().length > 0;
 const isNonNegativeInteger = (value) => Number.isInteger(value) && value >= 0;
-const isoInstant = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value));
+
+// An instant is an ISO 8601 timestamp carrying its own timezone — Z
+// or an explicit numeric offset. A timezone-less value would be read
+// in the host's local time and a non-ISO string would be whatever
+// Date.parse's implementation-defined fallback makes of it, and
+// neither may decide a chronology check (review_before_evidence):
+// instants that carry their own reading are the only instants this
+// contract records.
+const ISO_INSTANT_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+const isoInstant = (value) => typeof value === 'string'
+  && ISO_INSTANT_PATTERN.test(value)
+  && Number.isFinite(Date.parse(value));
+
+// Person names compare through one normalizer — NFKC, then trim, then
+// lower case — wherever identity matters: self_approval, the acceptor
+// against the preparer, and the acceptor against an implementer. The
+// independence and self-approval rules are about who someone is, not
+// about the case or spacing of how a record spelled them, so a
+// re-spelled name is the same person.
+const normalizeName = (value) => (typeof value === 'string'
+  ? value.normalize('NFKC').trim().toLowerCase()
+  : value);
+const sameName = (a, b) => normalizeName(a) === normalizeName(b);
+
+// §7's readiness phrases match normalized copy, never raw bytes: NFKC,
+// then runs of whitespace and Unicode dashes (\s and \p{Pd}) collapse
+// to one space, so a double space, a line wrap or a non-breaking
+// hyphen asserts exactly what the plainly-spelled phrase asserts — no
+// typographical dodge can un-assert readiness.
+const normalizeClaimCopy = (value) => (typeof value === 'string'
+  ? value.normalize('NFKC').toLowerCase().replace(/[\s\p{Pd}]+/gu, ' ')
+  : value);
+
 const hasExactFields = (record, allowlist) => {
   if (!record || typeof record !== 'object' || Array.isArray(record)) return false;
   const keys = Object.keys(record);
@@ -203,6 +249,8 @@ export function recordPilotResultsReview(review = {}) {
     return { ok: false, refusal: 'results_review_malformed' };
   }
   if (!hasExactFields(review, RESULTS_REVIEW_FIELDS)
+    || !isNonEmptyString(review.workspace_id)
+    || !PILOT_ID_PATTERN.test(review.pilot_id)
     || !isMeasuredStages(review.measured)
     || !isNonNegativeInteger(review.failures_recorded)
     || !isNonNegativeInteger(review.interviews_recorded)
@@ -234,6 +282,8 @@ export function recordCostPerAcquisitionReview(review = {}) {
     return { ok: false, refusal: 'cpa_review_malformed' };
   }
   if (!hasExactFields(review, CPA_REVIEW_FIELDS)
+    || !isNonEmptyString(review.workspace_id)
+    || !PILOT_ID_PATTERN.test(review.pilot_id)
     || !isNonNegativeInteger(review.spend_usd_cents)
     || !isNonNegativeInteger(review.acquisitions)
     || !(review.cpa_usd_cents === null || isNonNegativeInteger(review.cpa_usd_cents))
@@ -270,6 +320,8 @@ export function recordSupportBurdenReview(review = {}) {
     return { ok: false, refusal: 'support_review_malformed' };
   }
   if (!hasExactFields(review, SUPPORT_REVIEW_FIELDS)
+    || !isNonEmptyString(review.workspace_id)
+    || !PILOT_ID_PATTERN.test(review.pilot_id)
     || !isNonNegativeInteger(review.support_minutes_total)
     || !isNonNegativeInteger(review.support_requests_total)
     || !isNonNegativeInteger(review.open_unresolved)
@@ -301,6 +353,8 @@ export function recordPrivacyComplianceReview(review = {}) {
     return { ok: false, refusal: 'privacy_review_malformed' };
   }
   if (!hasExactFields(review, PRIVACY_REVIEW_FIELDS)
+    || !isNonEmptyString(review.workspace_id)
+    || !PILOT_ID_PATTERN.test(review.pilot_id)
     || !OWNER_DECISIONS.includes(review.owner_decision)
     || !isNonEmptyString(review.reviewed_by)
     || !isoInstant(review.reviewed_at)) {
@@ -348,6 +402,7 @@ export function recordLoAcceptanceReview(review = {}) {
     return { ok: false, refusal: 'lo_acceptance_malformed' };
   }
   if (!hasExactFields(review, LO_ACCEPTANCE_FIELDS)
+    || !isNonEmptyString(review.workspace_id)
     || !isNonEmptyString(review.acceptor)
     || !isoInstant(review.accepted_at)) {
     return { ok: false, refusal: 'lo_acceptance_malformed' };
@@ -372,6 +427,21 @@ export function recordLoAcceptanceReview(review = {}) {
   return { ok: true, record: { ...review } };
 }
 
+// §6's structural independence, the half the gate and §7's claim
+// screen share: the acceptor may not be the implementer of any
+// feature row the acceptance record carries — a builder's acceptance
+// of their own work is the acceptance worth least, and the one
+// acceptance the gate refuses is the one acceptance that may never
+// back a public readiness claim. Names compare through the one
+// normalizer, so the implementer row and the acceptor are the same
+// person however either was spelled. The gate adds the envelope's own
+// half on top (the acceptor may not be the preparer either); the
+// screen sees no envelope and holds the record to the half it can
+// see.
+const acceptorImplementsAnyFeature = (acceptance) => acceptance.features.some(
+  (feature) => sameName(feature.implementer, acceptance.acceptor)
+);
+
 // §7 recordPublicClaim — the claim record's own shape: an id, the
 // copy, and the features the author declares the claim speaks about.
 // Internal engineering notes are not claim records and never reach
@@ -394,28 +464,43 @@ export function recordPublicClaim(claim = {}) {
 
 // §7 checkPublicClaim — the screen the milestone's closing words
 // freeze: no public claim that unfinished L&O features are
-// production-ready. A claim that asserts no production readiness (by
-// the frozen phrase list) is always in contract — beta, preview and
-// roadmap framings are always allowed. A claim that asserts readiness
-// names its scope: every declared feature, and every feature whose
-// exact identifier the text carries, must be a feature the
-// acceptance record has accepted — an unaccepted feature refuses
-// (claim_overstates_feature), a feature no acceptance record carries
-// refuses (claim_feature_unknown, the strongest form: production
-// readiness requires an acceptance record to exist at all). A
-// readiness assertion that names no feature at all is a blanket
-// claim: it refuses while any feature in the acceptance record is
-// still unaccepted (claim_unscoped_readiness).
+// production-ready. The screen never leans on a non-independent
+// acceptance: the record answers to its own §6 validator first, and
+// the acceptor-versus-implementer half of §6's independence rule
+// applies here too (lo_acceptance_not_independent) — a readiness
+// claim may never ride the one acceptance the gate itself would
+// refuse. A claim that asserts no production readiness (by the
+// frozen phrase list, matched on normalized copy) is always in
+// contract — beta, preview and roadmap framings are always allowed.
+// A claim that asserts readiness names its scope: every declared
+// feature, and every feature whose exact identifier the text carries,
+// must be a feature the acceptance record has accepted — an
+// unaccepted feature refuses (claim_overstates_feature), a feature no
+// acceptance record carries refuses (claim_feature_unknown, the
+// strongest form: production readiness requires an acceptance record
+// to exist at all). A readiness assertion that names no feature at
+// all is a blanket claim: it refuses while any feature in the
+// acceptance record is still unaccepted (claim_unscoped_readiness).
 export function checkPublicClaim(claim, acceptance) {
   const checked = recordPublicClaim(claim);
   if (!checked.ok) return checked;
   const accepted = recordLoAcceptanceReview(acceptance);
   if (!accepted.ok) return accepted;
-  const text = checked.record.text.toLowerCase();
-  const assertsReadiness = READINESS_PHRASES.some((phrase) => text.includes(phrase));
+  if (acceptorImplementsAnyFeature(accepted.record)) {
+    return { ok: false, refusal: 'lo_acceptance_not_independent' };
+  }
+  const copy = normalizeClaimCopy(checked.record.text);
+  const assertsReadiness = READINESS_PHRASES.some(
+    (phrase) => copy.includes(normalizeClaimCopy(phrase))
+  );
   if (!assertsReadiness) {
     return { ok: true, claim: { ...checked.record } };
   }
+  // Feature identifiers match exactly as written in the copy: the
+  // frozen identifiers are exact words, and the text-mention rule is
+  // about the identifier the copy actually carries — the readiness
+  // phrases normalize, the identifier match stays exact.
+  const text = checked.record.text.toLowerCase();
   const named = new Set(checked.record.features.map((feature) => feature.trim().toLowerCase()));
   for (const feature of accepted.record.features) {
     if (text.includes(feature.feature.trim().toLowerCase())) {
@@ -441,23 +526,27 @@ export function checkPublicClaim(claim, acceptance) {
 // §1 evaluateScaleGate — the gate. Fail-closed and aggregate: the
 // envelope must be exactly the frozen shape (overreach answers its
 // own code), each of the five reviews answers to its own validator,
-// and the review-level rules fire on top: the four owner reviews
-// must be the owner's (never the preparer's own name), must postdate
-// the evidence they review, and must be accepted; the CPA must be
-// defined (zero acquisitions on the chosen basis is an undefined CPA
-// and holds the gate) and must be measured against the results
-// record's own stage count (the basis tie: the acquisitions figure
-// is the results record's own number for that stage, never a second
-// opinion); the privacy review must carry all four frozen check kinds
-// with no failed check and no unresolved blocker — whatever the
-// owner's decision says, a failed check is not waivable; and the L&O
-// acceptance must be independent (the acceptor is neither the
-// preparer nor the implementer of a feature they accepted) with
-// every feature accepted. Every failed rule contributes its code to
-// one refusal list — the gate names every blocker it holds on — and
-// only an empty list answers proceed. Nothing here approves
-// anything: proceed is the evidence being complete, and the
-// scale-up decision on top of it stays the owner's act.
+// and the review-level rules fire on top: every review record must
+// carry the envelope's own workspace and the four owner reviews its
+// own pilot (the scope tie: approvals recorded for another workspace
+// or pilot cannot be replayed against this envelope); the four owner
+// reviews must be the owner's (never the preparer's own name, through
+// the one name normalizer), must postdate the evidence they review,
+// and must be accepted; the CPA must be defined (zero acquisitions on
+// the chosen basis is an undefined CPA and holds the gate) and must be
+// measured against the results record's own stage count (the basis
+// tie: the acquisitions figure is the results record's own number for
+// that stage, never a second opinion); the privacy review must carry
+// all four frozen check kinds with no failed check and no unresolved
+// blocker — whatever the owner's decision says, a failed check is not
+// waivable; and the L&O acceptance must be independent (the acceptor
+// is neither the preparer nor the implementer of any feature row the
+// record carries) with every feature accepted. Every failed rule
+// contributes its code to one refusal list — the gate names every
+// blocker it holds on — and only an empty list answers proceed.
+// Nothing here approves anything: proceed is the evidence being
+// complete, and the scale-up decision on top of it stays the owner's
+// act.
 export function evaluateScaleGate(evidence = {}) {
   if (!evidence || typeof evidence !== 'object' || Array.isArray(evidence)) {
     return { ok: false, decision: 'hold', refusals: ['scale_gate_malformed'] };
@@ -491,10 +580,35 @@ export function evaluateScaleGate(evidence = {}) {
   if (!privacy.ok) add(privacy.refusal);
   if (!lo.ok) add(lo.refusal);
 
+  // The scope tie: every review record carries the envelope's own
+  // workspace, and the four owner reviews carry its own pilot —
+  // owner approvals and an L&O acceptance recorded for another
+  // workspace or pilot cannot be replayed against this envelope,
+  // whatever their numbers say (every model is scoped by
+  // workspace_id; a review from anywhere else is not this envelope's
+  // review). The acceptance carries the workspace tie only: it
+  // accepts features, not one pilot's run of them.
+  const scopedReviews = [
+    [results, true],
+    [cpa, true],
+    [support, true],
+    [privacy, true],
+    [lo, false]
+  ];
+  for (const [verdict, carriesPilotId] of scopedReviews) {
+    if (!verdict.ok) continue;
+    const review = verdict.record;
+    if (review.workspace_id !== evidence.workspace_id
+      || (carriesPilotId && review.pilot_id !== evidence.pilot_id)) {
+      add('review_scope_mismatch');
+    }
+  }
+
   // The four owner reviews: the decision is the owner's, the name is
-  // the owner's own (never the preparer's — an agent may prepare
-  // evidence and may not approve it), and the review postdates the
-  // evidence it reviews.
+  // the owner's own (never the preparer's, through the one name
+  // normalizer — a re-spelled name is the same person, and an agent
+  // may prepare evidence and may not approve it), and the review
+  // postdates the evidence it reviews.
   const ownerReviews = [
     [results, 'results_not_accepted'],
     [cpa, 'cpa_not_accepted'],
@@ -505,7 +619,7 @@ export function evaluateScaleGate(evidence = {}) {
     if (!verdict.ok) continue;
     const review = verdict.record;
     if (review.owner_decision !== 'accept') add(notAccepted);
-    if (review.reviewed_by === evidence.prepared_by) add('self_approval');
+    if (sameName(review.reviewed_by, evidence.prepared_by)) add('self_approval');
     if (Date.parse(review.reviewed_at) < Date.parse(evidence.prepared_at)) {
       add('review_before_evidence');
     }
@@ -541,16 +655,18 @@ export function evaluateScaleGate(evidence = {}) {
 
   // Independent L&O acceptance: every feature the scale-up depends
   // on accepted, and the acceptor independent — neither the
-  // preparer of this evidence nor the implementer of a feature they
-  // accepted. The acceptance may predate the evidence envelope (an
-  // independent record is not assembled here); independence is
-  // checked against the names it names.
+  // preparer of this evidence nor the implementer of any feature row
+  // the record carries, both through the one name normalizer. The
+  // implementer half is the check §7's claim screen shares. The
+  // acceptance may predate the evidence envelope (an independent
+  // record is not assembled here); independence is checked against
+  // the names it names, however they are spelled.
   if (lo.ok) {
     if (lo.record.features.some((feature) => feature.status !== 'accepted')) {
       add('lo_feature_unaccepted');
     }
-    if (lo.record.acceptor === evidence.prepared_by
-      || lo.record.features.some((feature) => feature.implementer === lo.record.acceptor)) {
+    if (sameName(lo.record.acceptor, evidence.prepared_by)
+      || acceptorImplementsAnyFeature(lo.record)) {
       add('lo_acceptance_not_independent');
     }
   }
