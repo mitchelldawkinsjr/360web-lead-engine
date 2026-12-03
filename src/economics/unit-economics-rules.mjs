@@ -65,7 +65,19 @@
 // its amount, so a refund or recurring attachment dated before the
 // settlement it names — current or prior — refuses by the match's
 // own name instead of moving money backwards across the window or
-// counting attachment before the order was paid.
+// counting attachment before the order was paid. A sixth discipline
+// carries corrections honestly: the operator-recorded families'
+// entry id is the send's or the session's own stable identity —
+// kind, workspace, lead, channel or activity, canonical instant;
+// the measured values never enter the key — so a correction
+// appended for a fact already in the log recomputes the identity
+// it corrects and supersedes it explicitly: the last appended
+// record of an identity is the effective measurement, the only one
+// any total aggregates, and the corrections are counted in their
+// family's corrections line rather than silently dropped. An
+// identical replay of what the log already says refuses
+// record_duplicate — a fact handed twice still never double
+// counts — and one send corrected is one send, never two.
 //
 // Layering: the generation cost facts are the storage contract's
 // own generation records (cost_micro_usd per attempt, all attempts
@@ -220,8 +232,17 @@ const isNonEmptyString = (value) => typeof value === 'string' && value.trim().le
 // time resolution.
 export const INSTANT_PATTERN =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/;
-// Parse calendar components ourselves so Date.parse cannot normalize
-// impossible dates (2026-11-31 → Dec 1) across reporting boundaries.
+// Parse the local calendar and clock components ourselves so
+// Date.parse's normalization cannot roll an impossible date across
+// a reporting boundary (2026-11-31 reads as December 1, 24:00 as
+// the next day, and Date.UTC would even map a year below 100 onto
+// 1900). Once every component is proven real — month, day (the
+// month's own end, leap rule included), hour, minute, second and
+// offset, ±23:59 the grammar's own limit — the same Date.parse
+// every sibling contract reads computes the epoch, with nothing
+// left to normalize. One parser serves every path that reads an
+// instant: record timestamps, period bounds, and the canonical
+// millisecond the natural keys hash.
 const parseStrictInstantMs = (value) => {
   if (typeof value !== 'string' || !INSTANT_PATTERN.test(value)) return null;
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|[+-]\d{2}:\d{2})$/.exec(value);
@@ -232,18 +253,14 @@ const parseStrictInstantMs = (value) => {
   const hour = Number(m[4]);
   const minute = Number(m[5]);
   const second = Number(m[6]);
-  const ms = m[7] ? Number(m[7].padEnd(3, '0')) : 0;
   if (month < 1 || month > 12 || day < 1 || hour > 23 || minute > 59 || second > 59) return null;
   const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
   const dim = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
   if (day > dim) return null;
-  let offsetMin = 0;
-  if (m[8] !== 'Z') {
-    const sign = m[8][0] === '-' ? -1 : 1;
-    offsetMin = sign * (Number(m[8].slice(1, 3)) * 60 + Number(m[8].slice(4, 6)));
-  }
-  const utcMs = Date.UTC(year, month - 1, day, hour, minute, second, ms) - offsetMin * 60_000;
-  return Number.isFinite(utcMs) ? utcMs : null;
+  if (m[8] !== 'Z'
+    && (Number(m[8].slice(1, 3)) > 23 || Number(m[8].slice(4, 6)) > 59)) return null;
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? ms : null;
 };
 const isStrictInstant = (value) => parseStrictInstantMs(value) !== null;
 // The canonical instant is the epoch millisecond: equivalent
@@ -295,20 +312,26 @@ const shapeRefusal = (record, allowlist, malformedCode, overprivilegedCode) => {
 };
 
 // §2 The entry id is the SHA-256 of the record's own natural key —
-// the kind, the workspace, the lead, the channel or activity, the
-// canonical instant and the measured quantity — so an identical
-// replay produces a byte-identical record and the rollup's
-// duplicate guard fires by construction (the activity contract's
-// own derivation, this family's own). The instant enters as the
-// epoch millisecond, so two equivalent spellings of one send are
-// one fact with one id, never two entries.
+// the kind, the workspace, the lead, the channel or activity and
+// the canonical instant — the send's or the session's own stable
+// identity (the activity contract's own derivation, this family's
+// own). The measured values never enter the key: a corrected cost
+// or an adjusted minute count recomputes the identity it corrects,
+// so an appended correction supersedes by identity instead of
+// minting a second fact, and only the effective measurement — the
+// last appended record of an identity — ever aggregates. An
+// identical replay produces a byte-identical record and refuses by
+// construction, and so does the same fact replayed under an
+// equivalent offset: the instant enters as the epoch millisecond,
+// so two spellings of one send are one fact with one id, never two
+// entries.
 const outreachNaturalKey = (record) => [
   record.kind, record.workspace_id, record.lead_ref, record.channel,
-  String(canonicalInstantMs(record.occurred_at)), String(record.messages), String(record.cost_micro_usd)
+  String(canonicalInstantMs(record.occurred_at))
 ].join('\u0000');
 const supportNaturalKey = (record) => [
   record.kind, record.workspace_id, record.lead_ref, record.activity,
-  String(canonicalInstantMs(record.occurred_at)), String(record.minutes)
+  String(canonicalInstantMs(record.occurred_at))
 ].join('\u0000');
 
 export function economicsEntryId(record = {}) {
@@ -631,9 +654,19 @@ export function rollupEconomics(input = {}) {
     generationCost.cost_micro_usd = summed;
   }
 
-  // The outreach cost facts: what the channel charged, per send.
-  const outreach = { messages: 0, cost_micro_usd: 0, entries: 0 };
-  const seenOutreach = new Set();
+  // The outreach cost facts: what the channel charged, per send. The
+  // entry id is the send's own stable identity, so the list is read
+  // as an append-only log by identity: an appended record carrying
+  // new measured values for an identity already in the log is an
+  // explicit correction — it supersedes the earlier spelling, the
+  // last appended record of an identity is the effective
+  // measurement, and only the effective records aggregate, one send
+  // never two. An identical replay of what the log already says —
+  // the same identity and the same messages and cost — refuses
+  // record_duplicate, so a fact handed twice still never double
+  // counts.
+  const outreach = { messages: 0, cost_micro_usd: 0, entries: 0, corrections: 0 };
+  const effectiveOutreach = new Map();
   for (const record of input.outreach_cost_records) {
     const verdict = checkOutreachCostRecord(record);
     if (!verdict.ok) {
@@ -645,26 +678,39 @@ export function rollupEconomics(input = {}) {
     if (!inPeriod(verdict.record.occurred_at)) {
       return { ok: false, refusal: 'record_out_of_period' };
     }
-    if (seenOutreach.has(verdict.record.entry_id)) {
-      return { ok: false, refusal: 'record_duplicate' };
+    const values = verdict.record.messages + '\u0000' + verdict.record.cost_micro_usd;
+    const prior = effectiveOutreach.get(verdict.record.entry_id);
+    if (prior) {
+      if (prior.values === values) {
+        return { ok: false, refusal: 'record_duplicate' };
+      }
+      outreach.corrections += 1;
     }
-    seenOutreach.add(verdict.record.entry_id);
+    effectiveOutreach.set(verdict.record.entry_id, { values, record: verdict.record });
+  }
+  for (const { record } of effectiveOutreach.values()) {
     outreach.entries += 1;
-    const messages = addExact(outreach.messages, verdict.record.messages);
+    const messages = addExact(outreach.messages, record.messages);
     if (messages === null) {
       return { ok: false, refusal: 'arithmetic_overflow' };
     }
     outreach.messages = messages;
-    const cost = addExact(outreach.cost_micro_usd, verdict.record.cost_micro_usd);
+    const cost = addExact(outreach.cost_micro_usd, record.cost_micro_usd);
     if (cost === null) {
       return { ok: false, refusal: 'arithmetic_overflow' };
     }
     outreach.cost_micro_usd = cost;
   }
 
-  // The support time facts: minutes, and only minutes.
-  const support = { entries: 0, minutes: 0 };
-  const seenSupport = new Set();
+  // The support time facts: minutes, and only minutes. Supersession
+  // here too — the entry id is the session's own stable identity,
+  // so an appended adjustment of the minutes recomputes the
+  // identity it corrects and supersedes the earlier spelling; the
+  // effective session is the last appended record of its identity,
+  // the corrections are counted, and an identical replay of what
+  // the log already says refuses record_duplicate.
+  const support = { entries: 0, minutes: 0, corrections: 0 };
+  const effectiveSupport = new Map();
   for (const record of input.support_time_records) {
     const verdict = checkSupportTimeRecord(record);
     if (!verdict.ok) {
@@ -676,12 +722,19 @@ export function rollupEconomics(input = {}) {
     if (!inPeriod(verdict.record.occurred_at)) {
       return { ok: false, refusal: 'record_out_of_period' };
     }
-    if (seenSupport.has(verdict.record.entry_id)) {
-      return { ok: false, refusal: 'record_duplicate' };
+    const values = String(verdict.record.minutes);
+    const prior = effectiveSupport.get(verdict.record.entry_id);
+    if (prior) {
+      if (prior.values === values) {
+        return { ok: false, refusal: 'record_duplicate' };
+      }
+      support.corrections += 1;
     }
-    seenSupport.add(verdict.record.entry_id);
+    effectiveSupport.set(verdict.record.entry_id, { values, record: verdict.record });
+  }
+  for (const { record } of effectiveSupport.values()) {
     support.entries += 1;
-    const minutes = addExact(support.minutes, verdict.record.minutes);
+    const minutes = addExact(support.minutes, record.minutes);
     if (minutes === null) {
       return { ok: false, refusal: 'arithmetic_overflow' };
     }
@@ -690,7 +743,13 @@ export function rollupEconomics(input = {}) {
 
   // The revenue facts: settled, paid, positive-amount orders only.
   // An expression of intent — a pending order, the free claim, a
-  // zero amount — is not revenue and refuses by its own name.
+  // zero amount — is not revenue and refuses by its own name. The
+  // settlement's canonical instant is retained beside its amount,
+  // because the refunds and recurring agreements that name this
+  // order must match it in time, not only by id: a November refund
+  // against a December payment is not money back, and refusing it
+  // is what keeps a same-window settlement from being reached
+  // backwards.
   const revenue = {
     paid_orders: 0, gross_micro_usd: 0, refund_count: 0, refunds_micro_usd: 0
   };
@@ -752,7 +811,10 @@ export function rollupEconomics(input = {}) {
   // opened, carried forward into the cumulative cap so a January
   // refund cannot cross what December's order had left to return.
   // They were reported in their own period and are never
-  // re-reported here — re-reporting would double-count money back.
+  // re-reported here — re-reporting would double-count money back
+  // — and each still binds to its settlement in time: a prior
+  // refund dated before the prior settlement it names never had
+  // money to return.
   const refundedPerOrder = new Map();
   const seenRefunds = new Set();
   for (const record of input.prior_refunds) {
@@ -770,8 +832,13 @@ export function rollupEconomics(input = {}) {
     if (!priorSettled) {
       return { ok: false, refusal: 'refund_unmatched' };
     }
+    // The match is temporal as well as by name: the prior
+    // settlement's own instant travels with it, and a refund dated
+    // before the money it names settled has no settlement to
+    // match at its own instant — it refuses as unmatched however
+    // far back both records sit.
     if (!(canonicalInstantMs(record.refunded_at) >= priorSettled.settledAtMs)) {
-      return { ok: false, refusal: 'record_malformed' };
+      return { ok: false, refusal: 'refund_unmatched' };
     }
     if (seenRefunds.has(record.refund_id)) {
       return { ok: false, refusal: 'record_duplicate' };
@@ -787,14 +854,16 @@ export function rollupEconomics(input = {}) {
     refundedPerOrder.set(record.order_id, cumulative);
   }
 
-  // The refund facts: each names an order settled in this rollup or
-  // carried as its prior settlement context, and cumulative refunds
-  // across periods may never exceed what that order paid. A refund
-  // is money back in the period it was issued — it counts against
-  // this period's net whatever period its order settled in, and a
-  // period that only returned money reports an honestly negative
-  // net. A refund is money back, never a site taken back — the
-  // ownership boundaries' own no-ownership-loss line.
+  // The refund facts: each names an order settled in this rollup
+  // or carried as its prior settlement context — settled, the past
+  // tense being the teeth: no later than the refund's own instant
+  // — and cumulative refunds across periods may never exceed what
+  // that order paid. A refund is money back in the period it was
+  // issued — it counts against this period's net whatever period
+  // its order settled in, and a period that only returned money
+  // reports an honestly negative net. A refund is money back,
+  // never a site taken back — the ownership boundaries' own
+  // no-ownership-loss line.
   for (const record of input.refunds) {
     const refusal = refundFieldRefusal(record);
     if (refusal !== null) {
@@ -813,8 +882,13 @@ export function rollupEconomics(input = {}) {
     if (!settled) {
       return { ok: false, refusal: 'refund_unmatched' };
     }
+    // Temporal here too: a November refund naming a December
+    // payment has no settlement at its own instant, so it refuses
+    // as unmatched instead of cutting net revenue before the
+    // order was paid — a settlement dated inside the window can
+    // no longer be reached backwards from inside the same window.
     if (!(canonicalInstantMs(record.refunded_at) >= settled.settledAtMs)) {
-      return { ok: false, refusal: 'record_malformed' };
+      return { ok: false, refusal: 'refund_unmatched' };
     }
     const cumulative = addExact(refundedPerOrder.get(record.order_id) ?? 0, record.amount_micro_usd);
     if (cumulative === null) {
@@ -836,8 +910,10 @@ export function rollupEconomics(input = {}) {
   // The recurring attachment facts. The cohort is explicit: an
   // agreement attached inside this period — attached_at in
   // [from, to) — naming a paid order settled in this period or
-  // carried as its prior settlement context; an agreement naming
-  // anything else is 360Web Solutions' own fact, not this
+  // carried as its prior settlement context, and settled no later
+  // than the agreement's own attached_at, because attachment is
+  // measured per order already paid; an agreement naming anything
+  // else is 360Web Solutions' own fact, not this
   // funnel's. The agreement count is kept separate from the order
   // count: two agreements on one order are two agreements on one
   // order, never a 200% attachment rate. The rate's numerator is
@@ -879,8 +955,16 @@ export function rollupEconomics(input = {}) {
     if (!settled) {
       return { ok: false, refusal: 'attachment_unpaid' };
     }
+    // Attachment is measured per paid order, and paid is a moment,
+    // not just a name: an agreement attached in November to an
+    // order paid in December names an order that was not paid at
+    // its own instant, so it refuses as unpaid instead of counting
+    // attachment before the money arrived. An agreement naming a
+    // prior-context order can never predate it — the context's
+    // settlements all precede the period, and the agreement is
+    // attached inside it.
     if (!(canonicalInstantMs(record.attached_at) >= settled.settledAtMs)) {
-      return { ok: false, refusal: 'record_malformed' };
+      return { ok: false, refusal: 'attachment_unpaid' };
     }
     seenAgreements.add(record.agreement_id);
     attached += 1;
@@ -950,12 +1034,14 @@ export function rollupEconomics(input = {}) {
       },
       outreach: {
         entries: outreach.entries,
+        corrections: outreach.corrections,
         messages: outreach.messages,
         cost_micro_usd: outreach.cost_micro_usd,
         basis: 'observed'
       },
       support: {
         entries: support.entries,
+        corrections: support.corrections,
         minutes: support.minutes,
         basis: 'observed'
       },

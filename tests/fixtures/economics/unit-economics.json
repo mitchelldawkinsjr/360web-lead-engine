@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "unit-economics-fixture",
   "frozen_at": "2026-12-03T00:00:00.000Z",
-  "note": "Fictional fixture for offline contract tests. Never contact, never charge, never call, never publish. The canonical story is the claim family's own on one clock (workspace, lead, artifact and generated instant cross-read from tests/fixtures/claim-bundle/manifest.json; the settlement's order id, claim, service and instant are the lifecycle-events fixture's own canonical order; the roofing lead's outreach entry sits between that fixture family's own frozen G4 approval and frozen reply opt-out, recorded by the same frozen operator). The storage family's generation costs are the artifact-versions fixture's own frozen records, field for field, approved attempt and rejected regeneration alike. The guided price is ADR 0003's own. Every other value \u2014 the rejected first attempt's cost, the support minutes, the refund, the recurring agreement, the declared rates \u2014 is invented rehearsal data. Every case is marked seed_story (values cross-read from a frozen fixture or the ADR) or hypothetical (invented scenario data); a mutated record is spelled out in full so the fixture diff shows exactly what changed. Replaying the tables must reproduce every expected verdict exactly, twice identically, and every refusal code, record kind, activity, channel, approval state, order status, assumption name and basis kind must be rehearsed. Review fixups rehearsed here too: money is integer micro-USD end to end (a US$99.50 payment and a US$0.50 partial refund are exact), every id is a primitive string before any pattern is read (an array holding an id, or an object that cannot stringify, refuses instead of matching by coercion or throwing), every instant carries an explicit timezone and normalizes to the epoch millisecond before hashing (Z and +00:00 are one fact, never two), every measure is a safe integer checked through every sum and product (an overflow refuses by its own name rather than serialize to null), and a closed period's paid orders stay matchable as prior settlement context, with prior refunds carrying the cumulative cap forward and a later attachment counted in its own attached period. The canonical pilot month reports more support time than revenue: a small honest red month is the rehearsal's own point.",
+  "note": "Fictional fixture for offline contract tests. Never contact, never charge, never call, never publish. The canonical story is the claim family's own on one clock (workspace, lead, artifact and generated instant cross-read from tests/fixtures/claim-bundle/manifest.json; the settlement's order id, claim, service and instant are the lifecycle-events fixture's own canonical order; the roofing lead's outreach entry sits between that fixture family's own frozen G4 approval and frozen reply opt-out, recorded by the same frozen operator). The storage family's generation costs are the artifact-versions fixture's own frozen records, field for field, approved attempt and rejected regeneration alike. The guided price is ADR 0003's own. Every other value \u2014 the rejected first attempt's cost, the support minutes, the refund, the recurring agreement, the declared rates \u2014 is invented rehearsal data. Every case is marked seed_story (values cross-read from a frozen fixture or the ADR) or hypothetical (invented scenario data); a mutated record is spelled out in full so the fixture diff shows exactly what changed. Replaying the tables must reproduce every expected verdict exactly, twice identically, and every refusal code, record kind, activity, channel, approval state, order status, assumption name and basis kind must be rehearsed. Review fixups rehearsed here too: money is integer micro-USD end to end (a US$99.50 payment and a US$0.50 partial refund are exact), every id is a primitive string before any pattern is read (an array holding an id, or an object that cannot stringify, refuses instead of matching by coercion or throwing), every instant carries an explicit timezone and normalizes to the epoch millisecond before hashing (Z and +00:00 are one fact, never two), every measure is a safe integer checked through every sum and product (an overflow refuses by its own name rather than serialize to null), and a closed period's paid orders stay matchable as prior settlement context, with prior refunds carrying the cumulative cap forward and a later attachment counted in its own attached period. Every instant is also a real local calendar date: an impossible day (a November 31, a February 29 of a non-leap year) refuses before JavaScript's parser can roll it across a reporting boundary, a real leap day reports exactly as recorded, an offset past the grammar's own 23:59 limit refuses, and a refund or recurring attachment dated before the settlement it names - current or prior - refuses instead of moving money backwards or counting attachment before payment. The operator-recorded families' entry ids are the send's or the session's own stable identity — the measured values never enter the key — so an appended correction supersedes by identity: only the effective measurement aggregates, the corrections are counted in their family's corrections line, an identical replay still refuses as a duplicate, genuinely distinct sends and sessions each count, offset minutes past the grammar refuse at the period's own boundary, and the two years (0026 and 1926) that Date.UTC's two-digit remapping used to collapse into one instant keep distinct entry ids and both count. The canonical pilot month reports more support time than revenue: a small honest red month is the rehearsal's own point.",
   "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
   "storage_workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
   "canonical": {
@@ -57,7 +57,7 @@
       {
         "schema_version": 1,
         "kind": "outreach-cost-record",
-        "entry_id": "5fb398b19af03808aac53f1e66565c8c8774ae4aee3712a1f3c213de3977ca22",
+        "entry_id": "f691c0f1f0ee0b783841e661a76777bd77052ae7cea8d158496d3087bc9d8d87",
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "lead_ref": "mi:harbor light repair:hastings",
         "channel": "email",
@@ -69,7 +69,7 @@
       {
         "schema_version": 1,
         "kind": "outreach-cost-record",
-        "entry_id": "ef773ddae7944043c070d98de5773469055372ec51a1ab161bf93d58eb0c3c16",
+        "entry_id": "76f467f4d747428aaabd0561aa189dad2d3a4ad2dc32699b4bd4295255940852",
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "lead_ref": "mi:harbor light roofing:hastings",
         "channel": "email",
@@ -83,7 +83,7 @@
       {
         "schema_version": 1,
         "kind": "support-time-record",
-        "entry_id": "264cc8dcee33557b79b4d098a53e84fc9ae9e05406934d5255532a5aaa0cf70f",
+        "entry_id": "1cb51b777bbed435bdccc9e66b1dd74367e9dc7514ac702b0beb2749708364cc",
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "lead_ref": "mi:harbor light roofing:hastings",
         "activity": "outreach_prep",
@@ -94,7 +94,7 @@
       {
         "schema_version": 1,
         "kind": "support-time-record",
-        "entry_id": "ccd3c113b6171c3d427e938719948c32bbaa71b2368050d31d9a155047551426",
+        "entry_id": "5cb02adfa93bef573cccc2bc2ffb19983151ad95450606a7b96a8981a0761c84",
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "lead_ref": "mi:harbor light repair:hastings",
         "activity": "follow_up",
@@ -105,7 +105,7 @@
       {
         "schema_version": 1,
         "kind": "support-time-record",
-        "entry_id": "85b9409f1e4cfca59f26b0a4f7c81146f0b8c17456bb9dbbf1c44e47c2288f84",
+        "entry_id": "687f26faaba169c959e94d2d736d346b338d7554b2277b5bc4eadab3d7ddc997",
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "lead_ref": "mi:harbor light repair:hastings",
         "activity": "claim_help",
@@ -116,7 +116,7 @@
       {
         "schema_version": 1,
         "kind": "support-time-record",
-        "entry_id": "052fa089c51823d634784de44dac919716b6be2ed8465a69269a383b7c68fe64",
+        "entry_id": "1b7116c2e2cfae5f7714941e279b8612d2d542323b5dd664f01471e9f37e3335",
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "lead_ref": "mi:harbor light repair:hastings",
         "activity": "paid_service_delivery",
@@ -171,12 +171,14 @@
       },
       "outreach": {
         "entries": 2,
+        "corrections": 0,
         "messages": 2,
         "cost_micro_usd": 0,
         "basis": "observed"
       },
       "support": {
         "entries": 4,
+        "corrections": 0,
         "minutes": 255,
         "basis": "observed"
       },
@@ -290,12 +292,14 @@
       },
       "outreach": {
         "entries": 0,
+        "corrections": 0,
         "messages": 0,
         "cost_micro_usd": 0,
         "basis": "observed"
       },
       "support": {
         "entries": 0,
+        "corrections": 0,
         "minutes": 0,
         "basis": "observed"
       },
@@ -793,6 +797,25 @@
       "expected_refusal": "record_malformed"
     },
     {
+      "name": "a corrected send re-recording the channel's actual charge",
+      "family": "outreach",
+      "hypothetical": true,
+      "note": "The same send as the canonical repair-lead record with the channel's corrected charge in place of the recorded zero: the entry id is the send's own stable identity and the measured values never enter the key, so the corrected record recomputes the same id and is a well-formed record. What the correction means for the totals is the rollup's own supersession case below.",
+      "record": {
+        "schema_version": 1,
+        "kind": "outreach-cost-record",
+        "entry_id": "f691c0f1f0ee0b783841e661a76777bd77052ae7cea8d158496d3087bc9d8d87",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "channel": "email",
+        "messages": 1,
+        "cost_micro_usd": 450000,
+        "occurred_at": "2026-12-02T12:05:00.000Z",
+        "recorded_by": "fixture-operator"
+      },
+      "expected": "ok"
+    },
+    {
       "name": "the canonical claim-help session",
       "family": "support",
       "seed_story": true,
@@ -899,7 +922,7 @@
       "record": {
         "schema_version": 1,
         "kind": "outreach-cost-record",
-        "entry_id": "5fb398b19af03808aac53f1e66565c8c8774ae4aee3712a1f3c213de3977ca22",
+        "entry_id": "f691c0f1f0ee0b783841e661a76777bd77052ae7cea8d158496d3087bc9d8d87",
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "lead_ref": "mi:harbor light repair:hastings",
         "channel": "email",
@@ -918,7 +941,7 @@
       "record": {
         "schema_version": 1,
         "kind": "support-time-record",
-        "entry_id": "85b9409f1e4cfca59f26b0a4f7c81146f0b8c17456bb9dbbf1c44e47c2288f84",
+        "entry_id": "687f26faaba169c959e94d2d736d346b338d7554b2277b5bc4eadab3d7ddc997",
         "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
         "lead_ref": "mi:harbor light repair:hastings",
         "activity": "claim_help",
@@ -1028,12 +1051,14 @@
         },
         "outreach": {
           "entries": 0,
+          "corrections": 0,
           "messages": 0,
           "cost_micro_usd": 0,
           "basis": "observed"
         },
         "support": {
           "entries": 0,
+          "corrections": 0,
           "minutes": 0,
           "basis": "observed"
         },
@@ -1660,12 +1685,14 @@
         },
         "outreach": {
           "entries": 0,
+          "corrections": 0,
           "messages": 0,
           "cost_micro_usd": 0,
           "basis": "observed"
         },
         "support": {
           "entries": 0,
+          "corrections": 0,
           "minutes": 0,
           "basis": "observed"
         },
@@ -1764,12 +1791,14 @@
         },
         "outreach": {
           "entries": 0,
+          "corrections": 0,
           "messages": 0,
           "cost_micro_usd": 0,
           "basis": "observed"
         },
         "support": {
           "entries": 0,
+          "corrections": 0,
           "minutes": 0,
           "basis": "observed"
         },
@@ -1900,12 +1929,14 @@
         },
         "outreach": {
           "entries": 0,
+          "corrections": 0,
           "messages": 0,
           "cost_micro_usd": 0,
           "basis": "observed"
         },
         "support": {
           "entries": 0,
+          "corrections": 0,
           "minutes": 0,
           "basis": "observed"
         },
@@ -2003,12 +2034,14 @@
         },
         "outreach": {
           "entries": 2,
+          "corrections": 0,
           "messages": 2,
           "cost_micro_usd": 0,
           "basis": "observed"
         },
         "support": {
           "entries": 4,
+          "corrections": 0,
           "minutes": 255,
           "basis": "observed"
         },
@@ -2196,7 +2229,7 @@
           {
             "schema_version": 1,
             "kind": "outreach-cost-record",
-            "entry_id": "5fb398b19af03808aac53f1e66565c8c8774ae4aee3712a1f3c213de3977ca22",
+            "entry_id": "f691c0f1f0ee0b783841e661a76777bd77052ae7cea8d158496d3087bc9d8d87",
             "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
             "lead_ref": "mi:harbor light repair:hastings",
             "channel": "email",
@@ -2251,7 +2284,7 @@
           {
             "schema_version": 1,
             "kind": "support-time-record",
-            "entry_id": "4c2b424e4299106497f856204539dd5d0bc1c81f59ff8b903ada358631e8ade1",
+            "entry_id": "51c06a3c58cc3ac65afbc2e529650ed07b2b9e94be6cd6570ce9be8fb9a589ed",
             "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
             "lead_ref": "mi:overflow rehearsal:fixture",
             "activity": "claim_help",
@@ -2271,7 +2304,7 @@
     {
       "name": "a refund that predates its matched settlement in the same window",
       "hypothetical": true,
-      "note": "November refund naming a December settlement both fall inside a Nov\u2013Jan window: chronology refuses instead of cutting net revenue before the order was paid.",
+      "note": "A November refund naming a December settlement, both inside a Nov-Jan window: the match is temporal as well as by name, so the refund refuses as unmatched instead of cutting net revenue before the order was paid.",
       "input": {
         "workspace_id": "canonical",
         "period": {
@@ -2298,7 +2331,7 @@
         "refunds": [
           {
             "kind": "order-refund-record",
-            "refund_id": "rfd_chronology0000000001",
+            "refund_id": "rfd_d4e5f6a7b8c9d0e1f2a3",
             "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
             "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
             "amount_micro_usd": 10000000,
@@ -2308,12 +2341,12 @@
         "prior_refunds": [],
         "recurring_attachments": []
       },
-      "expected_refusal": "record_malformed"
+      "expected_refusal": "refund_unmatched"
     },
     {
       "name": "a recurring attachment that predates its matched settlement in the same window",
       "hypothetical": true,
-      "note": "Agreement attached in November on a December-paid order inside a Nov\u2013Jan window: refuses rather than counting attachment before payment.",
+      "note": "An agreement attached in November to an order paid in December, both inside a Nov-Jan window: attachment is measured per order already paid, so the agreement refuses as unpaid instead of counting attachment before the money arrived.",
       "input": {
         "workspace_id": "canonical",
         "period": {
@@ -2342,19 +2375,19 @@
         "recurring_attachments": [
           {
             "kind": "recurring-attachment-record",
-            "agreement_id": "agr_chronology0000000001",
+            "agreement_id": "agr_f6a7b8c9d0e1f2a3b4c5",
             "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
             "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
             "attached_at": "2026-11-20T09:00:00.000Z"
           }
         ]
       },
-      "expected_refusal": "record_malformed"
+      "expected_refusal": "attachment_unpaid"
     },
     {
       "name": "a prior refund that predates its prior settlement",
       "hypothetical": true,
-      "note": "Prior-context refund dated before the prior settlement it names refuses instead of quietly reducing the cumulative cap.",
+      "note": "Both records sit before the January window: the order settled December 2 and the refund is dated a year earlier. The prior settlement's own instant travels with it, and a refund that predates the money it names refuses as unmatched instead of quietly joining the cumulative cap.",
       "input": {
         "workspace_id": "canonical",
         "period": {
@@ -2373,7 +2406,7 @@
         "prior_refunds": [
           {
             "kind": "order-refund-record",
-            "refund_id": "rfd_chronology0000000002",
+            "refund_id": "rfd_e5f6a7b8c9d0e1f2a3b4",
             "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
             "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
             "amount_micro_usd": 10000000,
@@ -2382,12 +2415,719 @@
         ],
         "recurring_attachments": []
       },
-      "expected_refusal": "record_malformed"
+      "expected_refusal": "refund_unmatched"
     },
     {
       "name": "an impossible calendar date on a settlement",
       "hypothetical": true,
-      "note": "2026-11-31 is not a day: refuse as malformed instead of letting Date.parse roll it into December and move revenue across the reporting boundary.",
+      "note": "2026-11-31 is not a day: JavaScript's parser would normalize it to December 1 and count it as December revenue, moving money across the reporting boundary instead of failing validation. The validating calendar refuses the impossible local date before any offset is applied.",
+      "input": {
+        "workspace_id": "canonical",
+        "period": {
+          "from": "2026-12-01T00:00:00.000Z",
+          "to": "2027-01-01T00:00:00.000Z"
+        },
+        "assumption_set": "canonical",
+        "generation_records": [],
+        "outreach_cost_records": [],
+        "support_time_records": [],
+        "settlements": [
+          {
+            "kind": "paid-order-settlement-record",
+            "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+            "service": "guided",
+            "status": "settled",
+            "amount_micro_usd": 99000000,
+            "settled_at": "2026-11-31T00:00:00.000Z"
+          }
+        ],
+        "prior_settlements": [],
+        "refunds": [],
+        "prior_refunds": [],
+        "recurring_attachments": []
+      },
+      "expected_refusal": "record_malformed"
+    },
+    {
+      "name": "an offset past the grammar's own limit",
+      "hypothetical": true,
+      "note": "An RFC 3339 offset runs to 23:59; +99:00 is not a timezone any clock keeps. The validating parser refuses the offset components before Date.parse reads them, so an instant cannot ride an impossible offset into a period either.",
+      "input": {
+        "workspace_id": "canonical",
+        "period": {
+          "from": "2026-11-01T00:00:00.000Z",
+          "to": "2027-01-01T00:00:00.000Z"
+        },
+        "assumption_set": "canonical",
+        "generation_records": [],
+        "outreach_cost_records": [],
+        "support_time_records": [],
+        "settlements": [
+          {
+            "kind": "paid-order-settlement-record",
+            "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+            "service": "guided",
+            "status": "settled",
+            "amount_micro_usd": 99000000,
+            "settled_at": "2026-12-02T12:05:00.000+99:00"
+          }
+        ],
+        "prior_settlements": [],
+        "refunds": [],
+        "prior_refunds": [],
+        "recurring_attachments": []
+      },
+      "expected_refusal": "record_malformed"
+    },
+    {
+      "name": "a period bound dated an impossible day",
+      "hypothetical": true,
+      "note": "2100 is a century year the 400-year rule does not rescue, so 2100-02-29 is not a day. The same validating parser reads the period bounds, and the rollup refuses rather than compute a window JavaScript would normalize into March.",
+      "input": {
+        "workspace_id": "canonical",
+        "period": {
+          "from": "2100-02-29T00:00:00.000Z",
+          "to": "2100-03-05T00:00:00.000Z"
+        },
+        "assumption_set": "canonical",
+        "generation_records": [],
+        "outreach_cost_records": [],
+        "support_time_records": [],
+        "settlements": [],
+        "prior_settlements": [],
+        "refunds": [],
+        "prior_refunds": [],
+        "recurring_attachments": []
+      },
+      "expected_refusal": "rollup_malformed"
+    },
+    {
+      "name": "a settlement settled on a real leap day",
+      "hypothetical": true,
+      "note": "February 2028 has a twenty-ninth day, and the validating calendar accepts it exactly as recorded: an honest leap-day settlement reports its own revenue, never a normalized March 1.",
+      "input": {
+        "workspace_id": "canonical",
+        "period": {
+          "from": "2028-02-01T00:00:00.000Z",
+          "to": "2028-03-01T00:00:00.000Z"
+        },
+        "assumption_set": "canonical",
+        "generation_records": [],
+        "outreach_cost_records": [],
+        "support_time_records": [],
+        "settlements": [
+          {
+            "kind": "paid-order-settlement-record",
+            "order_id": "ord_9d8e7f6a5b4c3d2e1f0a",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "claim_ref": "claim_8d7c6b5a4f3e2d1c0b9a",
+            "service": "guided",
+            "status": "settled",
+            "amount_micro_usd": 99000000,
+            "settled_at": "2028-02-29T12:00:00.000Z"
+          }
+        ],
+        "prior_settlements": [],
+        "refunds": [],
+        "prior_refunds": [],
+        "recurring_attachments": []
+      },
+      "expected": {
+        "schema_version": 1,
+        "kind": "unit-economics-rollup",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "period": {
+          "from": "2028-02-01T00:00:00.000Z",
+          "to": "2028-03-01T00:00:00.000Z"
+        },
+        "generation": {
+          "attempts": 0,
+          "cost_micro_usd": 0,
+          "basis": "observed"
+        },
+        "outreach": {
+          "entries": 0,
+          "corrections": 0,
+          "messages": 0,
+          "cost_micro_usd": 0,
+          "basis": "observed"
+        },
+        "support": {
+          "entries": 0,
+          "corrections": 0,
+          "minutes": 0,
+          "basis": "observed"
+        },
+        "revenue": {
+          "paid_orders": 1,
+          "gross_micro_usd": 99000000,
+          "refund_count": 0,
+          "refunds_micro_usd": 0,
+          "net_micro_usd": 99000000,
+          "basis": "observed"
+        },
+        "recurring_attachment": {
+          "attached": 0,
+          "attached_orders": 0,
+          "attached_prior_orders": 0,
+          "paid_orders": 1,
+          "attachment_rate_permyriad": 0,
+          "basis": "observed"
+        },
+        "estimates": {
+          "assumptions_version": "pilot-2026-12",
+          "declared_at": "2026-11-01T08:00:00.000Z",
+          "support_cost_micro_usd": {
+            "minutes": 0,
+            "rate_micro_usd_per_minute": 1250000,
+            "amount_micro_usd": 0,
+            "basis": "estimate"
+          },
+          "outreach_cost_micro_usd": {
+            "messages": 0,
+            "rate_micro_usd_per_message": 300000,
+            "amount_micro_usd": 0,
+            "basis": "estimate"
+          }
+        },
+        "contribution_margin": {
+          "net_revenue_micro_usd": 99000000,
+          "generation_cost_micro_usd": 0,
+          "outreach_cost_micro_usd": 0,
+          "support_cost_micro_usd": 0,
+          "direct_costs_micro_usd": 0,
+          "margin_micro_usd": 99000000,
+          "margin_share_pct": 100,
+          "basis": "mixed",
+          "estimated_components": [
+            "support_cost_micro_usd"
+          ]
+        }
+      }
+    },
+    {
+      "name": "a corrected outreach cost: one send, the channel's actual charge",
+      "hypothetical": true,
+      "note": "The repair-lead send recorded at US$0.30, then corrected to the channel's actual US$0.45: both records carry the same identity — the entry id never contained the measured values — so the appended correction supersedes instead of minting a second send. One entry, one correction counted, only the effective cost in the observed total.",
+      "input": {
+        "workspace_id": "canonical",
+        "period": "canonical",
+        "assumption_set": "canonical",
+        "generation_records": [],
+        "outreach_cost_records": [
+          {
+            "schema_version": 1,
+            "kind": "outreach-cost-record",
+            "entry_id": "f691c0f1f0ee0b783841e661a76777bd77052ae7cea8d158496d3087bc9d8d87",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_ref": "mi:harbor light repair:hastings",
+            "channel": "email",
+            "messages": 1,
+            "cost_micro_usd": 300000,
+            "occurred_at": "2026-12-02T12:05:00.000Z",
+            "recorded_by": "fixture-operator"
+          },
+          {
+            "schema_version": 1,
+            "kind": "outreach-cost-record",
+            "entry_id": "f691c0f1f0ee0b783841e661a76777bd77052ae7cea8d158496d3087bc9d8d87",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_ref": "mi:harbor light repair:hastings",
+            "channel": "email",
+            "messages": 1,
+            "cost_micro_usd": 450000,
+            "occurred_at": "2026-12-02T12:05:00.000Z",
+            "recorded_by": "fixture-operator"
+          }
+        ],
+        "support_time_records": [],
+        "settlements": [],
+        "prior_settlements": [],
+        "refunds": [],
+        "prior_refunds": [],
+        "recurring_attachments": []
+      },
+      "expected": {
+        "schema_version": 1,
+        "kind": "unit-economics-rollup",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "period": {
+          "from": "2026-11-01T00:00:00.000Z",
+          "to": "2027-01-01T00:00:00.000Z"
+        },
+        "generation": {
+          "attempts": 0,
+          "cost_micro_usd": 0,
+          "basis": "observed"
+        },
+        "outreach": {
+          "entries": 1,
+          "corrections": 1,
+          "messages": 1,
+          "cost_micro_usd": 450000,
+          "basis": "observed"
+        },
+        "support": {
+          "entries": 0,
+          "corrections": 0,
+          "minutes": 0,
+          "basis": "observed"
+        },
+        "revenue": {
+          "paid_orders": 0,
+          "gross_micro_usd": 0,
+          "refund_count": 0,
+          "refunds_micro_usd": 0,
+          "net_micro_usd": 0,
+          "basis": "observed"
+        },
+        "recurring_attachment": {
+          "attached": 0,
+          "attached_orders": 0,
+          "attached_prior_orders": 0,
+          "paid_orders": 0,
+          "attachment_rate_permyriad": null,
+          "basis": "observed"
+        },
+        "estimates": {
+          "assumptions_version": "pilot-2026-12",
+          "declared_at": "2026-11-01T08:00:00.000Z",
+          "support_cost_micro_usd": {
+            "minutes": 0,
+            "rate_micro_usd_per_minute": 1250000,
+            "amount_micro_usd": 0,
+            "basis": "estimate"
+          },
+          "outreach_cost_micro_usd": {
+            "messages": 1,
+            "rate_micro_usd_per_message": 300000,
+            "amount_micro_usd": 300000,
+            "basis": "estimate"
+          }
+        },
+        "contribution_margin": {
+          "net_revenue_micro_usd": 0,
+          "generation_cost_micro_usd": 0,
+          "outreach_cost_micro_usd": 450000,
+          "support_cost_micro_usd": 0,
+          "direct_costs_micro_usd": 450000,
+          "margin_micro_usd": -450000,
+          "margin_share_pct": null,
+          "basis": "mixed",
+          "estimated_components": [
+            "support_cost_micro_usd"
+          ]
+        }
+      }
+    },
+    {
+      "name": "a corrected support session: the timer re-checked, the estimate prices the effective minutes",
+      "hypothetical": true,
+      "note": "The claim-help session recorded at 35 minutes, then corrected to the re-checked 25: one identity, one correction counted, and the estimated support cost prices 25 minutes, never 60. Under value-keyed ids the correction would have minted a second session and inflated the support burden the scale-up gate exists to see.",
+      "input": {
+        "workspace_id": "canonical",
+        "period": "canonical",
+        "assumption_set": "canonical",
+        "generation_records": [],
+        "outreach_cost_records": [],
+        "support_time_records": [
+          {
+            "schema_version": 1,
+            "kind": "support-time-record",
+            "entry_id": "687f26faaba169c959e94d2d736d346b338d7554b2277b5bc4eadab3d7ddc997",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_ref": "mi:harbor light repair:hastings",
+            "activity": "claim_help",
+            "minutes": 35,
+            "occurred_at": "2026-12-03T10:15:00.000Z",
+            "recorded_by": "fixture-operator"
+          },
+          {
+            "schema_version": 1,
+            "kind": "support-time-record",
+            "entry_id": "687f26faaba169c959e94d2d736d346b338d7554b2277b5bc4eadab3d7ddc997",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_ref": "mi:harbor light repair:hastings",
+            "activity": "claim_help",
+            "minutes": 25,
+            "occurred_at": "2026-12-03T10:15:00.000Z",
+            "recorded_by": "fixture-operator"
+          }
+        ],
+        "settlements": [],
+        "prior_settlements": [],
+        "refunds": [],
+        "prior_refunds": [],
+        "recurring_attachments": []
+      },
+      "expected": {
+        "schema_version": 1,
+        "kind": "unit-economics-rollup",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "period": {
+          "from": "2026-11-01T00:00:00.000Z",
+          "to": "2027-01-01T00:00:00.000Z"
+        },
+        "generation": {
+          "attempts": 0,
+          "cost_micro_usd": 0,
+          "basis": "observed"
+        },
+        "outreach": {
+          "entries": 0,
+          "corrections": 0,
+          "messages": 0,
+          "cost_micro_usd": 0,
+          "basis": "observed"
+        },
+        "support": {
+          "entries": 1,
+          "corrections": 1,
+          "minutes": 25,
+          "basis": "observed"
+        },
+        "revenue": {
+          "paid_orders": 0,
+          "gross_micro_usd": 0,
+          "refund_count": 0,
+          "refunds_micro_usd": 0,
+          "net_micro_usd": 0,
+          "basis": "observed"
+        },
+        "recurring_attachment": {
+          "attached": 0,
+          "attached_orders": 0,
+          "attached_prior_orders": 0,
+          "paid_orders": 0,
+          "attachment_rate_permyriad": null,
+          "basis": "observed"
+        },
+        "estimates": {
+          "assumptions_version": "pilot-2026-12",
+          "declared_at": "2026-11-01T08:00:00.000Z",
+          "support_cost_micro_usd": {
+            "minutes": 25,
+            "rate_micro_usd_per_minute": 1250000,
+            "amount_micro_usd": 31250000,
+            "basis": "estimate"
+          },
+          "outreach_cost_micro_usd": {
+            "messages": 0,
+            "rate_micro_usd_per_message": 300000,
+            "amount_micro_usd": 0,
+            "basis": "estimate"
+          }
+        },
+        "contribution_margin": {
+          "net_revenue_micro_usd": 0,
+          "generation_cost_micro_usd": 0,
+          "outreach_cost_micro_usd": 0,
+          "support_cost_micro_usd": 31250000,
+          "direct_costs_micro_usd": 31250000,
+          "margin_micro_usd": -31250000,
+          "margin_share_pct": null,
+          "basis": "mixed",
+          "estimated_components": [
+            "support_cost_micro_usd"
+          ]
+        }
+      }
+    },
+    {
+      "name": "genuinely distinct sends: a first send and its follow-up both count",
+      "hypothetical": true,
+      "note": "Two sends to the repair lead a week apart are two identities — two instants, two entry ids — so supersession never swallows them: two entries, no corrections, both costs in the observed total. Distinctness is the boundary the correction cases must not erase.",
+      "input": {
+        "workspace_id": "canonical",
+        "period": "canonical",
+        "assumption_set": "canonical",
+        "generation_records": [],
+        "outreach_cost_records": [
+          {
+            "schema_version": 1,
+            "kind": "outreach-cost-record",
+            "entry_id": "f691c0f1f0ee0b783841e661a76777bd77052ae7cea8d158496d3087bc9d8d87",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_ref": "mi:harbor light repair:hastings",
+            "channel": "email",
+            "messages": 1,
+            "cost_micro_usd": 300000,
+            "occurred_at": "2026-12-02T12:05:00.000Z",
+            "recorded_by": "fixture-operator"
+          },
+          {
+            "schema_version": 1,
+            "kind": "outreach-cost-record",
+            "entry_id": "08bf8dbc071bd2e053ca33f790c8fc311d29132e23d1290d1896bb03b555ec2e",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_ref": "mi:harbor light repair:hastings",
+            "channel": "email",
+            "messages": 1,
+            "cost_micro_usd": 450000,
+            "occurred_at": "2026-12-09T09:00:00.000Z",
+            "recorded_by": "fixture-operator"
+          }
+        ],
+        "support_time_records": [],
+        "settlements": [],
+        "prior_settlements": [],
+        "refunds": [],
+        "prior_refunds": [],
+        "recurring_attachments": []
+      },
+      "expected": {
+        "schema_version": 1,
+        "kind": "unit-economics-rollup",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "period": {
+          "from": "2026-11-01T00:00:00.000Z",
+          "to": "2027-01-01T00:00:00.000Z"
+        },
+        "generation": {
+          "attempts": 0,
+          "cost_micro_usd": 0,
+          "basis": "observed"
+        },
+        "outreach": {
+          "entries": 2,
+          "corrections": 0,
+          "messages": 2,
+          "cost_micro_usd": 750000,
+          "basis": "observed"
+        },
+        "support": {
+          "entries": 0,
+          "corrections": 0,
+          "minutes": 0,
+          "basis": "observed"
+        },
+        "revenue": {
+          "paid_orders": 0,
+          "gross_micro_usd": 0,
+          "refund_count": 0,
+          "refunds_micro_usd": 0,
+          "net_micro_usd": 0,
+          "basis": "observed"
+        },
+        "recurring_attachment": {
+          "attached": 0,
+          "attached_orders": 0,
+          "attached_prior_orders": 0,
+          "paid_orders": 0,
+          "attachment_rate_permyriad": null,
+          "basis": "observed"
+        },
+        "estimates": {
+          "assumptions_version": "pilot-2026-12",
+          "declared_at": "2026-11-01T08:00:00.000Z",
+          "support_cost_micro_usd": {
+            "minutes": 0,
+            "rate_micro_usd_per_minute": 1250000,
+            "amount_micro_usd": 0,
+            "basis": "estimate"
+          },
+          "outreach_cost_micro_usd": {
+            "messages": 2,
+            "rate_micro_usd_per_message": 300000,
+            "amount_micro_usd": 600000,
+            "basis": "estimate"
+          }
+        },
+        "contribution_margin": {
+          "net_revenue_micro_usd": 0,
+          "generation_cost_micro_usd": 0,
+          "outreach_cost_micro_usd": 750000,
+          "support_cost_micro_usd": 0,
+          "direct_costs_micro_usd": 750000,
+          "margin_micro_usd": -750000,
+          "margin_share_pct": null,
+          "basis": "mixed",
+          "estimated_components": [
+            "support_cost_micro_usd"
+          ]
+        }
+      }
+    },
+    {
+      "name": "a corrected send replayed verbatim",
+      "hypothetical": true,
+      "note": "The repair-lead send, its correction, then the correction handed again: the third record is byte-identical to what the log already says — the same identity and the same measured values — so the duplicate guard fires instead of a second correction or a second send.",
+      "input": {
+        "workspace_id": "canonical",
+        "period": "canonical",
+        "assumption_set": "canonical",
+        "generation_records": [],
+        "outreach_cost_records": [
+          {
+            "schema_version": 1,
+            "kind": "outreach-cost-record",
+            "entry_id": "f691c0f1f0ee0b783841e661a76777bd77052ae7cea8d158496d3087bc9d8d87",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_ref": "mi:harbor light repair:hastings",
+            "channel": "email",
+            "messages": 1,
+            "cost_micro_usd": 300000,
+            "occurred_at": "2026-12-02T12:05:00.000Z",
+            "recorded_by": "fixture-operator"
+          },
+          {
+            "schema_version": 1,
+            "kind": "outreach-cost-record",
+            "entry_id": "f691c0f1f0ee0b783841e661a76777bd77052ae7cea8d158496d3087bc9d8d87",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_ref": "mi:harbor light repair:hastings",
+            "channel": "email",
+            "messages": 1,
+            "cost_micro_usd": 450000,
+            "occurred_at": "2026-12-02T12:05:00.000Z",
+            "recorded_by": "fixture-operator"
+          },
+          {
+            "schema_version": 1,
+            "kind": "outreach-cost-record",
+            "entry_id": "f691c0f1f0ee0b783841e661a76777bd77052ae7cea8d158496d3087bc9d8d87",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_ref": "mi:harbor light repair:hastings",
+            "channel": "email",
+            "messages": 1,
+            "cost_micro_usd": 450000,
+            "occurred_at": "2026-12-02T12:05:00.000Z",
+            "recorded_by": "fixture-operator"
+          }
+        ],
+        "support_time_records": [],
+        "settlements": [],
+        "prior_settlements": [],
+        "refunds": [],
+        "prior_refunds": [],
+        "recurring_attachments": []
+      },
+      "expected_refusal": "record_duplicate"
+    },
+    {
+      "name": "distinct years that share Date.UTC's two-digit remap: 0026 and 1926",
+      "hypothetical": true,
+      "note": "Under the old Date.UTC construction a year below 100 remapped onto 1900, so 0026 and 1926 collapsed into one instant and one entry id — the second session refused as a duplicate. The validating parser reads each year as its own instant, so two sessions keep distinct ids and both count.",
+      "input": {
+        "workspace_id": "canonical",
+        "period": {
+          "from": "0026-01-01T00:00:00.000Z",
+          "to": "2027-01-01T00:00:00.000Z"
+        },
+        "assumption_set": "canonical",
+        "generation_records": [],
+        "outreach_cost_records": [],
+        "support_time_records": [
+          {
+            "schema_version": 1,
+            "kind": "support-time-record",
+            "entry_id": "19ac904d52a419dbf346941d95329630c8d38d1dc9789aa09d3cfe305be6be4b",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_ref": "mi:century rehearsal:fixture",
+            "activity": "outreach_prep",
+            "minutes": 25,
+            "occurred_at": "0026-12-02T10:00:00.000Z",
+            "recorded_by": "fixture-operator"
+          },
+          {
+            "schema_version": 1,
+            "kind": "support-time-record",
+            "entry_id": "8b733aea83139f653d2c78a0086f81f53a6f6ff1f54ce2426441fbc278f18d7d",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_ref": "mi:century rehearsal:fixture",
+            "activity": "outreach_prep",
+            "minutes": 30,
+            "occurred_at": "1926-12-02T10:00:00.000Z",
+            "recorded_by": "fixture-operator"
+          }
+        ],
+        "settlements": [],
+        "prior_settlements": [],
+        "refunds": [],
+        "prior_refunds": [],
+        "recurring_attachments": []
+      },
+      "expected": {
+        "schema_version": 1,
+        "kind": "unit-economics-rollup",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "period": {
+          "from": "0026-01-01T00:00:00.000Z",
+          "to": "2027-01-01T00:00:00.000Z"
+        },
+        "generation": {
+          "attempts": 0,
+          "cost_micro_usd": 0,
+          "basis": "observed"
+        },
+        "outreach": {
+          "entries": 0,
+          "corrections": 0,
+          "messages": 0,
+          "cost_micro_usd": 0,
+          "basis": "observed"
+        },
+        "support": {
+          "entries": 2,
+          "corrections": 0,
+          "minutes": 55,
+          "basis": "observed"
+        },
+        "revenue": {
+          "paid_orders": 0,
+          "gross_micro_usd": 0,
+          "refund_count": 0,
+          "refunds_micro_usd": 0,
+          "net_micro_usd": 0,
+          "basis": "observed"
+        },
+        "recurring_attachment": {
+          "attached": 0,
+          "attached_orders": 0,
+          "attached_prior_orders": 0,
+          "paid_orders": 0,
+          "attachment_rate_permyriad": null,
+          "basis": "observed"
+        },
+        "estimates": {
+          "assumptions_version": "pilot-2026-12",
+          "declared_at": "2026-11-01T08:00:00.000Z",
+          "support_cost_micro_usd": {
+            "minutes": 55,
+            "rate_micro_usd_per_minute": 1250000,
+            "amount_micro_usd": 68750000,
+            "basis": "estimate"
+          },
+          "outreach_cost_micro_usd": {
+            "messages": 0,
+            "rate_micro_usd_per_message": 300000,
+            "amount_micro_usd": 0,
+            "basis": "estimate"
+          }
+        },
+        "contribution_margin": {
+          "net_revenue_micro_usd": 0,
+          "generation_cost_micro_usd": 0,
+          "outreach_cost_micro_usd": 0,
+          "support_cost_micro_usd": 68750000,
+          "direct_costs_micro_usd": 68750000,
+          "margin_micro_usd": -68750000,
+          "margin_share_pct": null,
+          "basis": "mixed",
+          "estimated_components": [
+            "support_cost_micro_usd"
+          ]
+        }
+      }
+    },
+    {
+      "name": "a settlement whose offset minutes leave the grammar, at the period's own boundary",
+      "hypothetical": true,
+      "note": "An RFC 3339 offset's minutes run only to 59. Read as +01:00, a settlement dated December 1 at midnight would slide back into November 30 and count as observed November revenue; the validating parser refuses the sixty-minute hour before any conversion, so the boundary cannot be crossed on a malformed offset.",
       "input": {
         "workspace_id": "canonical",
         "period": {
@@ -2407,7 +3147,7 @@
             "service": "guided",
             "status": "settled",
             "amount_micro_usd": 99000000,
-            "settled_at": "2026-11-31T00:00:00.000Z"
+            "settled_at": "2026-12-01T00:00:00+00:60"
           }
         ],
         "prior_settlements": [],

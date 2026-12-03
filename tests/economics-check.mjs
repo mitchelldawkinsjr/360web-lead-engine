@@ -129,6 +129,39 @@ import { PAID_TIERS } from '../src/claim/claim-cta-rules.mjs';
 //      distinct-paid-order count the rate divides, and prior-order
 //      attachments reported in attached_prior_orders, never folded
 //      into the rate.
+//   10. rehearses the chronology fixup's own teeth: the local
+//      calendar is validated before the timezone offset is
+//      applied, so an impossible date refuses at every instant
+//      gate — a settlement dated November 31 that JavaScript's
+//      parser would have counted as December revenue, a period
+//      bound dated February 29 of a century year the 400-year
+//      rule does not rescue, an offset past the grammar's own
+//      23:59 limit — while a settlement on a real 2028 leap day
+//      reports exactly as recorded; and the match a refund or a
+//      recurring attachment makes is temporal as well as by name,
+//      the settlement's own canonical instant travelling with its
+//      amount — a November refund naming a December payment, a
+//      November agreement on a December-paid order, and a carried
+//      prior refund dated before its prior settlement all refuse
+//      by the match's own name instead of moving money backwards
+//      across the window or counting attachment before the order
+//      was paid.
+//   11. rehearses the identity fixup's own teeth: the
+//      operator-recorded families' entry id is the send's or the
+//      session's own stable identity, measured values never in the
+//      key, so an appended correction supersedes by identity and
+//      only the effective measurement aggregates — a corrected
+//      send and a corrected support session report one entry, the
+//      correction counted, the effective cost and the effective
+//      minutes in the totals, never two sendings of one send or
+//      one session timed twice; an identical replay of what the
+//      log already says still refuses record_duplicate; genuinely
+//      distinct sends each count; a settlement whose offset
+//      minutes leave the grammar refuses at the period's own
+//      boundary instead of sliding into the previous period's
+//      revenue; and the two years (0026 and 1926) Date.UTC's
+//      two-digit remapping used to collapse into one instant keep
+//      distinct entry ids and both count.
 // A fixture change fails the pin until it is updated deliberately with
 // the full fixture diff in the pull request (AGENTS.md freeze policy;
 // never re-freeze to make an unexplained failure green).
@@ -164,7 +197,7 @@ const fail = (message) => { console.error('FAIL: ' + message); process.exit(1); 
 // The fixture is contract data: its SHA-256 is pinned here. A change
 // fails this line until the pin is updated deliberately (AGENTS.md
 // freeze policy).
-const FIXTURE_SHA256 = '77ac7d2150908e92edb265ac6ccdcd58b7ba417d503e5a31aba369f6c9a5d4e7';
+const FIXTURE_SHA256 = '8fcb0f8a88cf8602c6dab5109f6f1e18130ef269665bebe45d16632c13207ec7';
 
 const fixtureBytes = fs.readFileSync(fixturePath);
 const fixtureSha = createHash('sha256').update(fixtureBytes).digest('hex');
@@ -312,8 +345,15 @@ for (const [pattern, good, bad] of [
 // and an offset are both readable; a zone-less timestamp, a space
 // for a separator and a colon-less offset are not — and equivalent
 // spellings must normalize to one canonical instant before any
-// hashing, so one fact can never count twice.
-for (const good of ['2026-12-02T12:05:00.000Z', '2026-12-02T12:05:00Z', '2026-12-02T12:05:00.5+05:30']) {
+// hashing, so one fact can never count twice. The grammar fixes
+// the shape only: the calendar and clock are validated before the
+// offset is applied, a discipline the fixture's chronology cases
+// rehearse (an impossible November 31 and a non-leap February 29
+// refuse; a real leap day, century rule included, reads exactly).
+for (const good of [
+  '2026-12-02T12:05:00.000Z', '2026-12-02T12:05:00Z', '2026-12-02T12:05:00.5+05:30',
+  '2028-02-29T12:05:00Z', '2000-02-29T12:05:00.000+05:30'
+]) {
   if (!INSTANT_PATTERN.test(good) || !Number.isFinite(Date.parse(good))) {
     fail('the instant grammar must accept an explicit-timezone date-time: ' + good);
   }
@@ -484,6 +524,30 @@ for (const record of [...canonical.outreach_cost_records, ...canonical.support_t
     fail('a canonical entry id does not recompute from its own natural key: '
       + record.lead_ref + ' ' + (record.activity ?? record.channel));
   }
+}
+
+// The identity fixup's own teeth, asserted structurally: the entry
+// id is the send's or the session's own stable identity, so the
+// measured values never move it — a corrected cost or an adjusted
+// minute count recomputes the identity it corrects, while a
+// different send or a different year is a different identity. Years
+// 0026 and 1926 are the pair Date.UTC's two-digit-year remapping
+// used to collapse onto one instant and one id.
+const repairSendIdentity = economicsEntryId(repairSend);
+const correctedSend = {
+  ...repairSend, messages: repairSend.messages + 1, cost_micro_usd: repairSend.cost_micro_usd + 450000
+};
+if (economicsEntryId(correctedSend) !== repairSendIdentity) {
+  fail('measured values must never enter the entry id — a correction recomputes the identity it corrects');
+}
+const secondSend = { ...repairSend, occurred_at: '2026-12-09T09:00:00.000Z' };
+if (economicsEntryId(secondSend) === repairSendIdentity) {
+  fail('a different send is a different identity — a second send must never share the first\'s entry id');
+}
+const year0026Session = { ...claimHelp, occurred_at: '0026-12-02T10:00:00.000Z' };
+const year1926Session = { ...claimHelp, occurred_at: '1926-12-02T10:00:00.000Z' };
+if (economicsEntryId(year0026Session) === economicsEntryId(year1926Session)) {
+  fail('years 0026 and 1926 are distinct valid instants — Date.UTC\'s two-digit-year remapping may not collapse them into one entry id');
 }
 for (const entry of canonical.assumption_set.entries) {
   if (entry.basis !== 'estimate') {

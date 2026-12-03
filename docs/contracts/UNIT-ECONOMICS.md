@@ -42,6 +42,26 @@ workspace-scoped **prior settlement context**, prior refunds carry the
 cumulative cap forward, and none of that history ever counts as this
 period's gross revenue (§2).
 
+Two further review fixups sharpened the clock, the match and the
+correction, all frozen below. The clock's local calendar and clock
+components are validated before the offset is read, so an impossible
+date (November 31, February 29 of a century the 400-year rule does
+not rescue) or an offset past the grammar's own ±23:59 limit refuses
+as a malformed instant instead of sliding a paid settlement across
+a reporting boundary, and the epoch is computed without any
+two-digit-year remapping, so years `0026` and `1926` stay two
+distinct facts with two distinct entry ids. The match is temporal as
+well as by name: a refund or a recurring attachment dated before the
+settlement it names — current or prior — refuses by the match's own
+name (`refund_unmatched`, `attachment_unpaid`) instead of moving
+money backwards across the window or counting attachment before the
+order was paid. And a correction is carried honestly: the
+operator-recorded families' entry id is the send's or the session's
+own stable identity, so an appended correction supersedes by
+identity, is counted in its family's `corrections` line, and only
+the effective measurement aggregates — one corrected send is one
+send, never two (§2).
+
 Two more of the milestone's own lines are load-bearing here, imported
 as teeth rather than quoted as aspiration. **"Track actual paid
 transactions separately from expressions of intent"** — only a
@@ -157,7 +177,12 @@ component is disclosed, not buried.
 Six families root the seven quantities. All are workspace-scoped, all
 sealed to an exact field set (an invented field refuses
 `record_overprivileged` before it can imply anything), and all are
-append-only facts: a correction is a new record, never an edit.
+append-only facts: a correction is a new record, never an edit —
+and, in the operator-recorded families, it is carried honestly: it
+recomputes the identity it corrects, supersedes it explicitly and is
+counted in the family's `corrections` line (tooth 3 below), so the
+last appended record of an identity is the effective measurement and
+only the effective measurement aggregates.
 
 | Family | Kind | Roots | Teeth |
 |---|---|---|---|
@@ -165,8 +190,8 @@ append-only facts: a correction is a new record, never an edit.
 | Outreach costs | `outreach-cost-record` | the operator's own record of what the channel charged for the manual send | channel is closed (`email`; a second channel is a `schema_version` bump, never a widening); `messages ≥ 1`; `cost_micro_usd ≥ 0`; the operator's minutes never ride here |
 | Support time | `support-time-record` | the operator's own recorded minutes | minutes only — no cost field may ride the record (`record_overprivileged`), because minutes price only through the declared rate; activity is closed to `outreach_prep`, `follow_up`, `claim_help`, `paid_service_delivery` |
 | Paid order settlements | `paid-order-settlement-record` | the orders module's own order record, projected onto the revenue fields | settled, paid-tier, positive-amount only; `amount_micro_usd` is an integer in micro-USD, so a US$99.50 payment is exact; `pending`, `free` and `0` refuse `settlement_not_paid` — the milestone's paid-versus-intent separation |
-| Refunds | `order-refund-record` | the orders module's own refund record | must name an order settled in this rollup or carried as its prior settlement context (`refund_unmatched`); cumulative refunds across periods — prior refunds carried into the cap — may never exceed the order's own amount (`refund_exceeds_revenue`); `amount_micro_usd` is an integer in micro-USD, so a US$0.50 partial refund is exact — a refund is money back, never a site taken back |
-| Recurring attachments | `recurring-attachment-record` | the orders module's own agreement record | must name a paid order settled in this rollup or carried as its prior settlement context (`attachment_unpaid`); carries no price and no interval — Lead Engine measures attachment, not terms; the cohort and its rate are §4's own explicit definition |
+| Refunds | `order-refund-record` | the orders module's own refund record | must name an order settled in this rollup or carried as its prior settlement context, settled no later than the refund's own instant — a refund dated before the money it names has no settlement to match at its own instant (`refund_unmatched`); cumulative refunds across periods — prior refunds carried into the cap — may never exceed the order's own amount (`refund_exceeds_revenue`); `amount_micro_usd` is an integer in micro-USD, so a US$0.50 partial refund is exact — a refund is money back, never a site taken back |
+| Recurring attachments | `recurring-attachment-record` | the orders module's own agreement record | must name a paid order settled in this rollup or carried as its prior settlement context, settled no later than the agreement's own `attached_at` — attachment is measured per order already paid, so an agreement attached before the money arrived is unpaid (`attachment_unpaid`); carries no price and no interval — Lead Engine measures attachment, not terms; the cohort and its rate are §4's own explicit definition |
 
 Five teeth cut across the families:
 
@@ -185,18 +210,31 @@ Five teeth cut across the families:
 3. **Determinism is the tamper check, on a canonical clock.** An
    instant is an RFC 3339 date-time with an **explicit timezone** — a
    zone-less timestamp's meaning moves with the host clock, so it
-   refuses `record_malformed` before any period math reads it. The
-   operator-recorded families' `entry_id` is the SHA-256 of the
-   record's own natural key — the kind, workspace, lead, channel or
-   activity, the **canonical epoch millisecond** and the measured
-   quantity, U+0000-joined — the [preview
-   activity](PREVIEW-ACTIVITY-EVENTS.md) contract's own derivation,
-   this family's own. An identical replay produces a byte-identical
-   record and the rollup's duplicate guard fires by construction — and
-   so does the same fact replayed under an equivalent offset, because
-   Z and +00:00 normalize to one instant before the hash is taken. A
-   tampered id no longer recomputes from the record's own fields and
-   refuses `record_malformed`.
+   refuses `record_malformed` before any period math reads it — and
+   the local calendar and clock are validated before the offset is
+   read: an impossible date (November 31, February 29 of a century
+   the 400-year rule does not rescue) or an offset past the
+   grammar's own ±23:59 limit refuses `record_malformed` instead of
+   being normalized across a reporting boundary, and the epoch
+   millisecond is computed without any two-digit-year remapping, so
+   years `0026` and `1926` stay two distinct facts with two distinct
+   ids. The operator-recorded families' `entry_id` is the SHA-256 of
+   the record's own natural key — the kind, workspace, lead, channel
+   or activity and the **canonical epoch millisecond**, U+0000-joined
+   — the [preview activity](PREVIEW-ACTIVITY-EVENTS.md) contract's
+   own derivation, this family's own. The measured values never
+   enter the key: the id is the send's or the session's own stable
+   identity, so a correction appended for a fact already in the log
+   recomputes the identity it corrects and supersedes it explicitly
+   — the last appended record of an identity is the effective
+   measurement, the only one any total aggregates, and the
+   corrections are counted in the family's `corrections` line rather
+   than silently dropped. An identical replay produces a
+   byte-identical record and refuses `record_duplicate` by
+   construction — and so does the same fact replayed under an
+   equivalent offset, because Z and +00:00 normalize to one instant
+   before the hash is taken. A tampered id no longer recomputes
+   from the record's own fields and refuses `record_malformed`.
 4. **Ids are primitive strings.** Every id and reference field is a
    `string` before any pattern is read: a JSON array holding a valid
    order, refund or agreement id, or an object whose `toString` is
@@ -226,8 +264,9 @@ required, both carrying append-only records the orders module owns:
   `settlements` — supplying it here refuses `record_out_of_period`,
   and the same order id in both slots refuses `record_duplicate`.
 - **`prior_refunds`** — refund records issued strictly before the
-  period opens, each naming a prior settlement (`refund_unmatched`
-  otherwise). They were reported in their own period and are never
+  period opens, each naming a prior settlement settled no later than
+  the refund's own instant (`refund_unmatched` otherwise). They were
+  reported in their own period and are never
   re-reported here — re-reporting would double-count money back — but
   they are carried into the per-order cumulative cap, so this period's
   refunds may only cross what the order had left
@@ -235,8 +274,12 @@ required, both carrying append-only records the orders module owns:
 
 A refund counts in the period it was issued, whatever period its
 order settled in: an in-period refund may name an in-scope settlement
-or a prior one, and a period that only returned money reports an
-honestly negative `net_micro_usd` rather than hide it.
+or a prior one, and whatever it names must already have settled when
+the refund was issued — the settlement's own canonical instant
+travels with its amount, so a November refund never reaches a
+December payment backwards (`refund_unmatched`), and a period that
+only returned money reports an honestly negative `net_micro_usd`
+rather than hide it.
 
 ## 3. The assumption set — the estimates' one home
 
@@ -284,17 +327,24 @@ bindings to in-scope or prior settlements, and last the arithmetic
 itself, which refuses `arithmetic_overflow` rather than compute a
 figure it cannot hold exactly. **No record is silently dropped**: a
 record outside the workspace or its own window refuses rather than
-quietly narrows the truth, and a record handed twice refuses rather
-than double-counts money.
+quietly narrows the truth; a record handed twice refuses rather than
+double-counts money — an identical replay is a duplicate, while a
+correction (§2, tooth 3) is the same identity with new measured
+values: it supersedes, is counted in its family's `corrections`
+line, and only the effective measurement aggregates.
 
 The output's sections, each stamped with its basis:
 
 - **`generation`** — attempts and total cost, `observed`: every
   stored attempt's recorded cost, the approval contract's budget line.
-- **`outreach`** — entries, messages and out-of-pocket cost,
-  `observed`: what the channel actually charged.
-- **`support`** — entries and minutes, `observed`: time, and only
-  time.
+- **`outreach`** — entries, corrections, messages and out-of-pocket
+  cost, `observed`: what the channel actually charged, the
+  effective record per identity — one corrected send is one send,
+  the correction counted, never the original cost and the
+  correction both.
+- **`support`** — entries, corrections and minutes, `observed`:
+  time, and only time — the effective session per identity, an
+  adjusted minute count superseding the spelling it corrects.
 - **`revenue`** — paid orders, gross, refund count, refunds, net, all
   integer micro-USD, `observed`: settled paid orders only. A refund
   counts in the period it was issued, so a period that returned more
@@ -302,7 +352,8 @@ The output's sections, each stamped with its basis:
 - **`recurring_attachment`** — the attachment cohort, defined
   explicitly: agreements with `attached_at` inside the period naming a
   paid order settled in this period or carried as prior settlement
-  context (`attachment_unpaid` otherwise). Four measures plus the
+  context, settled no later than the agreement's own `attached_at`
+  (`attachment_unpaid` otherwise). Four measures plus the
   rate, `observed`: `attached` — the agreement count, kept separate
   because two agreements on one order are two agreements, never a
   200% attachment rate; `attached_orders` — the distinct in-period
@@ -411,10 +462,25 @@ workstream persists and serves.
   refusing as a duplicate; a zone-less instant and a zone-less
   period bound refusing; an unsafe rate and an unsafe measure
   refusing at their own gates; a multiplication that leaves the
-  safe range refusing `arithmetic_overflow`; and a refund and an
+  safe range refusing `arithmetic_overflow`; a refund and an
   attachment after the settlement period closed, named through
   prior settlement context with the prior period's refund already
-  carried into the cap.
+  carried into the cap; the chronology and identity fixups' own
+  rehearsals — an impossible calendar date on a settlement and on
+  a period bound, an offset past the grammar's own limit (one at
+  the period's own boundary, where it used to slide a paid
+  settlement into the previous period's revenue), a refund and a
+  recurring attachment predating their matched settlement inside
+  the same window, a carried prior refund predating its prior
+  settlement, and a settlement on a real leap day reporting
+  exactly as recorded; a corrected send and a corrected session
+  each reporting one entry with the correction counted and only the
+  effective cost and effective minutes in the totals; a corrected
+  send replayed verbatim refusing as a duplicate; genuinely
+  distinct sends both counting; and the years 0026 and 1926 — the
+  pair the epoch conversion's two-digit remapping used to collapse
+  into one instant and one id — keeping distinct entry ids and
+  both counting.
 - The module surface is verified pure and offline: the imports are
   exactly the sibling contracts' own frozen vocabularies — the
   approval states and non-human marker list, the paid kinds, the
