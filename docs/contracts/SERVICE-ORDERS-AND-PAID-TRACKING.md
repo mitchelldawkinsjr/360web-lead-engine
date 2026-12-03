@@ -90,14 +90,21 @@ is rehearsed offline by `node tests/orders-check.mjs` against the rules
 in [`src/orders/orders-rules.mjs`](../../src/orders/orders-rules.mjs).
 The fixture's story is the harbor light repair claim family's own: the
 canonical consultation links the lifecycle-events fixture's own frozen
-assistance ask (`asr_3f8c1a5d9e2b4f7a8c3d`), and the canonical guided
-order **is** that fixture's own canonical purchase root
-(`ord_5e7a2c9b4d1f8a3e6b0c`, `purchased_at 2026-12-02T18:20:00.000Z`),
-field for field — the check cross-reads it and requires this module's
-projection to reproduce it exactly and to pass the events contract's
-own emission gate. The canonical prices are the claim CTA fixture's own
-($99 guided, $299 introductory / $399 standard, under
-`pricing-2026-12-v1`), themselves ADR 0003's decision values. Replaying
+assistance ask (`asr_3f8c1a5d9e2b4f7a8c3d`), the canonical order is
+born through the acceptance gate at the CTA fixture's own configured
+price, and the canonical guided order **is** that fixture's own
+canonical purchase root (`ord_5e7a2c9b4d1f8a3e6b0c`, `purchased_at
+2026-12-02T18:20:00.000Z`), field for field — the check cross-reads it
+and requires this module's projection to reproduce it exactly and to
+pass the events contract's own emission gate. The canonical prices are
+the claim CTA fixture's own ($99 guided, $299 introductory / $399
+standard, under `pricing-2026-12-v1`), themselves ADR 0003's decision
+values. The canonical money moved at 18:20 and its operator entered
+the record at 18:22 — the two instants §5 keeps distinct — and the
+fixture additionally rehearses a delayed entry (a transfer received the
+day before it was entered), a typed-in price no configuration ever
+carried, and a doctored copy of the canonical transaction under its
+own id with the paid moment shifted one second earlier. Replaying
 the tables must reproduce every expected verdict exactly, twice
 identically, and every frozen refusal code, status and transition must
 be rehearsed. A green rehearsal says nothing about a live payment, a
@@ -190,12 +197,29 @@ was accepted (`service` at `accepted_price_usd`, under
 `pricing_config_version`, at `accepted_at`), where it stands — **three
 separate manual tracks** — and, once the payment track has moved,
 which transaction's money moved it (`paid_transaction_ref`, the id the
-paid transition froze):
+paid transition froze) and when that money moved (`paid_at`, the
+transaction's actual paid moment, frozen beside it):
+
+**Every order is born through acceptance.** `acceptServiceOrder` is
+the mandatory birth gate, and the acceptance is the initial unpaid
+snapshot itself: `open`, `unpaid`, `not_started`, no payment binding,
+its own `status_changed_at` at or after the `accepted_at` it records.
+§4's attribution is a precondition of the birth, never an
+after-the-fact audit — the row in force for the order's service at the
+accepted instant must carry exactly the price and the config version
+the order freezes, from the order's own workspace's history, or the
+order refuses and is never born (`price_not_in_history`, through §4's
+own gate; a malformed or conflicted history refuses through its own).
+An order the module cannot attribute to its workspace's configuration
+is a price someone typed in. A snapshot that is not a birth (already
+paid, already cancelled, mid-fulfilment, carrying a payment binding)
+refuses `service_order_malformed`: the gate creates the initial unpaid
+snapshot and nothing else.
 
 | Track | Vocabulary | Frozen transitions |
 |---|---|---|
 | `order_status` | `open` \| `cancelled` | `open` → `cancelled` |
-| `payment_status` | `unpaid` \| `paid` | `unpaid` → `paid` — **only with a recorded paid transaction (§5)** |
+| `payment_status` | `unpaid` \| `paid` | `unpaid` → `paid` — **only with a recorded paid transaction (§5) whose offer §4 attributes to the workspace's own configuration** |
 | `fulfilment_status` | `not_started` \| `in_progress` \| `delivered` \| `cancelled` | `not_started` → `in_progress` → `delivered`, with `cancelled` reachable from `not_started` and `in_progress` |
 
 Every transition is an operator's recorded act — **manual** is the
@@ -208,22 +232,28 @@ at all. An update is a new snapshot with the same `order_id`:
 | 2 | refuse `order_update_malformed` | identity changed (`order_id`, `workspace_id`), an immutable offer field changed (`lead_ref`, `claim_ref`, `request_ref`, `service`, `accepted_price_usd`, `pricing_config_version`, `accepted_at`), `status_changed_at` did not advance, or **more than one track moved at once** — one recorded act moves one track |
 | 3 | refuse `order_transition_unknown` | a from → to pair outside the frozen table for the track that moved — a no-op, a skipped step, a transition out of a terminal status |
 | 4 | refuse `order_not_paid` | the payment track moved `unpaid` → `paid` without a passing §5 transaction bound to this order — **an intent can never mark an order paid; this is the separation with its own name** |
-| 5 | refuse `payment_order_mismatch` / `payment_transaction_mismatch` / `payment_amount_mismatch` / `payment_before_acceptance` / `payment_after_transition` | the transaction names another order, is not the one the paid snapshot freezes (`paid_transaction_ref`), disagrees with the accepted price, precedes the acceptance it pays for, or is recorded after the snapshot's own act — the paid moment is at or before the transition, never after it |
-| 6 | refuse `order_update_malformed` | a transaction riding a non-payment update — a payment that pays no track is out of shape |
-| 7 | **record the update** | the new snapshot, append-only; the previous one stays |
+| 5 | refuse `price_not_in_history` / `price_history_malformed` / `price_history_conflict` | the payment track moved for an offer the workspace's own configuration does not attribute — §4's gate re-verifies the accepted price and version against the workspace's validated history before any money is read: **the money path is closed to unattributed orders, however shape-valid their records are** |
+| 6 | refuse `payment_order_mismatch` / `payment_transaction_mismatch` / `payment_amount_mismatch` / `payment_before_acceptance` / `payment_after_entry` / `payment_after_transition` | the transaction names another order, is not the one the paid snapshot freezes (`paid_transaction_ref`) or does not carry the moment it froze (`paid_at`), disagrees with the accepted price, its paid moment precedes the acceptance it pays for, its paid moment follows its own operator entry, or its entry follows the snapshot's own act — **the paid moment is frozen at the transition and cannot move after it, not even by a second** |
+| 7 | refuse `order_update_malformed` | a transaction riding a non-payment update — a payment that pays no track is out of shape |
+| 8 | **record the update** | the new snapshot, append-only; the previous one stays |
 
-- **A paid order names its transaction.** `paid_transaction_ref` is
-  `null` until the payment track moves to `paid`; the transition
-  freezes the recorded transaction's id onto the snapshot, and the
-  binding is immutable after that — an edit through any other track is
-  tampering, `order_update_malformed`. A paid order without its ref
-  and an unpaid order carrying one are both malformed
+- **A paid order names its transaction and its moment.**
+  `paid_transaction_ref` and `paid_at` are `null` until the payment
+  track moves to `paid`; the transition freezes the recorded
+  transaction's id **and actual paid moment** onto the snapshot, and
+  both are immutable after that — an edit through any other track is
+  tampering, `order_update_malformed`. A paid order missing either,
+  and an unpaid order carrying either, are all malformed
   (`service_order_malformed`): the order's payment state and the money
-  that moved it are one binding, never a coincidence of matching
-  fields. The frozen transaction's recorded moment, in turn, cannot be
-  after the act that marked the order paid
-  (`payment_after_transition`) — the operator records the money, then
-  the order follows it.
+  that moved it — id and moment together — are one binding, never a
+  coincidence of matching fields. The chronology around the transition
+  is total: the acceptance precedes the money (`paid_at` after
+  `accepted_at`), the money precedes its own entry (`paid_at` at or
+  before the transaction's `recorded_at`, `payment_after_entry`
+  otherwise), and the entry precedes the act that marked the order
+  paid (`recorded_at` at or before `status_changed_at`,
+  `payment_after_transition` otherwise) — the operator records the
+  money, then the order follows it.
 - **The accepted price never changes.** It is part of the immutable
   offer, not a status: a price change is a new pricing-config row (§4)
   and a new order if one is ever accepted under it — never an edit to a
@@ -257,21 +287,28 @@ survive:
   `effective_from`; an existing row is never edited and never deleted.
   Two rows for the same service at the same `effective_from` refuse
   `price_history_conflict` — an ambiguous history cannot resolve.
-- **Attribution is the tooth.** `checkServiceOfferPrice` resolves the
-  row in force for the order's `service` at the order's `accepted_at`
-  (the latest row whose `effective_from` is at or before it) and
-  requires the order's `accepted_price_usd` **and**
-  `pricing_config_version` to match it — else `price_not_in_history`.
-  The history must be the order's own workspace's:
-  `checkPriceHistory` holds one history to one workspace, and
-  attribution requires that workspace to be the order's — a foreign
-  history behind an otherwise perfectly matching row is the same
-  refusal, because another workspace's configuration can never
+- **Attribution is the tooth, and it is mandatory twice.**
+  `checkServiceOfferPrice` resolves the row in force for the order's
+  `service` at the order's `accepted_at` (the latest row whose
+  `effective_from` is at or before it) and requires the order's
+  `accepted_price_usd` **and** `pricing_config_version` to match it —
+  else `price_not_in_history`. The history must be the order's own
+  workspace's: `checkPriceHistory` holds one history to one workspace,
+  and attribution requires that workspace to be the order's — a
+  foreign history behind an otherwise perfectly matching row is the
+  same refusal, because another workspace's configuration can never
   attribute this order's price. No row in force (an order accepted
   before the first row), a price no row ever carried, a version that
   was never configured: all the same refusal, because none of them can
   be attributed. An order the module cannot attribute to configuration
-  is a price someone typed in, and the module refuses it.
+  is a price someone typed in, and the module refuses it — **at the
+  birth gate (§3's `acceptServiceOrder`), before the initial unpaid
+  snapshot exists, and again on the money path (§3's paid transition,
+  §5's purchase projection), before any money can move or project.**
+  Attribution is a precondition of both, never a separate optional
+  audit: a shape-valid order at $1, paired with a shape-valid $1
+  transaction, refuses `price_not_in_history` at acceptance, at the
+  paid transition and at the projection alike.
 - **Optional is structural.** No row, no order, no payment is ever
   required for the ZIP, and the free claim appears in no history: the
   offers are optional because the [ownership
@@ -294,8 +331,24 @@ records it.
 | `amount_usd` | a positive integer that must equal the order's `accepted_price_usd` when applied | `payment_amount_mismatch` |
 | `reference` | a non-empty string the operator uses to name the out-of-band evidence (an invoice or receipt number) — **a url shape refuses its own refusal**: no checkout link can ever ride this record | `payment_reference_is_url` |
 | `recorded_by` | a named operator — **manual means a human recorded it**; a payment nobody recorded is not a payment | `payment_transaction_malformed` |
-| `recorded_at` | a valid instant — **the actual paid moment** | `payment_transaction_malformed` |
+| `paid_at` | a valid instant — **the actual paid moment**: when the money moved, the moment the purchase projects and the paid transition freezes | `payment_transaction_malformed` |
+| `recorded_at` | a valid instant — **the operator's entry**: when the record was made, the audit moment, kept distinct from `paid_at` by design; the money precedes its own entry (`paid_at` at or before `recorded_at`) | `payment_transaction_malformed` / `payment_after_entry` |
 
+- **Two instants, two truths.** `paid_at` is when the money moved;
+  `recorded_at` is when the operator entered the record. An operator
+  entering a transfer received yesterday records `paid_at` as
+  yesterday and `recorded_at` as today — the purchase projects from
+  yesterday (the moment money actually moved) while the audit trail
+  keeps today's entry, and neither instant is lost to the other. The
+  chronology is total and validated end to end: the acceptance
+  precedes the money (`paid_at` after the order's `accepted_at`,
+  `payment_before_acceptance` otherwise), the money precedes its own
+  entry (`paid_at` at or before `recorded_at`, `payment_after_entry`
+  otherwise — a record claiming money moved after it was recorded is
+  not a record of something that happened), and the entry precedes the
+  act that marks the order paid (`recorded_at` at or before the
+  snapshot's `status_changed_at`, `payment_after_transition`
+  otherwise).
 - **The allowlist is the whole of it.** A provider name, a card or bank
   field, a credential, a checkout url riding the record refuses
   `payment_transaction_overprivileged`. Payment details stay with
@@ -309,18 +362,25 @@ records it.
 - **The purchase projects from the money, never the intent.**
   `projectServicePurchase` emits the lifecycle events contract's own
   root (`paid-service-order-record`) **only** from an order whose
-  `payment_status` is `paid`, and **only** from the transaction the
-  paid transition froze — the transaction's id must be the order's
-  `paid_transaction_ref` (`payment_transaction_mismatch` otherwise),
-  and its recorded moment must be at or before the snapshot's own act
-  (`payment_after_transition` otherwise), so substituting a
-  transaction or sliding its recorded moment cannot move the reported
-  paid instant. The root's `purchased_at` is that transaction's
-  `recorded_at` — not the request's instant, not the order's
-  acceptance, not the update's clock: the funnel's "paid assistance"
-  counts the moments money actually moved. An unpaid order refuses
-  `order_not_paid` and projects nothing, however long its intent side
-  has existed.
+  `payment_status` is `paid`, whose offer §4 attributes to the
+  workspace's own configuration, and **only** from the facts the paid
+  transition froze: the presented transaction's id must be the order's
+  `paid_transaction_ref` and its paid moment must be the order's
+  `paid_at` (`payment_transaction_mismatch` otherwise), its entry must
+  be at or before the snapshot's own act (`payment_after_transition`
+  otherwise), and its amount must be the accepted price
+  (`payment_amount_mismatch` otherwise). Every fact the projection
+  consumes is a frozen fact — the root's `purchased_at` is the paid
+  moment the transition froze, the transaction's own `paid_at` verified
+  against it on every replay — so substituting a transaction, or
+  replaying a doctored copy under the frozen id with the moment
+  shifted even one second, cannot move the reported paid instant:
+  replay reproduces the same root byte for byte, and a conflict
+  refuses. The purchase moment is the money's own — not the request's
+  instant, not the order's acceptance, not the operator's entry, not
+  the update's clock: the funnel's "paid assistance" counts the
+  moments money actually moved. An unpaid order refuses `order_not_paid`
+  and projects nothing, however long its intent side has existed.
 
 ## 6. No checkout before owner approval
 
@@ -404,25 +464,36 @@ records it (§5). The teeth are structural, not aspirational:
   (the handoff fixture's own ticket), asked for help (the
   lifecycle-events fixture's own assistance ask), talked
   (requested → scheduled → held), requested the guided launch,
-  accepted it at the CTA fixture's own configured price, paid
-  out-of-band (the canonical paid snapshot freezing the canonical
-  transaction's id), and the order was fulfilled — the canonical
+  accepted it through the birth gate at the CTA fixture's own
+  configured price, paid out-of-band (the money moved at 18:20, its
+  operator entered the record at 18:22, and the canonical paid
+  snapshot freezes the canonical transaction's id and that paid
+  moment), and the order was fulfilled — the canonical
   purchase projection reproducing the lifecycle-events fixture's own
   canonical `service.purchased` root field for field. The superseded $129 guided
   price row, the declined and cancelled consultation twins, the
-  done-for-you twins and every refusal case are invented rehearsal
-  data. Every case is marked `seed_story` (values cross-read from a
-  frozen fixture or the ADR) or `hypothetical` (invented scenario
-  data), and the check requires the marking.
+  done-for-you twins, the typed-in $1 order with its matching $1
+  transaction, the early paid pair, the delayed entry (a transfer
+  received the day before it was entered), the shifted-moment copy of
+  the canonical transaction and every refusal case are invented
+  rehearsal data. Every case is marked `seed_story` (values
+  cross-read from a frozen fixture or the ADR) or `hypothetical`
+  (invented scenario data), and the check requires the marking.
 - The check requires the whole frozen vocabulary to be rehearsed —
-  every refusal code (all 25), every consultation status and allowed
+  every refusal code (all 26), every consultation status and allowed
   transition, every order, payment and fulfilment status and allowed
   transition, and both paid kinds on the accepted side of every table
   — no dead vocabulary can accrete — and it replays every table twice,
   requiring byte-identical output. It cross-reads the claim-bundle
   manifest, the claim CTA fixture's own prices and config version, the
   lifecycle-events fixture's own canonical order, and ADR 0003's own
-  decision lines; it verifies the module's export surface (exactly the
+  decision lines; it cross-verifies the birth gate (the canonical
+  order must pass acceptance, and a typed-in price must refuse it),
+  the frozen id-and-moment binding (a doctored copy of the canonical
+  transaction under its own id, moment shifted, must refuse the
+  projection) and the canonical chronology (`paid_at` at or before
+  `recorded_at`, `recorded_at` at or before the paid act); it verifies
+  the module's export surface (exactly the
   frozen names; imports exactly the sibling contracts' own
   vocabularies — the CTA's paid tiers and assistance pattern, the
   direct-download claim pattern, the events order pattern and root

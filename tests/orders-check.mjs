@@ -25,6 +25,7 @@ import {
   recordConsultation,
   checkConsultationTransition,
   recordServiceOrder,
+  acceptServiceOrder,
   checkOrderUpdate,
   recordPaymentTransaction,
   checkPriceHistory,
@@ -52,14 +53,21 @@ import { projectEvent } from '../src/events/lifecycle-events-rules.mjs';
 //      canonical guided order IS that root, field for field, and the
 //      projection must pass that contract's own emission gate and
 //      reproduce its own canonical service.purchased event, id
-//      included), the canonical paid snapshot's frozen transaction id
-//      (the unpaid → paid transition binds exactly the recorded
-//      transaction, and the projection reads that binding only — a
-//      substituted transaction or a late recorded moment cannot move
-//      the reported paid instant), and ADR 0003's own decision lines,
+//      included), the canonical birth through the acceptance gate
+//      (and the typed-in price that must refuse it), the canonical
+//      paid snapshot's frozen transaction id and paid moment (the
+//      unpaid → paid transition binds exactly the recorded
+//      transaction's id and actual paid moment, the projection reads
+//      those frozen facts only, and a doctored copy under the frozen
+//      id with a shifted moment must refuse — the reported paid
+//      instant is not movable, not even by a second), the canonical
+//      chronology (paid_at at or before recorded_at, recorded_at at
+//      or before the paid act — the two instants the transaction keeps
+//      distinct), and ADR 0003's own decision lines,
 //   3. replays the service request, consultation record, consultation
-//      transition, order record, order update, payment transaction,
-//      price history, price attribution and projection tables and
+//      transition, order record, order acceptance, order update,
+//      payment transaction, price history, price attribution and
+//      projection tables and
 //      requires every verdict to reproduce exactly,
 //   4. verifies the module's export surface: exactly the frozen names,
 //      the three sibling imports, and no charge-, checkout- or
@@ -93,7 +101,7 @@ const fail = (message) => { console.error('FAIL: ' + message); process.exit(1); 
 
 // The fixture is contract data: its SHA-256 is pinned here. A change fails
 // this line until the pin is updated deliberately (AGENTS.md freeze policy).
-const FIXTURE_SHA256 = '182d7268b72515a94c4a30d92df693cc0f49e3ba0bf2c2c5b65b4a3319cc89da';
+const FIXTURE_SHA256 = '09b2e2061208dc15313a193b0aa9b5b1db16362273a0c8e8e6942b6cca5e6189';
 
 const fixtureBytes = fs.readFileSync(fixturePath);
 const fixtureSha = createHash('sha256').update(fixtureBytes).digest('hex');
@@ -134,7 +142,7 @@ if (JSON.stringify(SERVICE_ORDER_FIELDS) !== JSON.stringify([
   'claim_ref', 'request_ref', 'service', 'accepted_price_usd',
   'pricing_config_version', 'accepted_at',
   'order_status', 'payment_status', 'fulfilment_status', 'status_changed_at',
-  'paid_transaction_ref'
+  'paid_transaction_ref', 'paid_at'
 ])) fail('SERVICE_ORDER_FIELDS drifted from the frozen record allowlist');
 if (JSON.stringify(ORDER_STATUS_VALUES) !== JSON.stringify(['open', 'cancelled'])) {
   fail('ORDER_STATUS_VALUES drifted from the frozen status vocabulary');
@@ -162,7 +170,7 @@ if (String(TRANSACTION_ID_PATTERN) !== String(/^txn_[0-9a-f]{20}$/)) {
 }
 if (JSON.stringify(PAYMENT_TRANSACTION_FIELDS) !== JSON.stringify([
   'schema_version', 'kind', 'transaction_id', 'workspace_id', 'order_id',
-  'amount_usd', 'reference', 'recorded_by', 'recorded_at'
+  'amount_usd', 'reference', 'recorded_by', 'paid_at', 'recorded_at'
 ])) fail('PAYMENT_TRANSACTION_FIELDS drifted from the frozen record allowlist');
 if (JSON.stringify(PRICE_HISTORY_FIELDS) !== JSON.stringify([
   'schema_version', 'kind', 'workspace_id', 'service', 'price_usd',
@@ -175,7 +183,7 @@ if (JSON.stringify(REFUSAL_CODES) !== JSON.stringify([
   'consultation_transition_unknown',
   'service_order_malformed', 'service_order_overprivileged', 'order_status_unknown',
   'order_update_malformed', 'order_transition_unknown', 'order_not_paid',
-  'payment_before_acceptance', 'payment_after_transition',
+  'payment_before_acceptance', 'payment_after_entry', 'payment_after_transition',
   'payment_transaction_malformed', 'payment_transaction_overprivileged',
   'payment_reference_is_url', 'payment_order_mismatch', 'payment_amount_mismatch',
   'payment_transaction_mismatch',
@@ -205,11 +213,20 @@ if (canonical.service_request.claim_ref !== events.canonical.claim.claim_id) {
 if (canonical.consultation_requested.assistance_ref !== events.canonical.assistance.assistance_id) {
   fail('the canonical consultation must link the events fixture\'s own assistance ask');
 }
-if (canonical.transaction.recorded_at !== events.canonical.order.purchased_at) {
-  fail('the canonical transaction\'s recorded moment must be the events fixture\'s own purchased moment');
+if (canonical.transaction.paid_at !== events.canonical.order.purchased_at) {
+  fail('the canonical transaction\'s paid moment must be the events fixture\'s own purchased moment');
 }
 if (canonical.order_paid.paid_transaction_ref !== canonical.transaction.transaction_id) {
   fail('the canonical paid snapshot must freeze the canonical transaction\'s id');
+}
+if (canonical.order_paid.paid_at !== canonical.transaction.paid_at) {
+  fail('the canonical paid snapshot must freeze the canonical transaction\'s paid moment');
+}
+if (Date.parse(canonical.transaction.paid_at) > Date.parse(canonical.transaction.recorded_at)) {
+  fail('the canonical paid moment cannot follow its own operator entry');
+}
+if (Date.parse(canonical.transaction.recorded_at) > Date.parse(canonical.order_paid.status_changed_at)) {
+  fail('the canonical entry cannot follow the act that marked the order paid');
 }
 const ctaSet = claimCta.canonical.offer_set;
 if (ctaSet.pricing_config_version !== canonical.order_open.pricing_config_version) {
@@ -261,9 +278,10 @@ if (importLines.length !== 3
 const exportedFunctions = Array.from(moduleSource.matchAll(/export function ([A-Za-z0-9_]+)/g), (m) => m[1]);
 const exportedConstants = Array.from(moduleSource.matchAll(/export const ([A-Za-z0-9_]+)/g), (m) => m[1]);
 if (JSON.stringify(exportedFunctions.sort()) !== JSON.stringify([
-  'checkConsultationTransition', 'checkOrderUpdate', 'checkPriceHistory',
-  'checkServiceOfferPrice', 'projectServicePurchase', 'recordConsultation',
-  'recordPaymentTransaction', 'recordServiceOrder', 'recordServiceRequest'
+  'acceptServiceOrder', 'checkConsultationTransition', 'checkOrderUpdate',
+  'checkPriceHistory', 'checkServiceOfferPrice', 'projectServicePurchase',
+  'recordConsultation', 'recordPaymentTransaction', 'recordServiceOrder',
+  'recordServiceRequest'
 ])) fail('the module\'s exported functions drifted from the frozen surface');
 if (JSON.stringify(exportedConstants.sort()) !== JSON.stringify([
   'CONSULTATION_FIELDS', 'CONSULTATION_ID_PATTERN', 'CONSULTATION_STATUSES',
@@ -303,10 +321,14 @@ for (const name of ['order_open', 'order_paid', 'order_in_progress', 'order_deli
     fail('the canonical order snapshot ' + name + ' refuses its own check');
   }
 }
+const acceptance = acceptServiceOrder(canonical.order_open, canonical.price_history);
+if (!acceptance.ok) {
+  fail('the canonical order must be born through the acceptance gate: ' + acceptance.refusal);
+}
 if (!recordPaymentTransaction(canonical.transaction).ok) {
   fail('the canonical transaction refuses its own check');
 }
-if (!checkOrderUpdate(canonical.order_open, canonical.order_paid, canonical.transaction).ok
+if (!checkOrderUpdate(canonical.order_open, canonical.order_paid, canonical.transaction, canonical.price_history).ok
   || !checkOrderUpdate(canonical.order_paid, canonical.order_in_progress).ok
   || !checkOrderUpdate(canonical.order_in_progress, canonical.order_delivered).ok) {
   fail('the canonical order story must walk its three manual tracks in order');
@@ -321,7 +343,24 @@ if (!attribution.ok) {
 if (attribution.row.price_usd !== 99) {
   fail('the canonical attribution must resolve the $99 row in force at acceptance, not the superseded $129 row');
 }
-const projection = projectServicePurchase(canonical.order_paid, canonical.transaction);
+// The money path's regression teeth, hard-coded beside the canonical
+// story so the findings stay rehearsed even if a fixture case is ever
+// dropped: a typed-in price is never born, never paid, never
+// projected; and a doctored copy of the frozen transaction under its
+// own id, moment shifted one second earlier, cannot move the reported
+// paid instant.
+if (acceptServiceOrder(fixture.twins.typed_price_order_open, canonical.price_history).ok
+  || checkOrderUpdate(fixture.twins.typed_price_order_open, fixture.twins.typed_price_order_paid,
+    fixture.twins.typed_price_transaction, canonical.price_history).ok
+  || projectServicePurchase(fixture.twins.typed_price_order_paid, fixture.twins.typed_price_transaction,
+    canonical.price_history).ok) {
+  fail('a typed-in price must refuse acceptance, the paid transition and the projection alike');
+}
+const doctoredMoment = { ...canonical.transaction, paid_at: '2026-12-02T18:19:59.000Z' };
+if (projectServicePurchase(canonical.order_paid, doctoredMoment, canonical.price_history).ok) {
+  fail('a doctored copy under the frozen id with a shifted moment must refuse the projection');
+}
+const projection = projectServicePurchase(canonical.order_paid, canonical.transaction, canonical.price_history);
 if (!projection.ok) {
   fail('the canonical purchase projection refuses its own check: ' + projection.refusal);
 }
@@ -411,12 +450,17 @@ const runOrderRecordCase = (c) => {
   requireMarked(c, 'order record case');
   return recordServiceOrder(resolveOrder(c.order));
 };
+const historyArg = (c) => (c.history === undefined ? null : resolveHistory(c.history));
+const runOrderAcceptanceCase = (c) => {
+  requireMarked(c, 'order acceptance case');
+  return acceptServiceOrder(resolveOrder(c.order), historyArg(c));
+};
 const runOrderUpdateCase = (c) => {
   requireMarked(c, 'order update case');
   const previous = resolveOrder(c.previous);
   const next = resolveOrder(c.next);
   const transaction = c.transaction === undefined ? null : resolveTransaction(c.transaction);
-  return { verdict: checkOrderUpdate(previous, next, transaction), previous, next };
+  return { verdict: checkOrderUpdate(previous, next, transaction, historyArg(c)), previous, next };
 };
 const runPaymentTransactionCase = (c) => {
   requireMarked(c, 'payment transaction case');
@@ -432,13 +476,14 @@ const runPriceAttributionCase = (c) => {
 };
 const runProjectionCase = (c) => {
   requireMarked(c, 'projection case');
-  return projectServicePurchase(resolveOrder(c.order), resolveTransaction(c.transaction));
+  return projectServicePurchase(resolveOrder(c.order), resolveTransaction(c.transaction), historyArg(c));
 };
 const tables = [
   [fixture.service_request_cases, runServiceRequestCase, 'service request'],
   [fixture.consultation_record_cases, runConsultationRecordCase, 'consultation record'],
   [fixture.consultation_transition_cases, runConsultationTransitionCase, 'consultation transition'],
   [fixture.order_record_cases, runOrderRecordCase, 'order record'],
+  [fixture.order_acceptance_cases, runOrderAcceptanceCase, 'order acceptance'],
   [fixture.order_update_cases, runOrderUpdateCase, 'order update'],
   [fixture.payment_transaction_cases, runPaymentTransactionCase, 'payment transaction'],
   [fixture.price_history_cases, runPriceHistoryCase, 'price history'],
@@ -485,6 +530,21 @@ for (const [cases, run, label] of tables) {
           const expectedOrder = resolveOrder(c.expected_order);
           if (stableStringify(verdict.order) !== stableStringify(expectedOrder)) {
             fail((c.name || 'order record case') + ': order mismatch:\n'
+              + '  produced: ' + stableStringify(verdict.order) + '\n'
+              + '  expected: ' + stableStringify(expectedOrder));
+          }
+        }
+      }
+      if (label === 'order acceptance') {
+        const order = resolveOrder(c.order);
+        okOrderStatuses.add(order.order_status);
+        okPaymentStatuses.add(order.payment_status);
+        okFulfilmentStatuses.add(order.fulfilment_status);
+        okOrderServices.add(order.service);
+        if (c.expected_order) {
+          const expectedOrder = resolveOrder(c.expected_order);
+          if (stableStringify(verdict.order) !== stableStringify(expectedOrder)) {
+            fail((c.name || 'order acceptance case') + ': order mismatch:\n'
               + '  produced: ' + stableStringify(verdict.order) + '\n'
               + '  expected: ' + stableStringify(expectedOrder));
           }
@@ -612,15 +672,17 @@ console.log('PASS: ' + okCounts['service request'] + ' service request(s) record
   + (fixture.consultation_record_cases.length - okCounts['consultation record']) + ' records and '
   + (fixture.consultation_transition_cases.length - okCounts['consultation transition']) + ' transitions refused — notes, prices, skipped steps, no-ops and terminal exits included), '
   + okCounts['order record'] + ' order snapshot(s) at frozen accepted prices ('
-  + (fixture.order_record_cases.length - okCounts['order record']) + ' refused — checkout urls, unknown statuses and free-riding orders included), '
+  + (fixture.order_record_cases.length - okCounts['order record']) + ' refused — checkout urls, unknown statuses, free-riding orders and half-bound paid snapshots included), '
+  + okCounts['order acceptance'] + ' order(s) born through the acceptance gate, attributed to the workspace\'s own configuration before the first snapshot exists ('
+  + (fixture.order_acceptance_cases.length - okCounts['order acceptance']) + ' refused — typed-in prices, mid-life snapshots, clockless births and missing histories included), '
   + okCounts['order update'] + ' manual order update(s) moving one track at a time across order, payment and fulfilment ('
-  + (fixture.order_update_cases.length - okCounts['order update']) + ' refused — the intent-marked-paid sin, cross-order and substituted transactions, amount mismatches, late recordings, tampering and multi-track updates included), '
-  + okCounts['payment transaction'] + ' payment transaction(s) recorded by a named operator ('
-  + (fixture.payment_transaction_cases.length - okCounts['payment transaction']) + ' refused — url references, providers and cards rejected), '
+  + (fixture.order_update_cases.length - okCounts['order update']) + ' refused — the intent-marked-paid sin, typed-in prices on the money path, cross-order and substituted transactions, amount mismatches, shifted frozen moments, early money, late entries, tampering and multi-track updates included), '
+  + okCounts['payment transaction'] + ' payment transaction(s) recorded by a named operator, their paid moments kept distinct from their entries ('
+  + (fixture.payment_transaction_cases.length - okCounts['payment transaction']) + ' refused — url references, providers, cards and money after its own entry rejected), '
   + okCounts['price history'] + ' price histor(y/ies) with ' + okCounts['price attribution'] + ' attributed order(s) ('
   + (fixture.price_history_cases.length - okCounts['price history']) + ' and '
   + (fixture.price_attribution_cases.length - okCounts['price attribution']) + ' refused — conflicts, free rows and unattributable prices included), '
-  + okCounts['projection'] + ' purchase projection(s) from the money side only ('
-  + (fixture.projection_cases.length - okCounts['projection']) + ' refused — unpaid orders, substituted transactions and late recordings projecting nothing), the canonical root reproducing the lifecycle events fixture\'s own canonical purchase and its own emission gate accepting it, all '
+  + okCounts['projection'] + ' purchase projection(s) from the money side only, every fact a frozen fact ('
+  + (fixture.projection_cases.length - okCounts['projection']) + ' refused — unpaid orders, unattributed orders, substituted transactions, shifted moments, early money and late entries projecting nothing), the canonical root reproducing the lifecycle events fixture\'s own canonical purchase and its own emission gate accepting it, all '
   + REFUSAL_CODES.length + ' refusal codes, ' + CONSULTATION_STATUSES.length + ' consultation statuses with all '
   + Object.values(CONSULTATION_TRANSITIONS).flat().length + ' transitions, and every order, payment and fulfilment status and transition rehearsed across 2 identical passes; the module surface imports only the sibling contracts\' own vocabularies and cannot charge, checkout or collect anything');

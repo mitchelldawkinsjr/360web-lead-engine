@@ -5,10 +5,23 @@
 // with actual paid transactions tracked separately from expressions of
 // intent, and no paid checkout integration at all until the owner
 // approves one (§6): payments arrive out-of-band and an operator
-// records them. The unpaid → paid transition freezes the recorded
-// transaction's id onto the order snapshot (paid_transaction_ref), and
-// the purchase projection reads that frozen binding only — a
-// substituted transaction can never move the reported paid moment.
+// records them. Every order is born through acceptServiceOrder, the
+// mandatory acceptance gate: the initial unpaid snapshot exists only
+// if the workspace's own price history carries the in-force price and
+// version the order freezes (§4's attribution), so a price someone
+// typed in is never born at all — and the money path (the unpaid →
+// paid transition and the purchase projection) re-verifies that same
+// attribution, so an unattributed order can never be marked paid and
+// never project a purchase, however shape-valid its records are. The
+// transaction carries two distinct instants: paid_at is the actual
+// paid moment (when the money moved), recorded_at is the operator's
+// entry (when the record was made), and the money always precedes its
+// own entry. The paid transition freezes the transaction's id and
+// actual paid moment onto the order snapshot (paid_transaction_ref,
+// paid_at), and the purchase projection reads those frozen facts only,
+// verifying the presented transaction against them — a substituted
+// transaction, or a doctored copy under the frozen id with a shifted
+// moment, can never move the reported paid instant.
 //
 // Pure and offline by design: no filesystem, no network, no clock, no
 // storage. Service requests, consultation records and their
@@ -74,17 +87,19 @@ export const CONSULTATION_TRANSITIONS = {
 
 // §3 The order: three manual status tracks with their own closed
 // vocabularies and frozen transition tables. The payment track is
-// special — unpaid → paid fires only with a recorded §5 transaction,
-// and the transition freezes that transaction's id onto the snapshot
-// (paid_transaction_ref), where it is immutable forever after: the
-// order's payment state and the money that moved it are one binding,
-// never a coincidence of matching fields.
+// special — unpaid → paid fires only with a recorded §5 transaction
+// whose offer §4 attributes to the workspace's own configuration, and
+// the transition freezes that transaction's id and actual paid moment
+// onto the snapshot (paid_transaction_ref, paid_at), where both are
+// immutable forever after: the order's payment state and the money
+// that moved it — id and moment together — are one binding, never a
+// coincidence of matching fields.
 export const SERVICE_ORDER_FIELDS = [
   'schema_version', 'kind', 'order_id', 'workspace_id', 'lead_ref',
   'claim_ref', 'request_ref', 'service', 'accepted_price_usd',
   'pricing_config_version', 'accepted_at',
   'order_status', 'payment_status', 'fulfilment_status', 'status_changed_at',
-  'paid_transaction_ref'
+  'paid_transaction_ref', 'paid_at'
 ];
 export const ORDER_STATUS_VALUES = ['open', 'cancelled'];
 export const PAYMENT_STATUS_VALUES = ['unpaid', 'paid'];
@@ -99,14 +114,19 @@ export const FULFILMENT_STATUS_TRANSITIONS = {
 };
 
 // §5 The paid transaction: the only record that says money moved, and
-// it says so because a named operator recorded it. The reference is a
-// non-url string checked as its normalized (trimmed) value — no
-// checkout link can ever ride this record, prefixed whitespace
-// included.
+// it says so because a named operator recorded it. The two instants
+// are distinct by design — paid_at is the actual paid moment, the
+// instant the money moved and the moment the purchase projects;
+// recorded_at is the operator's entry, the audit instant the record
+// was made — and the money always precedes its own entry, so a
+// delayed entry (a transfer received yesterday, entered today) keeps
+// both truths. The reference is a non-url string checked as its
+// normalized (trimmed) value — no checkout link can ever ride this
+// record, prefixed whitespace included.
 export const TRANSACTION_ID_PATTERN = /^txn_[0-9a-f]{20}$/;
 export const PAYMENT_TRANSACTION_FIELDS = [
   'schema_version', 'kind', 'transaction_id', 'workspace_id', 'order_id',
-  'amount_usd', 'reference', 'recorded_by', 'recorded_at'
+  'amount_usd', 'reference', 'recorded_by', 'paid_at', 'recorded_at'
 ];
 const URL_REFERENCE_PATTERN = /^https?:\/\//i;
 
@@ -136,7 +156,7 @@ export const REFUSAL_CODES = [
   'consultation_transition_unknown',
   'service_order_malformed', 'service_order_overprivileged', 'order_status_unknown',
   'order_update_malformed', 'order_transition_unknown', 'order_not_paid',
-  'payment_before_acceptance', 'payment_after_transition',
+  'payment_before_acceptance', 'payment_after_entry', 'payment_after_transition',
   'payment_transaction_malformed', 'payment_transaction_overprivileged',
   'payment_reference_is_url', 'payment_order_mismatch', 'payment_amount_mismatch',
   'payment_transaction_mismatch',
@@ -276,7 +296,8 @@ export function recordServiceOrder(order = {}) {
     || !isoInstant(order.accepted_at)
     || !isoInstant(order.status_changed_at)
     || !(order.paid_transaction_ref === null
-      || TRANSACTION_ID_PATTERN.test(order.paid_transaction_ref))) {
+      || TRANSACTION_ID_PATTERN.test(order.paid_transaction_ref))
+    || !(order.paid_at === null || isoInstant(order.paid_at))) {
     return { ok: false, refusal: 'service_order_malformed' };
   }
   if (!PAID_TIERS.includes(order.service)) {
@@ -289,11 +310,43 @@ export function recordServiceOrder(order = {}) {
   }
   // The payment binding is structural, and the pairing is the whole of
   // it: a paid order names exactly the one transaction its paid
-  // transition froze, and an unpaid order names none — no payment, no
-  // binding, and no binding without its recorded money.
-  if ((order.payment_status === 'paid') !== (order.paid_transaction_ref !== null)) {
+  // transition froze and carries exactly the moment that
+  // transaction's money moved, and an unpaid order carries neither —
+  // no payment, no binding, and no binding without its recorded money.
+  if ((order.payment_status === 'paid') !== (order.paid_transaction_ref !== null)
+    || (order.payment_status === 'paid') !== (order.paid_at !== null)) {
     return { ok: false, refusal: 'service_order_malformed' };
   }
+  return { ok: true, order: { ...order } };
+}
+
+// §3 acceptServiceOrder — the mandatory birth gate: the only way an
+// order comes into existence. The acceptance is the initial unpaid
+// snapshot itself — open, unpaid, not started, no payment binding,
+// its own clock at or after the acceptance it records — and §4's
+// attribution is a precondition of the birth, never an after-the-fact
+// audit: the row in force for the order's service at the accepted
+// instant must carry exactly the price and the config version the
+// order freezes, from the order's own workspace's history. An order
+// the module cannot attribute to its workspace's configuration is a
+// price someone typed in, and it is never born at all — and the money
+// path (the paid transition and the purchase projection) re-verifies
+// the same attribution, so even a shape-valid unattributed snapshot
+// that somehow reached storage can never be marked paid and never
+// project a purchase.
+export function acceptServiceOrder(order, history) {
+  const checked = recordServiceOrder(order);
+  if (!checked.ok) return checked;
+  if (order.order_status !== 'open'
+    || order.payment_status !== 'unpaid'
+    || order.fulfilment_status !== 'not_started'
+    || order.paid_transaction_ref !== null
+    || order.paid_at !== null
+    || Date.parse(order.status_changed_at) < Date.parse(order.accepted_at)) {
+    return { ok: false, refusal: 'service_order_malformed' };
+  }
+  const attribution = checkServiceOfferPrice(order, history);
+  if (!attribution.ok) return attribution;
   return { ok: true, order: { ...order } };
 }
 
@@ -322,11 +375,18 @@ export function recordPaymentTransaction(record = {}) {
     || !isPositiveInteger(record.amount_usd)
     || !isNonEmptyString(record.reference)
     || !isNonEmptyString(record.recorded_by)
+    || !isoInstant(record.paid_at)
     || !isoInstant(record.recorded_at)) {
     return { ok: false, refusal: 'payment_transaction_malformed' };
   }
   if (URL_REFERENCE_PATTERN.test(record.reference.trim())) {
     return { ok: false, refusal: 'payment_reference_is_url' };
+  }
+  // The money precedes its own entry: the operator records what
+  // already happened, so the actual paid moment can never fall after
+  // the record that reports it.
+  if (Date.parse(record.paid_at) > Date.parse(record.recorded_at)) {
+    return { ok: false, refusal: 'payment_after_entry' };
   }
   return { ok: true, record: { ...record } };
 }
@@ -334,13 +394,15 @@ export function recordPaymentTransaction(record = {}) {
 // §3 checkOrderUpdate — one manual act moves one track. The offer and
 // identity fields are immutable (a price or service edit through an
 // update is tampering, not an update); exactly one of the three
-// tracks moves; the track's own frozen table decides the pair; and
-// the payment track moves only with a passing §5 transaction bound to
-// this order — an intent can never mark an order paid. The paid
-// transition, and only it, freezes the transaction's id onto the
-// snapshot; through every other act the frozen ref is as immutable as
-// the offer.
-export function checkOrderUpdate(previous, next, transaction = null) {
+// tracks moves; the track's own frozen table decides the pair; and the
+// payment track moves only with a passing §5 transaction bound to
+// this order whose offer §4 attributes to the workspace's own
+// configuration — an intent can never mark an order paid, and neither
+// can a typed-in price. The paid transition, and only it, freezes
+// the transaction's id and actual paid moment onto the snapshot;
+// through every other act the frozen pair is as immutable as the
+// offer.
+export function checkOrderUpdate(previous, next, transaction = null, history = null) {
   const before = recordServiceOrder(previous);
   if (!before.ok) return before;
   const after = recordServiceOrder(next);
@@ -378,37 +440,48 @@ export function checkOrderUpdate(previous, next, transaction = null) {
       // transaction can move the payment track.
       return { ok: false, refusal: 'order_not_paid' };
     }
+    // The money path is closed to unattributed orders: the offer
+    // being paid must be the workspace's own configured offer,
+    // resolved by §4 against the workspace's validated history — a
+    // shape-valid order at a price no row ever carried refuses here,
+    // whatever its transaction says.
+    const attribution = checkServiceOfferPrice(previous, history);
+    if (!attribution.ok) return attribution;
     const paid = recordPaymentTransaction(transaction);
     if (!paid.ok) return paid;
     if (paid.record.order_id !== previous.order_id
       || paid.record.workspace_id !== previous.workspace_id) {
       return { ok: false, refusal: 'payment_order_mismatch' };
     }
-    // The transition freezes the transaction's id onto the snapshot:
-    // the order's payment state and the money that moved it become
-    // one binding, and a snapshot naming any other transaction — or
-    // none — is not the act that happened.
-    if (next.paid_transaction_ref !== paid.record.transaction_id) {
+    // The transition freezes the transaction's id and actual paid
+    // moment onto the snapshot: the order's payment state and the
+    // money that moved it — id and moment together — become one
+    // binding, and a snapshot naming any other transaction, or any
+    // other moment, is not the act that happened.
+    if (next.paid_transaction_ref !== paid.record.transaction_id
+      || next.paid_at !== paid.record.paid_at) {
       return { ok: false, refusal: 'payment_transaction_mismatch' };
     }
     if (paid.record.amount_usd !== previous.accepted_price_usd) {
       return { ok: false, refusal: 'payment_amount_mismatch' };
     }
-    // A payment before the acceptance it pays for is out of order.
-    if (Date.parse(paid.record.recorded_at) <= Date.parse(previous.accepted_at)) {
+    // A payment at or before the acceptance it pays for is out of
+    // order: the money moves after the offer exists.
+    if (Date.parse(paid.record.paid_at) <= Date.parse(previous.accepted_at)) {
       return { ok: false, refusal: 'payment_before_acceptance' };
     }
     // The operator records the money, then the order follows it: the
-    // paid moment is at or before the act that marked the order paid,
+    // entry is at or before the act that marked the order paid,
     // never after it.
     if (Date.parse(paid.record.recorded_at) > Date.parse(next.status_changed_at)) {
       return { ok: false, refusal: 'payment_after_transition' };
     }
   } else {
     // The payment binding moves only with the payment track: an edit
-    // to the frozen ref through any other act is tampering, not an
+    // to the frozen pair through any other act is tampering, not an
     // update.
-    if (previous.paid_transaction_ref !== next.paid_transaction_ref) {
+    if (previous.paid_transaction_ref !== next.paid_transaction_ref
+      || previous.paid_at !== next.paid_at) {
       return { ok: false, refusal: 'order_update_malformed' };
     }
     // A transaction riding a non-payment update pays no track.
@@ -468,7 +541,10 @@ export function checkPriceHistory(rows) {
 // §4 checkServiceOfferPrice — attribution is the tooth: the row in
 // force for the order's service at the accepted instant must carry
 // exactly the price and the config version the order froze, or the
-// order is a price someone typed in and the module refuses it.
+// order is a price someone typed in and the module refuses it. The
+// birth gate calls it before an order exists and the money path calls
+// it again before money can move or project — it is a precondition
+// of both, never a separate optional audit.
 export function checkServiceOfferPrice(order, history) {
   const checkedOrder = recordServiceOrder(order);
   if (!checkedOrder.ok) return checkedOrder;
@@ -502,13 +578,19 @@ export function checkServiceOfferPrice(order, history) {
 
 // §5 projectServicePurchase — the purchase projects from the money,
 // never the intent: only an order whose payment status is paid,
-// projected only from the transaction its paid transition froze, and
-// the root's instant is that transaction's own recorded moment — at
-// or before the paid act, never after it. The root is the lifecycle
-// events contract's own shape, built over that contract's own field
-// list — the projection this module freezes is the root
-// service.purchased takes, never a second shape.
-export function projectServicePurchase(order, transaction) {
+// whose offer §4 attributes to the workspace's own configuration,
+// projected only from the transaction the paid transition froze —
+// and every fact the projection consumes is a frozen fact: the root's
+// purchased_at is the actual paid moment the transition froze onto
+// the snapshot (paid_at), the transaction's own paid moment verified
+// against it on every replay. A substituted transaction, or a
+// doctored copy under the frozen id with a shifted moment, refuses
+// here — the reported paid instant cannot move after the transition,
+// not even by a second. The root is the lifecycle events contract's
+// own shape, built over that contract's own field list — the
+// projection this module freezes is the root service.purchased
+// takes, never a second shape.
+export function projectServicePurchase(order, transaction, history = null) {
   const checkedOrder = recordServiceOrder(order);
   if (!checkedOrder.ok) return checkedOrder;
   if (order.payment_status !== 'paid') {
@@ -516,36 +598,41 @@ export function projectServicePurchase(order, transaction) {
     // projects nothing.
     return { ok: false, refusal: 'order_not_paid' };
   }
+  // The money path is closed to unattributed orders here too: the
+  // frozen offer must be the workspace's own configured offer, or the
+  // purchase refuses however well everything else matches.
+  const attribution = checkServiceOfferPrice(order, history);
+  if (!attribution.ok) return attribution;
   const paid = recordPaymentTransaction(transaction);
   if (!paid.ok) return paid;
   if (paid.record.order_id !== order.order_id
     || paid.record.workspace_id !== order.workspace_id) {
     return { ok: false, refusal: 'payment_order_mismatch' };
   }
-  // The projection reads the order's own frozen transaction only: the
-  // id the paid transition froze (paid_transaction_ref) is the one
-  // transaction whose recorded moment may become the purchase's — a
-  // substituted transaction cannot move the reported paid moment,
-  // however well it matches.
-  if (paid.record.transaction_id !== order.paid_transaction_ref) {
+  // The projection reads the order's frozen facts only: the id and
+  // the actual paid moment the paid transition froze are the one
+  // transaction whose money this is, and the presented transaction is
+  // verified against them, never trusted.
+  if (paid.record.transaction_id !== order.paid_transaction_ref
+    || paid.record.paid_at !== order.paid_at) {
     return { ok: false, refusal: 'payment_transaction_mismatch' };
   }
   if (paid.record.amount_usd !== order.accepted_price_usd) {
     return { ok: false, refusal: 'payment_amount_mismatch' };
   }
-  if (Date.parse(paid.record.recorded_at) <= Date.parse(order.accepted_at)) {
+  if (Date.parse(order.paid_at) <= Date.parse(order.accepted_at)) {
     return { ok: false, refusal: 'payment_before_acceptance' };
   }
   // The money moved at or before the act that marked the order paid:
-  // a recorded moment after the snapshot's own is inconsistent with
-  // the very transition that froze the transaction.
+  // an entry after the snapshot's own act is inconsistent with the
+  // very transition that froze the transaction.
   if (Date.parse(paid.record.recorded_at) > Date.parse(order.status_changed_at)) {
     return { ok: false, refusal: 'payment_after_transition' };
   }
   const root = {};
   for (const field of ORDER_ROOT_FIELDS) {
     if (field === 'kind') root.kind = PURCHASE_ROOT_KIND;
-    else if (field === 'purchased_at') root.purchased_at = paid.record.recorded_at;
+    else if (field === 'purchased_at') root.purchased_at = order.paid_at;
     else root[field] = order[field];
   }
   return { ok: true, root };
