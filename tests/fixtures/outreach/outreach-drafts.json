@@ -1,0 +1,906 @@
+{
+  "schema_version": 1,
+  "kind": "outreach-drafts-fixture",
+  "frozen_at": "2026-12-08T10:00:00.000Z",
+  "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+  "sender": {
+    "business_name": "360 Web Solutions",
+    "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+    "note": "Fictional sender identity for offline contract tests. The operator's own business identity and postal address are per-workspace configuration; this one is invented and clearly fictional."
+  },
+  "note": "Fictional fixture for offline contract tests; never contact, never send. The draft story is the lead query fixture's own frozen outreach story (tests/fixtures/lead-query/seed.sql): harbor light roofing's approved draft fixture-draft-001, its preparation and G4 instants, and its reply_opt_out suppression row are that seed's own rows, cross-read by the check so this contract cannot drift from the story it freezes. The clean-lead cases use the seed's own front porch bakery row (eligible, verified, unsuppressed, never drafted). The V1 teeth (one draft per manual execution, the postal-address placeholder refusal, the unsubscribe line, the example.* channel refusal, the duplicate-draft guard) are asserted against the shipped workflows/03-gmail-draft.json itself. Every case in the preparation, approval, preservation, supersession and batch tables is marked seed_story (its values are the seed's own) or hypothetical (scenario data on clearly fictional leads); the shape table rehearses record forms only. Replaying the tables must reproduce every expected verdict exactly; every refusal code, status and deceptive subject prefix must be rehearsed.",
+  "v1_workflow": {
+    "path": "workflows/03-gmail-draft.json",
+    "gmail_node": { "name": "Create Gmail draft", "resource": "draft", "operation": "create" },
+    "forbidden_node_operation": "send",
+    "eligibility_node": "Select one approved lead",
+    "required_code_markers": [
+      "!r.draft_id",
+      "[INSERT VALID BUSINESS POSTAL ADDRESS]",
+      "/unsubscribe/i",
+      "example\\.(invalid|com|org|net)",
+      "slice(0,1)"
+    ],
+    "duplicate_guard_marker": "check Gmail before retrying",
+    "duplicate_guard_node": "Record draft ID"
+  },
+  "draft_story": {
+    "name": "the frozen seed's own outreach story: one approved draft, sent manually outside the system, then a reply opt-out that blocks every later outreach and follow-up",
+    "seed_story": true,
+    "note": "Values cross-read from tests/fixtures/lead-query/seed.sql: the lead row carries the recipient channel, the draft subject and the draft id; the transition audit carries the preparation instant (site_approved → outreach_ready) and the G4 record (outreach_ready → approved, who and when); the suppression table carries the reply_opt_out row verbatim. The body is composed rehearsal data carrying the fictional sender address — the seed's own draft_body column is a placeholder note, not a message.",
+    "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+    "lead_ref": "mi:harbor light roofing:hastings",
+    "business_name": "Harbor Light Roofing",
+    "city": "Hastings",
+    "recipient_email": "contact@harborlightroofing.example.invalid",
+    "draft_id": "fixture-draft-001",
+    "subject": "A website concept for Harbor Light Roofing",
+    "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Harbor Light Roofing is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+    "sender_business": "360 Web Solutions",
+    "prepared_at": "2026-11-26T10:00:00.000Z",
+    "approved_by": "fixture-operator",
+    "approved_at": "2026-11-27T09:30:00.000Z",
+    "suppression_row": {
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_id": "mi:harbor light roofing:hastings",
+      "reason": "reply_opt_out",
+      "suppressed_at": "2026-11-29T08:15:00.000Z",
+      "suppressed_by": "fixture-operator",
+      "note": "fixture: owner replied asking not to be contacted"
+    },
+    "record": {
+      "schema_version": 1,
+      "kind": "outreach-draft-record",
+      "draft_id": "fixture-draft-001",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light roofing:hastings",
+      "recipient_email": "contact@harborlightroofing.example.invalid",
+      "subject": "A website concept for Harbor Light Roofing",
+      "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Harbor Light Roofing is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+      "sender_business": "360 Web Solutions",
+      "status": "approved",
+      "prepared_at": "2026-11-26T10:00:00.000Z",
+      "approved_at": "2026-11-27T09:30:00.000Z",
+      "approved_by": "fixture-operator"
+    }
+  },
+  "preparation_cases": [
+    {
+      "name": "the seed's own opt-out row refuses any new first outreach — suppression is read before the one-draft guard or any compliance judgment",
+      "seed_story": true,
+      "note": "The suppression row is the lead query seed's own frozen reply_opt_out row; the preparation attempt is the rehearsal.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light roofing:hastings",
+        "business_name": "Harbor Light Roofing",
+        "draft_id": "fixture-draft-007",
+        "recipient_email": "contact@harborlightroofing.example.invalid",
+        "contact_verified": true,
+        "subject": "A website concept for Harbor Light Roofing",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Harbor Light Roofing is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "prepared_at": "2026-12-05T09:00:00.000Z",
+        "live_drafts_story": "approved",
+        "suppression_rows": [
+          {
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_id": "mi:harbor light roofing:hastings",
+            "reason": "reply_opt_out",
+            "suppressed_at": "2026-11-29T08:15:00.000Z",
+            "suppressed_by": "fixture-operator",
+            "note": "fixture: owner replied asking not to be contacted"
+          }
+        ]
+      },
+      "expected_refusal": "suppressed_no_draft",
+      "precedence_probe": "lead_already_drafted"
+    },
+    {
+      "name": "the same opt-out row refuses a follow-up draft even after the first draft was superseded — opt-out blocks follow-up, whatever the draft history",
+      "seed_story": true,
+      "note": "The superseded first draft opens the follow-up path by itself; the seed's suppression row still closes it.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light roofing:hastings",
+        "business_name": "Harbor Light Roofing",
+        "draft_id": "fixture-draft-008",
+        "recipient_email": "contact@harborlightroofing.example.invalid",
+        "contact_verified": true,
+        "subject": "A website concept for Harbor Light Roofing",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Harbor Light Roofing is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "prepared_at": "2026-12-06T09:00:00.000Z",
+        "live_drafts_story": "superseded",
+        "suppression_rows": [
+          {
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_id": "mi:harbor light roofing:hastings",
+            "reason": "reply_opt_out",
+            "suppressed_at": "2026-11-29T08:15:00.000Z",
+            "suppressed_by": "fixture-operator",
+            "note": "fixture: owner replied asking not to be contacted"
+          }
+        ]
+      },
+      "expected_refusal": "suppressed_no_draft",
+      "precedence_probe": "ok"
+    },
+    {
+      "name": "a clean eligible lead prepares one draft — verified channel, accurate sender and subject, postal address and opt-out line in the body",
+      "hypothetical": true,
+      "note": "Scenario: the seed's front porch bakery lead is eligible (verified channel, unsuppressed, never drafted) and no draft exists yet; the eligibility rehearsal is the point.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": true,
+        "subject": "Affordable website options for Front Porch Bakery",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected": "ok",
+      "expected_draft": {
+        "schema_version": 1,
+        "kind": "outreach-draft-record",
+        "draft_id": "fixture-draft-002",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "subject": "Affordable website options for Front Porch Bakery",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "status": "prepared",
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      }
+    },
+    {
+      "name": "a lead with a live prepared draft refuses re-drafting — V1's no-draft_id guard",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": true,
+        "subject": "Affordable website options for Front Porch Bakery",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [
+          {
+            "schema_version": 1,
+            "kind": "outreach-draft-record",
+            "draft_id": "fixture-draft-003",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_ref": "mi:front porch bakery:hastings",
+            "recipient_email": "hello@frontporchbakery.example.invalid",
+            "subject": "Affordable website options for Front Porch Bakery",
+            "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+            "sender_business": "360 Web Solutions",
+            "status": "prepared",
+            "prepared_at": "2026-11-28T09:15:00.000Z"
+          }
+        ],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected_refusal": "lead_already_drafted"
+    },
+    {
+      "name": "a lead with a live approved draft refuses re-drafting — the approved draft is preserved, not replaced",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": true,
+        "subject": "Affordable website options for Front Porch Bakery",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [
+          {
+            "schema_version": 1,
+            "kind": "outreach-draft-record",
+            "draft_id": "fixture-draft-004",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_ref": "mi:front porch bakery:hastings",
+            "recipient_email": "hello@frontporchbakery.example.invalid",
+            "subject": "Affordable website options for Front Porch Bakery",
+            "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+            "sender_business": "360 Web Solutions",
+            "status": "approved",
+            "prepared_at": "2026-11-28T09:15:00.000Z",
+            "approved_at": "2026-12-02T10:30:00.000Z",
+            "approved_by": "fixture-operator"
+          }
+        ],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected_refusal": "lead_already_drafted"
+    },
+    {
+      "name": "a superseded first draft does not block the follow-up path — supersession is the only way liveness ends",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead: the first outreach draft was superseded, so one follow-up draft may be prepared.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-006",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": true,
+        "subject": "Affordable website options for Front Porch Bakery",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [
+          {
+            "schema_version": 1,
+            "kind": "outreach-draft-record",
+            "draft_id": "fixture-draft-005",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_ref": "mi:front porch bakery:hastings",
+            "recipient_email": "hello@frontporchbakery.example.invalid",
+            "subject": "Affordable website options for Front Porch Bakery",
+            "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+            "sender_business": "360 Web Solutions",
+            "status": "superseded",
+            "prepared_at": "2026-11-28T09:15:00.000Z"
+          }
+        ],
+        "prepared_at": "2026-12-06T14:00:00.000Z"
+      },
+      "expected": "ok",
+      "expected_draft": {
+        "schema_version": 1,
+        "kind": "outreach-draft-record",
+        "draft_id": "fixture-draft-006",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "subject": "Affordable website options for Front Porch Bakery",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "status": "prepared",
+        "prepared_at": "2026-12-06T14:00:00.000Z"
+      }
+    },
+    {
+      "name": "an unverified channel refuses — contact_verified is a recorded human judgment, never inferred",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": false,
+        "subject": "Affordable website options for Front Porch Bakery",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected_refusal": "recipient_channel_unverified"
+    },
+    {
+      "name": "a syntactically invalid channel refuses — V1's syntax check, preserved",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "not-an-email",
+        "contact_verified": true,
+        "subject": "Affordable website options for Front Porch Bakery",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected_refusal": "recipient_channel_unverified"
+    },
+    {
+      "name": "a missing sender identity refuses — the body may not self-identify as nobody",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": true,
+        "subject": "Affordable website options for Front Porch Bakery",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected_refusal": "sender_inaccurate"
+    },
+    {
+      "name": "a sender that impersonates the recipient's own business refuses",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": true,
+        "subject": "Affordable website options for Front Porch Bakery",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "Front Porch Bakery",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected_refusal": "sender_deceptive"
+    },
+    {
+      "name": "a subject that fakes a reply thread refuses — Re:",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": true,
+        "subject": "Re: your website question",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected_refusal": "subject_deceptive"
+    },
+    {
+      "name": "a subject that fakes a forwarded thread refuses — FWD:",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": true,
+        "subject": "FWD: a concept for Front Porch Bakery",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected_refusal": "subject_deceptive"
+    },
+    {
+      "name": "a subject that fakes a forwarded thread refuses — fw:",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": true,
+        "subject": "fw: quick question about your website",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected_refusal": "subject_deceptive"
+    },
+    {
+      "name": "a subject that names a different business refuses — the message must be about the recipient's own business",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead; the misdirected subject borrows another fictional seed business.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": true,
+        "subject": "Affordable website options for Corner Cafe Cleaning",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected_refusal": "subject_inaccurate"
+    },
+    {
+      "name": "a body still carrying the V1 postal-address placeholder refuses — an unfilled template never drafts",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": true,
+        "subject": "Affordable website options for Front Porch Bakery",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n[INSERT VALID BUSINESS POSTAL ADDRESS]\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected_refusal": "postal_address_invalid"
+    },
+    {
+      "name": "a body carrying some other address refuses — the sender's own recorded business postal address must appear, verbatim",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": true,
+        "subject": "Affordable website options for Front Porch Bakery",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n456 Other Plaza, Suite 9, Grandville, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected_refusal": "postal_address_invalid"
+    },
+    {
+      "name": "a workspace with no recorded business postal address refuses — no address, no draft",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": true,
+        "subject": "Affordable website options for Front Porch Bakery",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "",
+        "suppression_rows": [],
+        "live_drafts": [],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected_refusal": "postal_address_invalid"
+    },
+    {
+      "name": "a body without the opt-out line refuses — every draft is suppressible by construction",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": true,
+        "subject": "Affordable website options for Front Porch Bakery",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected_refusal": "opt_out_missing"
+    },
+    {
+      "name": "a request with no body refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal on the fictional front porch bakery lead.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": true,
+        "subject": "Affordable website options for Front Porch Bakery",
+        "body": "",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected_refusal": "draft_record_malformed"
+    },
+    {
+      "name": "a request without a workspace refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal on the fictional front porch bakery lead.",
+      "request": {
+        "workspace_id": "",
+        "lead_ref": "mi:front porch bakery:hastings",
+        "business_name": "Front Porch Bakery",
+        "draft_id": "fixture-draft-002",
+        "recipient_email": "hello@frontporchbakery.example.invalid",
+        "contact_verified": true,
+        "subject": "Affordable website options for Front Porch Bakery",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Front Porch Bakery is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "postal_address": "123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000",
+        "suppression_rows": [],
+        "live_drafts": [],
+        "prepared_at": "2026-12-01T09:00:00.000Z"
+      },
+      "expected_refusal": "draft_record_malformed"
+    }
+  ],
+  "approval_cases": [
+    {
+      "name": "the seed's own G4 record reproduced: the prepared story draft approves at the seed's recorded instant, by the seed's recorded operator",
+      "seed_story": true,
+      "note": "The prepared form is derived by the check from the story record (content, draft id, prepared instant); the expected approval is the seed's own outreach_ready → approved transition (fixture-operator, 2026-11-27T09:30:00.000Z).",
+      "use_story_prepared": true,
+      "suppression_rows": [],
+      "approved_by": "fixture-operator",
+      "approved_at": "2026-11-27T09:30:00.000Z",
+      "expected": "ok"
+    },
+    {
+      "name": "G4 re-reads the store: the seed's own reply_opt_out row refuses approval — suppression is checked at preparation and again at the last system look",
+      "hypothetical": true,
+      "note": "Counterfactual ordering: in the seed the row postdates the recorded approval; the row is the seed's own, the timing is the scenario, and the fail-closed refusal is the rehearsal.",
+      "use_story_prepared": true,
+      "suppression_rows": [
+        {
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_id": "mi:harbor light roofing:hastings",
+          "reason": "reply_opt_out",
+          "suppressed_at": "2026-11-29T08:15:00.000Z",
+          "suppressed_by": "fixture-operator",
+          "note": "fixture: owner replied asking not to be contacted"
+        }
+      ],
+      "approved_by": "fixture-operator",
+      "approved_at": "2026-11-27T09:30:00.000Z",
+      "expected_refusal": "suppressed_no_draft"
+    },
+    {
+      "name": "an approved draft cannot be approved again — approval is a one-way human gate",
+      "seed_story": true,
+      "note": "The story record is already the seed's approved draft.",
+      "use_story": "approved",
+      "suppression_rows": [],
+      "approved_by": "fixture-operator",
+      "approved_at": "2026-11-27T09:30:00.000Z",
+      "expected_refusal": "draft_not_prepared"
+    },
+    {
+      "name": "a superseded draft cannot be approved — it stopped being live",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead: a superseded draft.",
+      "use_front_porch": "superseded",
+      "suppression_rows": [],
+      "approved_by": "fixture-operator",
+      "approved_at": "2026-12-02T10:30:00.000Z",
+      "expected_refusal": "draft_not_prepared"
+    },
+    {
+      "name": "garbage cannot be approved — G4 reads a draft record or refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal.",
+      "draft": {
+        "schema_version": 1
+      },
+      "suppression_rows": [],
+      "approved_by": "fixture-operator",
+      "approved_at": "2026-12-02T10:30:00.000Z",
+      "expected_refusal": "draft_record_malformed"
+    }
+  ],
+  "preservation_cases": [
+    {
+      "name": "an approved draft read back unchanged is preserved — idempotent",
+      "seed_story": true,
+      "note": "The record is the seed's own approved draft; the candidate is the same record.",
+      "use_story_as_approved": true,
+      "use_story_as_candidate": true,
+      "expected": "ok"
+    },
+    {
+      "name": "a tampered subject refuses — even an accurate-looking rewrite is not the words the human approved",
+      "seed_story": true,
+      "note": "The record is the seed's own approved draft; the tamper attempt is the rehearsal.",
+      "use_story_as_approved": true,
+      "candidate": {
+        "schema_version": 1,
+        "kind": "outreach-draft-record",
+        "draft_id": "fixture-draft-001",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light roofing:hastings",
+        "recipient_email": "contact@harborlightroofing.example.invalid",
+        "subject": "Rebuilt website options for Harbor Light Roofing",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Harbor Light Roofing is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "status": "approved",
+        "prepared_at": "2026-11-26T10:00:00.000Z",
+        "approved_at": "2026-11-27T09:30:00.000Z",
+        "approved_by": "fixture-operator"
+      },
+      "expected_refusal": "approved_draft_immutable"
+    },
+    {
+      "name": "a tampered body refuses — the body carrying the postal address and opt-out line is part of what was approved",
+      "seed_story": true,
+      "note": "The record is the seed's own approved draft; the tamper attempt is the rehearsal.",
+      "use_story_as_approved": true,
+      "candidate": {
+        "schema_version": 1,
+        "kind": "outreach-draft-record",
+        "draft_id": "fixture-draft-001",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light roofing:hastings",
+        "recipient_email": "contact@harborlightroofing.example.invalid",
+        "subject": "A website concept for Harbor Light Roofing",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Harbor Light Roofing is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n456 Other Plaza, Suite 9, Grandville, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "status": "approved",
+        "prepared_at": "2026-11-26T10:00:00.000Z",
+        "approved_at": "2026-11-27T09:30:00.000Z",
+        "approved_by": "fixture-operator"
+      },
+      "expected_refusal": "approved_draft_immutable"
+    },
+    {
+      "name": "a tampered recipient refuses — the channel the human approved is the channel that exists",
+      "seed_story": true,
+      "note": "The record is the seed's own approved draft; the tamper attempt is the rehearsal.",
+      "use_story_as_approved": true,
+      "candidate": {
+        "schema_version": 1,
+        "kind": "outreach-draft-record",
+        "draft_id": "fixture-draft-001",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light roofing:hastings",
+        "recipient_email": "crew@harborlightroofing.example.invalid",
+        "subject": "A website concept for Harbor Light Roofing",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Harbor Light Roofing is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "status": "approved",
+        "prepared_at": "2026-11-26T10:00:00.000Z",
+        "approved_at": "2026-11-27T09:30:00.000Z",
+        "approved_by": "fixture-operator"
+      },
+      "expected_refusal": "approved_draft_immutable"
+    },
+    {
+      "name": "a tampered sender identity refuses",
+      "seed_story": true,
+      "note": "The record is the seed's own approved draft; the tamper attempt is the rehearsal.",
+      "use_story_as_approved": true,
+      "candidate": {
+        "schema_version": 1,
+        "kind": "outreach-draft-record",
+        "draft_id": "fixture-draft-001",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light roofing:hastings",
+        "recipient_email": "contact@harborlightroofing.example.invalid",
+        "subject": "A website concept for Harbor Light Roofing",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Harbor Light Roofing is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions LLC",
+        "status": "approved",
+        "prepared_at": "2026-11-26T10:00:00.000Z",
+        "approved_at": "2026-11-27T09:30:00.000Z",
+        "approved_by": "fixture-operator"
+      },
+      "expected_refusal": "approved_draft_immutable"
+    },
+    {
+      "name": "a tampered G4 record itself refuses — who approved and when is part of the preserved draft",
+      "seed_story": true,
+      "note": "The record is the seed's own approved draft; the tamper attempt is the rehearsal.",
+      "use_story_as_approved": true,
+      "candidate": {
+        "schema_version": 1,
+        "kind": "outreach-draft-record",
+        "draft_id": "fixture-draft-001",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light roofing:hastings",
+        "recipient_email": "contact@harborlightroofing.example.invalid",
+        "subject": "A website concept for Harbor Light Roofing",
+        "body": "Hello,\n\nI am with 360 Web Solutions, a West Michigan web development business. We help local businesses get online, and a website concept for Harbor Light Roofing is ready for you to review — free do-it-yourself, $99 assisted launch, or $299 done-for-you.\n\n360 Web Solutions\n123 Fictional Plaza, Suite 100, Grand Rapids, MI 00000\nIf you prefer not to receive further messages, reply unsubscribe.",
+        "sender_business": "360 Web Solutions",
+        "status": "approved",
+        "prepared_at": "2026-11-26T10:00:00.000Z",
+        "approved_at": "2026-11-27T09:30:00.000Z",
+        "approved_by": "fixture-operator-2"
+      },
+      "expected_refusal": "approved_draft_immutable"
+    }
+  ],
+  "supersession_cases": [
+    {
+      "name": "superseding the seed's approved draft keeps the record, its G4 evidence and every word — only liveness ends",
+      "seed_story": true,
+      "note": "The input is the seed's own approved draft; supersession is append-only.",
+      "use_story_as_draft": true,
+      "expected": "ok"
+    },
+    {
+      "name": "superseding a prepared draft ends its liveness without ever having been approved",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "use_front_porch": "prepared",
+      "expected": "ok"
+    },
+    {
+      "name": "a superseded draft cannot be superseded again — it already stopped being live",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "use_front_porch": "superseded",
+      "expected_refusal": "draft_not_live"
+    }
+  ],
+  "batch_cases": [
+    {
+      "name": "a manual execution naming one lead prepares one draft — the MVP shape",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "leads": [
+        "mi:front porch bakery:hastings"
+      ],
+      "expected": "ok"
+    },
+    {
+      "name": "a request naming two leads refuses — no automated bulk send in the MVP",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional seed leads.",
+      "leads": [
+        "mi:front porch bakery:hastings",
+        "mi:harbor light repair:hastings"
+      ],
+      "expected_refusal": "bulk_send_forbidden"
+    },
+    {
+      "name": "a request naming the same lead twice refuses — a duplicated row is a bulk request, not a retry",
+      "hypothetical": true,
+      "note": "Scenario data on the fictional front porch bakery lead.",
+      "leads": [
+        "mi:front porch bakery:hastings",
+        "mi:front porch bakery:hastings"
+      ],
+      "expected_refusal": "bulk_send_forbidden"
+    },
+    {
+      "name": "a request naming no lead refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal.",
+      "leads": [],
+      "expected_refusal": "draft_record_malformed"
+    }
+  ],
+  "record_cases": [
+    {
+      "name": "the seed's approved draft is the allowlist whole and nothing else",
+      "use_story": "approved",
+      "expected": "ok"
+    },
+    {
+      "name": "the story's prepared form is a record too — approval has not happened yet",
+      "use_story": "prepared",
+      "expected": "ok"
+    },
+    {
+      "name": "the story's superseded form is a record too — its G4 record retained",
+      "use_story": "superseded",
+      "expected": "ok"
+    },
+    {
+      "name": "a front porch prepared record passes",
+      "use_front_porch": "prepared",
+      "expected": "ok"
+    },
+    {
+      "name": "a superseded record that was never approved passes — no G4 fields to retain",
+      "use_front_porch": "superseded",
+      "expected": "ok"
+    },
+    {
+      "name": "a record carrying a scoring internal refuses — the draft is the message, not a copy of the lead",
+      "use_story": "approved",
+      "extra_field": "opportunity_score",
+      "extra_value": 91,
+      "expected_refusal": "draft_record_overprivileged"
+    },
+    {
+      "name": "a record carrying a preview token refuses — a body may carry the link as text; the record never carries tokens as fields",
+      "use_story": "approved",
+      "extra_field": "preview_token",
+      "extra_value": "mT5bWq8yKd3nRf6vXc2sJh9p",
+      "expected_refusal": "draft_record_overprivileged"
+    },
+    {
+      "name": "a record of the wrong kind refuses",
+      "use_story": "approved",
+      "kind": "gmail-message-record",
+      "expected_refusal": "draft_record_malformed"
+    },
+    {
+      "name": "a draft record can never claim to be sent — sending is a human act outside the system, recorded on the lead lifecycle",
+      "use_story": "approved",
+      "status": "sent",
+      "expected_refusal": "draft_record_malformed"
+    },
+    {
+      "name": "an approved record missing its approver refuses — the G4 record is who and when, never optional",
+      "use_story": "approved",
+      "remove_field": "approved_by",
+      "expected_refusal": "draft_record_malformed"
+    },
+    {
+      "name": "a prepared record carrying approval fields refuses — approval has not happened",
+      "use_front_porch": "prepared",
+      "add_approved_at": "2026-12-02T10:30:00.000Z",
+      "expected_refusal": "draft_record_malformed"
+    },
+    {
+      "name": "a record with no draft id refuses — the Gmail linkage is the preservation anchor",
+      "use_story": "approved",
+      "draft_id": "",
+      "expected_refusal": "draft_record_malformed"
+    },
+    {
+      "name": "a record missing its recipient channel refuses",
+      "use_story": "approved",
+      "remove_field": "recipient_email",
+      "expected_refusal": "draft_record_malformed"
+    },
+    {
+      "name": "a superseded record carrying only half its retained G4 record refuses",
+      "use_front_porch": "superseded",
+      "add_approved_at": "2026-12-02T10:30:00.000Z",
+      "expected_refusal": "draft_record_malformed"
+    }
+  ]
+}

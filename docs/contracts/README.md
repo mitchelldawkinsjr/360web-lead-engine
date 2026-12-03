@@ -85,6 +85,19 @@ versioned contracts and examples that modules and products exchange.
   that structurally cannot address a prospect — frozen by
   `node tests/notifications-check.mjs`
   (`schema_version: 1`, awaiting sign-off)
+- [Outreach drafts and compliance](OUTREACH-DRAFTS-AND-COMPLIANCE.md)
+  — the fifth M3 bullet: the outreach draft record and its
+  minimize-data allowlist, suppression re-read fail-closed at every
+  preparation and follow-up and again at G4, the one-live-draft guard
+  and the duplicate-draft guard preserved from V1, the manually
+  approved Gmail draft preserved immutable — any change is a new
+  draft through its own gates, never an edit in place — the accurate
+  sender and subject rules, the valid business postal address and
+  opt-out line every body must carry, and no automated bulk send in
+  the MVP: one draft per manual execution, no send path in the
+  module's frozen surface at all — frozen by
+  `node tests/outreach-check.mjs`
+  (`schema_version: 1`, awaiting sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).

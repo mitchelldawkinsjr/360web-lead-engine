@@ -23,3 +23,4 @@ jobs:
       - run: node tests/origin-separation-check.mjs
       - run: node tests/preview-activity-check.mjs
       - run: node tests/notifications-check.mjs
+      - run: node tests/outreach-check.mjs
