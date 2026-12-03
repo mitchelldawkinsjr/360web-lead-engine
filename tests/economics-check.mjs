@@ -164,7 +164,7 @@ const fail = (message) => { console.error('FAIL: ' + message); process.exit(1); 
 // The fixture is contract data: its SHA-256 is pinned here. A change
 // fails this line until the pin is updated deliberately (AGENTS.md
 // freeze policy).
-const FIXTURE_SHA256 = '7393be2ae66e0f2f65b6ea1a07026b4eb7cced24ddbbd03e32f653375e26810c';
+const FIXTURE_SHA256 = '77ac7d2150908e92edb265ac6ccdcd58b7ba417d503e5a31aba369f6c9a5d4e7';
 
 const fixtureBytes = fs.readFileSync(fixturePath);
 const fixtureSha = createHash('sha256').update(fixtureBytes).digest('hex');

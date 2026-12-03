@@ -43,19 +43,29 @@
 // before any pattern is read, so a JSON array holding an id or an
 // object that cannot stringify refuses as a malformed record
 // instead of matching by coercion or throwing; every instant
-// carries an explicit timezone and normalizes to the epoch
-// millisecond before any hashing or period math, so Z and +00:00
-// are one fact, never two, and no period membership ever depends
-// on the host's clock; and every measure is a safe integer checked
-// through every sum and product, so an unsafe input refuses at its
-// own gate and an arithmetic overflow refuses by its own name
-// rather than report a figure that serializes to null. A fifth
-// discipline carries history honestly: the settlement window
-// closes with the period, but its paid orders stay matchable — a
-// later refund or recurring agreement names them through
-// workspace-scoped prior settlement context, with prior refunds
-// already spent against the order's own cap, and none of that
-// history ever counts as this period's gross revenue.
+// carries an explicit timezone, is a real local calendar date and
+// clock reading validated before the timezone offset is applied —
+// JavaScript's parser normalizes impossible dates, a November 31
+// into December 1, and a normalized impossible date would move a
+// settlement across a reporting boundary instead of failing
+// validation — and normalizes to the epoch millisecond before any
+// hashing or period math, so Z and +00:00 are one fact, never two,
+// and no period membership ever depends on the host's clock; and
+// every measure is a safe integer checked through every sum and
+// product, so an unsafe input refuses at its own gate and an
+// arithmetic overflow refuses by its own name rather than report a
+// figure that serializes to null. A fifth discipline carries
+// history honestly: the settlement window closes with the period,
+// but its paid orders stay matchable — a later refund or
+// recurring agreement names them through workspace-scoped prior
+// settlement context, with prior refunds already spent against
+// the order's own cap, and none of that history ever counts as
+// this period's gross revenue. The match is temporal as well as by
+// name: the settlement's own canonical instant is retained with
+// its amount, so a refund or recurring attachment dated before the
+// settlement it names — current or prior — refuses by the match's
+// own name instead of moving money backwards across the window or
+// counting attachment before the order was paid.
 //
 // Layering: the generation cost facts are the storage contract's
 // own generation records (cost_micro_usd per attempt, all attempts
@@ -210,15 +220,38 @@ const isNonEmptyString = (value) => typeof value === 'string' && value.trim().le
 // time resolution.
 export const INSTANT_PATTERN =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/;
-const isStrictInstant = (value) => typeof value === 'string'
-  && INSTANT_PATTERN.test(value) && Number.isFinite(Date.parse(value));
+// Parse calendar components ourselves so Date.parse cannot normalize
+// impossible dates (2026-11-31 → Dec 1) across reporting boundaries.
+const parseStrictInstantMs = (value) => {
+  if (typeof value !== 'string' || !INSTANT_PATTERN.test(value)) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|[+-]\d{2}:\d{2})$/.exec(value);
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  const hour = Number(m[4]);
+  const minute = Number(m[5]);
+  const second = Number(m[6]);
+  const ms = m[7] ? Number(m[7].padEnd(3, '0')) : 0;
+  if (month < 1 || month > 12 || day < 1 || hour > 23 || minute > 59 || second > 59) return null;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const dim = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  if (day > dim) return null;
+  let offsetMin = 0;
+  if (m[8] !== 'Z') {
+    const sign = m[8][0] === '-' ? -1 : 1;
+    offsetMin = sign * (Number(m[8].slice(1, 3)) * 60 + Number(m[8].slice(4, 6)));
+  }
+  const utcMs = Date.UTC(year, month - 1, day, hour, minute, second, ms) - offsetMin * 60_000;
+  return Number.isFinite(utcMs) ? utcMs : null;
+};
+const isStrictInstant = (value) => parseStrictInstantMs(value) !== null;
 // The canonical instant is the epoch millisecond: equivalent
 // spellings (Z and +00:00) normalize to one value before any
 // natural key is hashed, so the same fact recorded twice under
 // equivalent offsets recomputes one entry id and the duplicate
 // guard fires — and period membership never varies with the host.
-const canonicalInstantMs = (value) => (typeof value === 'string' && INSTANT_PATTERN.test(value)
-  ? Date.parse(value) : null);
+const canonicalInstantMs = (value) => parseStrictInstantMs(value);
 const isHumanOperator = (value) => isNonEmptyString(value)
   && !NON_HUMAN_REVIEWERS.includes(value.trim().toLowerCase());
 
@@ -676,7 +709,10 @@ export function rollupEconomics(input = {}) {
     if (settledAmounts.has(record.order_id)) {
       return { ok: false, refusal: 'record_duplicate' };
     }
-    settledAmounts.set(record.order_id, record.amount_micro_usd);
+    settledAmounts.set(record.order_id, {
+      amount: record.amount_micro_usd,
+      settledAtMs: canonicalInstantMs(record.settled_at)
+    });
     revenue.paid_orders += 1;
     const gross = addExact(revenue.gross_micro_usd, record.amount_micro_usd);
     if (gross === null) {
@@ -706,7 +742,10 @@ export function rollupEconomics(input = {}) {
     if (settledAmounts.has(record.order_id) || priorSettledAmounts.has(record.order_id)) {
       return { ok: false, refusal: 'record_duplicate' };
     }
-    priorSettledAmounts.set(record.order_id, record.amount_micro_usd);
+    priorSettledAmounts.set(record.order_id, {
+      amount: record.amount_micro_usd,
+      settledAtMs: canonicalInstantMs(record.settled_at)
+    });
   }
 
   // The prior refunds: money already returned before this period
@@ -727,8 +766,12 @@ export function rollupEconomics(input = {}) {
     if (!(canonicalInstantMs(record.refunded_at) < periodFromMs)) {
       return { ok: false, refusal: 'record_out_of_period' };
     }
-    if (!priorSettledAmounts.has(record.order_id)) {
+    const priorSettled = priorSettledAmounts.get(record.order_id);
+    if (!priorSettled) {
       return { ok: false, refusal: 'refund_unmatched' };
+    }
+    if (!(canonicalInstantMs(record.refunded_at) >= priorSettled.settledAtMs)) {
+      return { ok: false, refusal: 'record_malformed' };
     }
     if (seenRefunds.has(record.refund_id)) {
       return { ok: false, refusal: 'record_duplicate' };
@@ -737,7 +780,7 @@ export function rollupEconomics(input = {}) {
     if (cumulative === null) {
       return { ok: false, refusal: 'arithmetic_overflow' };
     }
-    if (cumulative > priorSettledAmounts.get(record.order_id)) {
+    if (cumulative > priorSettled.amount) {
       return { ok: false, refusal: 'refund_exceeds_revenue' };
     }
     seenRefunds.add(record.refund_id);
@@ -766,17 +809,18 @@ export function rollupEconomics(input = {}) {
     if (seenRefunds.has(record.refund_id)) {
       return { ok: false, refusal: 'record_duplicate' };
     }
-    const settledAmount = settledAmounts.has(record.order_id)
-      ? settledAmounts.get(record.order_id)
-      : priorSettledAmounts.get(record.order_id);
-    if (settledAmount === undefined) {
+    const settled = settledAmounts.get(record.order_id) || priorSettledAmounts.get(record.order_id);
+    if (!settled) {
       return { ok: false, refusal: 'refund_unmatched' };
+    }
+    if (!(canonicalInstantMs(record.refunded_at) >= settled.settledAtMs)) {
+      return { ok: false, refusal: 'record_malformed' };
     }
     const cumulative = addExact(refundedPerOrder.get(record.order_id) ?? 0, record.amount_micro_usd);
     if (cumulative === null) {
       return { ok: false, refusal: 'arithmetic_overflow' };
     }
-    if (cumulative > settledAmount) {
+    if (cumulative > settled.amount) {
       return { ok: false, refusal: 'refund_exceeds_revenue' };
     }
     seenRefunds.add(record.refund_id);
@@ -831,8 +875,12 @@ export function rollupEconomics(input = {}) {
     if (seenAgreements.has(record.agreement_id)) {
       return { ok: false, refusal: 'record_duplicate' };
     }
-    if (!settledAmounts.has(record.order_id) && !priorSettledAmounts.has(record.order_id)) {
+    const settled = settledAmounts.get(record.order_id) || priorSettledAmounts.get(record.order_id);
+    if (!settled) {
       return { ok: false, refusal: 'attachment_unpaid' };
+    }
+    if (!(canonicalInstantMs(record.attached_at) >= settled.settledAtMs)) {
+      return { ok: false, refusal: 'record_malformed' };
     }
     seenAgreements.add(record.agreement_id);
     attached += 1;

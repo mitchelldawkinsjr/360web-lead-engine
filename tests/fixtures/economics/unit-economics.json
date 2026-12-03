@@ -2,11 +2,11 @@
   "schema_version": 1,
   "kind": "unit-economics-fixture",
   "frozen_at": "2026-12-03T00:00:00.000Z",
-  "note": "Fictional fixture for offline contract tests. Never contact, never charge, never call, never publish. The canonical story is the claim family's own on one clock (workspace, lead, artifact and generated instant cross-read from tests/fixtures/claim-bundle/manifest.json; the settlement's order id, claim, service and instant are the lifecycle-events fixture's own canonical order; the roofing lead's outreach entry sits between that fixture family's own frozen G4 approval and frozen reply opt-out, recorded by the same frozen operator). The storage family's generation costs are the artifact-versions fixture's own frozen records, field for field, approved attempt and rejected regeneration alike. The guided price is ADR 0003's own. Every other value — the rejected first attempt's cost, the support minutes, the refund, the recurring agreement, the declared rates — is invented rehearsal data. Every case is marked seed_story (values cross-read from a frozen fixture or the ADR) or hypothetical (invented scenario data); a mutated record is spelled out in full so the fixture diff shows exactly what changed. Replaying the tables must reproduce every expected verdict exactly, twice identically, and every refusal code, record kind, activity, channel, approval state, order status, assumption name and basis kind must be rehearsed. Review fixups rehearsed here too: money is integer micro-USD end to end (a US$99.50 payment and a US$0.50 partial refund are exact), every id is a primitive string before any pattern is read (an array holding an id, or an object that cannot stringify, refuses instead of matching by coercion or throwing), every instant carries an explicit timezone and normalizes to the epoch millisecond before hashing (Z and +00:00 are one fact, never two), every measure is a safe integer checked through every sum and product (an overflow refuses by its own name rather than serialize to null), and a closed period's paid orders stay matchable as prior settlement context, with prior refunds carrying the cumulative cap forward and a later attachment counted in its own attached period. The canonical pilot month reports more support time than revenue: a small honest red month is the rehearsal's own point.",
+  "note": "Fictional fixture for offline contract tests. Never contact, never charge, never call, never publish. The canonical story is the claim family's own on one clock (workspace, lead, artifact and generated instant cross-read from tests/fixtures/claim-bundle/manifest.json; the settlement's order id, claim, service and instant are the lifecycle-events fixture's own canonical order; the roofing lead's outreach entry sits between that fixture family's own frozen G4 approval and frozen reply opt-out, recorded by the same frozen operator). The storage family's generation costs are the artifact-versions fixture's own frozen records, field for field, approved attempt and rejected regeneration alike. The guided price is ADR 0003's own. Every other value \u2014 the rejected first attempt's cost, the support minutes, the refund, the recurring agreement, the declared rates \u2014 is invented rehearsal data. Every case is marked seed_story (values cross-read from a frozen fixture or the ADR) or hypothetical (invented scenario data); a mutated record is spelled out in full so the fixture diff shows exactly what changed. Replaying the tables must reproduce every expected verdict exactly, twice identically, and every refusal code, record kind, activity, channel, approval state, order status, assumption name and basis kind must be rehearsed. Review fixups rehearsed here too: money is integer micro-USD end to end (a US$99.50 payment and a US$0.50 partial refund are exact), every id is a primitive string before any pattern is read (an array holding an id, or an object that cannot stringify, refuses instead of matching by coercion or throwing), every instant carries an explicit timezone and normalizes to the epoch millisecond before hashing (Z and +00:00 are one fact, never two), every measure is a safe integer checked through every sum and product (an overflow refuses by its own name rather than serialize to null), and a closed period's paid orders stay matchable as prior settlement context, with prior refunds carrying the cumulative cap forward and a later attachment counted in its own attached period. The canonical pilot month reports more support time than revenue: a small honest red month is the rehearsal's own point.",
   "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
   "storage_workspace_id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
   "canonical": {
-    "note": "The claim family's pilot month on one clock: a rejected first attempt and the manifest's own approved artifact; outreach to the repair lead minutes after the approved attempt, and to the roofing lead between its frozen G4 approval and frozen opt-out; operator minutes preparing, following up, helping the claim and delivering the paid launch; the lifecycle-events fixture's own guided order, one partial refund, one recurring agreement attached to it; rates declared by the frozen operator. The margin is red because 255 minutes at US$75/hour outweighs one US$79 net order — the honest small-n pilot the scale-up gate must see.",
+    "note": "The claim family's pilot month on one clock: a rejected first attempt and the manifest's own approved artifact; outreach to the repair lead minutes after the approved attempt, and to the roofing lead between its frozen G4 approval and frozen opt-out; operator minutes preparing, following up, helping the claim and delivering the paid launch; the lifecycle-events fixture's own guided order, one partial refund, one recurring agreement attached to it; rates declared by the frozen operator. The margin is red because 255 minutes at US$75/hour outweighs one US$79 net order \u2014 the honest small-n pilot the scale-up gate must see.",
     "period": {
       "from": "2026-11-01T00:00:00.000Z",
       "to": "2027-01-01T00:00:00.000Z"
@@ -228,7 +228,7 @@
     }
   },
   "storage_canonical": {
-    "note": "The storage family's own frozen attempts, field for field: the approved attempt and the rejected regeneration the artifact-versions fixture froze, both costs counted, and nothing else — a month with no revenue reports zeros and a null attachment rate, never silence.",
+    "note": "The storage family's own frozen attempts, field for field: the approved attempt and the rejected regeneration the artifact-versions fixture froze, both costs counted, and nothing else \u2014 a month with no revenue reports zeros and a null attachment rate, never silence.",
     "period": {
       "from": "2026-12-02T00:00:00.000Z",
       "to": "2026-12-03T00:00:00.000Z"
@@ -357,7 +357,7 @@
     {
       "name": "a declared belief presenting itself as a measurement",
       "hypothetical": true,
-      "note": "The support rate entry carries basis observed — the exact confusion this contract exists to refuse.",
+      "note": "The support rate entry carries basis observed \u2014 the exact confusion this contract exists to refuse.",
       "set": {
         "schema_version": 1,
         "kind": "cost-assumption-set",
@@ -441,7 +441,7 @@
     {
       "name": "an assumption outside the two frozen rates",
       "hypothetical": true,
-      "note": "Not outcome-shaped, just not a cost or time rate the contract froze — overreach, not a forecast.",
+      "note": "Not outcome-shaped, just not a cost or time rate the contract froze \u2014 overreach, not a forecast.",
       "set": {
         "schema_version": 1,
         "kind": "cost-assumption-set",
@@ -582,7 +582,7 @@
     {
       "name": "an entry with an invented field",
       "hypothetical": true,
-      "note": "An entry carries a unit field — the name already fixes the unit.",
+      "note": "An entry carries a unit field \u2014 the name already fixes the unit.",
       "set": {
         "schema_version": 1,
         "kind": "cost-assumption-set",
@@ -633,7 +633,7 @@
     {
       "name": "automation declares the estimates",
       "hypothetical": true,
-      "note": "The declared_by value names automation — the approval contract's own fail-closed marker list.",
+      "note": "The declared_by value names automation \u2014 the approval contract's own fail-closed marker list.",
       "set": {
         "schema_version": 1,
         "kind": "cost-assumption-set",
@@ -700,7 +700,7 @@
       "name": "an estimate riding the outreach record",
       "family": "outreach",
       "hypothetical": true,
-      "note": "The canonical send carrying a rate_micro_usd field — an estimate may live only in the assumption set, never on a record.",
+      "note": "The canonical send carrying a rate_micro_usd field \u2014 an estimate may live only in the assumption set, never on a record.",
       "record": {
         "schema_version": 1,
         "kind": "outreach-cost-record",
@@ -758,7 +758,7 @@
       "name": "a tampered outreach entry id",
       "family": "outreach",
       "hypothetical": true,
-      "note": "The id no longer recomputes from the record's own natural key — determinism is the tamper check.",
+      "note": "The id no longer recomputes from the record's own natural key \u2014 determinism is the tamper check.",
       "record": {
         "schema_version": 1,
         "kind": "outreach-cost-record",
@@ -777,7 +777,7 @@
       "name": "automation records the send",
       "family": "outreach",
       "hypothetical": true,
-      "note": "The recorded_by value names automation — a cost fact needs a human's name on it.",
+      "note": "The recorded_by value names automation \u2014 a cost fact needs a human's name on it.",
       "record": {
         "schema_version": 1,
         "kind": "outreach-cost-record",
@@ -796,7 +796,7 @@
       "name": "the canonical claim-help session",
       "family": "support",
       "seed_story": true,
-      "note": "The canonical claim_help minutes — time, and only time.",
+      "note": "The canonical claim_help minutes \u2014 time, and only time.",
       "record": "canonical:2",
       "expected": "ok"
     },
@@ -877,7 +877,7 @@
       "name": "automation records the minutes",
       "family": "support",
       "hypothetical": true,
-      "note": "The recorded_by value names automation — an operator's minutes need an operator's name on them.",
+      "note": "The recorded_by value names automation \u2014 an operator's minutes need an operator's name on them.",
       "record": {
         "schema_version": 1,
         "kind": "support-time-record",
@@ -933,7 +933,7 @@
     {
       "name": "the canonical pilot month",
       "seed_story": true,
-      "note": "The claim family's own story: two generation attempts, two sends at zero channel cost, four support sessions, one guided order, one partial refund, one recurring attachment — and a red margin the rollup must report, not hide.",
+      "note": "The claim family's own story: two generation attempts, two sends at zero channel cost, four support sessions, one guided order, one partial refund, one recurring attachment \u2014 and a red margin the rollup must report, not hide.",
       "input": {
         "workspace_id": "canonical",
         "period": "canonical",
@@ -971,7 +971,7 @@
     {
       "name": "every stored attempt state counts its recorded cost: draft, qa_failed and revoked attempts were spent too",
       "hypothetical": true,
-      "note": "The approval contract's own budget line — costs count across approved, rejected and QA-failed attempts alike — extended to every state the storage contract froze.",
+      "note": "The approval contract's own budget line \u2014 costs count across approved, rejected and QA-failed attempts alike \u2014 extended to every state the storage contract froze.",
       "input": {
         "workspace_id": "canonical",
         "period": "canonical",
@@ -1393,7 +1393,7 @@
     {
       "name": "an invented field riding a settlement",
       "hypothetical": true,
-      "note": "An assumed_value field riding the order — the same sealed-shape teeth every record family carries.",
+      "note": "An assumed_value field riding the order \u2014 the same sealed-shape teeth every record family carries.",
       "input": {
         "workspace_id": "canonical",
         "period": "canonical",
@@ -1611,7 +1611,7 @@
     {
       "name": "a fractional-dollar payment and partial refund",
       "hypothetical": true,
-      "note": "US$99.50 settled and US$0.50 returned, exact integer micro-USD both ways — whole-dollar-only arithmetic would refuse the pilot's actual transaction.",
+      "note": "US$99.50 settled and US$0.50 returned, exact integer micro-USD both ways \u2014 whole-dollar-only arithmetic would refuse the pilot's actual transaction.",
       "input": {
         "workspace_id": "canonical",
         "period": "canonical",
@@ -2062,7 +2062,7 @@
     {
       "name": "a settlement whose order id arrives as an array",
       "hypothetical": true,
-      "note": "The array stringifies to a valid order id, but an id is a primitive string before any pattern is read — coercion never matches, and the raw value never reaches the identity-keyed deduplication map.",
+      "note": "The array stringifies to a valid order id, but an id is a primitive string before any pattern is read \u2014 coercion never matches, and the raw value never reaches the identity-keyed deduplication map.",
       "input": {
         "workspace_id": "canonical",
         "period": "canonical",
@@ -2267,6 +2267,155 @@
         "recurring_attachments": []
       },
       "expected_refusal": "arithmetic_overflow"
+    },
+    {
+      "name": "a refund that predates its matched settlement in the same window",
+      "hypothetical": true,
+      "note": "November refund naming a December settlement both fall inside a Nov\u2013Jan window: chronology refuses instead of cutting net revenue before the order was paid.",
+      "input": {
+        "workspace_id": "canonical",
+        "period": {
+          "from": "2026-11-01T00:00:00.000Z",
+          "to": "2027-01-01T00:00:00.000Z"
+        },
+        "assumption_set": "canonical",
+        "generation_records": [],
+        "outreach_cost_records": [],
+        "support_time_records": [],
+        "settlements": [
+          {
+            "kind": "paid-order-settlement-record",
+            "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+            "service": "guided",
+            "status": "settled",
+            "amount_micro_usd": 99000000,
+            "settled_at": "2026-12-15T12:00:00.000Z"
+          }
+        ],
+        "prior_settlements": [],
+        "refunds": [
+          {
+            "kind": "order-refund-record",
+            "refund_id": "rfd_chronology0000000001",
+            "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "amount_micro_usd": 10000000,
+            "refunded_at": "2026-11-20T10:00:00.000Z"
+          }
+        ],
+        "prior_refunds": [],
+        "recurring_attachments": []
+      },
+      "expected_refusal": "record_malformed"
+    },
+    {
+      "name": "a recurring attachment that predates its matched settlement in the same window",
+      "hypothetical": true,
+      "note": "Agreement attached in November on a December-paid order inside a Nov\u2013Jan window: refuses rather than counting attachment before payment.",
+      "input": {
+        "workspace_id": "canonical",
+        "period": {
+          "from": "2026-11-01T00:00:00.000Z",
+          "to": "2027-01-01T00:00:00.000Z"
+        },
+        "assumption_set": "canonical",
+        "generation_records": [],
+        "outreach_cost_records": [],
+        "support_time_records": [],
+        "settlements": [
+          {
+            "kind": "paid-order-settlement-record",
+            "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+            "service": "guided",
+            "status": "settled",
+            "amount_micro_usd": 99000000,
+            "settled_at": "2026-12-15T12:00:00.000Z"
+          }
+        ],
+        "prior_settlements": [],
+        "refunds": [],
+        "prior_refunds": [],
+        "recurring_attachments": [
+          {
+            "kind": "recurring-attachment-record",
+            "agreement_id": "agr_chronology0000000001",
+            "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "attached_at": "2026-11-20T09:00:00.000Z"
+          }
+        ]
+      },
+      "expected_refusal": "record_malformed"
+    },
+    {
+      "name": "a prior refund that predates its prior settlement",
+      "hypothetical": true,
+      "note": "Prior-context refund dated before the prior settlement it names refuses instead of quietly reducing the cumulative cap.",
+      "input": {
+        "workspace_id": "canonical",
+        "period": {
+          "from": "2027-01-01T00:00:00.000Z",
+          "to": "2027-02-01T00:00:00.000Z"
+        },
+        "assumption_set": "canonical",
+        "generation_records": [],
+        "outreach_cost_records": [],
+        "support_time_records": [],
+        "settlements": [],
+        "prior_settlements": [
+          "canonical:0"
+        ],
+        "refunds": [],
+        "prior_refunds": [
+          {
+            "kind": "order-refund-record",
+            "refund_id": "rfd_chronology0000000002",
+            "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "amount_micro_usd": 10000000,
+            "refunded_at": "2026-01-01T00:00:00.000Z"
+          }
+        ],
+        "recurring_attachments": []
+      },
+      "expected_refusal": "record_malformed"
+    },
+    {
+      "name": "an impossible calendar date on a settlement",
+      "hypothetical": true,
+      "note": "2026-11-31 is not a day: refuse as malformed instead of letting Date.parse roll it into December and move revenue across the reporting boundary.",
+      "input": {
+        "workspace_id": "canonical",
+        "period": {
+          "from": "2026-11-01T00:00:00.000Z",
+          "to": "2026-12-01T00:00:00.000Z"
+        },
+        "assumption_set": "canonical",
+        "generation_records": [],
+        "outreach_cost_records": [],
+        "support_time_records": [],
+        "settlements": [
+          {
+            "kind": "paid-order-settlement-record",
+            "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+            "service": "guided",
+            "status": "settled",
+            "amount_micro_usd": 99000000,
+            "settled_at": "2026-11-31T00:00:00.000Z"
+          }
+        ],
+        "prior_settlements": [],
+        "refunds": [],
+        "prior_refunds": [],
+        "recurring_attachments": []
+      },
+      "expected_refusal": "record_malformed"
     }
   ]
 }
