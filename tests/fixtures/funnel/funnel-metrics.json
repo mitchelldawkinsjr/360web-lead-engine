@@ -1,0 +1,1741 @@
+{
+  "schema_version": 1,
+  "kind": "funnel-metrics-fixture",
+  "frozen_at": "2026-12-03T00:00:00.000Z",
+  "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+  "note": "Fictional fixture for offline contract tests. Never contact. One workspace's funnel on one clock: the discovered roots and their source_urls are the lead-query seed's own rows, the roofing chain's qualification, G3 and manual send are the seed's own audit rows, the full-chain lead's claim, verification, import, publication and paid order are the claim family's own frozen records (owner-verification, direct-download and lifecycle-events fixtures), and every continuation past a frozen seed is marked hypothetical here in the provenance rows. The cost observations are rehearsal data: the ledger that will produce them is the cost-reporting workstream's, and every observation is observed spend only — an estimate never divides. The cohort window bounds discovery only: three outreach observations sit past the window's close, each a cohort lead's own trailing spend, and every one counts. The gutter lead's order is read back under a second root, and the branch counts it once — distinct order_ids, never roots. The second workspace's row and the ghost-business key are the seed's own, kept for the refusal cases that prove the workspace wall and the cohort boundary.",
+  "canonical": {
+    "cohort": {
+      "cohort_from": "2026-11-20T00:00:00.000Z",
+      "cohort_to": "2026-11-28T00:00:00.000Z"
+    },
+    "entries": [
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light roofing:hastings",
+        "stage": "discovered",
+        "occurred_at": "2026-11-20T09:05:00.000Z",
+        "root_ref": "tr_hlr2_01",
+        "source_url": "https://registry.example.invalid/filing/harbor-light-roofing"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light roofing:hastings",
+        "stage": "qualified",
+        "occurred_at": "2026-11-24T09:00:00.000Z",
+        "root_ref": "tr_hlr2_05"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light roofing:hastings",
+        "stage": "generated",
+        "occurred_at": "2026-11-25T09:00:00.000Z",
+        "root_ref": "gen_hlr2_fixture",
+        "artifact_id": "d3e4f5a6-7b8c-4d9e-8f0a-1b2c3d4e5f60",
+        "cost_micro_usd": 1040
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light roofing:hastings",
+        "stage": "approved",
+        "occurred_at": "2026-11-25T10:00:00.000Z",
+        "root_ref": "tr_hlr2_06",
+        "artifact_id": "d3e4f5a6-7b8c-4d9e-8f0a-1b2c3d4e5f60"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light roofing:hastings",
+        "stage": "contacted",
+        "occurred_at": "2026-11-28T14:00:00.000Z",
+        "root_ref": "tr_hlr2_09"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light repair:hastings",
+        "stage": "discovered",
+        "occurred_at": "2026-11-20T09:10:00.000Z",
+        "root_ref": "tr_hlr_01",
+        "source_url": "https://registry.example.invalid/filing/harbor-light-repair"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light repair:hastings",
+        "stage": "qualified",
+        "occurred_at": "2026-11-24T09:10:00.000Z",
+        "root_ref": "tr_hlr_05"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light repair:hastings",
+        "stage": "generated",
+        "occurred_at": "2026-11-25T10:00:00.000Z",
+        "root_ref": "gen_hlr_01",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "cost_micro_usd": 1250
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light repair:hastings",
+        "stage": "generated",
+        "occurred_at": "2026-11-25T16:00:00.000Z",
+        "root_ref": "gen_hlr_02",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "cost_micro_usd": 640
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light repair:hastings",
+        "stage": "approved",
+        "occurred_at": "2026-11-26T09:00:00.000Z",
+        "root_ref": "g3_hlr_fixture",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light repair:hastings",
+        "stage": "contacted",
+        "occurred_at": "2026-11-27T10:30:00.000Z",
+        "root_ref": "tr_hlr_09"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light repair:hastings",
+        "stage": "engaged",
+        "occurred_at": "2026-11-28T10:00:00.000Z",
+        "root_ref": "act_hlr_01",
+        "activity_type": "likely_human_interaction"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light repair:hastings",
+        "stage": "engaged",
+        "occurred_at": "2026-11-29T09:30:00.000Z",
+        "root_ref": "act_hlr_02",
+        "activity_type": "return_visit"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light repair:hastings",
+        "stage": "claimed",
+        "occurred_at": "2026-12-02T11:45:00.000Z",
+        "root_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "verification_ref": "ovr_2d7e9a4c1b6f8d3e5a0c"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light repair:hastings",
+        "stage": "imported",
+        "occurred_at": "2026-12-02T13:05:00.000Z",
+        "root_ref": "c7d87559ad8536e1dc7a5a94cab2767c3a68ae5a8eb783f955dde4b80d6a71de",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light repair:hastings",
+        "stage": "published",
+        "occurred_at": "2026-12-02T15:50:00.000Z",
+        "root_ref": "cc3abca0bd858c5ed957423bc6fce6592e3901130aff9c6233e639e3e585e1e5",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:harbor light repair:hastings",
+        "stage": "paid_assistance",
+        "occurred_at": "2026-12-02T18:20:00.000Z",
+        "root_ref": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "order_id": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "claim_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "service": "guided"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:corner cafe cleaning:hastings",
+        "stage": "discovered",
+        "occurred_at": "2026-11-20T09:20:00.000Z",
+        "root_ref": "tr_ccc_01",
+        "source_url": "https://registry.example.invalid/filing/corner-cafe-cleaning"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:corner cafe cleaning:hastings",
+        "stage": "qualified",
+        "occurred_at": "2026-11-24T09:20:00.000Z",
+        "root_ref": "tr_ccc_05"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:front porch bakery:hastings",
+        "stage": "discovered",
+        "occurred_at": "2026-11-20T09:30:00.000Z",
+        "root_ref": "tr_fpb_01",
+        "source_url": "https://registry.example.invalid/filing/front-porch-bakery"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:front porch bakery:hastings",
+        "stage": "qualified",
+        "occurred_at": "2026-11-25T08:00:00.000Z",
+        "root_ref": "tr_fpb_05"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:front porch bakery:hastings",
+        "stage": "generated",
+        "occurred_at": "2026-11-26T10:00:00.000Z",
+        "root_ref": "gen_fpb_fixture",
+        "artifact_id": "e5f6a7b8-9c0d-4e1f-8a2b-3c4d5e6f7a81",
+        "cost_micro_usd": 1100
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:front porch bakery:hastings",
+        "stage": "approved",
+        "occurred_at": "2026-11-27T09:00:00.000Z",
+        "root_ref": "g3_fpb_fixture",
+        "artifact_id": "e5f6a7b8-9c0d-4e1f-8a2b-3c4d5e6f7a81"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:front porch bakery:hastings",
+        "stage": "contacted",
+        "occurred_at": "2026-11-28T09:00:00.000Z",
+        "root_ref": "tr_fpb_09"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:front porch bakery:hastings",
+        "stage": "engaged",
+        "occurred_at": "2026-12-01T10:00:00.000Z",
+        "root_ref": "act_fpb_01",
+        "activity_type": "claim_started"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:front porch bakery:hastings",
+        "stage": "claimed",
+        "occurred_at": "2026-12-01T14:30:00.000Z",
+        "root_ref": "claim_a1b2c3d4e5f6a7b8c9d0",
+        "claim_ref": "claim_a1b2c3d4e5f6a7b8c9d0",
+        "verification_ref": "ovr_f1e2d3c4b5a697886970"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:front porch bakery:hastings",
+        "stage": "imported",
+        "occurred_at": "2026-12-02T09:15:00.000Z",
+        "root_ref": "evt_fpb_imported",
+        "claim_ref": "claim_a1b2c3d4e5f6a7b8c9d0"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:front porch bakery:hastings",
+        "stage": "published",
+        "occurred_at": "2026-12-02T11:40:00.000Z",
+        "root_ref": "evt_fpb_published",
+        "claim_ref": "claim_a1b2c3d4e5f6a7b8c9d0"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:riverbend auto detailing:hastings",
+        "stage": "discovered",
+        "occurred_at": "2026-11-20T09:40:00.000Z",
+        "root_ref": "tr_rad_01",
+        "source_url": "https://registry.example.invalid/filing/riverbend-auto-detailing"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:lakeside lawn care:grand rapids",
+        "stage": "discovered",
+        "occurred_at": "2026-11-20T09:50:00.000Z",
+        "root_ref": "tr_llc_01",
+        "source_url": "https://registry.example.invalid/filing/lakeside-lawn-care"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:sunset pressure washing:hastings",
+        "stage": "discovered",
+        "occurred_at": "2026-11-20T10:00:00.000Z",
+        "root_ref": "tr_spw_01",
+        "source_url": "https://registry.example.invalid/filing/sunset-pressure-washing"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:westside gutter pros:grandville",
+        "stage": "discovered",
+        "occurred_at": "2026-11-27T09:00:00.000Z",
+        "root_ref": "tr_wgp_01",
+        "source_url": "https://registry.example.invalid/filing/westside-gutter-pros"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:westside gutter pros:grandville",
+        "stage": "qualified",
+        "occurred_at": "2026-11-28T09:00:00.000Z",
+        "root_ref": "tr_wgp_05"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:westside gutter pros:grandville",
+        "stage": "generated",
+        "occurred_at": "2026-11-29T10:00:00.000Z",
+        "root_ref": "gen_wgp_fixture",
+        "artifact_id": "f7a8b9c0-1d2e-4f3a-8b7c-6d5e4f3a2b19",
+        "cost_micro_usd": 920
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:westside gutter pros:grandville",
+        "stage": "approved",
+        "occurred_at": "2026-11-30T09:00:00.000Z",
+        "root_ref": "g3_wgp_fixture",
+        "artifact_id": "f7a8b9c0-1d2e-4f3a-8b7c-6d5e4f3a2b19"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:westside gutter pros:grandville",
+        "stage": "contacted",
+        "occurred_at": "2026-12-01T09:00:00.000Z",
+        "root_ref": "tr_wgp_09"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:westside gutter pros:grandville",
+        "stage": "engaged",
+        "occurred_at": "2026-12-01T15:00:00.000Z",
+        "root_ref": "act_wgp_01",
+        "activity_type": "assistance_request"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:westside gutter pros:grandville",
+        "stage": "claimed",
+        "occurred_at": "2026-12-02T10:00:00.000Z",
+        "root_ref": "claim_c3d5e7f9a1b3c5d7e9f1",
+        "claim_ref": "claim_c3d5e7f9a1b3c5d7e9f1",
+        "verification_ref": "ovr_e5d4c3b2a1908a7b6c5d"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:westside gutter pros:grandville",
+        "stage": "paid_assistance",
+        "occurred_at": "2026-12-02T16:40:00.000Z",
+        "root_ref": "ord_b9d1f3a5c7e9d1f3a5c7",
+        "order_id": "ord_b9d1f3a5c7e9d1f3a5c7",
+        "claim_ref": "claim_c3d5e7f9a1b3c5d7e9f1",
+        "service": "done_for_you"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:westside gutter pros:grandville",
+        "stage": "paid_assistance",
+        "occurred_at": "2026-12-02T16:45:00.000Z",
+        "root_ref": "aud_ord_b9d1f3a5c7e9d1f3a5c7",
+        "order_id": "ord_b9d1f3a5c7e9d1f3a5c7",
+        "claim_ref": "claim_c3d5e7f9a1b3c5d7e9f1",
+        "service": "done_for_you"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-stage-entry",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_id": "mi:quiet harbor books:grand rapids",
+        "stage": "discovered",
+        "occurred_at": "2026-11-27T09:30:00.000Z",
+        "root_ref": "tr_qhb_01",
+        "source_url": "https://registry.example.invalid/filing/quiet-harbor-books"
+      }
+    ],
+    "cost_observations": [
+      {
+        "schema_version": 1,
+        "kind": "funnel-cost-observation",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "observation_id": "fco_disc_01",
+        "scope": "discovery",
+        "basis": "observed",
+        "amount_micro_usd": 2500000,
+        "observed_at": "2026-11-20T08:30:00.000Z",
+        "source_url": "https://registry.example.invalid/filing/harbor-light-repair"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-cost-observation",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "observation_id": "fco_disc_02",
+        "scope": "discovery",
+        "basis": "observed",
+        "amount_micro_usd": 1800000,
+        "observed_at": "2026-11-21T09:00:00.000Z",
+        "source_url": "https://registry.example.invalid/filing/front-porch-bakery"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-cost-observation",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "observation_id": "fco_disc_03",
+        "scope": "discovery",
+        "basis": "observed",
+        "amount_micro_usd": 3200000,
+        "observed_at": "2026-11-20T08:00:00.000Z",
+        "source_url": "https://registry.example.invalid/filing/harbor-light-roofing"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-cost-observation",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "observation_id": "fco_disc_04",
+        "scope": "discovery",
+        "basis": "observed",
+        "amount_micro_usd": 5000000,
+        "observed_at": "2026-11-26T10:00:00.000Z",
+        "source_url": "https://search.example.invalid/directory-sweep"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-cost-observation",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "observation_id": "fco_out_01",
+        "scope": "outreach",
+        "basis": "observed",
+        "amount_micro_usd": 800000,
+        "observed_at": "2026-11-28T13:50:00.000Z",
+        "lead_id": "mi:harbor light roofing:hastings"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-cost-observation",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "observation_id": "fco_out_02",
+        "scope": "outreach",
+        "basis": "observed",
+        "amount_micro_usd": 750000,
+        "observed_at": "2026-11-27T10:00:00.000Z",
+        "lead_id": "mi:harbor light repair:hastings"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-cost-observation",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "observation_id": "fco_out_03",
+        "scope": "outreach",
+        "basis": "observed",
+        "amount_micro_usd": 600000,
+        "observed_at": "2026-11-28T08:30:00.000Z",
+        "lead_id": "mi:front porch bakery:hastings"
+      },
+      {
+        "schema_version": 1,
+        "kind": "funnel-cost-observation",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "observation_id": "fco_out_04",
+        "scope": "outreach",
+        "basis": "observed",
+        "amount_micro_usd": 700000,
+        "observed_at": "2026-12-01T08:30:00.000Z",
+        "lead_id": "mi:westside gutter pros:grandville"
+      }
+    ],
+    "provenance": [
+      {
+        "root_ref": "tr_hlr2_01",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The lead-query seed's own creation row: the lead enters the store as discovered (lead-store contract's own entry state), instant and source_url verbatim from the seed's own lead row."
+      },
+      {
+        "root_ref": "tr_hlr2_05",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The seed's own needs_review to review transition: the human review admission that qualifies."
+      },
+      {
+        "root_ref": "gen_hlr2_fixture",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The roofing concept's generation record is the rehearsal's own; the seed's own G3 row (tr_hlr2_06 at 2026-11-25T10:00) implies the artifact existed. The 1040 micro-USD cost mirrors the generation contract's own per-attempt cost field."
+      },
+      {
+        "root_ref": "tr_hlr2_06",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "Root and instant are the seed's own review to site_approved row, the G3 moment; the artifact binding is the rehearsal's own, the seed's G3 predating the artifact-family fixtures."
+      },
+      {
+        "root_ref": "tr_hlr2_09",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The seed's own approved to sent row: the manual send outside the system, ADR 0004's own line."
+      },
+      {
+        "root_ref": "tr_hlr_01",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The seed's own creation row for the claim family's own lead, source_url verbatim."
+      },
+      {
+        "root_ref": "tr_hlr_05",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The seed's chain stops at tr_hlr_04 (needs_review, public channel unverified); the review admission completing qualification is the rehearsal's own continuation, on the seed's own numbering."
+      },
+      {
+        "root_ref": "gen_hlr_01",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The artifact_id is the claim family's own claim's artifact binding, cross-read from the owner-verification and direct-download fixtures' canonical claim record; the generation record, its 1250 micro-USD cost and its instant are the rehearsal's own."
+      },
+      {
+        "root_ref": "gen_hlr_02",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The regeneration under the same artifact: every attempt's recorded cost counts (generation-approval contract's own budget line); 640 micro-USD, the rehearsal's own."
+      },
+      {
+        "root_ref": "g3_hlr_fixture",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The G3 approval record is the rehearsal's own; the gate itself is the owning lifecycle doc's, never this projection's."
+      },
+      {
+        "root_ref": "tr_hlr_09",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The manual send's audit row is the rehearsal's own continuation on the seed's numbering; the send itself is always a human act outside the system (ADR 0004)."
+      },
+      {
+        "root_ref": "act_hlr_01",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The qualifying activity type is the notifications contract's own vocabulary (imported, never restated); the event itself is the rehearsal's own, and a raw_visit would never qualify."
+      },
+      {
+        "root_ref": "act_hlr_02",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The return visit, same discipline: the type is the owning contract's, the event the rehearsal's."
+      },
+      {
+        "root_ref": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The claim family's own canonical records, field for field: claim_ref from the direct-download fixture's own claim, verification_ref and the instant from the owner-verification fixture's own completed verification (2026-12-02T11:45). No link alone grants ownership."
+      },
+      {
+        "root_ref": "c7d87559ad8536e1dc7a5a94cab2767c3a68ae5a8eb783f955dde4b80d6a71de",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The consented lifecycle events fixture's own site.imported event: event_id, instant and claim_ref verbatim."
+      },
+      {
+        "root_ref": "cc3abca0bd858c5ed957423bc6fce6592e3901130aff9c6233e639e3e585e1e5",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The same fixture's own site.published event: event_id, instant and claim_ref verbatim."
+      },
+      {
+        "root_ref": "ord_5e7a2c9b4d1f8a3e6b0c",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The same fixture's own canonical paid order: order_id, claim_ref, service (guided) and instant field for field."
+      },
+      {
+        "root_ref": "tr_ccc_01",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The seed's own creation row, source_url verbatim."
+      },
+      {
+        "root_ref": "tr_ccc_05",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The seed's own needs_review to review transition."
+      },
+      {
+        "root_ref": "tr_fpb_01",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The seed's own creation row for the outreach fixture's own clean lead, source_url verbatim."
+      },
+      {
+        "root_ref": "tr_fpb_05",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The seed's own needs_review to review transition."
+      },
+      {
+        "root_ref": "gen_fpb_fixture",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The bakery concept's generation record is the rehearsal's own, 1100 micro-USD."
+      },
+      {
+        "root_ref": "g3_fpb_fixture",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The bakery G3 approval is the rehearsal's own."
+      },
+      {
+        "root_ref": "tr_fpb_09",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The bakery manual send is the rehearsal's own continuation on the seed's numbering."
+      },
+      {
+        "root_ref": "act_fpb_01",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The owner's own claim-flow act (claim_started, the notifications contract's own qualifying type) is the rehearsal's own event."
+      },
+      {
+        "root_ref": "claim_a1b2c3d4e5f6a7b8c9d0",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The bakery's own verified claim is the rehearsal's own; the free route carries no paid entry — the free claim is the product, never a purchase."
+      },
+      {
+        "root_ref": "evt_fpb_imported",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The bakery import moment is the rehearsal's own, binding the bakery's own claim."
+      },
+      {
+        "root_ref": "evt_fpb_published",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The bakery publication moment is the rehearsal's own: a free publication, purchased nothing, published anyway."
+      },
+      {
+        "root_ref": "tr_rad_01",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The seed's own creation row; the seed holds this lead at hold, and the funnel holds it at discovered."
+      },
+      {
+        "root_ref": "tr_llc_01",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The seed's own creation row; intake's do-not-contact row keeps this lead at discovered."
+      },
+      {
+        "root_ref": "tr_spw_01",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The seed's own creation row; the owner objection suppresses this lead, and the funnel keeps the discovered row."
+      },
+      {
+        "root_ref": "tr_wgp_01",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The seed's own creation row, a late discovery inside the cohort window."
+      },
+      {
+        "root_ref": "tr_wgp_05",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The seed's chain stops at tr_wgp_04 (needs_review); the review admission is the rehearsal's own continuation."
+      },
+      {
+        "root_ref": "gen_wgp_fixture",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The gutter concept's generation record is the rehearsal's own, 920 micro-USD."
+      },
+      {
+        "root_ref": "g3_wgp_fixture",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The gutter G3 approval is the rehearsal's own."
+      },
+      {
+        "root_ref": "tr_wgp_09",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The gutter manual send is the rehearsal's own continuation on the seed's numbering."
+      },
+      {
+        "root_ref": "act_wgp_01",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The owner's explicit assistance request (the notifications contract's own human-paced qualifying type) is the rehearsal's own event."
+      },
+      {
+        "root_ref": "claim_c3d5e7f9a1b3c5d7e9f1",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The gutter lead's own verified claim is the rehearsal's own."
+      },
+      {
+        "root_ref": "ord_b9d1f3a5c7e9d1f3a5c7",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "Assistance mid-journey: a paid order under the done_for_you kind with no import and no publication yet — the parallel branch never gates publication and publication never gates it."
+      },
+      {
+        "root_ref": "aud_ord_b9d1f3a5c7e9d1f3a5c7",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "The same order read back under a second root — the order family's own audit row for the same purchase, recorded five minutes later. The branch counts distinct order_ids, never roots: the replay is one order, never two."
+      },
+      {
+        "root_ref": "tr_qhb_01",
+        "seed_story": true,
+        "hypothetical": false,
+        "note": "The seed's own creation row; operating unverified keeps this lead at discovered."
+      },
+      {
+        "root_ref": "fco_disc_01",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "Observed discovery spend for the repair lead's own source; the ledger that will produce this row is the cost-reporting workstream's."
+      },
+      {
+        "root_ref": "fco_disc_02",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "Observed discovery spend for the bakery's own source."
+      },
+      {
+        "root_ref": "fco_disc_03",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "Observed discovery spend for the roofing lead's own source."
+      },
+      {
+        "root_ref": "fco_disc_04",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "Observed discovery spend on a source that yielded no cohort lead — spend with no yield stays a row, never a silent drop."
+      },
+      {
+        "root_ref": "fco_out_01",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "Observed outreach spend for the roofing lead, before the seed's own manual send instant. The instant sits past the cohort's close: the window bounds discovery only, and the cohort lead's own trailing outreach counts."
+      },
+      {
+        "root_ref": "fco_out_02",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "Observed outreach spend for the repair lead."
+      },
+      {
+        "root_ref": "fco_out_03",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "Observed outreach spend for the bakery lead, before its manual send. The instant sits past the cohort's close — trailing spend for a cohort lead, and it counts."
+      },
+      {
+        "root_ref": "fco_out_04",
+        "seed_story": false,
+        "hypothetical": true,
+        "note": "Observed outreach spend for the gutter lead, before its manual send. The instant sits past the cohort's close — trailing spend for a cohort lead, and it counts."
+      }
+    ],
+    "expected": {
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "cohort_from": "2026-11-20T00:00:00.000Z",
+      "cohort_to": "2026-11-28T00:00:00.000Z",
+      "denominator": 9,
+      "stages": {
+        "discovered": {
+          "lead_count": 9,
+          "entry_count": 9,
+          "first_at_earliest": "2026-11-20T09:05:00.000Z",
+          "first_at_latest": "2026-11-27T09:30:00.000Z",
+          "step_ms_median": null,
+          "of_denominator_ppm": 1000000,
+          "of_previous_ppm": null
+        },
+        "qualified": {
+          "lead_count": 5,
+          "entry_count": 5,
+          "first_at_earliest": "2026-11-24T09:00:00.000Z",
+          "first_at_latest": "2026-11-28T09:00:00.000Z",
+          "step_ms_median": 345600000,
+          "of_denominator_ppm": 555555,
+          "of_previous_ppm": 555555
+        },
+        "generated": {
+          "lead_count": 4,
+          "entry_count": 5,
+          "first_at_earliest": "2026-11-25T09:00:00.000Z",
+          "first_at_latest": "2026-11-29T10:00:00.000Z",
+          "step_ms_median": 89400000,
+          "of_denominator_ppm": 444444,
+          "of_previous_ppm": 800000
+        },
+        "approved": {
+          "lead_count": 4,
+          "entry_count": 4,
+          "first_at_earliest": "2026-11-25T10:00:00.000Z",
+          "first_at_latest": "2026-11-30T09:00:00.000Z",
+          "step_ms_median": 82800000,
+          "of_denominator_ppm": 444444,
+          "of_previous_ppm": 1000000
+        },
+        "contacted": {
+          "lead_count": 4,
+          "entry_count": 4,
+          "first_at_earliest": "2026-11-27T10:30:00.000Z",
+          "first_at_latest": "2026-12-01T09:00:00.000Z",
+          "step_ms_median": 86400000,
+          "of_denominator_ppm": 444444,
+          "of_previous_ppm": 1000000
+        },
+        "engaged": {
+          "lead_count": 3,
+          "entry_count": 4,
+          "first_at_earliest": "2026-11-28T10:00:00.000Z",
+          "first_at_latest": "2026-12-01T15:00:00.000Z",
+          "step_ms_median": 84600000,
+          "of_denominator_ppm": 333333,
+          "of_previous_ppm": 750000
+        },
+        "claimed": {
+          "lead_count": 3,
+          "entry_count": 3,
+          "first_at_earliest": "2026-12-01T14:30:00.000Z",
+          "first_at_latest": "2026-12-02T11:45:00.000Z",
+          "step_ms_median": 68400000,
+          "of_denominator_ppm": 333333,
+          "of_previous_ppm": 1000000
+        },
+        "imported": {
+          "lead_count": 2,
+          "entry_count": 2,
+          "first_at_earliest": "2026-12-02T09:15:00.000Z",
+          "first_at_latest": "2026-12-02T13:05:00.000Z",
+          "step_ms_median": 4800000,
+          "of_denominator_ppm": 222222,
+          "of_previous_ppm": 666666
+        },
+        "published": {
+          "lead_count": 2,
+          "entry_count": 2,
+          "first_at_earliest": "2026-12-02T11:40:00.000Z",
+          "first_at_latest": "2026-12-02T15:50:00.000Z",
+          "step_ms_median": 8700000,
+          "of_denominator_ppm": 222222,
+          "of_previous_ppm": 1000000
+        }
+      },
+      "parallel": {
+        "paid_assistance": {
+          "lead_count": 2,
+          "order_count": 2,
+          "first_at_earliest": "2026-12-02T16:40:00.000Z",
+          "first_at_latest": "2026-12-02T18:20:00.000Z",
+          "services": {
+            "guided": 1,
+            "done_for_you": 1
+          }
+        },
+        "free_publications": 1,
+        "paid_without_publication": 1
+      },
+      "attribution": [
+        {
+          "source_url": "https://registry.example.invalid/filing/corner-cafe-cleaning",
+          "denominator": 1,
+          "stage_lead_counts": {
+            "discovered": 1,
+            "qualified": 1
+          },
+          "paid_lead_count": 0,
+          "costs": {
+            "discovery_micro_usd": 0,
+            "generation_micro_usd": 0,
+            "outreach_micro_usd": 0,
+            "per_qualified_lead": {
+              "amount_micro_usd": 0,
+              "remainder_micro_usd": 0
+            },
+            "per_generated_lead": null,
+            "per_paid_lead": null
+          }
+        },
+        {
+          "source_url": "https://registry.example.invalid/filing/front-porch-bakery",
+          "denominator": 1,
+          "stage_lead_counts": {
+            "discovered": 1,
+            "qualified": 1,
+            "generated": 1,
+            "approved": 1,
+            "contacted": 1,
+            "engaged": 1,
+            "claimed": 1,
+            "imported": 1,
+            "published": 1
+          },
+          "paid_lead_count": 0,
+          "costs": {
+            "discovery_micro_usd": 1800000,
+            "generation_micro_usd": 1100,
+            "outreach_micro_usd": 600000,
+            "per_qualified_lead": {
+              "amount_micro_usd": 1800000,
+              "remainder_micro_usd": 0
+            },
+            "per_generated_lead": {
+              "amount_micro_usd": 1801100,
+              "remainder_micro_usd": 0
+            },
+            "per_paid_lead": null
+          }
+        },
+        {
+          "source_url": "https://registry.example.invalid/filing/harbor-light-repair",
+          "denominator": 1,
+          "stage_lead_counts": {
+            "discovered": 1,
+            "qualified": 1,
+            "generated": 1,
+            "approved": 1,
+            "contacted": 1,
+            "engaged": 1,
+            "claimed": 1,
+            "imported": 1,
+            "published": 1
+          },
+          "paid_lead_count": 1,
+          "costs": {
+            "discovery_micro_usd": 2500000,
+            "generation_micro_usd": 1890,
+            "outreach_micro_usd": 750000,
+            "per_qualified_lead": {
+              "amount_micro_usd": 2500000,
+              "remainder_micro_usd": 0
+            },
+            "per_generated_lead": {
+              "amount_micro_usd": 2501890,
+              "remainder_micro_usd": 0
+            },
+            "per_paid_lead": {
+              "amount_micro_usd": 3251890,
+              "remainder_micro_usd": 0
+            }
+          }
+        },
+        {
+          "source_url": "https://registry.example.invalid/filing/harbor-light-roofing",
+          "denominator": 1,
+          "stage_lead_counts": {
+            "discovered": 1,
+            "qualified": 1,
+            "generated": 1,
+            "approved": 1,
+            "contacted": 1
+          },
+          "paid_lead_count": 0,
+          "costs": {
+            "discovery_micro_usd": 3200000,
+            "generation_micro_usd": 1040,
+            "outreach_micro_usd": 800000,
+            "per_qualified_lead": {
+              "amount_micro_usd": 3200000,
+              "remainder_micro_usd": 0
+            },
+            "per_generated_lead": {
+              "amount_micro_usd": 3201040,
+              "remainder_micro_usd": 0
+            },
+            "per_paid_lead": null
+          }
+        },
+        {
+          "source_url": "https://registry.example.invalid/filing/lakeside-lawn-care",
+          "denominator": 1,
+          "stage_lead_counts": {
+            "discovered": 1
+          },
+          "paid_lead_count": 0,
+          "costs": {
+            "discovery_micro_usd": 0,
+            "generation_micro_usd": 0,
+            "outreach_micro_usd": 0,
+            "per_qualified_lead": null,
+            "per_generated_lead": null,
+            "per_paid_lead": null
+          }
+        },
+        {
+          "source_url": "https://registry.example.invalid/filing/quiet-harbor-books",
+          "denominator": 1,
+          "stage_lead_counts": {
+            "discovered": 1
+          },
+          "paid_lead_count": 0,
+          "costs": {
+            "discovery_micro_usd": 0,
+            "generation_micro_usd": 0,
+            "outreach_micro_usd": 0,
+            "per_qualified_lead": null,
+            "per_generated_lead": null,
+            "per_paid_lead": null
+          }
+        },
+        {
+          "source_url": "https://registry.example.invalid/filing/riverbend-auto-detailing",
+          "denominator": 1,
+          "stage_lead_counts": {
+            "discovered": 1
+          },
+          "paid_lead_count": 0,
+          "costs": {
+            "discovery_micro_usd": 0,
+            "generation_micro_usd": 0,
+            "outreach_micro_usd": 0,
+            "per_qualified_lead": null,
+            "per_generated_lead": null,
+            "per_paid_lead": null
+          }
+        },
+        {
+          "source_url": "https://registry.example.invalid/filing/sunset-pressure-washing",
+          "denominator": 1,
+          "stage_lead_counts": {
+            "discovered": 1
+          },
+          "paid_lead_count": 0,
+          "costs": {
+            "discovery_micro_usd": 0,
+            "generation_micro_usd": 0,
+            "outreach_micro_usd": 0,
+            "per_qualified_lead": null,
+            "per_generated_lead": null,
+            "per_paid_lead": null
+          }
+        },
+        {
+          "source_url": "https://registry.example.invalid/filing/westside-gutter-pros",
+          "denominator": 1,
+          "stage_lead_counts": {
+            "discovered": 1,
+            "qualified": 1,
+            "generated": 1,
+            "approved": 1,
+            "contacted": 1,
+            "engaged": 1,
+            "claimed": 1
+          },
+          "paid_lead_count": 1,
+          "costs": {
+            "discovery_micro_usd": 0,
+            "generation_micro_usd": 920,
+            "outreach_micro_usd": 700000,
+            "per_qualified_lead": {
+              "amount_micro_usd": 0,
+              "remainder_micro_usd": 0
+            },
+            "per_generated_lead": {
+              "amount_micro_usd": 920,
+              "remainder_micro_usd": 0
+            },
+            "per_paid_lead": {
+              "amount_micro_usd": 700920,
+              "remainder_micro_usd": 0
+            }
+          }
+        },
+        {
+          "source_url": "https://search.example.invalid/directory-sweep",
+          "denominator": 0,
+          "stage_lead_counts": {},
+          "paid_lead_count": 0,
+          "costs": {
+            "discovery_micro_usd": 5000000,
+            "generation_micro_usd": 0,
+            "outreach_micro_usd": 0,
+            "per_qualified_lead": null,
+            "per_generated_lead": null,
+            "per_paid_lead": null
+          }
+        }
+      ],
+      "costs": {
+        "discovery_micro_usd": 12500000,
+        "generation_micro_usd": 4950,
+        "outreach_micro_usd": 2850000,
+        "total_micro_usd": 15354950,
+        "per_qualified_lead": {
+          "amount_micro_usd": 2500000,
+          "remainder_micro_usd": 0
+        },
+        "per_generated_lead": {
+          "amount_micro_usd": 3126237,
+          "remainder_micro_usd": 2
+        },
+        "per_paid_lead": {
+          "amount_micro_usd": 7677475,
+          "remainder_micro_usd": 0
+        }
+      },
+      "leads": [
+        {
+          "lead_id": "mi:harbor light roofing:hastings",
+          "source_url": "https://registry.example.invalid/filing/harbor-light-roofing",
+          "stages": {
+            "discovered": "2026-11-20T09:05:00.000Z",
+            "qualified": "2026-11-24T09:00:00.000Z",
+            "generated": "2026-11-25T09:00:00.000Z",
+            "approved": "2026-11-25T10:00:00.000Z",
+            "contacted": "2026-11-28T14:00:00.000Z"
+          },
+          "paid": null
+        },
+        {
+          "lead_id": "mi:harbor light repair:hastings",
+          "source_url": "https://registry.example.invalid/filing/harbor-light-repair",
+          "stages": {
+            "discovered": "2026-11-20T09:10:00.000Z",
+            "qualified": "2026-11-24T09:10:00.000Z",
+            "generated": "2026-11-25T10:00:00.000Z",
+            "approved": "2026-11-26T09:00:00.000Z",
+            "contacted": "2026-11-27T10:30:00.000Z",
+            "engaged": "2026-11-28T10:00:00.000Z",
+            "claimed": "2026-12-02T11:45:00.000Z",
+            "imported": "2026-12-02T13:05:00.000Z",
+            "published": "2026-12-02T15:50:00.000Z"
+          },
+          "paid": {
+            "first_at": "2026-12-02T18:20:00.000Z",
+            "order_count": 1,
+            "services": [
+              "guided"
+            ]
+          }
+        },
+        {
+          "lead_id": "mi:corner cafe cleaning:hastings",
+          "source_url": "https://registry.example.invalid/filing/corner-cafe-cleaning",
+          "stages": {
+            "discovered": "2026-11-20T09:20:00.000Z",
+            "qualified": "2026-11-24T09:20:00.000Z"
+          },
+          "paid": null
+        },
+        {
+          "lead_id": "mi:front porch bakery:hastings",
+          "source_url": "https://registry.example.invalid/filing/front-porch-bakery",
+          "stages": {
+            "discovered": "2026-11-20T09:30:00.000Z",
+            "qualified": "2026-11-25T08:00:00.000Z",
+            "generated": "2026-11-26T10:00:00.000Z",
+            "approved": "2026-11-27T09:00:00.000Z",
+            "contacted": "2026-11-28T09:00:00.000Z",
+            "engaged": "2026-12-01T10:00:00.000Z",
+            "claimed": "2026-12-01T14:30:00.000Z",
+            "imported": "2026-12-02T09:15:00.000Z",
+            "published": "2026-12-02T11:40:00.000Z"
+          },
+          "paid": null
+        },
+        {
+          "lead_id": "mi:riverbend auto detailing:hastings",
+          "source_url": "https://registry.example.invalid/filing/riverbend-auto-detailing",
+          "stages": {
+            "discovered": "2026-11-20T09:40:00.000Z"
+          },
+          "paid": null
+        },
+        {
+          "lead_id": "mi:lakeside lawn care:grand rapids",
+          "source_url": "https://registry.example.invalid/filing/lakeside-lawn-care",
+          "stages": {
+            "discovered": "2026-11-20T09:50:00.000Z"
+          },
+          "paid": null
+        },
+        {
+          "lead_id": "mi:sunset pressure washing:hastings",
+          "source_url": "https://registry.example.invalid/filing/sunset-pressure-washing",
+          "stages": {
+            "discovered": "2026-11-20T10:00:00.000Z"
+          },
+          "paid": null
+        },
+        {
+          "lead_id": "mi:westside gutter pros:grandville",
+          "source_url": "https://registry.example.invalid/filing/westside-gutter-pros",
+          "stages": {
+            "discovered": "2026-11-27T09:00:00.000Z",
+            "qualified": "2026-11-28T09:00:00.000Z",
+            "generated": "2026-11-29T10:00:00.000Z",
+            "approved": "2026-11-30T09:00:00.000Z",
+            "contacted": "2026-12-01T09:00:00.000Z",
+            "engaged": "2026-12-01T15:00:00.000Z",
+            "claimed": "2026-12-02T10:00:00.000Z"
+          },
+          "paid": {
+            "first_at": "2026-12-02T16:40:00.000Z",
+            "order_count": 1,
+            "services": [
+              "done_for_you"
+            ]
+          }
+        },
+        {
+          "lead_id": "mi:quiet harbor books:grand rapids",
+          "source_url": "https://registry.example.invalid/filing/quiet-harbor-books",
+          "stages": {
+            "discovered": "2026-11-27T09:30:00.000Z"
+          },
+          "paid": null
+        }
+      ]
+    }
+  },
+  "projection_cases": [
+    {
+      "name": "an uppercase workspace id is not a cohort",
+      "hypothetical": true,
+      "note": "The workspace is scoped and lowercase from day one; a projection over a malformed workspace scope refuses before any entry is read.",
+      "input": {
+        "workspace_id": "5F1C2B34-9A7D-4E58-8B21-3C0D6E9F2A41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical"
+        ]
+      },
+      "expected_refusal": "cohort_malformed"
+    },
+    {
+      "name": "a cohort window that closes before it opens",
+      "hypothetical": true,
+      "note": "The window is half-open and strictly ordered; from equal to to is not a window.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-20T00:00:00.000Z",
+        "entries": [
+          "canonical"
+        ]
+      },
+      "expected_refusal": "cohort_malformed"
+    },
+    {
+      "name": "an invented field riding a stage entry",
+      "hypothetical": true,
+      "note": "The entry envelope is an allowlist, not a denylist: a draft channel riding a discovered entry refuses by absence of permission, before any window is read.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical",
+          {
+            "schema_version": 1,
+            "kind": "funnel-stage-entry",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_id": "mi:invented field:hastings",
+            "stage": "discovered",
+            "occurred_at": "2026-11-21T09:00:00.000Z",
+            "root_ref": "tr_invented_field_01",
+            "source_url": "https://registry.example.invalid/filing/invented-field",
+            "draft_subject": "an invented field"
+          }
+        ]
+      },
+      "expected_refusal": "entry_malformed",
+      "expected_entry_index": 41
+    },
+    {
+      "name": "a stage outside the closed vocabulary",
+      "hypothetical": true,
+      "note": "A tenth stage is a schema_version bump, never a widening; no consumer can invent a hot_lead stage the contract never froze.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical",
+          {
+            "schema_version": 1,
+            "kind": "funnel-stage-entry",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_id": "mi:invented stage:hastings",
+            "stage": "hot_lead",
+            "occurred_at": "2026-11-24T09:00:00.000Z",
+            "root_ref": "tr_invented_hot_lead_01"
+          }
+        ]
+      },
+      "expected_refusal": "entry_stage_unknown",
+      "expected_entry_index": 41
+    },
+    {
+      "name": "an inherited property name is not a stage",
+      "hypothetical": true,
+      "note": "Object.prototype's own inherited names resolve on a plain map read and their values are not iterable: the vocabulary gate must own-check the stage before any binding list is read, so 'constructor' refuses entry_stage_unknown, never a TypeError.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical",
+          {
+            "schema_version": 1,
+            "kind": "funnel-stage-entry",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_id": "mi:prototype probe:hastings",
+            "stage": "constructor",
+            "occurred_at": "2026-11-24T09:00:00.000Z",
+            "root_ref": "tr_proto_probe_01"
+          }
+        ]
+      },
+      "expected_refusal": "entry_stage_unknown",
+      "expected_entry_index": 41
+    },
+    {
+      "name": "a raw visit is not engagement",
+      "hypothetical": true,
+      "note": "raw_visit is the activity contract's own scanner-like GET and the notifications contract's own non-notifying type; a scanner does not engage.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical",
+          {
+            "schema_version": 1,
+            "kind": "funnel-stage-entry",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_id": "mi:harbor light roofing:hastings",
+            "stage": "engaged",
+            "occurred_at": "2026-11-29T10:00:00.000Z",
+            "root_ref": "act_hlr2_raw_01",
+            "activity_type": "raw_visit"
+          }
+        ]
+      },
+      "expected_refusal": "entry_not_qualifying",
+      "expected_entry_index": 41
+    },
+    {
+      "name": "the free claim is never a purchase",
+      "hypothetical": true,
+      "note": "The free tier is the claim CTA contract's own product, not a price; a free-riding order refuses exactly as it does at the lifecycle events emission gate.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical",
+          {
+            "schema_version": 1,
+            "kind": "funnel-stage-entry",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_id": "mi:front porch bakery:hastings",
+            "stage": "paid_assistance",
+            "occurred_at": "2026-12-02T12:00:00.000Z",
+            "root_ref": "ord_a0b1c2d3e4f5a6b7c8d9",
+            "order_id": "ord_a0b1c2d3e4f5a6b7c8d9",
+            "claim_ref": "claim_a1b2c3d4e5f6a7b8c9d0",
+            "service": "free"
+          }
+        ]
+      },
+      "expected_refusal": "entry_unpaid_service",
+      "expected_entry_index": 41
+    },
+    {
+      "name": "no link alone grants ownership",
+      "hypothetical": true,
+      "note": "A claimed entry with no verification record binding refuses its own code: the owner-verification contract's own line, executable at the projection.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical",
+          {
+            "schema_version": 1,
+            "kind": "funnel-stage-entry",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_id": "mi:westside gutter pros:grandville",
+            "stage": "claimed",
+            "occurred_at": "2026-12-02T11:00:00.000Z",
+            "root_ref": "claim_wgp_unverified_01",
+            "claim_ref": "claim_c3d5e7f9a1b3c5d7e9f1"
+          }
+        ]
+      },
+      "expected_refusal": "entry_unverified_claim",
+      "expected_entry_index": 41
+    },
+    {
+      "name": "another workspace's entry",
+      "seed_story": true,
+      "note": "The seed's own second-workspace row: the same provisional key in workspace 6e2d3f45-1b8e-4f69-9c30-4d1e5f0a3b52 is a separate lead, and its discovery row is verbatim the seed's own (tr_w2_01, 2026-11-29T09:00, the -alt source).",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          {
+            "schema_version": 1,
+            "kind": "funnel-stage-entry",
+            "workspace_id": "6e2d3f45-1b8e-4f69-9c30-4d1e5f0a3b52",
+            "lead_id": "mi:harbor light repair:hastings",
+            "stage": "discovered",
+            "occurred_at": "2026-11-29T09:00:00.000Z",
+            "root_ref": "tr_w2_01",
+            "source_url": "https://registry.example.invalid/filing/harbor-light-repair-alt"
+          }
+        ]
+      },
+      "expected_refusal": "entry_workspace_mismatch",
+      "expected_entry_index": 0
+    },
+    {
+      "name": "a discovered root outside the cohort window",
+      "hypothetical": true,
+      "note": "The cohort is the discovery window by definition: a lead discovered before the window opens belongs to an earlier cohort, never this one.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          {
+            "schema_version": 1,
+            "kind": "funnel-stage-entry",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_id": "mi:before window:hastings",
+            "stage": "discovered",
+            "occurred_at": "2026-11-19T23:00:00.000Z",
+            "root_ref": "tr_invented_early_01",
+            "source_url": "https://registry.example.invalid/filing/before-window"
+          }
+        ]
+      },
+      "expected_refusal": "entry_window_mismatch",
+      "expected_entry_index": 0
+    },
+    {
+      "name": "a stage entry for a lead the window never admitted",
+      "seed_story": true,
+      "note": "mi:ghost business:hastings is the seed's own suppression row's key, a complaint recorded before any lead row; a qualified entry for it has no cohort to belong to.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical",
+          {
+            "schema_version": 1,
+            "kind": "funnel-stage-entry",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_id": "mi:ghost business:hastings",
+            "stage": "qualified",
+            "occurred_at": "2026-11-24T09:00:00.000Z",
+            "root_ref": "tr_ghost_01"
+          }
+        ]
+      },
+      "expected_refusal": "entry_not_in_cohort",
+      "expected_entry_index": 41
+    },
+    {
+      "name": "a contacted entry with no approved artifact behind it",
+      "hypothetical": true,
+      "note": "The redesign segment holds at review in the seed's own story; a contacted entry with no approved predecessor is out of order by the frozen table.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical",
+          {
+            "schema_version": 1,
+            "kind": "funnel-stage-entry",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_id": "mi:corner cafe cleaning:hastings",
+            "stage": "contacted",
+            "occurred_at": "2026-11-28T09:00:00.000Z",
+            "root_ref": "tr_ccc_09"
+          }
+        ]
+      },
+      "expected_refusal": "entry_out_of_order",
+      "expected_entry_index": 41
+    },
+    {
+      "name": "an engaged entry before the first contact",
+      "hypothetical": true,
+      "note": "The predecessor table is checked against the predecessor's own first instant: an activity recorded before the lead was ever contacted is out of order, whatever the activity log says.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical",
+          {
+            "schema_version": 1,
+            "kind": "funnel-stage-entry",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "lead_id": "mi:harbor light repair:hastings",
+            "stage": "engaged",
+            "occurred_at": "2026-11-26T09:00:00.000Z",
+            "root_ref": "act_hlr_early_01",
+            "activity_type": "pricing_view"
+          }
+        ]
+      },
+      "expected_refusal": "entry_out_of_order",
+      "expected_entry_index": 41
+    },
+    {
+      "name": "an invented field riding a cost observation",
+      "hypothetical": true,
+      "note": "The cost envelope is an allowlist too: a note riding an observation refuses by absence of permission.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical"
+        ],
+        "cost_observations": [
+          {
+            "schema_version": 1,
+            "kind": "funnel-cost-observation",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "observation_id": "fco_invented_01",
+            "scope": "discovery",
+            "basis": "observed",
+            "amount_micro_usd": 1000000,
+            "observed_at": "2026-11-22T09:00:00.000Z",
+            "source_url": "https://registry.example.invalid/filing/invented-cost",
+            "estimated_note": "an invented field"
+          }
+        ]
+      },
+      "expected_refusal": "cost_malformed",
+      "expected_cost_index": 0
+    },
+    {
+      "name": "generation spend rides the generated entries, never an observation",
+      "hypothetical": true,
+      "note": "The generation record's own per-attempt cost_micro_usd is the only generation spend this projection divides; a generation-scoped observation is an invented scope.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical"
+        ],
+        "cost_observations": [
+          {
+            "schema_version": 1,
+            "kind": "funnel-cost-observation",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "observation_id": "fco_generation_01",
+            "scope": "generation",
+            "basis": "observed",
+            "amount_micro_usd": 1250,
+            "observed_at": "2026-11-25T10:00:00.000Z",
+            "source_url": "https://registry.example.invalid/filing/harbor-light-repair"
+          }
+        ]
+      },
+      "expected_refusal": "cost_scope_unknown",
+      "expected_cost_index": 0
+    },
+    {
+      "name": "an estimate never divides",
+      "hypothetical": true,
+      "note": "The milestone's own line, made executable at the division: distinguish estimates from observed measurements, and an estimated amount refuses here rather than silently dividing over a cohort.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical"
+        ],
+        "cost_observations": [
+          {
+            "schema_version": 1,
+            "kind": "funnel-cost-observation",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "observation_id": "fco_estimate_01",
+            "scope": "discovery",
+            "basis": "estimated",
+            "amount_micro_usd": 1800000,
+            "observed_at": "2026-11-21T09:00:00.000Z",
+            "source_url": "https://registry.example.invalid/filing/front-porch-bakery"
+          }
+        ]
+      },
+      "expected_refusal": "cost_basis_estimated",
+      "expected_cost_index": 0
+    },
+    {
+      "name": "another workspace's observation",
+      "seed_story": true,
+      "note": "The second workspace's own row again: spend in another workspace's scope never divides over this cohort.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical"
+        ],
+        "cost_observations": [
+          {
+            "schema_version": 1,
+            "kind": "funnel-cost-observation",
+            "workspace_id": "6e2d3f45-1b8e-4f69-9c30-4d1e5f0a3b52",
+            "observation_id": "fco_other_ws_01",
+            "scope": "discovery",
+            "basis": "observed",
+            "amount_micro_usd": 500000,
+            "observed_at": "2026-11-22T09:00:00.000Z",
+            "source_url": "https://registry.example.invalid/filing/harbor-light-repair-alt"
+          }
+        ]
+      },
+      "expected_refusal": "cost_workspace_mismatch",
+      "expected_cost_index": 0
+    },
+    {
+      "name": "a discovery observation outside the cohort window",
+      "hypothetical": true,
+      "note": "The window bounds discovery only, and it scopes the discovery spend with it: spend before the window opens belongs to an earlier cohort's ledger and never divides over this one. Outreach spend is not window-scoped — its cohort binding is the lead — so this refusal is the discovery scope's own.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical"
+        ],
+        "cost_observations": [
+          {
+            "schema_version": 1,
+            "kind": "funnel-cost-observation",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "observation_id": "fco_early_01",
+            "scope": "discovery",
+            "basis": "observed",
+            "amount_micro_usd": 300000,
+            "observed_at": "2026-11-19T10:00:00.000Z",
+            "source_url": "https://registry.example.invalid/filing/harbor-light-repair"
+          }
+        ]
+      },
+      "expected_refusal": "cost_window_mismatch",
+      "expected_cost_index": 0
+    },
+    {
+      "name": "outreach spend for a lead the window never admitted",
+      "seed_story": true,
+      "note": "The seed's own ghost-business key again: spend the caller cannot attribute to this cohort refuses rather than silently dividing over it.",
+      "input": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "cohort_from": "2026-11-20T00:00:00.000Z",
+        "cohort_to": "2026-11-28T00:00:00.000Z",
+        "entries": [
+          "canonical"
+        ],
+        "cost_observations": [
+          {
+            "schema_version": 1,
+            "kind": "funnel-cost-observation",
+            "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+            "observation_id": "fco_ghost_01",
+            "scope": "outreach",
+            "basis": "observed",
+            "amount_micro_usd": 100000,
+            "observed_at": "2026-11-28T09:00:00.000Z",
+            "lead_id": "mi:ghost business:hastings"
+          }
+        ]
+      },
+      "expected_refusal": "cost_not_in_cohort",
+      "expected_cost_index": 0
+    }
+  ]
+}
