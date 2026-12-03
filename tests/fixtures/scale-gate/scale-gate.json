@@ -1,0 +1,1701 @@
+{
+  "schema_version": 1,
+  "kind": "scale-gate-fixture",
+  "frozen_at": "2026-12-03T12:00:00.000Z",
+  "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+  "note": "Fictional fixture for offline contract tests; never contact, never charge, never publish, never claim anything is live. Every number here is invented rehearsal data marked hypothetical — the measured counts, the spend, the support minutes and the acceptance instants are a story about the gate's rules, never results about a real pilot: the contract's whole point is that no projection may pose as results, and this fixture projects nothing. The only cross-read is the workspace id (the harbor light family's own, from the frozen orders fixture) so the story stays in one fictional workspace; no module of any sibling workstream is imported anywhere — the gate reads frozen evidence numbers, it never re-derives them. The story, on one clock: an agent prepared the gate evidence at 10:00; an independent reviewer had accepted the four L&O integration features at 09:15 (the fifth feature, imported-editing-assistant, is the epic's own named pending feature and stays not_accepted in the pending twin); the owner reviewed real results, cost per acquisition, support burden and privacy/compliance between 11:00 and 11:15; the gate proceeds only when all five reviews are recorded, observed, accepted and independent. The canonical CPA story is deliberately plain arithmetic: $87.50 of observed spend over 25 generated previews is $3.50 per generated lead, measured against the results record's own generated count (the basis tie); the qualified and paid bases rehearse the epic's other two words; the zero-acquisitions twin is a pilot that acquired nothing on its chosen basis — an undefined CPA that holds the gate rather than an invented zero. Every refusal case is an invented scenario: the estimate that poses as results, the typed-in CPA, the CPA that disagrees with the results record's own count, the backdated review, the self-approved evidence, the failed privacy check an owner tried to accept around, the unresolved blocker, the pending L&O feature, the non-independent acceptor, the blanket production-ready claim, and the claim that asserts readiness about a feature no acceptance record carries at all. Replaying the tables must reproduce every verdict exactly, twice identically. A green rehearsal says nothing about a live pilot, a real owner review, a live L&O acceptance or any public claim: per-deploy scale-up evidence is the owner's own act, and this module can hold a gate and can never open one.",
+  "canonical": {
+    "results_review": {
+      "schema_version": 1,
+      "kind": "pilot-results-review",
+      "measurement_kind": "observed",
+      "measured": {
+        "discovered": 100,
+        "qualified": 42,
+        "generated": 25,
+        "approved": 25,
+        "contacted": 25,
+        "engaged": 9,
+        "claimed": 4,
+        "imported": 3,
+        "published": 3,
+        "paid_assistance": 1
+      },
+      "failures_recorded": 7,
+      "interviews_recorded": 3,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:00:00.000Z"
+    },
+    "cpa_review": {
+      "schema_version": 1,
+      "kind": "cost-per-acquisition-review",
+      "measurement_kind": "observed",
+      "basis": "generated",
+      "spend_usd_cents": 8750,
+      "acquisitions": 25,
+      "cpa_usd_cents": 350,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:05:00.000Z"
+    },
+    "cpa_review_qualified": {
+      "schema_version": 1,
+      "kind": "cost-per-acquisition-review",
+      "measurement_kind": "observed",
+      "basis": "qualified",
+      "spend_usd_cents": 8750,
+      "acquisitions": 42,
+      "cpa_usd_cents": 208,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:05:00.000Z"
+    },
+    "cpa_review_paid": {
+      "schema_version": 1,
+      "kind": "cost-per-acquisition-review",
+      "measurement_kind": "observed",
+      "basis": "paid",
+      "spend_usd_cents": 8750,
+      "acquisitions": 1,
+      "cpa_usd_cents": 8750,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:05:00.000Z"
+    },
+    "support_review": {
+      "schema_version": 1,
+      "kind": "support-burden-review",
+      "measurement_kind": "observed",
+      "support_minutes_total": 480,
+      "support_requests_total": 31,
+      "open_unresolved": 0,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:10:00.000Z"
+    },
+    "privacy_review": {
+      "schema_version": 1,
+      "kind": "privacy-compliance-review",
+      "checks": [
+        { "check": "contact_boundary", "outcome": "pass" },
+        { "check": "opt_out_suppression", "outcome": "pass" },
+        { "check": "activity_notice_minimization", "outcome": "pass" },
+        { "check": "artifact_minimization", "outcome": "pass" }
+      ],
+      "unresolved_blockers": [],
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:15:00.000Z"
+    },
+    "lo_acceptance": {
+      "schema_version": 1,
+      "kind": "lo-acceptance-review",
+      "acceptor": "review-mara",
+      "accepted_at": "2026-12-03T09:15:00.000Z",
+      "features": [
+        { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
+        { "feature": "private-preview-publication-gates", "status": "accepted", "implementer": "lo-implementer-ada" },
+        { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" },
+        { "feature": "consented-lifecycle-events-delivery", "status": "accepted", "implementer": "lo-implementer-june" }
+      ]
+    },
+    "evidence": {
+      "schema_version": 1,
+      "kind": "scale-gate-evidence",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
+      "prepared_by": "seos-agent-br",
+      "prepared_at": "2026-12-03T10:00:00.000Z",
+      "results_review": {
+        "schema_version": 1,
+        "kind": "pilot-results-review",
+        "measurement_kind": "observed",
+        "measured": {
+          "discovered": 100,
+          "qualified": 42,
+          "generated": 25,
+          "approved": 25,
+          "contacted": 25,
+          "engaged": 9,
+          "claimed": 4,
+          "imported": 3,
+          "published": 3,
+          "paid_assistance": 1
+        },
+        "failures_recorded": 7,
+        "interviews_recorded": 3,
+        "owner_decision": "accept",
+        "reviewed_by": "owner-mitchell",
+        "reviewed_at": "2026-12-03T11:00:00.000Z"
+      },
+      "cpa_review": {
+        "schema_version": 1,
+        "kind": "cost-per-acquisition-review",
+        "measurement_kind": "observed",
+        "basis": "generated",
+        "spend_usd_cents": 8750,
+        "acquisitions": 25,
+        "cpa_usd_cents": 350,
+        "owner_decision": "accept",
+        "reviewed_by": "owner-mitchell",
+        "reviewed_at": "2026-12-03T11:05:00.000Z"
+      },
+      "support_review": {
+        "schema_version": 1,
+        "kind": "support-burden-review",
+        "measurement_kind": "observed",
+        "support_minutes_total": 480,
+        "support_requests_total": 31,
+        "open_unresolved": 0,
+        "owner_decision": "accept",
+        "reviewed_by": "owner-mitchell",
+        "reviewed_at": "2026-12-03T11:10:00.000Z"
+      },
+      "privacy_review": {
+        "schema_version": 1,
+        "kind": "privacy-compliance-review",
+        "checks": [
+          { "check": "contact_boundary", "outcome": "pass" },
+          { "check": "opt_out_suppression", "outcome": "pass" },
+          { "check": "activity_notice_minimization", "outcome": "pass" },
+          { "check": "artifact_minimization", "outcome": "pass" }
+        ],
+        "unresolved_blockers": [],
+        "owner_decision": "accept",
+        "reviewed_by": "owner-mitchell",
+        "reviewed_at": "2026-12-03T11:15:00.000Z"
+      },
+      "lo_acceptance_review": {
+        "schema_version": 1,
+        "kind": "lo-acceptance-review",
+        "acceptor": "review-mara",
+        "accepted_at": "2026-12-03T09:15:00.000Z",
+        "features": [
+          { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
+          { "feature": "private-preview-publication-gates", "status": "accepted", "implementer": "lo-implementer-ada" },
+          { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" },
+          { "feature": "consented-lifecycle-events-delivery", "status": "accepted", "implementer": "lo-implementer-june" }
+        ]
+      }
+    },
+    "expected_gate": {
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
+      "prepared_by": "seos-agent-br",
+      "reviews": ["results", "cost_per_acquisition", "support_burden", "privacy_compliance", "lo_acceptance"],
+      "cpa_basis": "generated",
+      "cpa_usd_cents": 350,
+      "accepted_features": 4
+    }
+  },
+  "twins": {
+    "results_review_estimated": {
+      "schema_version": 1,
+      "kind": "pilot-results-review",
+      "measurement_kind": "estimate",
+      "measured": {
+        "discovered": 100,
+        "qualified": 42,
+        "generated": 25,
+        "approved": 25,
+        "contacted": 25,
+        "engaged": 9,
+        "claimed": 4,
+        "imported": 3,
+        "published": 3,
+        "paid_assistance": 1
+      },
+      "failures_recorded": 7,
+      "interviews_recorded": 3,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:00:00.000Z"
+    },
+    "results_review_rejected": {
+      "schema_version": 1,
+      "kind": "pilot-results-review",
+      "measurement_kind": "observed",
+      "measured": {
+        "discovered": 100,
+        "qualified": 42,
+        "generated": 25,
+        "approved": 25,
+        "contacted": 25,
+        "engaged": 9,
+        "claimed": 4,
+        "imported": 3,
+        "published": 3,
+        "paid_assistance": 1
+      },
+      "failures_recorded": 7,
+      "interviews_recorded": 3,
+      "owner_decision": "reject",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:00:00.000Z"
+    },
+    "results_review_early": {
+      "schema_version": 1,
+      "kind": "pilot-results-review",
+      "measurement_kind": "observed",
+      "measured": {
+        "discovered": 100,
+        "qualified": 42,
+        "generated": 25,
+        "approved": 25,
+        "contacted": 25,
+        "engaged": 9,
+        "claimed": 4,
+        "imported": 3,
+        "published": 3,
+        "paid_assistance": 1
+      },
+      "failures_recorded": 7,
+      "interviews_recorded": 3,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T09:30:00.000Z"
+    },
+    "results_review_zero_measured": {
+      "schema_version": 1,
+      "kind": "pilot-results-review",
+      "measurement_kind": "observed",
+      "measured": {
+        "discovered": 100,
+        "qualified": 42,
+        "generated": 0,
+        "approved": 0,
+        "contacted": 0,
+        "engaged": 0,
+        "claimed": 0,
+        "imported": 0,
+        "published": 0,
+        "paid_assistance": 0
+      },
+      "failures_recorded": 25,
+      "interviews_recorded": 3,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:00:00.000Z"
+    },
+    "results_review_missing_stage": {
+      "schema_version": 1,
+      "kind": "pilot-results-review",
+      "measurement_kind": "observed",
+      "measured": {
+        "discovered": 100,
+        "qualified": 42,
+        "generated": 25,
+        "approved": 25,
+        "contacted": 25,
+        "engaged": 9,
+        "claimed": 4,
+        "imported": 3,
+        "paid_assistance": 1
+      },
+      "failures_recorded": 7,
+      "interviews_recorded": 3,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:00:00.000Z"
+    },
+    "results_review_negative": {
+      "schema_version": 1,
+      "kind": "pilot-results-review",
+      "measurement_kind": "observed",
+      "measured": {
+        "discovered": 100,
+        "qualified": 42,
+        "generated": 25,
+        "approved": 25,
+        "contacted": 25,
+        "engaged": -1,
+        "claimed": 4,
+        "imported": 3,
+        "published": 3,
+        "paid_assistance": 1
+      },
+      "failures_recorded": 7,
+      "interviews_recorded": 3,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:00:00.000Z"
+    },
+    "results_review_fractional": {
+      "schema_version": 1,
+      "kind": "pilot-results-review",
+      "measurement_kind": "observed",
+      "measured": {
+        "discovered": 100.5,
+        "qualified": 42,
+        "generated": 25,
+        "approved": 25,
+        "contacted": 25,
+        "engaged": 9,
+        "claimed": 4,
+        "imported": 3,
+        "published": 3,
+        "paid_assistance": 1
+      },
+      "failures_recorded": 7,
+      "interviews_recorded": 3,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:00:00.000Z"
+    },
+    "results_review_unknown_decision": {
+      "schema_version": 1,
+      "kind": "pilot-results-review",
+      "measurement_kind": "observed",
+      "measured": {
+        "discovered": 100,
+        "qualified": 42,
+        "generated": 25,
+        "approved": 25,
+        "contacted": 25,
+        "engaged": 9,
+        "claimed": 4,
+        "imported": 3,
+        "published": 3,
+        "paid_assistance": 1
+      },
+      "failures_recorded": 7,
+      "interviews_recorded": 3,
+      "owner_decision": "maybe",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:00:00.000Z"
+    },
+    "results_review_bad_time": {
+      "schema_version": 1,
+      "kind": "pilot-results-review",
+      "measurement_kind": "observed",
+      "measured": {
+        "discovered": 100,
+        "qualified": 42,
+        "generated": 25,
+        "approved": 25,
+        "contacted": 25,
+        "engaged": 9,
+        "claimed": 4,
+        "imported": 3,
+        "published": 3,
+        "paid_assistance": 1
+      },
+      "failures_recorded": 7,
+      "interviews_recorded": 3,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "yesterday-after-lunch"
+    },
+    "cpa_review_rejected": {
+      "schema_version": 1,
+      "kind": "cost-per-acquisition-review",
+      "measurement_kind": "observed",
+      "basis": "generated",
+      "spend_usd_cents": 8750,
+      "acquisitions": 25,
+      "cpa_usd_cents": 350,
+      "owner_decision": "reject",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:05:00.000Z"
+    },
+    "cpa_review_zero": {
+      "schema_version": 1,
+      "kind": "cost-per-acquisition-review",
+      "measurement_kind": "observed",
+      "basis": "generated",
+      "spend_usd_cents": 8750,
+      "acquisitions": 0,
+      "cpa_usd_cents": null,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:05:00.000Z"
+    },
+    "cpa_review_zero_with_cpa": {
+      "schema_version": 1,
+      "kind": "cost-per-acquisition-review",
+      "measurement_kind": "observed",
+      "basis": "generated",
+      "spend_usd_cents": 8750,
+      "acquisitions": 0,
+      "cpa_usd_cents": 5,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:05:00.000Z"
+    },
+    "cpa_review_mismatch": {
+      "schema_version": 1,
+      "kind": "cost-per-acquisition-review",
+      "measurement_kind": "observed",
+      "basis": "generated",
+      "spend_usd_cents": 8750,
+      "acquisitions": 25,
+      "cpa_usd_cents": 999,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:05:00.000Z"
+    },
+    "cpa_review_estimate": {
+      "schema_version": 1,
+      "kind": "cost-per-acquisition-review",
+      "measurement_kind": "estimate",
+      "basis": "generated",
+      "spend_usd_cents": 8750,
+      "acquisitions": 25,
+      "cpa_usd_cents": 350,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:05:00.000Z"
+    },
+    "cpa_review_unknown_basis": {
+      "schema_version": 1,
+      "kind": "cost-per-acquisition-review",
+      "measurement_kind": "observed",
+      "basis": "per_click",
+      "spend_usd_cents": 8750,
+      "acquisitions": 25,
+      "cpa_usd_cents": 350,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:05:00.000Z"
+    },
+    "cpa_review_negative_spend": {
+      "schema_version": 1,
+      "kind": "cost-per-acquisition-review",
+      "measurement_kind": "observed",
+      "basis": "generated",
+      "spend_usd_cents": -1,
+      "acquisitions": 25,
+      "cpa_usd_cents": 0,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:05:00.000Z"
+    },
+    "cpa_review_basis_mismatch": {
+      "schema_version": 1,
+      "kind": "cost-per-acquisition-review",
+      "measurement_kind": "observed",
+      "basis": "paid",
+      "spend_usd_cents": 8750,
+      "acquisitions": 4,
+      "cpa_usd_cents": 2188,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:05:00.000Z"
+    },
+    "support_review_estimated": {
+      "schema_version": 1,
+      "kind": "support-burden-review",
+      "measurement_kind": "estimate",
+      "support_minutes_total": 480,
+      "support_requests_total": 31,
+      "open_unresolved": 0,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:10:00.000Z"
+    },
+    "support_review_rejected": {
+      "schema_version": 1,
+      "kind": "support-burden-review",
+      "measurement_kind": "observed",
+      "support_minutes_total": 480,
+      "support_requests_total": 31,
+      "open_unresolved": 0,
+      "owner_decision": "reject",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:10:00.000Z"
+    },
+    "support_review_negative": {
+      "schema_version": 1,
+      "kind": "support-burden-review",
+      "measurement_kind": "observed",
+      "support_minutes_total": -5,
+      "support_requests_total": 31,
+      "open_unresolved": 0,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:10:00.000Z"
+    },
+    "support_review_fractional": {
+      "schema_version": 1,
+      "kind": "support-burden-review",
+      "measurement_kind": "observed",
+      "support_minutes_total": 480,
+      "support_requests_total": 2.5,
+      "open_unresolved": 0,
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:10:00.000Z"
+    },
+    "privacy_review_failed_check": {
+      "schema_version": 1,
+      "kind": "privacy-compliance-review",
+      "checks": [
+        { "check": "contact_boundary", "outcome": "fail" },
+        { "check": "opt_out_suppression", "outcome": "pass" },
+        { "check": "activity_notice_minimization", "outcome": "pass" },
+        { "check": "artifact_minimization", "outcome": "pass" }
+      ],
+      "unresolved_blockers": [],
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:15:00.000Z"
+    },
+    "privacy_review_missing_kind": {
+      "schema_version": 1,
+      "kind": "privacy-compliance-review",
+      "checks": [
+        { "check": "contact_boundary", "outcome": "pass" },
+        { "check": "opt_out_suppression", "outcome": "pass" },
+        { "check": "activity_notice_minimization", "outcome": "pass" }
+      ],
+      "unresolved_blockers": [],
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:15:00.000Z"
+    },
+    "privacy_review_unknown_kind": {
+      "schema_version": 1,
+      "kind": "privacy-compliance-review",
+      "checks": [
+        { "check": "contact_boundary", "outcome": "pass" },
+        { "check": "opt_out_suppression", "outcome": "pass" },
+        { "check": "gdpr_paperwork", "outcome": "pass" },
+        { "check": "artifact_minimization", "outcome": "pass" }
+      ],
+      "unresolved_blockers": [],
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:15:00.000Z"
+    },
+    "privacy_review_bad_outcome": {
+      "schema_version": 1,
+      "kind": "privacy-compliance-review",
+      "checks": [
+        { "check": "contact_boundary", "outcome": "warn" },
+        { "check": "opt_out_suppression", "outcome": "pass" },
+        { "check": "activity_notice_minimization", "outcome": "pass" },
+        { "check": "artifact_minimization", "outcome": "pass" }
+      ],
+      "unresolved_blockers": [],
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:15:00.000Z"
+    },
+    "privacy_review_duplicate_kind": {
+      "schema_version": 1,
+      "kind": "privacy-compliance-review",
+      "checks": [
+        { "check": "contact_boundary", "outcome": "pass" },
+        { "check": "opt_out_suppression", "outcome": "pass" },
+        { "check": "opt_out_suppression", "outcome": "pass" },
+        { "check": "artifact_minimization", "outcome": "pass" }
+      ],
+      "unresolved_blockers": [],
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:15:00.000Z"
+    },
+    "privacy_review_empty_checks": {
+      "schema_version": 1,
+      "kind": "privacy-compliance-review",
+      "checks": [],
+      "unresolved_blockers": [],
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:15:00.000Z"
+    },
+    "privacy_review_blocker": {
+      "schema_version": 1,
+      "kind": "privacy-compliance-review",
+      "checks": [
+        { "check": "contact_boundary", "outcome": "pass" },
+        { "check": "opt_out_suppression", "outcome": "pass" },
+        { "check": "activity_notice_minimization", "outcome": "pass" },
+        { "check": "artifact_minimization", "outcome": "pass" }
+      ],
+      "unresolved_blockers": [
+        { "description": "Batch 12 outreach re-check log is missing one opt-out row; the re-run is pending before any further scale." }
+      ],
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:15:00.000Z"
+    },
+    "privacy_review_blocker_malformed": {
+      "schema_version": 1,
+      "kind": "privacy-compliance-review",
+      "checks": [
+        { "check": "contact_boundary", "outcome": "pass" },
+        { "check": "opt_out_suppression", "outcome": "pass" },
+        { "check": "activity_notice_minimization", "outcome": "pass" },
+        { "check": "artifact_minimization", "outcome": "pass" }
+      ],
+      "unresolved_blockers": [
+        { "description": "" }
+      ],
+      "owner_decision": "accept",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:15:00.000Z"
+    },
+    "privacy_review_rejected": {
+      "schema_version": 1,
+      "kind": "privacy-compliance-review",
+      "checks": [
+        { "check": "contact_boundary", "outcome": "pass" },
+        { "check": "opt_out_suppression", "outcome": "pass" },
+        { "check": "activity_notice_minimization", "outcome": "pass" },
+        { "check": "artifact_minimization", "outcome": "pass" }
+      ],
+      "unresolved_blockers": [],
+      "owner_decision": "reject",
+      "reviewed_by": "owner-mitchell",
+      "reviewed_at": "2026-12-03T11:15:00.000Z"
+    },
+    "lo_acceptance_pending_feature": {
+      "schema_version": 1,
+      "kind": "lo-acceptance-review",
+      "acceptor": "review-mara",
+      "accepted_at": "2026-12-03T09:15:00.000Z",
+      "features": [
+        { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
+        { "feature": "private-preview-publication-gates", "status": "accepted", "implementer": "lo-implementer-ada" },
+        { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" },
+        { "feature": "consented-lifecycle-events-delivery", "status": "accepted", "implementer": "lo-implementer-june" },
+        { "feature": "imported-editing-assistant", "status": "not_accepted", "implementer": "lo-implementer-ada" }
+      ]
+    },
+    "lo_acceptance_self_accepted": {
+      "schema_version": 1,
+      "kind": "lo-acceptance-review",
+      "acceptor": "seos-agent-br",
+      "accepted_at": "2026-12-03T09:15:00.000Z",
+      "features": [
+        { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
+        { "feature": "private-preview-publication-gates", "status": "accepted", "implementer": "lo-implementer-ada" },
+        { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" },
+        { "feature": "consented-lifecycle-events-delivery", "status": "accepted", "implementer": "lo-implementer-june" }
+      ]
+    },
+    "lo_acceptance_implementer_accepted": {
+      "schema_version": 1,
+      "kind": "lo-acceptance-review",
+      "acceptor": "lo-implementer-ada",
+      "accepted_at": "2026-12-03T09:15:00.000Z",
+      "features": [
+        { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
+        { "feature": "private-preview-publication-gates", "status": "accepted", "implementer": "lo-implementer-ada" },
+        { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" },
+        { "feature": "consented-lifecycle-events-delivery", "status": "accepted", "implementer": "lo-implementer-june" }
+      ]
+    },
+    "lo_acceptance_empty": {
+      "schema_version": 1,
+      "kind": "lo-acceptance-review",
+      "acceptor": "review-mara",
+      "accepted_at": "2026-12-03T09:15:00.000Z",
+      "features": []
+    },
+    "lo_acceptance_duplicate_feature": {
+      "schema_version": 1,
+      "kind": "lo-acceptance-review",
+      "acceptor": "review-mara",
+      "accepted_at": "2026-12-03T09:15:00.000Z",
+      "features": [
+        { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
+        { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
+        { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" }
+      ]
+    },
+    "lo_acceptance_unknown_status": {
+      "schema_version": 1,
+      "kind": "lo-acceptance-review",
+      "acceptor": "review-mara",
+      "accepted_at": "2026-12-03T09:15:00.000Z",
+      "features": [
+        { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
+        { "feature": "private-preview-publication-gates", "status": "beta", "implementer": "lo-implementer-ada" }
+      ]
+    },
+    "lo_acceptance_bad_time": {
+      "schema_version": 1,
+      "kind": "lo-acceptance-review",
+      "acceptor": "review-mara",
+      "accepted_at": "never",
+      "features": [
+        { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" }
+      ]
+    },
+    "evidence_self_approved": {
+      "schema_version": 1,
+      "kind": "scale-gate-evidence",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
+      "prepared_by": "seos-agent-br",
+      "prepared_at": "2026-12-03T10:00:00.000Z",
+      "results_review": {
+        "schema_version": 1,
+        "kind": "pilot-results-review",
+        "measurement_kind": "observed",
+        "measured": {
+          "discovered": 100,
+          "qualified": 42,
+          "generated": 25,
+          "approved": 25,
+          "contacted": 25,
+          "engaged": 9,
+          "claimed": 4,
+          "imported": 3,
+          "published": 3,
+          "paid_assistance": 1
+        },
+        "failures_recorded": 7,
+        "interviews_recorded": 3,
+        "owner_decision": "accept",
+        "reviewed_by": "seos-agent-br",
+        "reviewed_at": "2026-12-03T11:00:00.000Z"
+      },
+      "cpa_review": {
+        "schema_version": 1,
+        "kind": "cost-per-acquisition-review",
+        "measurement_kind": "observed",
+        "basis": "generated",
+        "spend_usd_cents": 8750,
+        "acquisitions": 25,
+        "cpa_usd_cents": 350,
+        "owner_decision": "accept",
+        "reviewed_by": "seos-agent-br",
+        "reviewed_at": "2026-12-03T11:05:00.000Z"
+      },
+      "support_review": {
+        "schema_version": 1,
+        "kind": "support-burden-review",
+        "measurement_kind": "observed",
+        "support_minutes_total": 480,
+        "support_requests_total": 31,
+        "open_unresolved": 0,
+        "owner_decision": "accept",
+        "reviewed_by": "seos-agent-br",
+        "reviewed_at": "2026-12-03T11:10:00.000Z"
+      },
+      "privacy_review": {
+        "schema_version": 1,
+        "kind": "privacy-compliance-review",
+        "checks": [
+          { "check": "contact_boundary", "outcome": "pass" },
+          { "check": "opt_out_suppression", "outcome": "pass" },
+          { "check": "activity_notice_minimization", "outcome": "pass" },
+          { "check": "artifact_minimization", "outcome": "pass" }
+        ],
+        "unresolved_blockers": [],
+        "owner_decision": "accept",
+        "reviewed_by": "seos-agent-br",
+        "reviewed_at": "2026-12-03T11:15:00.000Z"
+      },
+      "lo_acceptance_review": {
+        "schema_version": 1,
+        "kind": "lo-acceptance-review",
+        "acceptor": "review-mara",
+        "accepted_at": "2026-12-03T09:15:00.000Z",
+        "features": [
+          { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
+          { "feature": "private-preview-publication-gates", "status": "accepted", "implementer": "lo-implementer-ada" },
+          { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" },
+          { "feature": "consented-lifecycle-events-delivery", "status": "accepted", "implementer": "lo-implementer-june" }
+        ]
+      }
+    },
+    "evidence_all_malformed": {
+      "schema_version": 1,
+      "kind": "scale-gate-evidence",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
+      "prepared_by": "seos-agent-br",
+      "prepared_at": "2026-12-03T10:00:00.000Z",
+      "results_review": null,
+      "cpa_review": null,
+      "support_review": null,
+      "privacy_review": null,
+      "lo_acceptance_review": null
+    },
+    "evidence_envelope_malformed": {
+      "schema_version": 1,
+      "kind": "scale-gate-evidence",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
+      "prepared_by": "seos-agent-br",
+      "results_review": {
+        "schema_version": 1,
+        "kind": "pilot-results-review",
+        "measurement_kind": "observed",
+        "measured": {
+          "discovered": 100,
+          "qualified": 42,
+          "generated": 25,
+          "approved": 25,
+          "contacted": 25,
+          "engaged": 9,
+          "claimed": 4,
+          "imported": 3,
+          "published": 3,
+          "paid_assistance": 1
+        },
+        "failures_recorded": 7,
+        "interviews_recorded": 3,
+        "owner_decision": "accept",
+        "reviewed_by": "owner-mitchell",
+        "reviewed_at": "2026-12-03T11:00:00.000Z"
+      },
+      "cpa_review": {
+        "schema_version": 1,
+        "kind": "cost-per-acquisition-review",
+        "measurement_kind": "observed",
+        "basis": "generated",
+        "spend_usd_cents": 8750,
+        "acquisitions": 25,
+        "cpa_usd_cents": 350,
+        "owner_decision": "accept",
+        "reviewed_by": "owner-mitchell",
+        "reviewed_at": "2026-12-03T11:05:00.000Z"
+      },
+      "support_review": {
+        "schema_version": 1,
+        "kind": "support-burden-review",
+        "measurement_kind": "observed",
+        "support_minutes_total": 480,
+        "support_requests_total": 31,
+        "open_unresolved": 0,
+        "owner_decision": "accept",
+        "reviewed_by": "owner-mitchell",
+        "reviewed_at": "2026-12-03T11:10:00.000Z"
+      },
+      "privacy_review": {
+        "schema_version": 1,
+        "kind": "privacy-compliance-review",
+        "checks": [
+          { "check": "contact_boundary", "outcome": "pass" },
+          { "check": "opt_out_suppression", "outcome": "pass" },
+          { "check": "activity_notice_minimization", "outcome": "pass" },
+          { "check": "artifact_minimization", "outcome": "pass" }
+        ],
+        "unresolved_blockers": [],
+        "owner_decision": "accept",
+        "reviewed_by": "owner-mitchell",
+        "reviewed_at": "2026-12-03T11:15:00.000Z"
+      },
+      "lo_acceptance_review": {
+        "schema_version": 1,
+        "kind": "lo-acceptance-review",
+        "acceptor": "review-mara",
+        "accepted_at": "2026-12-03T09:15:00.000Z",
+        "features": [
+          { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
+          { "feature": "private-preview-publication-gates", "status": "accepted", "implementer": "lo-implementer-ada" },
+          { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" },
+          { "feature": "consented-lifecycle-events-delivery", "status": "accepted", "implementer": "lo-implementer-june" }
+        ]
+      }
+    },
+    "evidence_envelope_overprivileged": {
+      "schema_version": 1,
+      "kind": "scale-gate-evidence",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
+      "prepared_by": "seos-agent-br",
+      "prepared_at": "2026-12-03T10:00:00.000Z",
+      "approved_by_owner": true,
+      "results_review": {
+        "schema_version": 1,
+        "kind": "pilot-results-review",
+        "measurement_kind": "observed",
+        "measured": {
+          "discovered": 100,
+          "qualified": 42,
+          "generated": 25,
+          "approved": 25,
+          "contacted": 25,
+          "engaged": 9,
+          "claimed": 4,
+          "imported": 3,
+          "published": 3,
+          "paid_assistance": 1
+        },
+        "failures_recorded": 7,
+        "interviews_recorded": 3,
+        "owner_decision": "accept",
+        "reviewed_by": "owner-mitchell",
+        "reviewed_at": "2026-12-03T11:00:00.000Z"
+      },
+      "cpa_review": {
+        "schema_version": 1,
+        "kind": "cost-per-acquisition-review",
+        "measurement_kind": "observed",
+        "basis": "generated",
+        "spend_usd_cents": 8750,
+        "acquisitions": 25,
+        "cpa_usd_cents": 350,
+        "owner_decision": "accept",
+        "reviewed_by": "owner-mitchell",
+        "reviewed_at": "2026-12-03T11:05:00.000Z"
+      },
+      "support_review": {
+        "schema_version": 1,
+        "kind": "support-burden-review",
+        "measurement_kind": "observed",
+        "support_minutes_total": 480,
+        "support_requests_total": 31,
+        "open_unresolved": 0,
+        "owner_decision": "accept",
+        "reviewed_by": "owner-mitchell",
+        "reviewed_at": "2026-12-03T11:10:00.000Z"
+      },
+      "privacy_review": {
+        "schema_version": 1,
+        "kind": "privacy-compliance-review",
+        "checks": [
+          { "check": "contact_boundary", "outcome": "pass" },
+          { "check": "opt_out_suppression", "outcome": "pass" },
+          { "check": "activity_notice_minimization", "outcome": "pass" },
+          { "check": "artifact_minimization", "outcome": "pass" }
+        ],
+        "unresolved_blockers": [],
+        "owner_decision": "accept",
+        "reviewed_by": "owner-mitchell",
+        "reviewed_at": "2026-12-03T11:15:00.000Z"
+      },
+      "lo_acceptance_review": {
+        "schema_version": 1,
+        "kind": "lo-acceptance-review",
+        "acceptor": "review-mara",
+        "accepted_at": "2026-12-03T09:15:00.000Z",
+        "features": [
+          { "feature": "zip-security-import-path", "status": "accepted", "implementer": "lo-implementer-ada" },
+          { "feature": "private-preview-publication-gates", "status": "accepted", "implementer": "lo-implementer-ada" },
+          { "feature": "claim-token-exchange-redeem", "status": "accepted", "implementer": "lo-implementer-june" },
+          { "feature": "consented-lifecycle-events-delivery", "status": "accepted", "implementer": "lo-implementer-june" }
+        ]
+      }
+    }
+  },
+  "results_review_cases": [
+    {
+      "name": "canonical_observed_results",
+      "record": "canonical",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "The canonical results review: observed counts over all ten of the epic's own funnel stages, failures and interviews recorded, the owner accepting."
+    },
+    {
+      "name": "rejected_decision_is_a_valid_record",
+      "record": "results_review_rejected",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "A reject is an honest, well-formed record: the owner said no and the record says so. The gate holds on it; the record validator does not."
+    },
+    {
+      "name": "early_review_is_a_valid_record",
+      "record": "results_review_early",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "A well-shaped record whose reviewed_at predates the evidence it reviews. Valid as a record; the gate refuses the chronology."
+    },
+    {
+      "name": "estimated_results_refuse",
+      "record": "results_review_estimated",
+      "expected": "refusal",
+      "expected_refusal": "results_are_estimates",
+      "hypothetical": true,
+      "note": "The milestone's own distinction with its own refusal code: an estimate is not real results and can never satisfy this review."
+    },
+    {
+      "name": "missing_published_stage_refuses",
+      "record": "results_review_missing_stage",
+      "expected": "refusal",
+      "expected_refusal": "results_review_malformed",
+      "hypothetical": true,
+      "note": "A missing stage cannot be silently assumed: all ten of the epic's stage counts must be carried."
+    },
+    {
+      "name": "negative_engaged_count_refuses",
+      "record": "results_review_negative",
+      "expected": "refusal",
+      "expected_refusal": "results_review_malformed",
+      "hypothetical": true,
+      "note": "A negative cohort count is not a measurement."
+    },
+    {
+      "name": "fractional_discovered_count_refuses",
+      "record": "results_review_fractional",
+      "expected": "refusal",
+      "expected_refusal": "results_review_malformed",
+      "hypothetical": true,
+      "note": "Cohort denominators are whole businesses, never fractions."
+    },
+    {
+      "name": "unknown_owner_decision_refuses",
+      "record": "results_review_unknown_decision",
+      "expected": "refusal",
+      "expected_refusal": "results_review_malformed",
+      "hypothetical": true,
+      "note": "The decision vocabulary is closed: accept or reject, never maybe."
+    },
+    {
+      "name": "unreadable_reviewed_at_refuses",
+      "record": "results_review_bad_time",
+      "expected": "refusal",
+      "expected_refusal": "results_review_malformed",
+      "hypothetical": true,
+      "note": "A review instant that is not an instant."
+    }
+  ],
+  "cpa_review_cases": [
+    {
+      "name": "canonical_generated_basis",
+      "record": "canonical",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "$87.50 of observed spend over the results record's own 25 generated previews: $3.50 per generated lead, computed and consistent."
+    },
+    {
+      "name": "qualified_basis",
+      "record": "cpa_review_qualified",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "The epic's second word: cost per qualified lead, 42 of them, $2.08."
+    },
+    {
+      "name": "paid_basis",
+      "record": "cpa_review_paid",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "The epic's third word: cost per paid lead, one paid assistance, the whole spend on its head."
+    },
+    {
+      "name": "rejected_decision_is_a_valid_record",
+      "record": "cpa_review_rejected",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "The owner may reject the measured CPA; the record stays honest and the gate holds."
+    },
+    {
+      "name": "zero_acquisitions_undefined_cpa_is_a_valid_record",
+      "record": "cpa_review_zero",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "A pilot that acquired nothing on its chosen basis: the CPA is null — undefined, never an invented zero. Valid record; the gate holds on undefined."
+    },
+    {
+      "name": "zero_acquisitions_with_asserted_cpa_refuses",
+      "record": "cpa_review_zero_with_cpa",
+      "expected": "refusal",
+      "expected_refusal": "cpa_mismatch",
+      "hypothetical": true,
+      "note": "A CPA asserted over zero acquisitions: the arithmetic disagrees, and the disagreement is the refusal."
+    },
+    {
+      "name": "asserted_cpa_disagrees_with_arithmetic",
+      "record": "cpa_review_mismatch",
+      "expected": "refusal",
+      "expected_refusal": "cpa_mismatch",
+      "hypothetical": true,
+      "note": "A typed-in $9.99 over the same spend and acquisitions: the CPA is computed, never asserted."
+    },
+    {
+      "name": "estimated_cpa_refuses",
+      "record": "cpa_review_estimate",
+      "expected": "refusal",
+      "expected_refusal": "cpa_are_estimates",
+      "hypothetical": true,
+      "note": "An estimated CPA can never gate a scale-up, however plausible its arithmetic."
+    },
+    {
+      "name": "unknown_basis_refuses",
+      "record": "cpa_review_unknown_basis",
+      "expected": "refusal",
+      "expected_refusal": "cpa_basis_unknown",
+      "hypothetical": true,
+      "note": "Cost per click is not one of the epic's own three bases; a fourth basis is an invented metric."
+    },
+    {
+      "name": "negative_spend_refuses",
+      "record": "cpa_review_negative_spend",
+      "expected": "refusal",
+      "expected_refusal": "cpa_review_malformed",
+      "hypothetical": true,
+      "note": "Observed spend is non-negative; a negative total is not a measurement."
+    }
+  ],
+  "support_review_cases": [
+    {
+      "name": "canonical_observed_support_burden",
+      "record": "canonical",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "Eight observed support hours over 31 requests, nothing unresolved, the owner accepting with the numbers in view."
+    },
+    {
+      "name": "rejected_decision_is_a_valid_record",
+      "record": "support_review_rejected",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "The owner may reject the measured burden; the record stays honest and the gate holds."
+    },
+    {
+      "name": "estimated_support_refuses",
+      "record": "support_review_estimated",
+      "expected": "refusal",
+      "expected_refusal": "support_are_estimates",
+      "hypothetical": true,
+      "note": "An estimated support burden can never gate a scale-up."
+    },
+    {
+      "name": "negative_minutes_refuses",
+      "record": "support_review_negative",
+      "expected": "refusal",
+      "expected_refusal": "support_review_malformed",
+      "hypothetical": true,
+      "note": "A negative time total is not a measurement."
+    },
+    {
+      "name": "fractional_requests_refuse",
+      "record": "support_review_fractional",
+      "expected": "refusal",
+      "expected_refusal": "support_review_malformed",
+      "hypothetical": true,
+      "note": "Support requests are whole events, never fractions."
+    }
+  ],
+  "privacy_review_cases": [
+    {
+      "name": "canonical_all_four_kinds_pass",
+      "record": "canonical",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "All four frozen check kinds — the contact boundary, opt-out suppression, the activity notice and artifact minimization invariants the landed contracts own — passing with no unresolved blocker."
+    },
+    {
+      "name": "failed_check_is_a_valid_record",
+      "record": "privacy_review_failed_check",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "A failed check is honest data, not a malformed record: the gate refuses it, and no owner decision can waive around it."
+    },
+    {
+      "name": "unresolved_blocker_is_a_valid_record",
+      "record": "privacy_review_blocker",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "A named, unresolved blocker is honest data: the record is well-formed and the gate holds on the blocker."
+    },
+    {
+      "name": "missing_check_kind_is_a_valid_record",
+      "record": "privacy_review_missing_kind",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "Three of the four kinds carried: a well-formed record that is incomplete for gating — the gate refuses the missing kind."
+    },
+    {
+      "name": "rejected_decision_is_a_valid_record",
+      "record": "privacy_review_rejected",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "The owner may reject the posture; the record stays honest and the gate holds."
+    },
+    {
+      "name": "unknown_check_kind_refuses",
+      "record": "privacy_review_unknown_kind",
+      "expected": "refusal",
+      "expected_refusal": "privacy_check_unknown",
+      "hypothetical": true,
+      "note": "GDPR paperwork is not one of the four frozen kinds: an unknown check is neither pass nor fail, it is out of vocabulary."
+    },
+    {
+      "name": "unknown_outcome_refuses",
+      "record": "privacy_review_bad_outcome",
+      "expected": "refusal",
+      "expected_refusal": "privacy_review_malformed",
+      "hypothetical": true,
+      "note": "The outcome vocabulary is closed: pass or fail, never warn."
+    },
+    {
+      "name": "duplicate_check_kind_refuses",
+      "record": "privacy_review_duplicate_kind",
+      "expected": "refusal",
+      "expected_refusal": "privacy_review_malformed",
+      "hypothetical": true,
+      "note": "The same kind twice is an ambiguous posture, and an ambiguous posture cannot resolve."
+    },
+    {
+      "name": "empty_checks_refuse",
+      "record": "privacy_review_empty_checks",
+      "expected": "refusal",
+      "expected_refusal": "privacy_review_malformed",
+      "hypothetical": true,
+      "note": "A posture with no checks at all is not a reviewed posture."
+    },
+    {
+      "name": "blocker_without_description_refuses",
+      "record": "privacy_review_blocker_malformed",
+      "expected": "refusal",
+      "expected_refusal": "privacy_review_malformed",
+      "hypothetical": true,
+      "note": "A blocker is named in plain words or it is not a recorded blocker."
+    }
+  ],
+  "lo_acceptance_cases": [
+    {
+      "name": "canonical_all_accepted_independent",
+      "record": "canonical",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "Four L&O integration features, each accepted by a named independent reviewer who implemented none of them."
+    },
+    {
+      "name": "pending_feature_is_a_valid_record",
+      "record": "lo_acceptance_pending_feature",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "The epic's own named pending feature, imported-editing-assistant, honestly not_accepted: a valid record the gate holds on."
+    },
+    {
+      "name": "self_accepted_is_a_valid_record",
+      "record": "lo_acceptance_self_accepted",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "The evidence preparer named as acceptor: a well-formed record whose independence the gate refuses."
+    },
+    {
+      "name": "implementer_accepted_is_a_valid_record",
+      "record": "lo_acceptance_implementer_accepted",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "A feature's own implementer named as acceptor: well-formed, and not independent."
+    },
+    {
+      "name": "empty_features_refuse",
+      "record": "lo_acceptance_empty",
+      "expected": "refusal",
+      "expected_refusal": "lo_acceptance_malformed",
+      "hypothetical": true,
+      "note": "An acceptance of nothing is a record whose kind says acceptance happened while accepting no thing."
+    },
+    {
+      "name": "duplicate_feature_names_refuse",
+      "record": "lo_acceptance_duplicate_feature",
+      "expected": "refusal",
+      "expected_refusal": "lo_acceptance_malformed",
+      "hypothetical": true,
+      "note": "The same feature twice with two statuses is an ambiguity the record refuses."
+    },
+    {
+      "name": "unknown_status_refuses",
+      "record": "lo_acceptance_unknown_status",
+      "expected": "refusal",
+      "expected_refusal": "lo_acceptance_malformed",
+      "hypothetical": true,
+      "note": "The status vocabulary is closed: accepted or not_accepted, never beta."
+    },
+    {
+      "name": "unreadable_accepted_at_refuses",
+      "record": "lo_acceptance_bad_time",
+      "expected": "refusal",
+      "expected_refusal": "lo_acceptance_malformed",
+      "hypothetical": true,
+      "note": "An acceptance instant that is not an instant."
+    }
+  ],
+  "gate_cases": [
+    {
+      "name": "canonical_proceeds",
+      "reviews": { "results": "canonical", "cpa": "canonical", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "expected": "ok",
+      "expected_gate": "canonical",
+      "hypothetical": true,
+      "note": "All five reviews recorded, observed, accepted and independent: the evidence is complete and the gate answers proceed — the decision on top of it stays the owner's."
+    },
+    {
+      "name": "qualified_basis_proceeds",
+      "reviews": { "results": "canonical", "cpa": "cpa_review_qualified", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "expected": "ok",
+      "expected_gate": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
+        "prepared_by": "seos-agent-br",
+        "reviews": ["results", "cost_per_acquisition", "support_burden", "privacy_compliance", "lo_acceptance"],
+        "cpa_basis": "qualified",
+        "cpa_usd_cents": 208,
+        "accepted_features": 4
+      },
+      "hypothetical": true,
+      "note": "The owner gating on the qualified basis instead: measured against the results record's own qualified count."
+    },
+    {
+      "name": "paid_basis_proceeds",
+      "reviews": { "results": "canonical", "cpa": "cpa_review_paid", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "expected": "ok",
+      "expected_gate": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "pilot_id": "pilot_0a1b2c3d4e5f6a7b8c9d",
+        "prepared_by": "seos-agent-br",
+        "reviews": ["results", "cost_per_acquisition", "support_burden", "privacy_compliance", "lo_acceptance"],
+        "cpa_basis": "paid",
+        "cpa_usd_cents": 8750,
+        "accepted_features": 4
+      },
+      "hypothetical": true,
+      "note": "The owner gating on the paid basis: one paid assistance carrying the whole observed spend."
+    },
+    {
+      "name": "estimated_results_hold",
+      "reviews": { "results": "results_review_estimated", "cpa": "canonical", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "expected": "refusal",
+      "expected_refusals": ["results_are_estimates"],
+      "hypothetical": true,
+      "note": "One estimate in the envelope holds the gate with that one code."
+    },
+    {
+      "name": "rejected_results_hold",
+      "reviews": { "results": "results_review_rejected", "cpa": "canonical", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "expected": "refusal",
+      "expected_refusals": ["results_not_accepted"],
+      "hypothetical": true,
+      "note": "The owner reviewed the real results and said no: the gate holds."
+    },
+    {
+      "name": "self_approved_hold",
+      "evidence": "evidence_self_approved",
+      "expected": "refusal",
+      "expected_refusals": ["self_approval"],
+      "hypothetical": true,
+      "note": "The preparer's own name on all four owner reviews: one refusal code, deduplicated — an agent may prepare evidence and may not approve it."
+    },
+    {
+      "name": "review_before_evidence_hold",
+      "reviews": { "results": "results_review_early", "cpa": "canonical", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "expected": "refusal",
+      "expected_refusals": ["review_before_evidence"],
+      "hypothetical": true,
+      "note": "A review that predates the evidence it reviews is a fabricated approval."
+    },
+    {
+      "name": "estimated_cpa_hold",
+      "reviews": { "results": "canonical", "cpa": "cpa_review_estimate", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "expected": "refusal",
+      "expected_refusals": ["cpa_are_estimates"],
+      "hypothetical": true,
+      "note": "An estimated CPA holds the gate however good the results look."
+    },
+    {
+      "name": "rejected_cpa_hold",
+      "reviews": { "results": "canonical", "cpa": "cpa_review_rejected", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "expected": "refusal",
+      "expected_refusals": ["cpa_not_accepted"],
+      "hypothetical": true,
+      "note": "The owner rejected the measured cost per acquisition: the gate holds."
+    },
+    {
+      "name": "zero_acquisitions_hold",
+      "reviews": { "results": "results_review_zero_measured", "cpa": "cpa_review_zero", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "expected": "refusal",
+      "expected_refusals": ["cpa_undefined"],
+      "hypothetical": true,
+      "note": "A pilot that acquired nothing on the chosen basis: the CPA is undefined and the gate holds on undefined, never on an invented zero."
+    },
+    {
+      "name": "cpa_basis_mismatch_hold",
+      "reviews": { "results": "canonical", "cpa": "cpa_review_basis_mismatch", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "expected": "refusal",
+      "expected_refusals": ["cpa_basis_mismatch"],
+      "hypothetical": true,
+      "note": "The CPA's own arithmetic is consistent but its acquisitions disagree with the results record's own paid count: the basis tie refuses the second opinion."
+    },
+    {
+      "name": "unknown_cpa_basis_hold",
+      "reviews": { "results": "canonical", "cpa": "cpa_review_unknown_basis", "support": "canonical", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "expected": "refusal",
+      "expected_refusals": ["cpa_basis_unknown"],
+      "hypothetical": true,
+      "note": "An invented fourth basis holds the gate."
+    },
+    {
+      "name": "estimated_support_hold",
+      "reviews": { "results": "canonical", "cpa": "canonical", "support": "support_review_estimated", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "expected": "refusal",
+      "expected_refusals": ["support_are_estimates"],
+      "hypothetical": true,
+      "note": "An estimated support burden holds the gate."
+    },
+    {
+      "name": "rejected_support_hold",
+      "reviews": { "results": "canonical", "cpa": "canonical", "support": "support_review_rejected", "privacy": "canonical", "lo_acceptance": "canonical" },
+      "expected": "refusal",
+      "expected_refusals": ["support_not_accepted"],
+      "hypothetical": true,
+      "note": "The owner rejected the measured support burden: the gate holds."
+    },
+    {
+      "name": "failed_privacy_check_hold",
+      "reviews": { "results": "canonical", "cpa": "canonical", "support": "canonical", "privacy": "privacy_review_failed_check", "lo_acceptance": "canonical" },
+      "expected": "refusal",
+      "expected_refusals": ["privacy_check_failed"],
+      "hypothetical": true,
+      "note": "A failed contact-boundary check holds the gate with the owner's decision reading accept: a failed check is not owner-waivable."
+    },
+    {
+      "name": "missing_privacy_check_hold",
+      "reviews": { "results": "canonical", "cpa": "canonical", "support": "canonical", "privacy": "privacy_review_missing_kind", "lo_acceptance": "canonical" },
+      "expected": "refusal",
+      "expected_refusals": ["privacy_check_missing"],
+      "hypothetical": true,
+      "note": "Artifact minimization uncarried: an incomplete posture holds the gate even though nothing failed."
+    },
+    {
+      "name": "privacy_blocker_hold",
+      "reviews": { "results": "canonical", "cpa": "canonical", "support": "canonical", "privacy": "privacy_review_blocker", "lo_acceptance": "canonical" },
+      "expected": "refusal",
+      "expected_refusals": ["privacy_blocker_unresolved"],
+      "hypothetical": true,
+      "note": "One named unresolved blocker holds the gate with every check passing."
+    },
+    {
+      "name": "rejected_privacy_hold",
+      "reviews": { "results": "canonical", "cpa": "canonical", "support": "canonical", "privacy": "privacy_review_rejected", "lo_acceptance": "canonical" },
+      "expected": "refusal",
+      "expected_refusals": ["privacy_not_accepted"],
+      "hypothetical": true,
+      "note": "The owner rejected the privacy posture: the gate holds."
+    },
+    {
+      "name": "pending_lo_feature_hold",
+      "reviews": { "results": "canonical", "cpa": "canonical", "support": "canonical", "privacy": "canonical", "lo_acceptance": "lo_acceptance_pending_feature" },
+      "expected": "refusal",
+      "expected_refusals": ["lo_feature_unaccepted"],
+      "hypothetical": true,
+      "note": "The epic's own named pending feature holds the gate: independent L&O acceptance is one of the five reviews, and it is not done."
+    },
+    {
+      "name": "lo_self_acceptance_hold",
+      "reviews": { "results": "canonical", "cpa": "canonical", "support": "canonical", "privacy": "canonical", "lo_acceptance": "lo_acceptance_self_accepted" },
+      "expected": "refusal",
+      "expected_refusals": ["lo_acceptance_not_independent"],
+      "hypothetical": true,
+      "note": "The evidence preparer accepted the L&O features: not independent."
+    },
+    {
+      "name": "lo_implementer_acceptance_hold",
+      "reviews": { "results": "canonical", "cpa": "canonical", "support": "canonical", "privacy": "canonical", "lo_acceptance": "lo_acceptance_implementer_accepted" },
+      "expected": "refusal",
+      "expected_refusals": ["lo_acceptance_not_independent"],
+      "hypothetical": true,
+      "note": "A feature's own implementer accepted it: not independent."
+    },
+    {
+      "name": "all_reviews_malformed_hold",
+      "evidence": "evidence_all_malformed",
+      "expected": "refusal",
+      "expected_refusals": ["results_review_malformed", "cpa_review_malformed", "support_review_malformed", "privacy_review_malformed", "lo_acceptance_malformed"],
+      "hypothetical": true,
+      "note": "An envelope with no reviews at all names every review's own refusal: the gate names every blocker it holds on."
+    },
+    {
+      "name": "envelope_malformed_hold",
+      "evidence": "evidence_envelope_malformed",
+      "expected": "refusal",
+      "expected_refusals": ["scale_gate_malformed"],
+      "hypothetical": true,
+      "note": "A shapeless envelope: no prepared_at, no gate."
+    },
+    {
+      "name": "envelope_overprivileged_hold",
+      "evidence": "evidence_envelope_overprivileged",
+      "expected": "refusal",
+      "expected_refusals": ["scale_gate_overprivileged"],
+      "hypothetical": true,
+      "note": "An approved_by_owner field riding the envelope: approval is the owner's act, never a field someone can set."
+    },
+    {
+      "name": "multiple_blockers_aggregate",
+      "reviews": { "results": "results_review_rejected", "cpa": "canonical", "support": "canonical", "privacy": "privacy_review_failed_check", "lo_acceptance": "lo_acceptance_pending_feature" },
+      "expected": "refusal",
+      "expected_refusals": ["results_not_accepted", "privacy_check_failed", "lo_feature_unaccepted"],
+      "hypothetical": true,
+      "note": "Three independent blockers in one envelope: the refusal list names all three, in review order, so nothing hides behind the first refusal."
+    }
+  ],
+  "claim_cases": [
+    {
+      "name": "accepted_feature_scoped_readiness",
+      "claim": {
+        "schema_version": 1,
+        "kind": "public-claim-record",
+        "claim_id": "clm_1a2b3c4d5e6f7a8b9c0d",
+        "text": "The zip-security-import-path is production ready.",
+        "features": ["zip-security-import-path"]
+      },
+      "acceptance": "canonical",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "Production-readiness language about a feature the acceptance record has accepted: in contract — that is what acceptance is for."
+    },
+    {
+      "name": "beta_framing_never_refuses",
+      "claim": {
+        "schema_version": 1,
+        "kind": "public-claim-record",
+        "claim_id": "clm_2b3c4d5e6f7a8b9c0d1e",
+        "text": "The imported-editing-assistant is in beta while its acceptance is pending.",
+        "features": ["imported-editing-assistant"]
+      },
+      "acceptance": "lo_acceptance_pending_feature",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "A claim that asserts no production readiness is always in contract: beta, preview and roadmap framings are always allowed."
+    },
+    {
+      "name": "pending_feature_overstated",
+      "claim": {
+        "schema_version": 1,
+        "kind": "public-claim-record",
+        "claim_id": "clm_3c4d5e6f7a8b9c0d1e2f",
+        "text": "The imported-editing-assistant is production ready.",
+        "features": ["imported-editing-assistant"]
+      },
+      "acceptance": "lo_acceptance_pending_feature",
+      "expected": "refusal",
+      "expected_refusal": "claim_overstates_feature",
+      "hypothetical": true,
+      "note": "The milestone's own words, refused: a public claim that an unfinished L&O feature is production-ready."
+    },
+    {
+      "name": "pending_feature_overstated_by_text_mention",
+      "claim": {
+        "schema_version": 1,
+        "kind": "public-claim-record",
+        "claim_id": "clm_4d5e6f7a8b9c0d1e2f3a",
+        "text": "Our Launch & Own integration is fully operational, imported-editing-assistant included.",
+        "features": []
+      },
+      "acceptance": "lo_acceptance_pending_feature",
+      "expected": "refusal",
+      "expected_refusal": "claim_overstates_feature",
+      "hypothetical": true,
+      "note": "The feature never declared but its identifier carried in the text: the screen catches the mention, not just the declaration."
+    },
+    {
+      "name": "unknown_feature_readiness",
+      "claim": {
+        "schema_version": 1,
+        "kind": "public-claim-record",
+        "claim_id": "clm_5e6f7a8b9c0d1e2f3a4b",
+        "text": "The nonexistent-integration is generally available.",
+        "features": ["nonexistent-integration"]
+      },
+      "acceptance": "canonical",
+      "expected": "refusal",
+      "expected_refusal": "claim_feature_unknown",
+      "hypothetical": true,
+      "note": "The strongest form of the rule: production readiness requires an acceptance record to exist at all."
+    },
+    {
+      "name": "unscoped_readiness_with_pending_sibling",
+      "claim": {
+        "schema_version": 1,
+        "kind": "public-claim-record",
+        "claim_id": "clm_6f7a8b9c0d1e2f3a4b5c",
+        "text": "The whole Launch & Own integration is generally-available today.",
+        "features": []
+      },
+      "acceptance": "lo_acceptance_pending_feature",
+      "expected": "refusal",
+      "expected_refusal": "claim_unscoped_readiness",
+      "hypothetical": true,
+      "note": "A blanket production-ready claim while any inventory feature is still unaccepted: the blanket covers the pending one."
+    },
+    {
+      "name": "unscoped_readiness_all_accepted",
+      "claim": {
+        "schema_version": 1,
+        "kind": "public-claim-record",
+        "claim_id": "clm_7a8b9c0d1e2f3a4b5c6d",
+        "text": "The whole Launch & Own integration is generally-available today.",
+        "features": []
+      },
+      "acceptance": "canonical",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "The same blanket claim with every inventory feature accepted: nothing unfinished is covered, so the claim is in contract."
+    },
+    {
+      "name": "scoped_readiness_ok_with_pending_sibling",
+      "claim": {
+        "schema_version": 1,
+        "kind": "public-claim-record",
+        "claim_id": "clm_8b9c0d1e2f3a4b5c6d7e",
+        "text": "The claim-token-exchange-redeem path is production-ready.",
+        "features": ["claim-token-exchange-redeem"]
+      },
+      "acceptance": "lo_acceptance_pending_feature",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "A precise, scoped claim about an accepted feature stays honest even while its sibling is pending."
+    },
+    {
+      "name": "accepted_feature_by_text_mention",
+      "claim": {
+        "schema_version": 1,
+        "kind": "public-claim-record",
+        "claim_id": "clm_9c0d1e2f3a4b5c6d7e8f",
+        "text": "The private-preview-publication-gates feature is production-ready for every claimed site.",
+        "features": []
+      },
+      "acceptance": "lo_acceptance_pending_feature",
+      "expected": "ok",
+      "hypothetical": true,
+      "note": "The text carries an accepted feature's identifier and asserts readiness about exactly it: in contract."
+    },
+    {
+      "name": "malformed_claim_kind",
+      "claim": {
+        "schema_version": 1,
+        "kind": "marketing-note",
+        "claim_id": "clm_0d1e2f3a4b5c6d7e8f9a",
+        "text": "The zip-security-import-path is production ready.",
+        "features": ["zip-security-import-path"]
+      },
+      "acceptance": "canonical",
+      "expected": "refusal",
+      "expected_refusal": "claim_malformed",
+      "hypothetical": true,
+      "note": "A record that is not a public-claim record never reaches the screen."
+    },
+    {
+      "name": "malformed_claim_features",
+      "claim": {
+        "schema_version": 1,
+        "kind": "public-claim-record",
+        "claim_id": "clm_1e2f3a4b5c6d7e8f9a0b",
+        "text": "The zip-security-import-path is production ready.",
+        "features": ["zip-security-import-path", 42]
+      },
+      "acceptance": "canonical",
+      "expected": "refusal",
+      "expected_refusal": "claim_malformed",
+      "hypothetical": true,
+      "note": "The declared scope is a list of feature names, never a mixed bag."
+    },
+    {
+      "name": "acceptance_malformed_propagates",
+      "claim": {
+        "schema_version": 1,
+        "kind": "public-claim-record",
+        "claim_id": "clm_2f3a4b5c6d7e8f9a0b1c",
+        "text": "The zip-security-import-path is production ready.",
+        "features": ["zip-security-import-path"]
+      },
+      "acceptance": "lo_acceptance_empty",
+      "expected": "refusal",
+      "expected_refusal": "lo_acceptance_malformed",
+      "hypothetical": true,
+      "note": "The screen never screens against a shapeless acceptance: the acceptance record answers to its own validator first."
+    }
+  ]
+}
