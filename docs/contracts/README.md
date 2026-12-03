@@ -112,6 +112,20 @@ versioned contracts and examples that modules and products exchange.
   paid tier is never preselected — frozen by
   `node tests/claim-cta-check.mjs`
   (`schema_version: 1`, awaiting sign-off)
+- [Owner verification and claim binding](OWNER-VERIFICATION-AND-CLAIM-BINDING.md)
+  — the second M4 bullet: control of an authorized business contact
+  channel verified by an email challenge to the lead's verified public
+  email, with a named human's manual review for the ambiguous cases
+  — ambiguity routes to review, never around verification — no link
+  alone grants ownership (the two-method vocabulary is closed, the
+  never-identity invariant is imported, and the authorization
+  refuses without a passing record in the workspace's own log), and
+  the claim is idempotent, bound to workspace, claimant and immutable
+  artifact version: the same binding replays to the same claim, a
+  tampered digest under the same artifact id refuses, and a newer
+  version is its own claim — frozen by
+  `node tests/owner-verification-check.mjs`
+  (`schema_version: 1`, awaiting sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).

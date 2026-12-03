@@ -56,8 +56,9 @@ repository — not a rewrite and not a second product in this checkout.
    `node tests/origin-separation-check.mjs`,
    `node tests/preview-activity-check.mjs`,
    `node tests/notifications-check.mjs`,
-   `node tests/outreach-check.mjs`, and
-   `node tests/claim-cta-check.mjs`.
+   `node tests/outreach-check.mjs`,
+   `node tests/claim-cta-check.mjs`, and
+   `node tests/owner-verification-check.mjs`.
    Report exact commands and results. Never claim a live system or external
    account was validated from an offline test.
 5. **Request the right review.** Human gates in
@@ -91,6 +92,7 @@ node tests/preview-activity-check.mjs  # frozen preview-activity fixture; event 
 node tests/notifications-check.mjs  # frozen notifications fixture; qualifying-only n8n notifications, per-event dedupe, per-lead cooldown, workspace pacing, follow-up tiers, opt-out-refusing follow-up drafts
 node tests/outreach-check.mjs  # frozen outreach fixture; preserved V1 one-draft guard and draft-only Gmail nodes, suppression fail-closed at preparation and G4, accurate sender/subject, postal address, opt-out, preserved approved drafts, no bulk send
 node tests/claim-cta-check.mjs  # frozen claim-cta fixture; three-tier offer set at configured prices with the $0 free claim named, no paywall or required call on the free route, assistance request separate from the claim, paid preselection refused
+node tests/owner-verification-check.mjs  # frozen owner-verification fixture; two-method channel-control verification (email challenge, named manual review for ambiguous cases), no link alone grants ownership, idempotent claim bound to workspace, claimant and immutable artifact version
 ```
 
 When `git merge origin/main` conflicts in an index file (`AGENTS.md`, `README.md`,
