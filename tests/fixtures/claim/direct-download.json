@@ -1,0 +1,673 @@
+{
+  "schema_version": 1,
+  "kind": "direct-download-fixture",
+  "frozen_at": "2026-12-02T12:00:00.000Z",
+  "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+  "note": "Fictional fixture for offline contract tests; never contact, never charge, never call, never publish. The canonical request and claim are the claim-bundle fixture's own frozen ticket (tests/fixtures/claim-bundle/claim-handoff.json: claim_4f9c1e2b7a6d5f0e3c8b), whose claims set is the canonical claim and whose sealed-at-G5-not-yet-presented shape is the minted state by the handoff contract's own lifecycle table; the canonical notice's identity fields are the claim-bundle manifest's own (workspace, lead, artifact, bundle digest). The canonical notice statement, both canonical offers and every mutated case are invented rehearsal data — the marker strings are placeholders for the owner's voice (contract open point 1). In the authorization cases the string 'canonical' marks the canonical request or claim for a slot; in the notice cases it marks the canonical notice; in the offer cases 'canonical' is the available offer and 'canonical_unavailable' the unavailable one; any other entry is spelled out in full so the fixture diff shows exactly what changed. Every case is marked seed_story (values cross-read from a frozen fixture) or hypothetical (invented scenario data). Replaying the tables must reproduce every expected verdict exactly; every refusal code, downloadable and refusing claim state, marker and offer mode must be rehearsed.",
+  "canonical": {
+    "request": {
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+      "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+    },
+    "claim": {
+      "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+      "tier": "free",
+      "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+      "iat": 1796212800,
+      "exp": 1796299200,
+      "state": "minted"
+    },
+    "notice": {
+      "schema_version": 1,
+      "kind": "download-rights-notice",
+      "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+      "lead_ref": "mi:harbor light repair:hastings",
+      "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+      "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+      "statement": "This website ZIP is yours: you own the files, and you may modify them and host anywhere you choose. Every bundled asset's license is documented in LICENSES.txt inside the ZIP. No account on this portal and no provider is required to keep, use, or re-host what you download."
+    },
+    "offers": {
+      "available": {
+        "schema_version": 1,
+        "kind": "launch-handoff-offer",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "mode": "available",
+        "required": false,
+        "fallback_note": "Prefer your own host? Skip this offer — your downloaded ZIP uploads unchanged to any static host, and Launch & Own's manual import takes the same file."
+      },
+      "unavailable": {
+        "schema_version": 1,
+        "kind": "launch-handoff-offer",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "mode": "unavailable",
+        "required": false,
+        "fallback_note": "The automated import is unavailable right now. Your downloaded ZIP is complete on its own: you can upload it to Launch & Own or any static host manually."
+      }
+    }
+  },
+  "authorization_cases": [
+    {
+      "name": "the canonical download authorizes: the handoff fixture's own minted claim against its own request — the free route's third step completes",
+      "seed_story": true,
+      "note": "The request and the claim are the claim-bundle fixture's own frozen ticket, sealed at G5 and not yet presented — minted by the handoff contract's own lifecycle table.",
+      "request": "canonical",
+      "claims": ["canonical"],
+      "expected": "ok",
+      "expected_delivery": {
+        "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      }
+    },
+    {
+      "name": "the re-download replays to the identical delivery: the direct download is repeatable and nothing is consumed — single use is the ticket's rule at the provider boundary, never the download's",
+      "seed_story": true,
+      "note": "The same request against the same log a second time; the milestone's replayed-claims acceptance governs the exchange channel, and the owner's own channel stays open.",
+      "request": "canonical",
+      "claims": ["canonical"],
+      "expected": "ok",
+      "expected_delivery": {
+        "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      }
+    },
+    {
+      "name": "a presented claim still downloads — the owner looked at the handoff and came back for the direct file",
+      "hypothetical": true,
+      "note": "The canonical claim one state along the handoff lifecycle; no ownership ends at a presentation.",
+      "request": "canonical",
+      "claims": [
+        {
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "tier": "free",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "iat": 1796212800,
+          "exp": 1796299200,
+          "state": "presented"
+        }
+      ],
+      "expected": "ok",
+      "expected_delivery": {
+        "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      }
+    },
+    {
+      "name": "an exchanged claim still downloads — the ticket consumed at L&O consumed nothing here; the owner keeps the direct channel",
+      "hypothetical": true,
+      "note": "The no-lock-in teeth rehearsed at the claim-state level: a consumed claim_id still serves its owner the exact bytes.",
+      "request": "canonical",
+      "claims": [
+        {
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "tier": "free",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "iat": 1796212800,
+          "exp": 1796299200,
+          "state": "exchanged"
+        }
+      ],
+      "expected": "ok",
+      "expected_delivery": {
+        "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      }
+    },
+    {
+      "name": "a delivered claim still downloads — declining or abandoning the provider path never removes the site",
+      "hypothetical": true,
+      "note": "Ownership boundaries: no ownership loss; the site stays exportable whatever the provider journey did.",
+      "request": "canonical",
+      "claims": [
+        {
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "tier": "free",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "iat": 1796212800,
+          "exp": 1796299200,
+          "state": "delivered"
+        }
+      ],
+      "expected": "ok",
+      "expected_delivery": {
+        "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      }
+    },
+    {
+      "name": "a launched claim still downloads — the owner who used the provider keeps their export",
+      "hypothetical": true,
+      "note": "The lifecycle's end state still owns the artifact; launched is an outcome, never a closure of the owner's channel.",
+      "request": "canonical",
+      "claims": [
+        {
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "tier": "free",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "iat": 1796212800,
+          "exp": 1796299200,
+          "state": "launched"
+        }
+      ],
+      "expected": "ok",
+      "expected_delivery": {
+        "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      }
+    },
+    {
+      "name": "an abandoned claim still downloads — presented and not launched is an outcome record at L&O, never an ownership loss here",
+      "hypothetical": true,
+      "note": "The handoff lifecycle's own meaning: the outcome is still reported and the owner still owns the site.",
+      "request": "canonical",
+      "claims": [
+        {
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "tier": "free",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "iat": 1796212800,
+          "exp": 1796299200,
+          "state": "abandoned"
+        }
+      ],
+      "expected": "ok",
+      "expected_delivery": {
+        "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      }
+    },
+    {
+      "name": "a replay_denied claim still downloads — a ticket replay at the provider boundary is a security record there, and the direct download remains the owner's other channel",
+      "hypothetical": true,
+      "note": "The channel separation teeth: single use governs the ticket, never the site; punishing an owner for a replayed presentation would be provider lock-in.",
+      "request": "canonical",
+      "claims": [
+        {
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "tier": "free",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "iat": 1796212800,
+          "exp": 1796299200,
+          "state": "replay_denied"
+        }
+      ],
+      "expected": "ok",
+      "expected_delivery": {
+        "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      }
+    },
+    {
+      "name": "no claim in the log authorizes anything — whatever link, session or portal the requester arrived through",
+      "hypothetical": true,
+      "note": "The no-record refusal: possession of the claim entry link opened a session, never an ownership.",
+      "request": "canonical",
+      "claims": [],
+      "expected_refusal": "claim_unauthorized"
+    },
+    {
+      "name": "a claim matched in another workspace authorizes nothing here — the lookup never crosses workspaces",
+      "hypothetical": true,
+      "note": "Scope every model and query by workspace_id from day one; the claim is well-formed for its own workspace and still refuses this one.",
+      "request": {
+        "workspace_id": "0e9d8c7b-6a5f-4e3d-2c1b-0a9e8d7c6b5f",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      },
+      "claims": ["canonical"],
+      "expected_refusal": "claim_unauthorized"
+    },
+    {
+      "name": "an owner_ref that is not the claimant's refuses — a claim id alone, whatever carried it, authorizes nobody but the claimant",
+      "hypothetical": true,
+      "note": "The binding teeth: the claimant is the claim record's own owner_ref; a leaked or guessed claim id verifies nobody else.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "owner_ref": "ovr_b1c2d3e4f5a697018293",
+        "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      },
+      "claims": ["canonical"],
+      "expected_refusal": "claim_unauthorized"
+    },
+    {
+      "name": "a revoked claim refuses — the verification was withdrawn after mint",
+      "hypothetical": true,
+      "note": "The handoff lifecycle's own revoked meaning; the ownership-ending state named with its own code.",
+      "request": "canonical",
+      "claims": [
+        {
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "tier": "free",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "iat": 1796212800,
+          "exp": 1796299200,
+          "state": "revoked"
+        }
+      ],
+      "expected_refusal": "claim_revoked"
+    },
+    {
+      "name": "an expired claim refuses — the claim's own owner-facing lifetime passed; re-authorization is a fresh claim, never a payment (contract open point 3)",
+      "hypothetical": true,
+      "note": "The second ownership-ending state, named with its own code; the records contract's own lifetime, not a gate invented here.",
+      "request": "canonical",
+      "claims": [
+        {
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "tier": "free",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "iat": 1796212800,
+          "exp": 1796299200,
+          "state": "expired"
+        }
+      ],
+      "expected_refusal": "claim_expired"
+    },
+    {
+      "name": "an invented claim state fails closed — the record as given authorizes nothing, and the vocabulary is the handoff contract's to widen",
+      "hypothetical": true,
+      "note": "Fail closed by design: a state outside the frozen nine is not this gate's to guess at.",
+      "request": "canonical",
+      "claims": [
+        {
+          "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+          "tier": "free",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "iat": 1796212800,
+          "exp": 1796299200,
+          "state": "pending"
+        }
+      ],
+      "expected_refusal": "claim_unauthorized"
+    },
+    {
+      "name": "a request naming a different artifact version than the claim's binding refuses — a claim authorizes exactly one immutable version",
+      "hypothetical": true,
+      "note": "The newer-version artifact id is the owner-verification fixture's own; a different version is a different claim, never a re-pointed download.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "artifact_id": "c9e1f3a2-6b58-4d47-8e2c-1f0a5b7d3e96",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      },
+      "claims": ["canonical"],
+      "expected_refusal": "artifact_version_mismatch"
+    },
+    {
+      "name": "a request naming the same artifact_id with a tampered digest refuses — a changed digest under the same id is tampering, not a version",
+      "hypothetical": true,
+      "note": "The tampered digest is the owner-verification fixture's own; the immutability discipline is the artifact record's, enforced here at the download.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "ff621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      },
+      "claims": ["canonical"],
+      "expected_refusal": "artifact_version_mismatch"
+    },
+    {
+      "name": "a preview link token riding the request refuses — the request carries binding, never evidence",
+      "hypothetical": true,
+      "note": "Evidence of authorization lives in the claim log; a token implying it refuses by shape before it can mean anything.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "claim_id": "claim_4f9c1e2b7a6d5f0e3c8b",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "preview_token": "plink_1a2b3c4d5e6f7a8b9c0d"
+      },
+      "claims": ["canonical"],
+      "expected_refusal": "download_request_malformed"
+    },
+    {
+      "name": "a claim_id outside the frozen pattern refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only; the pattern is the claim record's own.",
+      "request": {
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "owner_ref": "ovr_2d7e9a4c1b6f8d3e5a0c",
+        "claim_id": "claim_123",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+      },
+      "claims": ["canonical"],
+      "expected_refusal": "download_request_malformed"
+    }
+  ],
+  "notice_cases": [
+    {
+      "name": "the canonical notice passes: the rights grant, the license documentation location and both no-lock-in promises said on the download page, over the manifest's own identity fields",
+      "seed_story": true,
+      "note": "Identity fields cross-read from the claim-bundle manifest; the statement's marker strings are placeholder display copy for the owner's voice (open point 1).",
+      "notice": "canonical",
+      "expected": "ok",
+      "expected_notice": {
+        "schema_version": 1,
+        "kind": "download-rights-notice",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "statement": "This website ZIP is yours: you own the files, and you may modify them and host anywhere you choose. Every bundled asset's license is documented in LICENSES.txt inside the ZIP. No account on this portal and no provider is required to keep, use, or re-host what you download."
+      }
+    },
+    {
+      "name": "a statement that grants everything but ownership refuses — 'licensed to you' is not 'you own'",
+      "hypothetical": true,
+      "note": "The documented-rights teeth: the marker list is the promise, and each marker is load-bearing on its own.",
+      "notice": {
+        "schema_version": 1,
+        "kind": "download-rights-notice",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "statement": "This website ZIP is licensed to Harbor Light Repair: you may modify the files and host anywhere you choose. Every bundled asset's license is documented in LICENSES.txt inside the ZIP. No account on this portal and no provider is required to keep, use, or re-host what you download."
+      },
+      "expected_refusal": "rights_undisclosed"
+    },
+    {
+      "name": "a statement that omits the right to modify refuses — a site the owner may not change is not ownership",
+      "hypothetical": true,
+      "note": "The marker list rehearsed marker by marker; delivery without modification rights would be a rental, not a claim.",
+      "notice": {
+        "schema_version": 1,
+        "kind": "download-rights-notice",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "statement": "This website ZIP is yours: you own the files as delivered, and you may host anywhere you choose. Every bundled asset's license is documented in LICENSES.txt inside the ZIP. No account on this portal and no provider is required to keep, use, or re-host what you download."
+      },
+      "expected_refusal": "rights_undisclosed"
+    },
+    {
+      "name": "a statement that omits the right to host anywhere refuses — the mandatory-hosting subscription ADR 0003 rejected, said on the page in its absence",
+      "hypothetical": true,
+      "note": "A 'host of your choosing' that never says host anywhere is a wording that hides the grant; the marker is the guard.",
+      "notice": {
+        "schema_version": 1,
+        "kind": "download-rights-notice",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "statement": "This website ZIP is yours: you own the files, and you may modify them and deploy them to a host of your choosing. Every bundled asset's license is documented in LICENSES.txt inside the ZIP. No account on this portal and no provider is required to keep, use, or re-host what you download."
+      },
+      "expected_refusal": "rights_undisclosed"
+    },
+    {
+      "name": "a statement that never names LICENSES.txt refuses — the asset license half must be documented and located, not assumed",
+      "hypothetical": true,
+      "note": "The license documentation location is itself a frozen marker: the owner must know where the half rides.",
+      "notice": {
+        "schema_version": 1,
+        "kind": "download-rights-notice",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "statement": "This website ZIP is yours: you own the files, and you may modify them and host anywhere you choose. Every bundled asset's license is documented inside the ZIP. No account on this portal and no provider is required to keep, use, or re-host what you download."
+      },
+      "expected_refusal": "license_undisclosed"
+    },
+    {
+      "name": "a statement that dances around the no-account promise refuses — 'a portal login stays optional' is not 'no account'",
+      "hypothetical": true,
+      "note": "The forced-account sin named at the display level: the marker must be said, not implied.",
+      "notice": {
+        "schema_version": 1,
+        "kind": "download-rights-notice",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "statement": "This website ZIP is yours: you own the files, and you may modify them and host anywhere you choose. Every bundled asset's license is documented in LICENSES.txt inside the ZIP. A portal login stays optional, and no provider is required to keep, use, or re-host what you download."
+      },
+      "expected_refusal": "lock_in_undisclosed"
+    },
+    {
+      "name": "a statement that never says no provider refuses — the provider lock-in half of the milestone's words",
+      "hypothetical": true,
+      "note": "The second lock-in marker rehearsed on its own; the notice must promise provider independence, not a particular provider.",
+      "notice": {
+        "schema_version": 1,
+        "kind": "download-rights-notice",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "statement": "This website ZIP is yours: you own the files, and you may modify them and host anywhere you choose. Every bundled asset's license is documented in LICENSES.txt inside the ZIP. No account on this portal is required to keep, use, or re-host what you download, whichever host you take it to."
+      },
+      "expected_refusal": "lock_in_undisclosed"
+    },
+    {
+      "name": "a tier field riding the notice refuses — the rights display is documentation, not a second offer surface",
+      "hypothetical": true,
+      "note": "The anti-sales teeth: the CTA owns offers; a rights page that quotes a tier is a paywall's cousin.",
+      "notice": {
+        "schema_version": 1,
+        "kind": "download-rights-notice",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "statement": "This website ZIP is yours: you own the files, and you may modify them and host anywhere you choose. Every bundled asset's license is documented in LICENSES.txt inside the ZIP. No account on this portal and no provider is required to keep, use, or re-host what you download.",
+        "tier": "guided"
+      },
+      "expected_refusal": "rights_notice_overprivileged"
+    },
+    {
+      "name": "a wrong kind refuses — the notice is a frozen shape",
+      "hypothetical": true,
+      "note": "Shape rehearsal only.",
+      "notice": {
+        "schema_version": 1,
+        "kind": "rights-banner",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+        "statement": "This website ZIP is yours: you own the files, and you may modify them and host anywhere you choose. Every bundled asset's license is documented in LICENSES.txt inside the ZIP. No account on this portal and no provider is required to keep, use, or re-host what you download."
+      },
+      "expected_refusal": "rights_notice_malformed"
+    },
+    {
+      "name": "a digest display outside the 64-hex pattern refuses",
+      "hypothetical": true,
+      "note": "Shape rehearsal only; the displayed verification value is the artifact record's own digest pattern.",
+      "notice": {
+        "schema_version": 1,
+        "kind": "download-rights-notice",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+        "bundle_sha256": "not-a-sha256-digest",
+        "statement": "This website ZIP is yours: you own the files, and you may modify them and host anywhere you choose. Every bundled asset's license is documented in LICENSES.txt inside the ZIP. No account on this portal and no provider is required to keep, use, or re-host what you download."
+      },
+      "expected_refusal": "rights_notice_malformed"
+    }
+  ],
+  "offer_cases": [
+    {
+      "name": "the canonical available offer passes — optional by shape, the handoff contract's own presentation named, no gate before or after the download",
+      "hypothetical": true,
+      "note": "Offer shapes are rehearsal data — no other contract froze an offer; the identity fields are the claim-bundle manifest's own, and the presentation it names is the handoff contract's own §4.",
+      "offer": "canonical",
+      "expected": "ok",
+      "expected_offer": {
+        "schema_version": 1,
+        "kind": "launch-handoff-offer",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "mode": "available",
+        "required": false,
+        "fallback_note": "Prefer your own host? Skip this offer — your downloaded ZIP uploads unchanged to any static host, and Launch & Own's manual import takes the same file."
+      }
+    },
+    {
+      "name": "the canonical unavailable offer passes — the automated import down, the manual upload fallback said in its place",
+      "hypothetical": true,
+      "note": "The milestone's fallback line rehearsed: ZIP download/manual upload remains the path when automated handoff is unavailable.",
+      "offer": "canonical_unavailable",
+      "expected": "ok",
+      "expected_offer": {
+        "schema_version": 1,
+        "kind": "launch-handoff-offer",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "mode": "unavailable",
+        "required": false,
+        "fallback_note": "The automated import is unavailable right now. Your downloaded ZIP is complete on its own: you can upload it to Launch & Own or any static host manually."
+      }
+    },
+    {
+      "name": "a required offer refuses — the handoff is optional, and a gate at the delivery is the sin this bullet names",
+      "hypothetical": true,
+      "note": "The free route's own optional-last step, refused here in the offer's own shape: an owner must never be forced across the provider boundary.",
+      "offer": {
+        "schema_version": 1,
+        "kind": "launch-handoff-offer",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "mode": "available",
+        "required": true,
+        "fallback_note": "Prefer your own host? Skip this offer — your downloaded ZIP uploads unchanged to any static host, and Launch & Own's manual import takes the same file."
+      },
+      "expected_refusal": "handoff_offer_required"
+    },
+    {
+      "name": "an unavailable offer without a fallback note refuses — the degraded mode must still hand the owner a path",
+      "hypothetical": true,
+      "note": "An unavailable automated handoff with no manual instruction leaves the milestone's fallback unsaid; the ZIP alone is complete, and the offer must say so.",
+      "offer": {
+        "schema_version": 1,
+        "kind": "launch-handoff-offer",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "mode": "unavailable",
+        "required": false
+      },
+      "expected_refusal": "handoff_fallback_missing"
+    },
+    {
+      "name": "an unavailable offer whose fallback note is not an instruction refuses — 'try again later' is not a path",
+      "hypothetical": true,
+      "note": "A note that names no upload path does not satisfy the fallback the milestone named.",
+      "offer": {
+        "schema_version": 1,
+        "kind": "launch-handoff-offer",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "mode": "unavailable",
+        "required": false,
+        "fallback_note": "Try again later."
+      },
+      "expected_refusal": "handoff_fallback_missing"
+    },
+    {
+      "name": "an available offer whose note is not an instruction refuses too — wherever a fallback note sits, it names the manual path",
+      "hypothetical": true,
+      "note": "The wherever-it-sits rule rehearsed: an instruction that is not one refuses in the available mode as well.",
+      "offer": {
+        "schema_version": 1,
+        "kind": "launch-handoff-offer",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "mode": "available",
+        "required": false,
+        "fallback_note": "You could also do it by hand."
+      },
+      "expected_refusal": "handoff_fallback_missing"
+    },
+    {
+      "name": "an unknown mode refuses — the offer's vocabulary is two modes and nothing else",
+      "hypothetical": true,
+      "note": "Shape rehearsal only; a silent third mode would be a new behavior, not a wording.",
+      "offer": {
+        "schema_version": 1,
+        "kind": "launch-handoff-offer",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "mode": "automatic",
+        "required": false
+      },
+      "expected_refusal": "handoff_offer_malformed"
+    },
+    {
+      "name": "an extra field riding the offer refuses — provider prompts and signup URLs never ride the offer",
+      "hypothetical": true,
+      "note": "The allowlist is the teeth: the offer names the option, and the provider's own account flow stays behind the handoff contract's presentation.",
+      "offer": {
+        "schema_version": 1,
+        "kind": "launch-handoff-offer",
+        "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+        "lead_ref": "mi:harbor light repair:hastings",
+        "mode": "available",
+        "required": false,
+        "provider_signup_url": "https://launch-and-own.example.invalid/auth"
+      },
+      "expected_refusal": "handoff_offer_malformed"
+    }
+  ]
+}

@@ -126,6 +126,20 @@ versioned contracts and examples that modules and products exchange.
   version is its own claim — frozen by
   `node tests/owner-verification-check.mjs`
   (`schema_version: 1`, awaiting sign-off)
+- [Direct ZIP download, rights and ownership portability](DIRECT-ZIP-DOWNLOAD-AND-RIGHTS.md)
+  — the third M4 bullet: the verified owner downloads the exact ZIP
+  directly from Lead Engine, authorized by the workspace's own claim
+  record alone — no link, session or portal substitutes for the
+  record — the delivery serves the stored deterministic `bundle.zip`
+  unchanged and is repeatable, never consumed; the download comes
+  with documented rights and asset license (the serve-time rights
+  notice with its frozen markers, and the rights pass-through the
+  storage contract's own in-ZIP `LICENSES.txt` carries); forces no
+  account and no provider; and the "Open in Launch & Own" offer is
+  two modes, never required, with the manual upload fallback named
+  whenever the automated handoff is unavailable — frozen by
+  `node tests/direct-download-check.mjs`
+  (`schema_version: 1`, awaiting sign-off)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).
