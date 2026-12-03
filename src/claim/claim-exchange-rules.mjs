@@ -190,7 +190,10 @@ const filesMatchExactly = (manifestFiles, storedFiles) => {
   }
   const byPath = new Map();
   for (const entry of manifestFiles) {
-    if (!isWellShapedFileEntry(entry) || byPath.has(entry.path)) return false;
+    // File entries are the frozen triple alone: an extra key (a url, a
+    // grant) inside a manifest file entry refuses before delivery.
+    if (!isWellShapedFileEntry(entry) || byPath.has(entry.path)
+      || !hasExactFields(entry, DELIVERY_MANIFEST_FILE_FIELDS)) return false;
     byPath.set(entry.path, entry);
   }
   for (const entry of storedFiles) {
@@ -199,6 +202,9 @@ const filesMatchExactly = (manifestFiles, storedFiles) => {
     if (!manifestEntry
       || manifestEntry.bytes !== entry.bytes
       || manifestEntry.sha256 !== entry.sha256) return false;
+    // Each manifest path may be matched once: a repeated stored path
+    // cannot stand in for a missing file.
+    byPath.delete(entry.path);
   }
   return true;
 };
@@ -502,7 +508,9 @@ export function authorizeRedemption(input = {}) {
   // not a replay — the identical delivery again, first false; at or
   // past exp the window is closed and the replay refuses. A token
   // never consumed and past its window simply expired.
-  const exchanges = input.exchanges ?? [];
+  // The exchange log is required: a missing or unloaded log would make
+  // an already-consumed token look first, so it refuses instead.
+  const exchanges = input.exchanges;
   if (!Array.isArray(exchanges)) {
     return { ok: false, refusal: 'exchange_redeem_malformed' };
   }

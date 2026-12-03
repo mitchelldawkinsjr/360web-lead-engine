@@ -1465,6 +1465,101 @@
       "exchanges": [],
       "expected": "refused",
       "expected_refusal": "bundle_mismatch"
+    },
+    {
+      "name": "a stored read listing one file twice refuses — a repeated path cannot stand in for a missing file",
+      "hypothetical": true,
+      "note": "The read has the manifest's length, but index.html appears twice and styles.css is gone; each manifest path matches once, so the missing file is still missing.",
+      "token": "canonical",
+      "claims": ["canonical"],
+      "artifact": {
+        "manifest": "canonical_manifest",
+        "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1",
+        "stored": {
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+            },
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+            }
+          ],
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+        }
+      },
+      "exchanges": [],
+      "expected": "refused",
+      "expected_refusal": "bundle_mismatch"
+    },
+    {
+      "name": "a url riding a manifest file entry refuses at redemption — file entries are the frozen triple alone",
+      "hypothetical": true,
+      "note": "The store's manifest is otherwise exact, but its first file entry carries a pointer; it refuses before consumption, never reaching a delivery the envelope check would reject.",
+      "token": "canonical",
+      "claims": ["canonical"],
+      "artifact": {
+        "manifest": {
+          "schema_version": 1,
+          "kind": "site-bundle-manifest",
+          "generator": "360web-lead-engine",
+          "note": "Fictional fixture for offline contract tests. Never contact.",
+          "workspace_id": "5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41",
+          "artifact_id": "b7d4e6a1-2c59-4f83-9d0a-6e1b3c5d7f92",
+          "lead_ref": "mi:harbor light repair:hastings",
+          "entry_point": "index.html",
+          "generated_at": "2026-12-02T12:00:00.000Z",
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c",
+              "url": "https://attacker.example.invalid/fetch-me"
+            },
+            {
+              "path": "styles.css",
+              "bytes": 331,
+              "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+            }
+          ],
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a"
+        },
+        "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1",
+        "stored": {
+          "files": [
+            {
+              "path": "index.html",
+              "bytes": 727,
+              "sha256": "75fe4b35c020e7a74928562587a9f3c77f9b9e682b079b3cd3dfeb36fc5bf86c"
+            },
+            {
+              "path": "styles.css",
+              "bytes": 331,
+              "sha256": "be0bf7a8565b298e5895f4ff65d80b017cfbad11f5e711d810a7c37de41f9d09"
+            }
+          ],
+          "bundle_sha256": "bb621d9280ad5acf02a9340a5a19ba2315be60b8aea2ac040d1f4f0eda05942a",
+          "bundle_zip_sha256": "d77018d9f815b7addde204f6148b2ea7137c5b24f8eb2f99f8aabf03377989e1"
+        }
+      },
+      "exchanges": [],
+      "expected": "refused",
+      "expected_refusal": "bundle_mismatch"
+    },
+    {
+      "name": "a missing exchange log refuses — an unloaded log cannot make a consumed token look first",
+      "hypothetical": true,
+      "note": "A caller that failed to load the exchange log must not be told first: true; single-use is decided by a log that was actually read.",
+      "token": "canonical",
+      "claims": ["canonical"],
+      "artifact": "canonical",
+      "exchanges": "absent",
+      "expected": "refused",
+      "expected_refusal": "exchange_redeem_malformed"
     }
   ],
   "envelope_cases": [

@@ -110,7 +110,7 @@ const fail = (message) => { console.error('FAIL: ' + message); process.exit(1); 
 
 // The fixture is contract data: its SHA-256 is pinned here. A change fails
 // this line until the pin is updated deliberately (AGENTS.md freeze policy).
-const FIXTURE_SHA256 = '760673871f54b261246e546eb4f254454e31e1756b63eafaa207f2afaff0afab';
+const FIXTURE_SHA256 = '6ccae5b9e983b4ee7c86595a93a95b986774f770300e7856b007155fcf5e69a5';
 
 const fixtureBytes = fs.readFileSync(fixturePath);
 const fixtureSha = createHash('sha256').update(fixtureBytes).digest('hex');
@@ -496,7 +496,8 @@ const runMintCase = (c) => {
 // 6. The redemption table: authorizeRedemption over the built body,
 // unsealed token, claim log, store and exchange log. 'canonical' marks
 // the canonical entry for a slot, 'unsealed-failed' a blob that does
-// not open, 'canonical_exchange' the canonical consumed record,
+// not open, 'canonical_exchange' the canonical consumed record, an
+// exchanges value of 'absent' a log that was never loaded,
 // 'canonical_manifest' the canonical artifact's own manifest, and
 // 'absent' a missing store.
 const resolveArtifact = (value) => {
@@ -517,7 +518,7 @@ const buildRedemptionInput = (c) => ({
   claims: (c.claims ?? ['canonical']).map((entry) =>
     (entry === 'canonical' ? canonical.claim : entry)),
   artifact: resolveArtifact(c.artifact ?? 'canonical'),
-  exchanges: (c.exchanges ?? []).map((entry) =>
+  exchanges: c.exchanges === 'absent' ? undefined : (c.exchanges ?? []).map((entry) =>
     (entry === 'canonical_exchange' ? canonical.exchange : entry))
 });
 const runRedemptionCase = (c) => {
