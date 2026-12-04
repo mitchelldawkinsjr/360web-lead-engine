@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "commands": [
+    {
+      "name": "checks",
+      "run": "set -e; for f in tests/check.mjs tests/*-check.mjs; do node \"$f\"; done",
+      "timeout_s": 900
+    }
+  ]
+}
