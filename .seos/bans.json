@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "patterns": [
+    {
+      "id": "workflows-stay-inactive",
+      "regex": "\"active\"\\s*:\\s*true",
+      "paths": ["workflows/**"],
+      "message": "n8n workflows are committed inactive (AGENTS.md: never send, publish or deploy). Keep \"active\": false; the owner activates them."
+    },
+    {
+      "id": "no-email-send",
+      "regex": "\"operation\"\\s*:\\s*\"(send|reply)\"",
+      "paths": ["workflows/**"],
+      "message": "Agents never send email. Use a Gmail draft (operation \"create\") for owner review."
+    },
+    {
+      "id": "no-deploy",
+      "regex": "\\b(wrangler\\s+(deploy|publish)|vercel\\s+--prod|netlify\\s+deploy\\s+--prod)\\b",
+      "message": "Never deploy to production from a change. Leave deployment to the owner."
+    },
+    {
+      "id": "no-credentials",
+      "regex": "(sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,})",
+      "message": "Credential-shaped value. Never commit credentials; read them from the environment."
+    }
+  ],
+  "imports": [
+    {
+      "id": "apps-talk-over-http",
+      "from": "apps/dashboard/**",
+      "deny": ["apps/api/**", "migrations/**"],
+      "message": "The dashboard calls the API over HTTP; share types through packages/, not by importing API or migration code."
+    }
+  ],
+  "comments": { "enabled": true, "exclude": ["tests/**", "docs/**"] }
+}
