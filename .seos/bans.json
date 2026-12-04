@@ -4,13 +4,17 @@
     {
       "id": "workflows-stay-inactive",
       "regex": "\"active\"\\s*:\\s*true",
-      "paths": ["workflows/**"],
+      "paths": [
+        "workflows/**"
+      ],
       "message": "n8n workflows are committed inactive (AGENTS.md: never send, publish or deploy). Keep \"active\": false; the owner activates them."
     },
     {
       "id": "no-email-send",
       "regex": "\"operation\"\\s*:\\s*\"(send|reply)\"",
-      "paths": ["workflows/**"],
+      "paths": [
+        "workflows/**"
+      ],
       "message": "Agents never send email. Use a Gmail draft (operation \"create\") for owner review."
     },
     {
@@ -28,9 +32,28 @@
     {
       "id": "apps-talk-over-http",
       "from": "apps/dashboard/**",
-      "deny": ["apps/api/**", "migrations/**"],
+      "deny": [
+        "apps/api/**",
+        "migrations/**"
+      ],
       "message": "The dashboard calls the API over HTTP; share types through packages/, not by importing API or migration code."
     }
   ],
-  "comments": { "enabled": true, "exclude": ["tests/**", "docs/**"] }
+  "comments": {
+    "enabled": true,
+    "exclude": [
+      "tests/**",
+      "docs/**"
+    ]
+  },
+  "runtime": {
+    "paths": [
+      "apps/**",
+      "packages/**",
+      "migrations/**",
+      "workflows/**",
+      "src/render/**"
+    ],
+    "message": "This milestone item must run. A contract, fixture and offline check is not enough: build the working code (app route/page, migration, workflow) and show it running."
+  }
 }
