@@ -8,8 +8,9 @@
 // and the CI validation job keeps running every check on every push.
 //
 // Born SKIPPED, like every new AC test in this suite (review BH: the AZ
-// verification-first protocol — new AC tests arrive skipped/todo so the
-// repo checks stay green, and the enabling streams turn each one on).
+// verification-first protocol — each AC test is written ahead of the
+// feature stream that must satisfy it, lands in a skipped state, and
+// the implementing stream turns it on).
 // The clause itself is proven continuously in the meantime through the
 // established entry point — `node tests/check.mjs` plus every
 // `tests/*-check.mjs`, exactly as the AGENTS.md work loop and the CI

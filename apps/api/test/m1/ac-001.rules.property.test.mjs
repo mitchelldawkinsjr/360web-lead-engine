@@ -1,8 +1,9 @@
 // AC-001 acceptance tests — pure-rule properties (workstream AZ, M1).
 //
 // Born SKIPPED, like every new AC test in this suite (review BH: the AZ
-// verification-first protocol — new AC tests arrive skipped/todo so the
-// repo checks stay green, and the enabling streams turn each one on).
+// verification-first protocol — each AC test is written ahead of the
+// feature stream that must satisfy it, lands in a skipped state, and
+// the implementing stream turns it on).
 // Their target already exists — the frozen V1 rules in src/lead-rules.js,
 // the same rules the M1 ingestion endpoint re-derives server-side and
 // whose output the operator qualification action records
