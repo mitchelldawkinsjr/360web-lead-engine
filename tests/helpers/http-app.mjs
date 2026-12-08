@@ -11,6 +11,15 @@
 // apps-talk-over-http), so a dashboard test stands in a stub API that
 // records what the dashboard actually sends — that is the observable the
 // dashboard owns.
+//
+// The driver transport: `jsonFetch` drives the apps through a reference
+// to the global fetch captured ONCE at module load — before any outbound
+// guard (tests/helpers/no-external-calls.mjs) can patch it. The guard
+// therefore observes the app's own egress only, never the test's own
+// requests to the app under test: with one process-wide patched fetch
+// for both roles, every guarded qualification test would fail on its own
+// driver requests before the app's action handler even runs (review BH,
+// finding on the shared transport).
 
 import http from 'node:http';
 
@@ -18,6 +27,10 @@ function normalizeHost(address) {
   if (!address || address === '0.0.0.0' || address === '::') return '127.0.0.1';
   return address;
 }
+
+// The pristine driver transport (undici keeps its own sockets and never
+// touches the surfaces the guard patches — verified on Node 22/24).
+const driverFetch = globalThis.fetch;
 
 /**
  * Start an app (scaffold shape: `listen()` → address, `close()` → promise)
@@ -35,12 +48,14 @@ export async function withHttpApp(app, run) {
 }
 
 /**
- * Fetch `base + path` and never throw on an HTTP error status: tests
- * assert statuses explicitly. JSON bodies are parsed when the response is
- * JSON-shaped, so a 401 with a JSON body still yields `{ status, json }`.
+ * Fetch `base + path` over the driver transport (the module-load-captured
+ * fetch, deliberately outside the outbound guard) and never throw on an
+ * HTTP error status: tests assert statuses explicitly. JSON bodies are
+ * parsed when the response is JSON-shaped, so a 401 with a JSON body
+ * still yields `{ status, json }`.
  */
 export async function jsonFetch(base, pathname, { method = 'GET', headers = {}, body } = {}) {
-  const response = await fetch(`${base}${pathname}`, {
+  const response = await driverFetch(`${base}${pathname}`, {
     method,
     headers: {
       ...(body !== undefined ? { 'content-type': 'application/json' } : {}),

@@ -25,14 +25,19 @@ with the reason attached, they never fail.
 | AC-001.2 — duplicate/replay handling | `ac-001.replay.test.mjs` | skipped — awaits the ingestion endpoint + admin reads |
 | AC-001.3 — suppression persists | `ac-001.suppression.test.mjs` | skipped — awaits the ingestion endpoint + admin reads |
 | AC-001.4 — operator qualifies offline | `ac-001.qualification.test.mjs` | skipped — awaits the admin API + operator actions |
-| AC-001 foundation — the frozen rules the above re-derive | `ac-001.rules.property.test.mjs` | **live today** |
-| AC-001 — legacy tests still pass | `ac-001.legacy.test.mjs` | **live today** |
+| AC-001 foundation — the frozen rules the above re-derive | `ac-001.rules.property.test.mjs` | skipped — born per the protocol (below) |
+| AC-001 — legacy tests still pass | `ac-001.legacy.test.mjs` | skipped — born per the protocol (below) |
 
-The live files run now because their targets already exist: the frozen V1
-rules in `src/lead-rules.js` (the same rules ingestion re-derives server-side
-and whose output the operator's qualification records) and the legacy offline
-checks. They are the foundation the skipped suites stand on, and they stay
-valid as the M1 streams land.
+Every new AC test is born skipped or todo — the AZ verification-first
+protocol: the suite lands ahead of the features, so the repo checks stay
+green, and each test's skip option names the stream that enables it. The
+two foundation files are skipped even though their targets exist: the
+frozen V1 rules stay pinned meanwhile by the established checks
+(`tests/fixtures-check.mjs`, `tests/check.mjs`), and the legacy clause
+keeps being proven by the established entry point — `node
+tests/check.mjs` and every `tests/*-check.mjs`, as the AGENTS.md work
+loop and the CI validation job already run them. The in-suite mirrors
+are enabled with the rest of the suite, never deleted.
 
 The operator-facing half of AC-001.4 — the dashboard's own surface — lives in
 `apps/dashboard/test/m1/` with its own README.
@@ -64,7 +69,16 @@ only, no test-specific hooks:
   `DB_PATH` (file-backed store for the app), `INGEST_TOKENS` and
   `OPERATOR_TOKENS` — JSON `{ "<token>": "<workspace_id>" }`, offline
   provisioning; the workspace always comes from the credential, never the
-  body.
+  body — and `FIXED_NOW` (ISO-8601 instant): when set, the app's rule
+  re-derivation clock is pinned there instead of the wall clock. Every
+  ingestion scenario pins `FIXED_NOW` to the same instant its fixture
+  builder derived at (`fixedNowIso(atMs)`, default: the frozen fixture
+  instant), so the client's frozen qualification and the server's
+  re-derivation agree by construction — the HTTP-side counterpart of the
+  frozen-clock replay the offline checks perform in-process. The replay
+  suite pins a deliberately non-frozen instant in one scenario to prove
+  the wiring: only a server honoring the pinned clock can accept that
+  row.
 - **Ingestion** (AC-001.2/AC-001.3): `POST /v1/ingest/leads` with
   `Authorization: Bearer <ingest token>` — request/response shapes, the
   decision table, outcomes and summary are contracted
@@ -77,6 +91,12 @@ only, no test-specific hooks:
   exists (`docs/contracts/LEAD-QUERY-AND-OPERATOR-VIEWS.md` §3–§5). The
   suite accepts any of the list-payload field names (`results` / `rows` /
   `items`) for the queue until the admin-API contract fixes one.
+- **Persistence probes** (AC-001.3): the suppression suite reopens the app
+  — each phase of `withApiPhases` runs against its own app instance over
+  the same store file, the previous instance fully closed first. A
+  suppression row that only lives in one instance's memory cannot pass
+  the reopened phase, and the replay comparisons deep-equal the stored
+  row before and after, not just its count and reason.
 - **Operator action** (AC-001.4): `POST /v1/leads/{leadId}/transitions`
   with body `{ to_state, actor, reason }` — the §6 action tuple carried over
   a path-versioned surface. The rule table, terminal states and audit
@@ -99,15 +119,22 @@ The M1 feature streams should reuse these instead of re-deriving:
   `buildIngestionItem` / `buildIngestionRequest` (contract-shaped ingestion
   bodies), `buildV1LeadsRow` (a `Leads` sheet row), `V1_STATUS_TO_STATE`
   (the contracted migration map), `SUPPRESSION_REASONS`, and
-  `loadFrozenRules` / `provisionalKey` — the real frozen rules evaluated
-  under the frozen fixture clock (the same replay technique as
-  `tests/ingestion-check.mjs`), never a copy.
+  `loadFrozenRules` / `fixedNowIso` / `provisionalKey` — the real frozen
+  rules evaluated under a frozen clock (the same replay technique as
+  `tests/ingestion-check.mjs`), never a copy. Every builder takes a
+  scenario clock `{ atMs }` (default: the frozen fixture instant) and
+  derives both the row's registration date and its qualification at that
+  instant; pair it with the `FIXED_NOW` knob above and the two sides of
+  the wire always share one reference time.
 - `tests/helpers/http-app.mjs` — `withHttpApp` (run a scaffold-shaped app on
-  an ephemeral port), `jsonFetch` (status-asserting JSON fetch),
-  `startStubServer` (recording stand-in for another service).
-- `tests/helpers/no-external-calls.mjs` — `guardOutbound`: makes every
-  standard outbound path throw and records every attempt; the mechanical
-  proof behind "no external calls".
+  an ephemeral port), `jsonFetch` (status-asserting JSON fetch over a
+  transport captured at module load, deliberately outside the outbound
+  guard), `startStubServer` (recording stand-in for another service).
+- `tests/helpers/no-external-calls.mjs` — `guardOutbound`: three guarded
+  layers (global fetch, the node:http/https request/get module surfaces,
+  and the agent socket-creation layer named-import snapshots still
+  traverse), an exact effective-origin allowlist, and a record of every
+  attempt; the mechanical proof behind "no external calls".
 - `tests/helpers/sqlite-store.mjs` — offline SQLite rehearsal over the
   `sqlite3` CLI (D1's dialect), the same wrapping style as
   `tests/lead-store-check.mjs`: throwaway store dirs, script application,

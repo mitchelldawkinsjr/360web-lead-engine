@@ -22,6 +22,17 @@
 // uses — so builders and assertions exercise the actual rules, never a
 // copy (the five embedded workflow copies must stay byte-identical, and a
 // second copy here would be a sixth drift risk).
+//
+// Scenario clocks (review BH): every ingestion scenario runs at ONE
+// controlled reference instant. The builders below take `{ atMs }`
+// (default: the frozen fixture instant) and derive both the row's
+// registration date and its frozen qualification at that instant; the
+// HTTP harnesses pass the SAME instant to the app under test via the
+// declared `FIXED_NOW` config knob (`fixedNowIso`). Builder clock and
+// server clock agree by construction — with an uncontrolled server
+// clock they drift apart as the wall clock moves: after 30 days the
+// recency component diverges, after 90 days the very same row fails
+// normalization server-side.
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -29,6 +40,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const rulesSource = readFileSync(path.join(root, 'src', 'lead-rules.js'), 'utf8');
+
+const DAY_MS = 86400000;
+const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 // The frozen fixture clock: the same instant the n8n-ingestion,
 // public-contact and lead-store fixtures freeze at. Every deterministic
@@ -79,9 +93,37 @@ export function loadFrozenRules(atMs = FROZEN_MS) {
   return { normalize, qualify };
 }
 
+/**
+ * The ISO instant for the app-side clock knob: the same controlled
+ * reference time the fixture builders derived at, so the app's
+ * server-side re-derivation and the scenario's frozen derivation agree
+ * by construction (the HTTP counterpart of the frozen-clock replay the
+ * offline checks perform in-process).
+ */
+export function fixedNowIso(atMs = FROZEN_MS) {
+  return new Date(atMs).toISOString();
+}
+
+/**
+ * The default registration date for a scenario clock: 12 days before the
+ * reference instant — inside the 90-day window and inside the 30-day
+ * recency band at that instant, so a row built at any scenario clock
+ * normalizes and its score carries the recency component on both sides
+ * of the wire. (At the default frozen instant this is exactly
+ * '2026-11-20', the value the fixture sheet froze.)
+ */
+function defaultRegisteredDate(atMs) {
+  return isoDay(atMs - 12 * DAY_MS);
+}
+
 function frozenRules() {
   if (!frozenRulesCache) frozenRulesCache = loadFrozenRules();
   return frozenRulesCache;
+}
+
+/** The frozen rules at `atMs`, cached only for the default frozen instant. */
+function rulesAt(atMs) {
+  return atMs === FROZEN_MS ? frozenRules() : loadFrozenRules(atMs);
 }
 
 /**
@@ -96,14 +138,17 @@ export function provisionalKey({ businessName, city }) {
 
 /**
  * A fully valid fictional V1 `Intake` row (the ingestion contract's item
- * `intake` shape, verbatim field names) on the frozen clock. Overrides
- * replace top-level fields; passing `null` for a field clears it.
+ * `intake` shape, verbatim field names) at the scenario's reference
+ * instant (`atMs`, default: the frozen fixture clock — the row is then
+ * byte-identical to the original frozen row, registration date
+ * '2026-11-20' included). Overrides replace top-level fields; passing
+ * `null` for a field clears it.
  */
-export function buildIntakeRow(overrides = {}) {
+export function buildIntakeRow(overrides = {}, { atMs = FROZEN_MS } = {}) {
   const row = {
     business_name: 'Demo Lawn Care',
     city: 'Caledonia',
-    registered_date: '2026-11-20', // 12 days before the frozen clock: inside the 90-day window
+    registered_date: defaultRegisteredDate(atMs), // 12 days inside the window at the scenario clock
     industry: 'lawn care',
     source_url: 'https://example.invalid/sources/demo-lawn',
     operating_verified: 'yes',
@@ -124,14 +169,17 @@ export function buildIntakeRow(overrides = {}) {
 /**
  * A contract-shaped ingestion item (N8N-INGESTION §2): the intake row, its
  * contact source kind, the client's V1 qualification derived from the real
- * frozen rules, and one fictional research link. `overrides` replaces
- * top-level item fields (`intake`, `contact_source_kind`, `qualification`,
- * `research`); pass `{ intake: {...} }` field overrides through
- * `buildIntakeRow` instead.
+ * frozen rules at the scenario's reference instant, and one fictional
+ * research link. `overrides` replaces top-level item fields (`intake`,
+ * `contact_source_kind`, `qualification`, `research`); pass
+ * `{ intake: {...} }` field overrides through `buildIntakeRow` instead.
+ * The `{ atMs }` scenario clock pins BOTH the default intake row and the
+ * qualification — the harness passes the same instant to the app
+ * (`FIXED_NOW`), never the wall clock.
  */
-export function buildIngestionItem(overrides = {}) {
-  const rules = frozenRules();
-  const intake = overrides.intake ?? buildIntakeRow();
+export function buildIngestionItem(overrides = {}, { atMs = FROZEN_MS } = {}) {
+  const rules = rulesAt(atMs);
+  const intake = overrides.intake ?? buildIntakeRow({}, { atMs });
   const qualified = rules.qualify(rules.normalize(intake));
   const item = {
     intake,
@@ -167,15 +215,16 @@ export function buildIngestionRequest(items, { dryRun = false, schemaVersion = 1
 
 /**
  * A fictional V1 `Leads` sheet row — the fixture-migration input shape
- * (templates/leads.csv column order, LEAD-STORE §3 column map). The default
- * row is the eligible demo lead at the status the frozen rules derive for
- * it (`review`); a sheet row's status is recorded V1 state, so override it
- * per row — an offer-hold row never carries an eligible status, and an
- * eligible row sits at review or a later recorded state.
+ * (templates/leads.csv column order, LEAD-STORE §3 column map) at the
+ * scenario's reference instant. The default row is the eligible demo lead
+ * at the status the frozen rules derive for it (`review`); a sheet row's
+ * status is recorded V1 state, so override it per row — an offer-hold row
+ * never carries an eligible status, and an eligible row sits at review or
+ * a later recorded state.
  */
-export function buildV1LeadsRow(overrides = {}) {
-  const rules = frozenRules();
-  const intake = buildIntakeRow();
+export function buildV1LeadsRow(overrides = {}, { atMs = FROZEN_MS } = {}) {
+  const rules = rulesAt(atMs);
+  const intake = buildIntakeRow({}, { atMs });
   const qualified = rules.qualify(rules.normalize(intake));
   const row = {
     lead_id: qualified.lead_id,
@@ -199,7 +248,7 @@ export function buildV1LeadsRow(overrides = {}) {
     ai_note: 'Fictional advisory note; verify links manually.',
     draft_subject: qualified.draft_subject,
     draft_body: qualified.draft_body,
-    created_at: FROZEN_AT,
+    created_at: fixedNowIso(atMs),
     draft_id: '',
   };
   return { ...row, ...overrides };
@@ -246,6 +295,7 @@ export default {
   INGEST_TOKEN_B,
   OPERATOR_TOKEN_A,
   loadFrozenRules,
+  fixedNowIso,
   provisionalKey,
   buildIntakeRow,
   buildIngestionItem,

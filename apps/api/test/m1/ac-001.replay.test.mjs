@@ -17,9 +17,17 @@
 // Declared expectations pending contracts (adjust here + test/m1/README.md
 // when the owning contract lands, then enable):
 //   - `loadConfig` env knobs: DB_PATH (file-backed SQLite store for the
-//     API app) and INGEST_TOKENS / OPERATOR_TOKENS (JSON
+//     API app), INGEST_TOKENS / OPERATOR_TOKENS (JSON
 //     { "<token>": "<workspace_id>" } — offline token provisioning; the
-//     workspace always comes from the token, never the body).
+//     workspace always comes from the token, never the body) and
+//     FIXED_NOW (ISO-8601 instant): when set, the app's rule
+//     re-derivation clock is pinned there instead of the wall clock —
+//     the HTTP-side counterpart of the frozen-clock replay the offline
+//     checks perform. The harness pins it to the same instant the
+//     fixture builders froze at, so client and server derivations agree
+//     by construction (review BH: with an uncontrolled server clock the
+//     frozen score drifts — 30 days breaks the recency component, 90
+//     days breaks normalization itself).
 //   - Read surface for the replay no-op assertion: GET /v1/leads/{leadId}
 //     with operator credentials, per the lead query contract §4 detail
 //     payload (timeline, evidence, suppression, allowed transitions).
@@ -32,6 +40,7 @@ import assert from 'node:assert/strict';
 import { createApp } from '../../src/server.mjs';
 import { loadConfig } from '../../src/config.mjs';
 import {
+  FROZEN_MS,
   INGEST_TOKEN_A,
   INGEST_TOKEN_B,
   OPERATOR_TOKEN_A,
@@ -40,6 +49,7 @@ import {
   buildIngestionItem,
   buildIngestionRequest,
   buildIntakeRow,
+  fixedNowIso,
   provisionalKey,
 } from '../../../../tests/helpers/m1-fixture.mjs';
 import { createTempStoreDir, removeTempStoreDir } from '../../../../tests/helpers/sqlite-store.mjs';
@@ -56,19 +66,25 @@ function ingestHeaders(token) {
   return { authorization: `Bearer ${token}` };
 }
 
-/** Start the API app on an ephemeral port over a fresh throwaway store. */
-async function withApiApp(run) {
+/**
+ * Start the API app on an ephemeral port over a fresh throwaway store, at
+ * one controlled reference instant: the same clock the fixture builders
+ * derive at is pinned into the app via FIXED_NOW (`atMs`, default: the
+ * frozen fixture instant), and handed back to the scenario.
+ */
+async function withApiApp(run, { atMs = FROZEN_MS } = {}) {
   const dir = createTempStoreDir('ac-001-replay-');
   try {
     const app = createApp(
       loadConfig({
         PORT: '0',
         DB_PATH: `${dir}/store.db`,
+        FIXED_NOW: fixedNowIso(atMs),
         INGEST_TOKENS: JSON.stringify({ [INGEST_TOKEN_A]: WORKSPACE_A, [INGEST_TOKEN_B]: WORKSPACE_B }),
         OPERATOR_TOKENS: JSON.stringify({ [OPERATOR_TOKEN_A]: WORKSPACE_A }),
       }),
     );
-    return await withHttpApp(app, (base) => run(base, dir));
+    return await withHttpApp(app, (base) => run(base, { dir, atMs }));
   } finally {
     removeTempStoreDir(dir);
   }
@@ -240,4 +256,59 @@ test('AC-001.2: a mixed batch replays to the same summary minus the creates', { 
       provisionalKey({ businessName: 'Replay Roasters', city: 'Hastings' }),
     );
   });
+});
+
+test('AC-001.2: one shared reference time per scenario — a deliberately non-frozen instant agrees between client and server', { skip: SKIP_AW_INGESTION }, async () => {
+  // The harness controls the clock; the wall clock never enters the
+  // scenario (review BH). This instant is far past the frozen fixture
+  // date and unrelated to any real run date: only a server that honors
+  // the pinned FIXED_NOW can accept the row below.
+  const shiftedMs = FROZEN_MS + 70 * 86400000; // 2027-02-10T12:00:00.000Z
+
+  await withApiApp(
+    async (base, { atMs }) => {
+      // The builder's default registration date at this scenario clock
+      // sits 12 days in the past of `atMs` — in-window, recency-scored —
+      // but 58 days in the FUTURE of the frozen fixture instant and of
+      // any wall clock near it. A server reading the wall clock (or
+      // hardcoding the frozen instant) fails normalization and rejects
+      // the item; only the pinned clock creates it.
+      const item = buildIngestionItem(
+        {
+          intake: buildIntakeRow(
+            { business_name: 'Clockwork Kitchen', city: 'Hastings' },
+            { atMs },
+          ),
+        },
+        { atMs },
+      );
+
+      const first = await postIngest(base, buildIngestionRequest([item]));
+      assert.equal(first.status, 200);
+      const created = first.json.results[0];
+      assert.equal(
+        created.outcome,
+        'created',
+        `only a server pinned to the scenario clock normalizes this row: ${JSON.stringify(created)}`,
+      );
+      assert.equal(created.lead.state, 'needs_review');
+
+      // The server's re-derivation and the builder's frozen derivation
+      // agree exactly because both ran at the same reference instant.
+      assert.equal(created.lead.opportunity_score, item.qualification.score, 'client and server scores agree at the shared clock');
+      assert.equal(created.lead.offer, item.qualification.offer);
+      assert.equal(created.v1_comparison.match, true, 'the dry-run comparison matches only when both clocks are the scenario clock');
+      assert.deepEqual(
+        created.v1_comparison.server,
+        { score: item.qualification.score, offer: item.qualification.offer, status: item.qualification.status },
+        'the server re-derivation is the frozen-rules result at the scenario instant',
+      );
+
+      // And the blind retry is still the pure no-op at this clock.
+      const retry = await postIngest(base, buildIngestionRequest([item]));
+      assert.equal(retry.json.summary.created, 0);
+      assert.equal(retry.json.summary.unchanged, 1);
+    },
+    { atMs: shiftedMs },
+  );
 });

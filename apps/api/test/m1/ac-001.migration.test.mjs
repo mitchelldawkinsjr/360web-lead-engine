@@ -54,10 +54,6 @@ function fixtureRows() {
   return JSON.parse(readFileSync(fixturePath, 'utf8')).rows;
 }
 
-function fixtureRow(businessName) {
-  return fixtureRows().find((row) => row.business_name === businessName);
-}
-
 const SKIP_AU_MIGRATION =
   'AC-001.1 awaiting workstream AU: the V1 fixture migration does not exist yet. ' +
   'Enable by removing this skip option once migrations/migrate-v1-leads.mjs lands; ' +
@@ -114,28 +110,72 @@ test('AC-001.1: re-running the migration on a migrated store is a no-op', { skip
   }
 });
 
-test('AC-001.1: the contracted V1 column and state map holds after migration', { skip: SKIP_AU_MIGRATION }, () => {
+test('AC-001.1: the contracted V1 column and state map holds for every fixture row — complete key set, exact scores', { skip: SKIP_AU_MIGRATION }, () => {
   assertSqliteAvailable();
   const dir = createTempStoreDir('ac-001-migration-map-');
   try {
     const db = path.join(dir, 'store.db');
     runMigration(db);
 
+    // The comparison is driven by the FIXTURE, not by whatever the
+    // migration happened to return (review BH: iterating only the
+    // store's rows lets a migration that drops fixture rows pass):
+    // every fixture row must land, nothing else may, all under the one
+    // fixture workspace.
+    const rows = fixtureRows();
     const leads = queryRows(db, `SELECT * FROM lead WHERE workspace_id = '${WORKSPACE_A}' ORDER BY rowid;`);
+    assert.equal(
+      leads.length,
+      rows.length,
+      `every fixture row must migrate: expected ${rows.length} leads, found ${leads.length}`,
+    );
+    assert.deepEqual(
+      [...new Set(leads.map((lead) => lead.workspace_id))].sort(),
+      [WORKSPACE_A],
+      'the migrated lead table carries exactly one workspace: the fixture workspace',
+    );
+    const byKey = new Map(leads.map((lead) => [lead.lead_id, lead]));
     const byName = new Map(leads.map((lead) => [lead.business_name, lead]));
 
-    // Every V1 status of the fixture lands at its contracted state, except
-    // approved/drafted, which can never invent a gate pass: without site
-    // approval evidence they land hold with a note (LEAD-STORE §3).
-    for (const lead of leads) {
-      const v1Status = fixtureRow(lead.business_name)?.status;
-      assert.ok(v1Status, `fixture row for ${lead.business_name} must exist`);
-      if (v1Status === 'approved' || v1Status === 'drafted') {
-        assert.equal(lead.state, 'hold', `${lead.business_name} must land hold, not ${V1_STATUS_TO_STATE[v1Status]}`);
+    for (const row of rows) {
+      const lead = byKey.get(row.lead_id);
+      assert.ok(lead, `fixture row ${row.business_name} (${row.lead_id}) must migrate as a lead`);
+
+      // Every V1 status lands at its contracted state — except
+      // approved/drafted, which can never invent a gate pass: without
+      // site approval evidence they land hold (LEAD-STORE §3).
+      if (row.status === 'approved' || row.status === 'drafted') {
+        assert.equal(
+          lead.state,
+          'hold',
+          `${row.business_name} (${row.status}) must land hold, never the gate-passed ${V1_STATUS_TO_STATE[row.status]}`,
+        );
       } else {
-        assert.equal(lead.state, V1_STATUS_TO_STATE[v1Status], `${lead.business_name} state map`);
+        assert.equal(lead.state, V1_STATUS_TO_STATE[row.status], `${row.business_name} (${row.status}) state map`);
       }
+
+      // score is renamed opportunity_score and carries the EXACT recorded
+      // source score — never re-derived, defaulted, zeroed or clipped
+      // (review BH: a range check lets a migration rewrite every score).
+      assert.ok(
+        Number.isInteger(lead.opportunity_score),
+        `${row.business_name}: opportunity_score stays an integer, got ${JSON.stringify(lead.opportunity_score)}`,
+      );
+      assert.equal(
+        lead.opportunity_score,
+        row.score,
+        `${row.business_name}: opportunity_score must be the exact fixture score ${row.score}`,
+      );
     }
+
+    // The fixture exercises the whole contracted map: every V1 status
+    // value appears at least once, so the per-row assertions above are
+    // coverage-complete, not a sample.
+    assert.deepEqual(
+      [...new Set(rows.map((row) => row.status))].sort(),
+      Object.keys(V1_STATUS_TO_STATE).sort(),
+      'the fixture must cover every contracted V1 status value',
+    );
 
     // do_not_contact is never a lead fact again: exactly one suppression
     // row per yes value (LEAD-STORE §3), and opted_out adds reply_opt_out.
@@ -160,12 +200,6 @@ test('AC-001.1: the contracted V1 column and state map holds after migration', {
     assert.ok(cleaning);
     assert.equal(cleaning.website_status, 'existing');
     assert.notEqual(cleaning.segment, 'no_site');
-
-    // score is renamed opportunity_score and stays a bounded integer.
-    for (const lead of leads) {
-      assert.ok(Number.isInteger(lead.opportunity_score));
-      assert.ok(lead.opportunity_score >= 0 && lead.opportunity_score <= 100);
-    }
   } finally {
     removeTempStoreDir(dir);
   }

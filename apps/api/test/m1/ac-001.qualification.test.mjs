@@ -16,10 +16,15 @@
 //     transition rules; opted_out and suppressed are terminal with no
 //     outgoing rows.
 //
-// The no-external-calls clause is proven mechanically: every standard
-// outbound path (global fetch, node:http/https request/get) is guarded to
-// throw and recorded, the action must still succeed, and the guard must
-// show zero attempts (tests/helpers/no-external-calls.mjs).
+// The no-external-calls clause is proven mechanically: the outbound
+// guard (tests/helpers/no-external-calls.mjs) makes the standard
+// outbound layers throw — global fetch, the node:http/https request/get
+// module surfaces, and the agent socket-creation layer that named-import
+// snapshots of those functions still traverse — and records every
+// attempt. The action must still succeed and the guard must show zero
+// attempts; the test driver runs on its own transport (captured in
+// tests/helpers/http-app.mjs before the guard installs), so only the
+// app's egress is ever counted.
 //
 // SKIPPED until the enabling streams land. Awaiting: workstream AU (the
 // authenticated admin API) and AX (the qualification action semantics);
@@ -30,7 +35,8 @@
 // Declared expectations pending contracts (adjust here + test/m1/README.md
 // when the admin-API contract lands, then enable):
 //   - `loadConfig` env knobs: DB_PATH, INGEST_TOKENS, OPERATOR_TOKENS
-//     (same as the replay and suppression suites).
+//     and FIXED_NOW (the scenario clock pin — see the replay suite's
+//     header for the full rationale).
 //   - Action surface: POST /v1/leads/{leadId}/transitions with body
 //     { to_state, actor, reason } — the lead query contract §6 action
 //     tuple carried over a path-versioned surface; the workspace comes
@@ -52,6 +58,7 @@ import {
   WORKSPACE_A,
   buildIngestionItem,
   buildIngestionRequest,
+  fixedNowIso,
 } from '../../../../tests/helpers/m1-fixture.mjs';
 import { createTempStoreDir, removeTempStoreDir } from '../../../../tests/helpers/sqlite-store.mjs';
 import { jsonFetch, withHttpApp } from '../../../../tests/helpers/http-app.mjs';
@@ -65,6 +72,11 @@ const SKIP_AU_QUALIFICATION =
 const DEMO_LEAD_ID = 'mi:demo lawn care:caledonia';
 const QUALIFY_REASON = 'human reviewed the recorded searches and registration evidence; website recorded not_found_after_review';
 
+// The no-external-calls clause is proven mechanically over this guard:
+// global fetch, the module request/get surfaces, and the agent
+// socket-creation layer all throw and record, while the test driver
+// (tests/helpers/http-app.mjs) runs on a transport captured before the
+// guard installs — so what the guard counts is exactly the app's egress.
 async function withApiApp(run) {
   const dir = createTempStoreDir('ac-001-qualification-');
   try {
@@ -72,6 +84,7 @@ async function withApiApp(run) {
       loadConfig({
         PORT: '0',
         DB_PATH: `${dir}/store.db`,
+        FIXED_NOW: fixedNowIso(),
         INGEST_TOKENS: JSON.stringify({ [INGEST_TOKEN_A]: WORKSPACE_A }),
         OPERATOR_TOKENS: JSON.stringify({ [OPERATOR_TOKEN_A]: WORKSPACE_A }),
       }),

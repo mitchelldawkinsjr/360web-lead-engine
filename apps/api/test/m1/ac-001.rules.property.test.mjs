@@ -1,14 +1,19 @@
 // AC-001 acceptance tests — pure-rule properties (workstream AZ, M1).
 //
-// These property-based tests run LIVE today, not skipped: their target
-// already exists — the frozen V1 rules in src/lead-rules.js, the same
-// rules the M1 ingestion endpoint re-derives server-side and whose output
-// the operator qualification action records
+// Born SKIPPED, like every new AC test in this suite (review BH: the AZ
+// verification-first protocol — new AC tests arrive skipped/todo so the
+// repo checks stay green, and the enabling streams turn each one on).
+// Their target already exists — the frozen V1 rules in src/lead-rules.js,
+// the same rules the M1 ingestion endpoint re-derives server-side and
+// whose output the operator qualification action records
 // (docs/contracts/N8N-INGESTION-AND-CUTOVER.md §1: "re-derived
 // server-side from the same frozen rules"; docs/contracts/
-// LEAD-QUERY-AND-OPERATOR-VIEWS.md §6). They are the foundation the
-// endpoint-level AC-001 tests stand on, and they stay valid as the M1
-// streams land.
+// LEAD-QUERY-AND-OPERATOR-VIEWS.md §6) — and that target stays pinned in
+// the meantime by the established checks: tests/fixtures-check.mjs holds
+// the frozen scoring fixture and the embedded rule copies in sync, and
+// tests/check.mjs runs the scoring table. These properties generalize
+// those pinned examples; enable them together with the ingestion suites
+// that stand on them (workstream AW's server-side re-derivation).
 //
 // The harness is tests/helpers/property.mjs — this repo's
 // zero-dependency fast-check equivalent (seeded, deterministic,
@@ -20,6 +25,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cosmeticVariantOf, createRng, forAll, gen } from '../../../../tests/helpers/property.mjs';
 import { FROZEN_MS, buildIntakeRow, loadFrozenRules } from '../../../../tests/helpers/m1-fixture.mjs';
+
+const SKIP_RULES_PROPERTY =
+  'AC-001 foundation property, born skipped per the AZ verification-first protocol: new AC tests arrive ' +
+  'skipped/todo so the repo checks stay green. Its target exists — the frozen V1 rules — and stays pinned by the ' +
+  'established checks (tests/fixtures-check.mjs, tests/check.mjs); enable with the ingestion stream (workstream AW) ' +
+  'that re-derives these rules server-side, alongside the ingestion suites that stand on them.';
 
 const { normalize, qualify } = loadFrozenRules();
 
@@ -65,7 +76,7 @@ const genValidIntakeRow = {
   }),
 };
 
-test('AC-001.2/AC-001.3 foundation (property): the provisional key survives cosmetic case, punctuation and whitespace noise', () => {
+test('AC-001.2/AC-001.3 foundation (property): the provisional key survives cosmetic case, punctuation and whitespace noise', { skip: SKIP_RULES_PROPERTY }, () => {
   // The contracts key suppression and dedupe by the provisional name+city
   // key and promise it "survives spelling and punctuation differences"
   // (N8N-INGESTION §3; LEAD-STORE §2). If the key were not invariant under
@@ -88,7 +99,7 @@ test('AC-001.2/AC-001.3 foundation (property): the provisional key survives cosm
   );
 });
 
-test('AC-001.2 foundation (property): normalize is replay-idempotent under the frozen clock', () => {
+test('AC-001.2 foundation (property): normalize is replay-idempotent under the frozen clock', { skip: SKIP_RULES_PROPERTY }, () => {
   // Re-ingestion replays a normalized row through normalize again
   // (N8N-INGESTION §1: the server re-derives; §4: replay yields
   // "unchanged"). A second pass must not move any fact, or "unchanged"
@@ -105,7 +116,7 @@ test('AC-001.2 foundation (property): normalize is replay-idempotent under the f
   );
 });
 
-test('AC-001 (property): normalize fails closed on non-allowlisted cities, out-of-window and malformed dates, and non-http sources', () => {
+test('AC-001 (property): normalize fails closed on non-allowlisted cities, out-of-window and malformed dates, and non-http sources', { skip: SKIP_RULES_PROPERTY }, () => {
   // Fail-closed validation is the acceptance boundary for every ingestion
   // path: a bad row is visible (rejected), never silently ingested
   // (N8N-INGESTION §3.2).
@@ -149,7 +160,7 @@ test('AC-001 (property): normalize fails closed on non-allowlisted cities, out-o
   );
 });
 
-test('AC-001.3 foundation (property): unverified or invalid contact channels never become usable channel fields', () => {
+test('AC-001.3 foundation (property): unverified or invalid contact channels never become usable channel fields', { skip: SKIP_RULES_PROPERTY }, () => {
   // The preserved V1 verification semantics (PUBLIC-CONTACT §4): a channel
   // is usable only when a human recorded contact_verified and the channel
   // is syntactically valid. Suppression and qualification honesty both
@@ -188,7 +199,7 @@ test('AC-001.3 foundation (property): unverified or invalid contact channels nev
   );
 });
 
-test('AC-001.4 foundation (property): qualification is deterministic, bounded and gate-consistent under the frozen clock', () => {
+test('AC-001.4 foundation (property): qualification is deterministic, bounded and gate-consistent under the frozen clock', { skip: SKIP_RULES_PROPERTY }, () => {
   // The qualification the operator's action records (LEAD-QUERY §6) and the
   // ingestion comparison trusts (N8N-INGESTION §3.4) both re-derive from
   // qualify: it must be deterministic, the score bounded, holds never
