@@ -1,0 +1,53 @@
+name: Apps
+
+on: [push, pull_request]
+
+jobs:
+  api:
+    name: api scaffold
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start and probe /healthz
+        working-directory: apps/api
+        run: |
+          set -e
+          node src/server.mjs &
+          pid=$!
+          trap 'kill $pid 2>/dev/null || true' EXIT
+          healthy=0
+          for _ in $(seq 1 50); do
+            if curl -fsS http://127.0.0.1:8787/healthz; then healthy=1; break; fi
+            sleep 0.2
+          done
+          test "$healthy" -eq 1
+      - name: Test
+        run: npm --prefix apps/api test
+
+  dashboard:
+    name: dashboard scaffold
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start and probe / and /healthz
+        working-directory: apps/dashboard
+        run: |
+          set -e
+          node src/server.mjs &
+          pid=$!
+          trap 'kill $pid 2>/dev/null || true' EXIT
+          healthy=0
+          for _ in $(seq 1 50); do
+            if curl -fsS http://127.0.0.1:8788/healthz >/dev/null; then healthy=1; break; fi
+            sleep 0.2
+          done
+          test "$healthy" -eq 1
+          curl -fsS http://127.0.0.1:8788/ >/dev/null
+      - name: Test
+        run: npm --prefix apps/dashboard test
