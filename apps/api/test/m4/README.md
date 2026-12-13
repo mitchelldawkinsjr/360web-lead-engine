@@ -89,7 +89,7 @@ workspace and actor come from the bearer token, never a body.
 | `POST /v1/claim-cta/tier-choice` | admin bearer | `{ choice }` | the recorded tier choice |
 | `POST /v1/claim-cta/assistance` | admin bearer | `{ assistance }` | the recorded assistance request |
 | `POST /v1/claim-exchange/mint` | sealed request (no bearer) | `{ request: <sealed blob> }` | `{ token: <sealed opaque blob> }` |
-| `POST /v1/claim-exchange/redeem` | sealed token (no bearer) | `{ token }` | the ZIP bytes; the delivery envelope rides `x-claim-exchange-delivery` as base64url JSON |
+| `POST /v1/claim-exchange/redeem` | sealed token (no bearer) | `{ token }` | `{ delivery, first, bundle_zip_base64 }` |
 | `POST /v1/launch-and-own/imports` | admin bearer | `{ attempt }` | the staged import (`staged` or the bare record) |
 | `POST /v1/launch-and-own/publications` | admin bearer | `{ attempt }` | the launch authorization (`launch` or the bare record) |
 | `GET /v1/lifecycle-events` | admin bearer | `claim_id` | the claim's events under `events`, `results` or `rows` |
@@ -108,18 +108,25 @@ per-purpose AAD (`lead-engine-claim-exchange-request:v1`,
 
 ### Exchange delivery envelope
 
-`x-claim-exchange-delivery` is base64url-encoded JSON:
+A successful redemption answers `application/json`:
 
 ```json
 {
-  "schema_version": 1,
-  "kind": "claim-exchange-delivery",
-  "exchange_id": "xch_<20 lowercase hex>",
-  "manifest": { "...": "the frozen out-of-band manifest" },
-  "bundle_zip_sha256": "<64 hex of the bytes in this response>",
-  "first": true
+  "delivery": {
+    "schema_version": 1,
+    "kind": "claim-exchange-delivery",
+    "exchange_id": "xch_<20 lowercase hex>",
+    "manifest": { "...": "the frozen out-of-band manifest" },
+    "bundle_zip_sha256": "<64 hex of the decoded ZIP bytes>"
+  },
+  "first": true,
+  "bundle_zip_base64": "<the stored bundle.zip>"
 }
 ```
+
+The manifest never rides a header: at the handoff limits (128 files, 240-char
+paths) it overflows default client and proxy header buffers. `redeem` in
+`m4-api.mjs` decodes the archive into `bytes` for the suites.
 
 An in-window retry returns the identical bytes and envelope with
 `first: false`; an at/after-`exp` replay returns no bytes and refuses
