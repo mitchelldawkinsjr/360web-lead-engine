@@ -164,7 +164,9 @@ test('AC-002: no claim row at all (and no claim log yet) authorizes nothing', as
     assert.equal(response.status, 403);
     assert.equal(response.json?.error, 'claim_unauthorized');
     assertNoArtifact(response, 'artifact without claim');
-    assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name = 'claim_record'").get(), undefined);
+    // migrations/0002 provisions the claim log, so the table may exist; it must hold no claim.
+    const claimLog = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'claim_record'").get();
+    if (claimLog) assert.equal(db.prepare('SELECT count(*) AS n FROM claim_record').get().n, 0);
   });
 });
 
