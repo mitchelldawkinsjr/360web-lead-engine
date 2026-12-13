@@ -10,7 +10,7 @@
 //
 // A snapshot carries no contact channel, no revocation identity or reason, no
 // suppression reason, no claim ticket field, no cost figure and no credential.
-// Anything else refuses the whole build (`projection_overprivileged`), so a
+// The stored record's envelope is pruned; anything else refuses the whole build (`projection_overprivileged`), so a
 // pipeline mistake is loud at publication rather than silent at serve.
 //
 // The projection file is the transport for the VPS stack (ADR 0006; the
@@ -32,15 +32,14 @@ export const PREVIEW_PROJECTION_SCHEMA_VERSION = 1;
 export const PREVIEW_PROJECTION_MODE = 0o600;
 
 // The stored link record's own envelope. It is pruned here — the projection
-// the preview origin receives never carries it — and any of its optional
-// fields that holds a value refuses, because "who revoked" and "why" stay
-// behind. (The M3 acceptance fixture publishes stored records verbatim; the
-// preview reader tolerates the envelope only in that no-value form.)
+// the preview origin receives never carries it. Revoked and rotated records
+// hold values in `supersedes`, `revoked_by` and `revoke_reason`; those stay
+// behind (only `revoked_at` crosses) so a revocation still publishes and the
+// origin never keeps serving a stale snapshot. Unknown fields still refuse.
 export const STORED_LINK_ENVELOPE_FIELDS = Object.freeze([
   'schema_version', 'kind', 'supersedes', 'revoked_by', 'revoke_reason',
 ]);
 const ENVELOPE_CONSTANTS = Object.freeze({ schema_version: 1, kind: 'preview-link-record' });
-const ENVELOPE_MUST_BE_NULL = Object.freeze(['supersedes', 'revoked_by', 'revoke_reason']);
 
 const HEX64 = /^[a-f0-9]{64}$/;
 const ISO_INSTANT = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value));
@@ -57,13 +56,7 @@ function projectLink(link) {
     if (!STORED_LINK_ENVELOPE_FIELDS.includes(field)) {
       return { ok: false, refusal: 'projection_overprivileged', field };
     }
-    if (field in ENVELOPE_CONSTANTS) {
-      if (value !== ENVELOPE_CONSTANTS[field]) {
-        return { ok: false, refusal: 'projection_overprivileged', field };
-      }
-      continue;
-    }
-    if (ENVELOPE_MUST_BE_NULL.includes(field) && value !== null && value !== undefined) {
+    if (field in ENVELOPE_CONSTANTS && value !== ENVELOPE_CONSTANTS[field]) {
       return { ok: false, refusal: 'projection_overprivileged', field };
     }
   }

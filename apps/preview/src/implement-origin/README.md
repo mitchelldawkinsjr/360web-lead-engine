@@ -31,7 +31,7 @@ banner or refusal.
 | Method | Path | Answer |
 |---|---|---|
 | `GET`/`HEAD` | `/robots.txt` | the frozen disallow-all file |
-| `GET`/`HEAD` | `/p/{token}` | the pinned version's entry page, wrapped in preview chrome + activity notice |
+| `GET`/`HEAD` | `/p/{token}` | the pinned version's entry page, wrapped in preview chrome + activity notice; its relative `href`/`src`/`poster`/`srcset` values are prefixed with `{token}/` at serve time so they resolve under `/p/{token}/` (no `<base>`, no redirect; export bytes untouched) |
 | `GET`/`HEAD` | `/p/{token}/<manifest path>` | one manifest entry's bytes, hash-verified |
 | any other method, path, query or session | — | the one indistinguishable 404 safe failure |
 
@@ -116,7 +116,8 @@ envelope (`schema_version`, `kind`, `supersedes`, `revoked_by`,
 `revoke_reason`) and refuses any of it that holds a value: the live entry
 serves, those entries refuse themselves with the one safe failure. A
 control-plane projection built by `apps/api/src/implement-origin/projection.mjs`
-carries none of that envelope. If stream G prefers the whole snapshot refused on
+carries none of that envelope: the builder prunes it (keeping `revoked_at`), so
+a revocation or rotation always republishes. If stream G prefers the whole snapshot refused on
 any over-shaped entry, the fixture builder must prune to the §2 allowlist first
 (one line, `tests/helpers/m3-fixture.mjs`, outside this slice).
 

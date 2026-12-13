@@ -87,6 +87,30 @@ export function displayNameFromLeadRef(leadRef) {
     .join(' ');
 }
 
+const RELATIVE_REF = (ref) => !/^(?:[a-z][a-z0-9+.-]*:|[/#?]|$)/i.test(ref.trim());
+const prefixRef = (ref, token) => (RELATIVE_REF(ref) ? `${token}/${ref.trim()}` : ref);
+
+/**
+ * `/p/{token}` has no trailing slash, so a browser resolves the export's
+ * relative references against `/p/` and `css/site.css` would become token
+ * `css`. `base-uri 'none'` rules out a `<base>` tag, and a redirect is a
+ * response shape the contract does not list, so the entry page served at the
+ * bare link has its relative `href`/`src`/`poster`/`srcset` values prefixed
+ * with `{token}/` at serve time. The delivered (export) bytes are untouched.
+ * The token has already matched a stored digest, so it is `[A-Za-z0-9_-]`.
+ * shortcut: quoted attributes only (unquoted values and CSS `url()` inside the
+ * HTML stay as delivered); upgrade if the generator ever emits those.
+ */
+export function rebaseEntryReferences(html, token) {
+  return html
+    .replace(/(\s(?:href|src|poster)\s*=\s*)(["'])([^"']*)\2/gi,
+      (_, lead, quote, ref) => `${lead}${quote}${prefixRef(ref, token)}${quote}`)
+    .replace(/(\ssrcset\s*=\s*)(["'])([^"']*)\2/gi,
+      (_, lead, quote, set) => `${lead}${quote}${set.split(',')
+        .map((candidate) => candidate.replace(/^(\s*)(\S+)/, (__, space, ref) => `${space}${prefixRef(ref, token)}`))
+        .join(',')}${quote}`);
+}
+
 /**
  * Build the untrusted origin. Throws before a listener exists if the
  * *provisioned* environment carries an authenticated origin's credential (§5)
@@ -209,7 +233,8 @@ export function createPreviewOrigin({
       // §6 Preview chrome (unofficial banner, robots meta) and the events
       // contract's notice are serve-time only: the delivered bytes stay
       // verbatim and the export carries no chrome.
-      const page = composeServedPage(asset.bytes.toString('utf8'), {
+      const delivered = asset.bytes.toString('utf8');
+      const page = composeServedPage(match[2] === undefined ? rebaseEntryReferences(delivered, token) : delivered, {
         business_name: displayNameFromLeadRef(entry.link.lead_ref),
       });
       if (!page.ok) return refuse(page.refusal);

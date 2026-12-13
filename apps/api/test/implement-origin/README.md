@@ -5,9 +5,11 @@ This slice's own regression suite for the control plane's half of
 never replaces — the milestone acceptance suite.
 
 - `projection.test.mjs` — the §2 projection pruned to the allowlist with the
-  stored record's envelope removed; every over-shaped field refuses the build
-  (contact channel, claim ticket key, revocation identity and reason,
-  supersession pointer, suppression reason, cost figure, extra section);
+  stored record's envelope removed (every frozen stored record, revoked and
+  superseded ones included, builds; a revoke-and-rotate republish serves the
+  replacement and fails the old token safely over HTTP); every over-shaped
+  field refuses the build (contact channel, claim ticket key, unknown link
+  field, wrong record kind, suppression reason, cost figure, extra section);
   incomplete, ambiguous and duplicate entries refuse; publication is one atomic
   mode-0600 replacement with no temporary file left, byte-identical on repeat;
   a credential value refuses before any byte is written; a refused build is

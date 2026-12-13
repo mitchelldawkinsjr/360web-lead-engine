@@ -9,6 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -16,11 +17,17 @@ import {
   PREVIEW_PROJECTION_FIELDS,
   checkProjection,
 } from '../../../../src/origin/origin-separation-rules.mjs';
+import { safeFailureResponse } from '../../../../src/preview/preview-link-rules.mjs';
 import {
+  ARTIFACTS_ROOT,
   ELIGIBLE_FILES,
   ELIGIBLE_VERSION,
+  PREVIEW,
+  PREVIEW_LINKS_FIXTURE,
+  buildLinkRecord,
   previewLinkRecord,
 } from '../../../../tests/helpers/m3-fixture.mjs';
+import { createPreviewOrigin } from '../../../preview/src/implement-origin/origin.mjs';
 import {
   PREVIEW_PROJECTION_KIND,
   PREVIEW_PROJECTION_SCHEMA_VERSION,
@@ -70,9 +77,8 @@ test('every over-shaped field refuses the build instead of being trimmed silentl
   const cases = [
     ['a contact channel', (entry) => { entry.link.contact_email = 'hello@example.invalid'; }],
     ['a claim ticket key', (entry) => { entry.link.claim_ticket_key = '64hexsharedkey'; }],
-    ['a revocation identity', (entry) => { entry.link.revoked_by = 'Dana H.'; }],
-    ['a revocation reason', (entry) => { entry.link.revoke_reason = 'Owner asked.'; }],
-    ['a supersession pointer', (entry) => { entry.link.supersedes = 'e4d7bd630be99e2c12dd652adefa90d2f7add077b0e2dfe7e0b3127baf05ebde'; }],
+    ['an unknown link field', (entry) => { entry.link.revoked_by_email = 'dana@example.invalid'; }],
+    ['a wrong record kind', (entry) => { entry.link.kind = 'claim-ticket'; }],
     ['a suppression reason', (entry) => { entry.lead.suppression_reason = 'Requested no further contact.'; }],
     ['a cost figure', (entry) => { entry.version.cost_micro_usd = 1000000; }],
     ['an extra section', (entry) => { entry.evidence = { rows: [] }; }],
@@ -157,6 +163,78 @@ test('a refused build is never published', () => {
     const refused = publishPreviewProjection(file, { links: [entry] });
     assert.equal(refused.ok, false);
     assert.equal(fs.existsSync(file), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+const STORED_ENVELOPE_VALUES = ['supersedes', 'revoked_by', 'revoke_reason'];
+const entryFor = (link) => ({ ...liveEntry(), link });
+
+test('F-002: every frozen stored link record builds; revocation identity, reason and supersession are pruned', () => {
+  const records = PREVIEW_LINKS_FIXTURE.stored_links;
+  assert.ok(records.some(({ record }) => record.revoked_by !== null), 'the fixture holds a revoked record');
+  assert.ok(records.some(({ record }) => record.supersedes !== null), 'the fixture holds a replacement record');
+  const built = buildPreviewProjection({ links: records.map(({ record }) => entryFor(structuredClone(record))) });
+  assert.equal(built.ok, true, JSON.stringify(built));
+  assert.equal(built.projection.links.length, records.length);
+  for (const [index, { record }] of records.entries()) {
+    const link = built.projection.links[index].link;
+    for (const field of STORED_ENVELOPE_VALUES) assert.equal(field in link, false, `${field} never crosses`);
+    assert.equal(link.revoked_at, record.revoked_at, 'revoked_at crosses so the origin can refuse');
+  }
+});
+
+async function serve(projectionFile, run) {
+  const origin = createPreviewOrigin({ projectionFile, artifactRoot: ARTIFACTS_ROOT, now: () => PREVIEW.now });
+  const server = http.createServer((req, res) => origin.handle(req, res, new URL(req.url, 'http://localhost')));
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    return await run(`http://127.0.0.1:${server.address().port}`);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+test('F-002: revoke-and-rotate republishes, the old token fails safely and the replacement serves', async () => {
+  const dir = tempDir();
+  try {
+    const file = path.join(dir, 'projection.json');
+    const original = previewLinkRecord('live-link');
+    const first = publishPreviewProjection(file, { links: [entryFor(structuredClone(original))] });
+    assert.equal(first.ok, true, JSON.stringify(first));
+    await serve(file, async (base) => {
+      assert.equal((await fetch(`${base}/p/${PREVIEW.live_token}`)).status, 200, 'live before rotation');
+    });
+
+    // The operator revokes and rotates: the stored records now carry who, why and what replaced it.
+    const replacementToken = 'Rq7vN2mXr4Tb7Wc1Kd5Hs8JfYp3L';
+    const revoked = {
+      ...original,
+      revoked_at: '2026-12-06T11:00:00.000Z',
+      revoked_by: 'operator:fixture',
+      revoke_reason: 'Rotated by operator.',
+    };
+    const replacement = buildLinkRecord({
+      token: replacementToken,
+      supersedes: original.token_sha256,
+      liveLink: original.token_sha256,
+    });
+    const second = publishPreviewProjection(file, { links: [entryFor(revoked), entryFor(replacement)] });
+    assert.equal(second.ok, true, JSON.stringify(second));
+    assert.notEqual(second.sha256, first.sha256, 'the snapshot was replaced');
+
+    const text = fs.readFileSync(file, 'utf8');
+    for (const field of STORED_ENVELOPE_VALUES) assert.equal(text.includes(`"${field}"`), false, `${field} is not in the file`);
+    assert.equal(text.includes('operator:fixture'), false);
+    assert.equal(text.includes('Rotated by operator.'), false);
+
+    await serve(file, async (base) => {
+      const old = await fetch(`${base}/p/${PREVIEW.live_token}`);
+      assert.equal(old.status, 404, 'the revoked token gets the safe failure');
+      assert.equal(await old.text(), safeFailureResponse().html);
+      assert.equal((await fetch(`${base}/p/${replacementToken}`)).status, 200, 'the replacement serves');
+    });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

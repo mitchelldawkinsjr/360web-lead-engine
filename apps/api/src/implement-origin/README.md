@@ -20,12 +20,14 @@ The frozen per-origin session rules stay in
 ## The projection
 
 `buildPreviewProjection` takes the control plane's stored records — the link
-(the stored record's envelope is pruned, and any of it that holds a value
-refuses), the pinned version's `approval_state`/`qa_result`, the suppression
-boolean and the manifest's `path`/`sha256` set — and returns exactly the §2
-table. Every other field refuses the whole build (`projection_overprivileged`):
-contact channels, claim ticket fields, revocation identities and reasons,
-suppression reasons, cost figures. A duplicate token hash refuses.
+(the stored record's envelope — `schema_version`, `kind`, `supersedes`,
+`revoked_by`, `revoke_reason` — is pruned, so a revoked or rotated link still
+publishes with only `revoked_at` crossing), the pinned version's
+`approval_state`/`qa_result`, the suppression boolean and the manifest's
+`path`/`sha256` set — and returns exactly the §2 table. Every other field
+refuses the whole build (`projection_overprivileged`): contact channels, claim
+ticket fields, unknown link fields, suppression reasons, cost figures. A
+duplicate token hash refuses.
 
 `publishPreviewProjection` replaces the file atomically (temporary file written
 `wx` at mode `0600`, then rename), so the origin never reads a half-written
