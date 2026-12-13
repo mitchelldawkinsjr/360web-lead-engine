@@ -7,8 +7,8 @@
 // one safe failure, issuance refuses guessable or ineligible links, and the
 // served page carries the chrome without an active form or payment path.
 //
-// Each test carries a `skip` option naming the M3 preview serving slice. The
-// implementing stream turns them on together with the HTTP suite.
+// The wiring stream (H) mounted the preview serving slice; these properties
+// run unskipped beside the HTTP suite.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,9 +37,6 @@ import {
   previewLinkRecord,
 } from '../../../../tests/helpers/m3-fixture.mjs';
 
-const SKIP_PREVIEW_RULES =
-  'AC-001 awaits the M3 preview serving slice: these properties stand on the rules the route will call. '
-  + 'Enable by removing this skip option when the preview app serves /p/{token}.';
 
 const NOW = PREVIEW.now;
 const LIVE = previewLinkRecord('live-link');
@@ -54,7 +51,7 @@ const tokenGen = gen.letters({
 
 const revision = (link, overrides = {}) => ({ ...structuredClone(link), ...overrides });
 
-test('AC-001 (property): revoked, expired, suppressed, ineligible and unverified links never resolve', { skip: SKIP_PREVIEW_RULES }, () => {
+test('AC-001 (property): revoked, expired, suppressed, ineligible and unverified links never resolve', () => {
   forAll(
     'AC-001: every resolution refusal is a stable code, never a reason-bearing response',
     { seed: 20261213, cases: 120 },
@@ -89,7 +86,7 @@ test('AC-001 (property): revoked, expired, suppressed, ineligible and unverified
   );
 });
 
-test('AC-001 (property): a live eligible link resolves only while its bytes and manifest agree', { skip: SKIP_PREVIEW_RULES }, () => {
+test('AC-001 (property): a live eligible link resolves only while its bytes and manifest agree', () => {
   forAll(
     'AC-001: hash equality, eligibility, expiry and revocation gate the serve independently',
     { seed: 20261214, cases: 120 },
@@ -122,7 +119,7 @@ test('AC-001 (property): a live eligible link resolves only while its bytes and 
   );
 });
 
-test('AC-001 (property): issuance refuses guessable tokens, invalid expiry and ineligible versions', { skip: SKIP_PREVIEW_RULES }, () => {
+test('AC-001 (property): issuance refuses guessable tokens, invalid expiry and ineligible versions', () => {
   const identifiers = {
     workspace_id: PREVIEW.workspace_id,
     lead_ref: PREVIEW.lead_ref,
@@ -190,7 +187,7 @@ test('AC-001 (property): issuance refuses guessable tokens, invalid expiry and i
   );
 });
 
-test('AC-001 (property): the served page carries the unofficial chrome and no active business form', { skip: SKIP_PREVIEW_RULES }, () => {
+test('AC-001 (property): the served page carries the unofficial chrome and no active business form', () => {
   const pagePath = path.join(ARTIFACTS_ROOT, PREVIEW.artifact_id, 'files', 'index.html');
   const delivered = fs.readFileSync(pagePath, 'utf8');
 

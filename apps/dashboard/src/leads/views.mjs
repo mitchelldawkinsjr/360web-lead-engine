@@ -2,7 +2,7 @@
 // no client script: the UI framework is still open (ADR 0006), so nothing
 // here commits to one. Every value is escaped before it reaches the page.
 
-const QUEUES = ['needs_review', 'review', 'hold'];
+const QUEUES = ['needs_review', 'review', 'hold', 'follow_up'];
 
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const leadHref = (leadId) => `/lead?lead_id=${encodeURIComponent(leadId)}`;

@@ -13,7 +13,7 @@ on top of the frozen, offline rules in
   history read, the workspace handoff pacing, and `recordNotifications` for the
   activity stream.
 - `routes.mjs` — `registerNotificationRoutes({ add, scoped, db, config })`, the
-  single wiring seam stream G calls from `apps/api/src/server.mjs`.
+  single wiring seam stream H calls from `apps/api/src/server.mjs`.
 
 Nothing here sends, drafts, calls an external service or touches a prospect
 channel. The handoff payload is the contract allowlist: the notification
@@ -40,17 +40,18 @@ fails after a successful ping can ping the operator twice.
 The workspace always comes from the bearer token; `lead_id` is the only query
 input.
 
-## Wiring (stream G)
+## Wiring (stream H)
 
 In `apps/api/src/server.mjs`, after the existing `scoped`/`withJson` closures:
 
 ```js
 import { registerNotificationRoutes } from './implement-notifications/routes.mjs';
-registerNotificationRoutes({ add: (m, p, h) => router.add(m, p, h), scoped, db, config });
+registerNotificationRoutes({ add, scoped, db, config });
 ```
 
-The activity stream calls the module API once per ingested batch, after storing
-its own event records:
+The activity slice calls the module API for each ingested batch's stored event
+history (grouped by the lead its link names) after writing its own event
+records:
 
 ```js
 import { recordNotifications } from '../implement-notifications/notifications.mjs';
@@ -75,6 +76,5 @@ deploy records its own, the contract's `.invalid` example is used.
 `apps/api/test/implement-notifications/` runs over the real SQLite store and
 the mounted routes: notification/raw-visit/dedupe/cooldown behavior, workspace
 scoping, the allowlisted handoff, and the six-minute/ten-per-hour pacing. The
-milestone acceptance suite in `apps/api/test/m3/` stays skipped until every M3
-stream and the wiring stream land (AC-003 also needs the activity, preview-link
-and outreach routes).
+milestone acceptance suite in `apps/api/test/m3/` runs unskipped now that the
+activity, preview-link and outreach routes are mounted.

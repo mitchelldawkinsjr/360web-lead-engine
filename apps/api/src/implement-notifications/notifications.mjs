@@ -12,7 +12,7 @@
 // prospect-shaped field or a preview link is refused before it can exist.
 //
 // Wiring: the activity stream calls `recordNotifications` once per ingested
-// batch (module API, never a second event path), and stream G registers the
+// batch (module API, never a second event path), and stream H registers the
 // routes with `registerNotificationRoutes`. Every query is scoped by the
 // bearer token's workspace.
 

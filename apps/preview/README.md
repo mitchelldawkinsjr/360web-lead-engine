@@ -60,6 +60,7 @@ npm --prefix apps/preview test   # tests/app-test-runner.mjs, Node >=22.13
 | `PREVIEW_PROJECTION_FILE` | unset | The read-only, hash-only resolution projection. Setting it (with the artifact root) mounts the link surface. |
 | `PREVIEW_ARTIFACT_ROOT` | unset | The private artifact root the origin reads manifest-gated bytes from. |
 | `PREVIEW_NOW` | current time | Optional pinned serve-time clock for expiry tests and rehearsals. |
+| `PREVIEW_ACTIVITY_LOG_DIR` | unset | Optional directory for the minimized, bounded per-request NDJSON window the control-plane collector ships out-of-band. Unset means no local log is written; the origin still never calls the API. |
 
 Invalid input fails closed at startup. With no preview knobs the process still
 starts for `/healthz`; with them, registration fails loud on a missing required

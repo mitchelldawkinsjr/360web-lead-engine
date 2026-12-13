@@ -55,7 +55,10 @@ function mirrorEdge(config) {
 export async function withNotificationsApi(run, { databasePath, config: overrides = {} } = {}) {
   const dir = databasePath ? null : fs.mkdtempSync(path.join(os.tmpdir(), 'm3-notifications-'));
   const file = databasePath ?? path.join(dir, 'store.sqlite');
-  const frozenAt = Date.parse(FIXTURE.frozen_at);
+  // The HTTP claim path runs on the app's injected clock. Start it after the
+  // fixture's fixed engagement instants (2026-12-12T00:xx) so a handoff that
+  // is due is offered; direct claimDueHandoffs calls below pin their own now.
+  const frozenAt = Date.parse('2026-12-12T01:00:00.000Z');
   let tick = 0;
   const now = () => new Date(frozenAt + tick++).toISOString();
   const config = testConfig({

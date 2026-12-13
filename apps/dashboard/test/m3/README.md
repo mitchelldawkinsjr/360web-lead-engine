@@ -24,15 +24,15 @@ Run with `npm test` in `apps/dashboard`, or
 
 | AC clause | File | Status today |
 |---|---|---|
-| AC-003 — the follow-up queue shows the API's priority read | `ac-003.follow-up-queue.test.mjs` | awaiting the M3 dashboard queue |
-| AC-003 — an empty priority answer presents no follow-up work | `ac-003.follow-up-queue.test.mjs` | awaiting the M3 dashboard queue |
-| AC-003 — an unauthenticated queue is refused before the API is called | `ac-003.follow-up-queue.test.mjs` | awaiting the M3 dashboard queue |
+| AC-003 — the follow-up queue shows the API's priority read | `ac-003.follow-up-queue.test.mjs` | Wired; run by the dashboard app suite |
+| AC-003 — an empty priority answer presents no follow-up work | `ac-003.follow-up-queue.test.mjs` | Wired; run by the dashboard app suite |
+| AC-003 — an unauthenticated queue is refused before the API is called | `ac-003.follow-up-queue.test.mjs` | Wired; run by the dashboard app suite |
 
-Each test carries a `skip` option naming the stream that turns it on. The
-implementing stream removes the option when the view lands. If the landed
-surface differs, adjust the declared expectations below and this table first.
+The wiring stream (H) mounted the queue and removed the skip options. If the
+landed surface differs, adjust the declared expectations below and this table
+first.
 
-## Declared expectations (pending the dashboard queue)
+## Declared expectations (wired)
 
 - **Route** — `GET /?queue=follow_up`, rendered server-side through the
   dashboard's existing queue route.

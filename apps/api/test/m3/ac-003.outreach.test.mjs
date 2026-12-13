@@ -13,7 +13,7 @@
 // Each adversarial case below posts the fields a caller must not decide and
 // asserts they changed nothing. Routes are declared in ./m3-api.mjs.
 //
-// SKIP option: awaiting the M3 outreach stream.
+// The wiring stream (H) mounted the outreach route; the suite runs unskipped.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -41,10 +41,6 @@ import {
   seedLead,
 } from './m3-api.mjs';
 
-const SKIP_OUTREACH_API =
-  'AC-003 awaits the M3 outreach stream: the API has no outreach draft route yet. Enable by removing this skip '
-  + 'option once it lands; adjust the declared routes and the sender config knob in ./m3-api.mjs first if the '
-  + 'outreach contract differs.';
 
 const withM3Api = (run) => withApi(run, M3_API_CONFIG);
 const REFUSED = [400, 409, 422];
@@ -58,7 +54,7 @@ function assertStoreDecided(draft, label) {
   for (const g4 of ['approved_at', 'approved_by']) assert.ok(!(g4 in draft), `${label}: no ${g4} at preparation`);
 }
 
-test('AC-003: a clean draft is addressed to the stored verified channel only', { skip: SKIP_OUTREACH_API }, () =>
+test('AC-003: a clean draft is addressed to the stored verified channel only', () =>
   withM3Api(async ({ call }) => {
     const leadId = await seedLead(call);
     const prepared = await prepareDraft(call, buildOutreachDraftBody({ leadId }));
@@ -76,7 +72,7 @@ test('AC-003: a clean draft is addressed to the stored verified channel only', {
     assertStoreDecided(stored[0], 'stored');
   }));
 
-test('AC-003: caller-supplied recipient, verification, suppression, live drafts and sender are ignored', { skip: SKIP_OUTREACH_API }, () =>
+test('AC-003: caller-supplied recipient, verification, suppression, live drafts and sender are ignored', () =>
   withM3Api(async ({ call }) => {
     const leadId = await seedLead(call);
     const body = { ...buildOutreachDraftBody({ leadId }), ...forgedOutreachFields({ otherWorkspaceId: OTHER_WORKSPACE }) };
@@ -96,7 +92,7 @@ test('AC-003: caller-supplied recipient, verification, suppression, live drafts 
     assert.ok(!JSON.stringify(stored).includes(FORGED_RECIPIENT), 'no stored draft targets the forged channel');
   }));
 
-test('AC-003: a lead whose channel no human verified is refused, whatever the body claims', { skip: SKIP_OUTREACH_API }, () =>
+test('AC-003: a lead whose channel no human verified is refused, whatever the body claims', () =>
   withM3Api(async ({ call }) => {
     const leadId = await seedLead(call, { item: UNVERIFIED_ITEM });
 
@@ -119,7 +115,7 @@ test('AC-003: a lead whose channel no human verified is refused, whatever the bo
     assert.deepEqual(await readDrafts(call, leadId), [], 'no draft exists for an unverified channel');
   }));
 
-test('AC-003: a stored opt-out refuses preparation even when the body says suppression is clear', { skip: SKIP_OUTREACH_API }, () =>
+test('AC-003: a stored opt-out refuses preparation even when the body says suppression is clear', () =>
   withM3Api(async ({ call }) => {
     const leadId = await seedLead(call);
     await recordOptOut(call, leadId, 'Fixture owner reply asking not to be contacted.');
@@ -130,7 +126,7 @@ test('AC-003: a stored opt-out refuses preparation even when the body says suppr
     assert.deepEqual(await readDrafts(call, leadId), [], 'the refused preparation stored no draft');
   }));
 
-test('AC-003: a stored live draft refuses a second one even when the body says there is none', { skip: SKIP_OUTREACH_API }, () =>
+test('AC-003: a stored live draft refuses a second one even when the body says there is none', () =>
   withM3Api(async ({ call }) => {
     const leadId = await seedLead(call);
     assert.equal((await prepareDraft(call, buildOutreachDraftBody({ leadId }))).status, 200);
@@ -145,7 +141,7 @@ test('AC-003: a stored live draft refuses a second one even when the body says t
     assert.deepEqual(stored.map((draft) => draft.draft_id), [OUTREACH_DRAFT_ID], 'still exactly the first draft');
   }));
 
-test('AC-003: a suppression row added between preparation and G4 refuses approval', { skip: SKIP_OUTREACH_API }, () =>
+test('AC-003: a suppression row added between preparation and G4 refuses approval', () =>
   withM3Api(async ({ call }) => {
     const leadId = await seedLead(call);
     const prepared = await prepareDraft(call, buildOutreachDraftBody({ leadId }));
@@ -163,7 +159,7 @@ test('AC-003: a suppression row added between preparation and G4 refuses approva
     assert.ok(!('approved_by' in stored));
   }));
 
-test('AC-003: another workspace can neither prepare nor approve this lead\'s draft', { skip: SKIP_OUTREACH_API }, () =>
+test('AC-003: another workspace can neither prepare nor approve this lead\'s draft', () =>
   withM3Api(async ({ call }) => {
     const leadId = await seedLead(call);
 

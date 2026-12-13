@@ -11,7 +11,7 @@
 // so a recording stub API stands in for the real one and the test asserts the
 // exact query the dashboard sends plus what it renders from the answer.
 //
-// SKIP option: awaiting the M3 dashboard follow-up queue.
+// The wiring stream (H) mounted the follow-up queue; the suite runs unskipped.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,10 +20,6 @@ import { createApp } from '../../src/server.mjs';
 import { loadConfig } from '../../src/config.mjs';
 import { httpFetch, startStubServer, withHttpApp } from '../../../../tests/helpers/http-app.mjs';
 
-const SKIP_FOLLOW_UP_QUEUE =
-  'AC-003 awaits the M3 dashboard follow-up queue: the authenticated follow-up view is not implemented yet. '
-  + 'Enable by removing this skip option once it lands; adjust the declared route and API query here first if '
-  + 'the dashboard contract differs.';
 
 const DASHBOARD_USER = 'operator';
 const DASHBOARD_PASSWORD = 'fixture-password';
@@ -75,7 +71,7 @@ async function withDashboardOverStubApi(run, { leads = [QUALIFYING_LEAD] } = {})
   }
 }
 
-test('AC-003: the follow-up queue shows qualifying engagement from the API priority read', { skip: SKIP_FOLLOW_UP_QUEUE }, () =>
+test('AC-003: the follow-up queue shows qualifying engagement from the API priority read', () =>
   withDashboardOverStubApi(async (base, stub) => {
     const response = await httpFetch(base, '/?queue=follow_up', { headers: { authorization: BASIC } });
     assert.equal(response.status, 200);
@@ -93,7 +89,7 @@ test('AC-003: the follow-up queue shows qualifying engagement from the API prior
     assert.equal(query.method, 'GET');
   }));
 
-test('AC-003: an empty priority answer presents no follow-up work', { skip: SKIP_FOLLOW_UP_QUEUE }, () =>
+test('AC-003: an empty priority answer presents no follow-up work', () =>
   withDashboardOverStubApi(async (base) => {
     // The API owns suppression exclusion and raw-visit filtering; an empty
     // priority answer must stay empty rather than being filled by the view.
@@ -104,7 +100,7 @@ test('AC-003: an empty priority answer presents no follow-up work', { skip: SKIP
     assert.match(response.text, /No leads in this queue\./);
   }, { leads: [] }));
 
-test('AC-003: an unauthenticated follow-up queue is refused before the API is called', { skip: SKIP_FOLLOW_UP_QUEUE }, () =>
+test('AC-003: an unauthenticated follow-up queue is refused before the API is called', () =>
   withDashboardOverStubApi(async (base, stub) => {
     const response = await httpFetch(base, '/?queue=follow_up');
     assert.equal(response.status, 401, 'the operator queue requires sign-in');

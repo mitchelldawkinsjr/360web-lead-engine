@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { loadConfig } from './config.mjs';
 import { createRouter } from './router.mjs';
 import { QUEUES, page, esc, queueView, leadView } from './leads/views.mjs';
+import { followUpQueueView, registerFollowUpQueueRoutes } from './implement-notifications/follow-up-queue.mjs';
 
 // Entry point of the operator dashboard (ADR 0006: a plain Node process on
 // the VPS, on its own admin subdomain). It renders server-side HTML over the
@@ -99,6 +100,9 @@ export function createApp(config = loadConfig()) {
     if (!QUEUES.includes(queue)) return sendHtml(res, 400, page('Error', '<p>Unknown queue.</p>'));
     const result = await api('GET', `/v1/leads?state=${queue}&page_size=200`);
     if (result.status !== 200) return apiError(res, result);
+    // The M3 follow-up queue renders the API's own priority read (tier and
+    // engagement score); the dashboard never reorders or recomputes it.
+    if (queue === 'follow_up') return sendHtml(res, 200, followUpQueueView(result.body.leads ?? []));
     sendHtml(res, 200, queueView(queue, result.body.leads));
   });
 
@@ -121,6 +125,11 @@ export function createApp(config = loadConfig()) {
   };
   router.add('POST', '/lead/transition', action('/v1/lead/transitions', ['lead_id', 'to_state', 'reason']));
   router.add('POST', '/lead/suppress', action('/v1/suppression', ['lead_id', 'reason', 'note']));
+
+  // The M3 deep link's declared shape is /follow-up; the shared queue route
+  // above carries the same view at /?queue=follow_up. Both ask the API for
+  // its priority read with the dashboard's admin token over HTTP.
+  registerFollowUpQueueRoutes({ add: (method, path, handler) => router.add(method, path, handler), api });
 
   const server = http.createServer((req, res) => {
     // An unparseable target (e.g. `//[`) must 404 like any unmatched path, not throw.

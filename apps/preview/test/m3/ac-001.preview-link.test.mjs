@@ -11,9 +11,9 @@
 // carry the read-only projection by any mechanism; adjust this header and
 // test/m3/README.md first if the landed shape differs, then enable.
 //
-// SKIP option: awaiting the M3 preview serving slice. Once it lands, remove
-// the `skip` option on each test; the assertions are contract behavior
-// (preview links §4/§5, origin separation §4/§5) and are not adjustable here.
+// The wiring stream (H) mounted the preview serving slice; the suite runs
+// unskipped. The assertions are contract behavior (preview links §4/§5,
+// origin separation §4/§5) and are not adjustable here.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -38,10 +38,6 @@ import {
 } from '../../../../tests/helpers/m3-fixture.mjs';
 import { httpFetch, withHttpApp } from '../../../../tests/helpers/http-app.mjs';
 
-const SKIP_PREVIEW_SERVE =
-  'AC-001 awaits the M3 preview serving slice (opaque link resolution and the serve-time chrome): '
-  + 'the preview app has no /p/{token} route yet. Enable by removing this skip option once it lands; '
-  + 'adjust the declared projection and artifact-root knobs here first if the preview contract differs.';
 
 async function withPreviewApp(run) {
   const fixture = createPreviewFixtureDir();
@@ -63,7 +59,7 @@ function assertSafeFailure(response, expected, label) {
   assert.ok(!response.text.includes(PREVIEW.business_name), `${label}: no business name`);
 }
 
-test('AC-001: a live preview link serves the concept page on phone and desktop', { skip: SKIP_PREVIEW_SERVE }, async () => {
+test('AC-001: a live preview link serves the concept page on phone and desktop', async () => {
   await withPreviewApp(async (base) => {
     const phone = await httpFetch(base, `/p/${PREVIEW.live_token}`, { headers: deviceHeaders('phone') });
     const desktop = await httpFetch(base, `/p/${PREVIEW.live_token}`, { headers: deviceHeaders('desktop') });
@@ -95,7 +91,7 @@ test('AC-001: a live preview link serves the concept page on phone and desktop',
   });
 });
 
-test('AC-001: every refused preview answers the one indistinguishable safe failure', { skip: SKIP_PREVIEW_SERVE }, async () => {
+test('AC-001: every refused preview answers the one indistinguishable safe failure', async () => {
   await withPreviewApp(async (base) => {
     const expected = safeFailureResponse();
     const refused = [
@@ -131,7 +127,7 @@ test('AC-001: every refused preview answers the one indistinguishable safe failu
   });
 });
 
-test('AC-001: the safe-failure page carries no banner or business name', { skip: SKIP_PREVIEW_SERVE }, async () => {
+test('AC-001: the safe-failure page carries no banner or business name', async () => {
   await withPreviewApp(async (base) => {
     const response = await httpFetch(base, `/p/${PREVIEW.unknown_token}`);
     const expected = safeFailureResponse();

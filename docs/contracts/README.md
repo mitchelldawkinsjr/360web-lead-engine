@@ -217,6 +217,14 @@ versioned contracts and examples that modules and products exchange.
   discovery priority, and the 30-a-day / 900-a-month request cap with its
   Cloud Console quota backstop, checked by
   `node tests/discovery-check.mjs` (accepted 2026-12-12)
+- **M3 runtime surfaces** — the routers, app config knobs, lazy schema and
+  test suites for every M3 contract are indexed in
+  [M3 preview, engagement and outreach surfaces](../architecture/M3-PREVIEW-ENGAGEMENT-AND-OUTREACH-SURFACES.md).
+  No M3 stream adds a migration: the lead, suppression and lifecycle tables
+  are the existing
+  [`migrations/0001_lead_store.sql`](../../migrations/0001_lead_store.sql), and
+  the preview-link/activity, notification and outreach tables are provisioned
+  idempotently on registration.
 - **M4 runtime surfaces** — the routers, app config knobs, migration or lazy
   schema and test suites for every M4 contract are indexed in
   [M4 claim and L&O surfaces](../architecture/M4-CLAIM-AND-LO-SURFACES.md).

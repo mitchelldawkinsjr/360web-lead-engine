@@ -53,14 +53,13 @@ The one safe failure (`refusedPreview()`) is returned untouched: no banner, no
 notice, no business name, no reason — nothing is being previewed, and every
 refusal stays indistinguishable (preview links §4).
 
-## Wiring (stream G)
+## Wiring (stream H)
 
-The preview `createApp` serve path records each request through
-`appendActivityLog` with the deployment's log directory, and sends
-`composeServedPage(...).html` instead of the raw file. The log directory and the
-collector's API base URL / `ingest` token are deployment configuration; they
-belong in `apps/preview/src/config.mjs` and the control plane's own config, not
-in this module.
+The preview `createApp` serve path records each token-bearing request through
+`appendActivityLog` when `PREVIEW_ACTIVITY_LOG_DIR` (read as
+`config.preview.activityLogDir`) is configured, and sends the composed page
+with the activity notice. The collector's API base URL / `ingest` token are
+control-plane deployment configuration, not this module's.
 
 ## Tests
 

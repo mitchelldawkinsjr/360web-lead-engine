@@ -1,11 +1,12 @@
-# Dashboard app — M1 operator views
+# Dashboard app — M1 operator views and M3 follow-up queue
 
-Server-rendered operator views over the API: the `needs_review`, `review` and
-`hold` queues, a lead page (facts, both scores with `engagement_score` still
-`null`, timeline, evidence, suppression rows), a qualification form that
-offers only the transitions the frozen rules allow, and a suppression form.
-Every action goes through the API, which re-asserts the rules and writes the
-audit row.
+Server-rendered operator views over the API: the `needs_review`, `review`,
+`hold` and M3 `follow_up` queues, a lead page (facts, both scores, timeline,
+evidence, suppression rows), a qualification form that offers only the
+transitions the frozen rules allow, and a suppression form. Every action goes
+through the API, which re-asserts the rules and writes the audit row; the
+follow-up queue renders the API's own tier and engagement-score order and never
+recomputes it.
 
 Runtime per [ADR 0006](../../docs/adr/0006-vps-node-sqlite-stack.md): a plain
 Node process on the owner's VPS, on its own admin subdomain apart from public

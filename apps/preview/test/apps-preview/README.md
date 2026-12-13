@@ -6,11 +6,9 @@ these beside the scaffold checks. They stand up the real preview HTTP edge —
 `registerPreviewRoutes({ router, config })` — against the preview links
 contract's frozen fixture and artifact bytes.
 
-The `test/m3` suite (workstream G) keeps its `skip` options until
-`src/server.mjs` and `src/config.mjs` are wired, which those scaffold-owned
-files' owner does (see `src/apps-preview/README.md`). This file drives the same
-surface through the same seam today, so the behaviour is proven before the
-mount lands.
+The `test/m3` suite (AC-001) now runs unskipped: `src/server.mjs` and
+`src/config.mjs` mount the preview block (see `src/apps-preview/README.md`).
+This file drives the same surface through the same seam.
 
 ## Requirement → test
 
