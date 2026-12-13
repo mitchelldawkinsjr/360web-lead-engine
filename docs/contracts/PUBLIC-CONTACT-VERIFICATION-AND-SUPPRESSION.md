@@ -1,10 +1,10 @@
 # Public contact verification and suppression contract
 
-**Status:** Proposed, revision 1 (`schema_version: 1`). Awaiting owner
-sign-off at **G1**
+**Status:** Signed off at **G1**
 ([lifecycle and review gates](../architecture/LIFECYCLE-AND-REVIEW-GATES.md))
-— an agent may prepare this evidence but not approve it. Until it is signed
-off, no module code may claim to implement it.
+on 2026-12-12, revision 1 (`schema_version: 1`). The owner accepted every
+proposed default in §8; the points are now decisions. Module code may
+implement this contract.
 
 This contract preserves V1's public-business-contact verification and
 opt-out checks exactly as shipped
@@ -131,16 +131,20 @@ intake and lead store contracts, not by this table.
 - Retention periods and deletion workflows beyond "never ingest" — changing
   those is a separate, owner-reviewed change.
 
-## 8. Open points for sign-off (G1)
+## 8. G1 decisions (signed off 2026-12-12)
 
-1. Should a rejected payload leave a redacted audit event (field names and
-   source only, values never stored)? Proposed: yes, so operators can see
-   refusals; its shape belongs with the ingestion endpoints contract.
-2. Should a public business phone become an allowed channel in
-   `schema_version: 2`? Not in V1; it would need source rules and draft
-   template changes of its own.
-3. Whether channels from an `unknown` source may be recorded as unverified
-   evidence rather than ignored entirely.
+Each point below was an open point for sign-off. Each decision is the
+proposed default, accepted 2026-12-12.
+
+1. A rejected payload leaves a redacted audit event: field names and source
+   only, values never stored, so operators can see refusals. Its shape
+   belongs with the ingestion endpoints contract.
+2. A public business phone is not an allowed contact channel in
+   `schema_version: 1`. Adding it is a `schema_version: 2` change with its own
+   source rules and draft template changes.
+3. Channels from an `unknown` source are ignored entirely
+   (`ignore_unknown_source`, §6). They are not recorded, not even as
+   unverified evidence.
 
 ## 9. Fixture and freeze policy
 
@@ -162,4 +166,4 @@ intake and lead store contracts, not by this table.
 - [AGENTS.md](../../AGENTS.md) — non-negotiables on verification, opt-outs,
   and prohibited data
 - [Lifecycle and review gates](../architecture/LIFECYCLE-AND-REVIEW-GATES.md)
-  — G1, the sign-off gate this contract awaits
+  — G1, the gate this contract passed on 2026-12-12

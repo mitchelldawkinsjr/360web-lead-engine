@@ -7,9 +7,11 @@ It starts an HTTP server whose only route is the operational liveness probe
 [docs/contracts/](../../docs/contracts/).
 
 Zero npm dependencies — Node >= 22 only, so the scaffold runs offline with no
-`npm install`. Plain `node:http` is a scaffold-level choice made for that
-reason; the epic's proposed Cloudflare Workers runtime remains an
-owner-review decision (epic #1: proposed stack is "subject to owner review").
+`npm install`. The runtime is decided in
+[ADR 0006](../../docs/adr/0006-vps-node-sqlite-stack.md): this API runs as a
+plain Node process on the owner's VPS beside n8n and Ollama, with SQLite
+storage. It does not run on Cloudflare Workers; Cloudflare may only proxy
+DNS/TLS/caching in front of the VPS.
 
 ## Commands
 

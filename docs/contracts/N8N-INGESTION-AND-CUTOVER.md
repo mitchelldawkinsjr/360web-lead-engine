@@ -1,10 +1,13 @@
 # n8n ingestion and cutover contract
 
-**Status:** Proposed, revision 1 (`schema_version: 1`). Awaiting owner
-sign-off at **G1**
+**Status:** Signed off at **G1**
 ([lifecycle and review gates](../architecture/LIFECYCLE-AND-REVIEW-GATES.md))
-— an agent may prepare this evidence but not approve it. Until it is signed
-off, no module code may claim to implement it.
+on 2026-12-12, revision 1 (`schema_version: 1`). The owner accepted every
+proposed default in §8; the points are now decisions. Module code may
+implement this contract. Per
+[ADR 0006](../adr/0006-vps-node-sqlite-stack.md) the endpoint runs in the
+Node API on the owner's VPS and writes the SQLite store: read "D1" below as
+"the live SQLite store".
 
 This contract defines the authenticated, idempotent ingestion surface that
 the V1 n8n research chain posts to instead of the `Leads` sheet, the
@@ -235,7 +238,7 @@ on its own):
 | Workflow | M1 change | Why |
 |---|---|---|
 | `00-demo` | none | offline demo, no Sheets write, no endpoint |
-| `01-discovery` | none — keeps the `Sources` sheet upsert | sources are candidates for manual verification, not store records; no store consumer exists, so no endpoint is invented. Revisit when a sources model lands. |
+| `01-discovery` | none — keeps the `Sources` sheet upsert | sources are candidates for manual verification, not store records; no store consumer exists, so no endpoint is invented. Revisit when a sources model lands. The discovery *source* changed from Tavily to Google Places on 2026-12-12 ([Places discovery](PLACES-DISCOVERY.md)); the `Sources` upsert by `source_id` and its existing columns are unchanged, with additive columns only. |
 | `02-research` | final node flips: `Upsert Leads` (Sheets `appendOrUpdate`) → `POST /v1/ingest/leads` (HTTP Request, Header Auth credential) | the endpoint re-asserts normalization, suppression, and qualification server-side; the chain's client-side skip-existing logic may stay but is no longer trusted |
 | `03-gmail-draft` | none in M1 | reads/writes move to the authenticated admin API (workstream E's next contract) with the same human gates; until then the Sheets bridge carries it |
 | `04-requalify` | none in M1 | same: the operator's `needs_review → review` transition lands with the admin API, not with ingestion |
@@ -266,26 +269,26 @@ the endpoint compares their output rather than trusting it.
   rate-limit values, n8n deployment. Offline fixtures cannot validate
   them.
 
-## 8. Open points for sign-off (G1)
+## 8. G1 decisions (signed off 2026-12-12)
+
+Each point below was an open point for sign-off. Each decision is the
+proposed default, accepted 2026-12-12.
 
 1. **Landing state:** always `needs_review`, with the operator path to
-   `review` (default above) — versus landing V1-`review` rows directly at
-   `review`. The default refuses to invent a gate pass.
-2. **Creation audit trail:** one creation row (`NULL → needs_review`,
-   default above) versus a two-row trail (`NULL → researched`,
-   `researched → needs_review`) that names the pre-store stage.
+   `review`. V1-`review` rows do not land directly at `review`; ingestion
+   never invents a gate pass.
+2. **Creation audit trail:** one creation row (`NULL → needs_review`). No
+   two-row `researched` trail.
 3. **Ingestion never mutates:** existing key + differing facts →
-   `existing_lead_differs` (default above) versus an upsert that merges
-   the newer facts. The default keeps "research never overwrites" and
-   makes reconciliation a human decision.
-4. **Batch cap 10:** V1 parity (default above) versus a larger M1 cap.
+   `existing_lead_differs`. No merging upsert: research never overwrites,
+   and reconciliation is a human decision.
+4. **Batch cap 10:** V1 parity. No larger M1 cap.
 5. **Missing contact source with offered channels:** reject
-   (`contact_source_missing`, default above, fail closed) versus
-   workstream F's lenient `ignore_unknown_source` reading, which would
-   ingest the item with its channels dropped.
+   (`contact_source_missing`, fail closed). The lenient
+   `ignore_unknown_source` reading is not used here.
 6. **Client `qualification` presence:** required for the adapted
-   `02-research` (comparison is the point) but optional for other
-   clients — confirmed here rather than left implicit.
+   `02-research`, because comparison is the point; optional for other
+   clients.
 
 ## 9. Fixture and freeze policy
 
@@ -313,7 +316,7 @@ the endpoint compares their output rather than trusting it.
 - [`src/lead-rules.js`](../../src/lead-rules.js) — `normalize`, `qualify`,
   and the provisional key, replayed by the check under the frozen clock
 - [Lifecycle and review gates](../architecture/LIFECYCLE-AND-REVIEW-GATES.md)
-  — G1, the sign-off gate this contract awaits
+  — G1, the gate this contract passed on 2026-12-12
 - [ADR 0004: human review gates](../adr/0004-human-review-gates-and-manual-outreach.md)
   — why ingestion cannot promote into `review` and nothing activates
   automatically

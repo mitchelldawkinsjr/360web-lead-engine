@@ -65,7 +65,14 @@ versioned event.
  (workspace-scoped)     (immutable ZIP + preview)   (search, LLM, email)
 ```
 
-- One relational database per environment. Migrations are forward-only and
+- **Runtime and hosting are decided in
+  [ADR 0006](../adr/0006-vps-node-sqlite-stack.md):** the API and the
+  dashboard run as plain Node processes on the owner's VPS beside n8n and
+  Ollama, storage is SQLite, public previews get their own subdomain apart
+  from the admin dashboard, and Cloudflare may front the VPS as a
+  DNS/TLS/caching proxy only. Whether the dashboard UI uses React is still
+  open.
+- One relational database per environment (SQLite, ADR 0006). Migrations are forward-only and
   reviewed like code.
 - Artifacts are immutable once approved. A change produces a new version; the old
   version stays addressable for audit.

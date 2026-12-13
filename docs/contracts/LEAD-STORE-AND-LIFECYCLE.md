@@ -1,8 +1,11 @@
 # Lead store and lifecycle contract
 
-**Status:** Proposed, revision 2 (`schema_version: 1`). Awaiting owner
-sign-off at **G1** — an agent may prepare this evidence but not approve it.
-Until it is signed off, no module code may claim to implement it.
+**Status:** Signed off at **G1** on 2026-12-12, revision 2
+(`schema_version: 1`). The owner accepted every proposed default in §7; the
+points are now decisions. Module code may implement this contract.
+Per [ADR 0006](../adr/0006-vps-node-sqlite-stack.md) the live store is
+SQLite on the owner's VPS, not Cloudflare D1: read "D1" below as "the live
+SQLite store". The dialect, DDL and fixture are unchanged.
 Revision 2 is the pre-signoff review fixup: named CHECK constraints, the
 discovered entry state, the existing-site segment split, and frozen
 lifecycle rule rows. It is additive rejection only, so it stays within
@@ -181,21 +184,24 @@ inserted at any moment blocks immediately regardless of where the lead sits.
 - Indexes beyond the primary keys: additive, landed with the API step, never a
   contract change.
 
-## 7. Open points for sign-off (G1)
+## 7. G1 decisions (signed off 2026-12-12)
 
-1. The provisional V1 key as the permanent `lead_id` (renames and relocations
-   are audit rows, not new identities) — or a store-only surrogate id with the
-   V1 key as a unique lookup column.
-2. The completion of the hold rule: exactly `hold → needs_review` and
-   `hold → review`, nothing else, as the seeded exits.
-3. `suppression` as the single do-not-contact representation, with V1
-   `do_not_contact` mapped into it at migration and never carried as a lead
+Each point below was an open point for sign-off. Each decision is the
+proposed default, accepted 2026-12-12.
+
+1. The provisional V1 key is the permanent `lead_id`. Renames and
+   relocations are audit rows, not new identities. A store-only surrogate id
+   is not used.
+2. The hold rule is completed with exactly `hold → needs_review` and
+   `hold → review` as the seeded exits, nothing else.
+3. `suppression` is the single do-not-contact representation. V1
+   `do_not_contact` maps into it at migration and is never carried as a lead
    column.
 4. The V1 bridge columns (`offer`, `draft_subject`, `draft_body`, `draft_id`)
-   staying on `lead`, unchanged names, until the pricing-config and
+   stay on `lead` under unchanged names until the pricing-config and
    outreach-record contracts supersede them.
-5. Opportunity score renamed (`score` → `opportunity_score`) so the coming
-   engagement score can never be conflated with it.
+5. The opportunity score is renamed (`score` → `opportunity_score`) so the
+   coming engagement score can never be conflated with it.
 
 ## 8. Fixture and freeze policy
 

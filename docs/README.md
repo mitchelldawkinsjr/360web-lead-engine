@@ -23,6 +23,7 @@ explicitly switched over.
 | [0003](adr/0003-website-first-free-claim.md) | Build and give away the website; charge for optional assistance |
 | [0004](adr/0004-human-review-gates-and-manual-outreach.md) | Human approval for site use and outreach; manual sending in the MVP |
 | [0005](adr/0005-explicit-redesign-segment.md) | Existing-site redesign is a separate reviewed segment; V1 eligibility is unchanged |
+| [0006](adr/0006-vps-node-sqlite-stack.md) | API and dashboard as Node processes on the owner's VPS with SQLite; previews on their own subdomain; Cloudflare as proxy only; dashboard React choice still open |
 
 ## Conventions
 

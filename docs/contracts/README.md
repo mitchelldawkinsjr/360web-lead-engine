@@ -14,20 +14,22 @@ versioned contracts and examples that modules and products exchange.
   port, and the mock L&O adapter that runs the port offline against the
   shared fixture (`schema_version: 1`, awaiting sign-off)
 - [Lead store and lifecycle](LEAD-STORE-AND-LIFECYCLE.md) — the
-  workspace-scoped D1 lead store: tables, the V1 column/state map, the
+  workspace-scoped SQLite lead store ([ADR 0006](../adr/0006-vps-node-sqlite-stack.md)):
+  tables, the V1 column/state map, the
   provisional-key dedupe boundary, suppression, append-only evidence and
   lifecycle audit, and the seeded transition rules, frozen by
-  `node tests/lead-store-check.mjs` (`schema_version: 1`, awaiting sign-off)
+  `node tests/lead-store-check.mjs` (`schema_version: 1`, signed off at G1
+  2026-12-12)
 - [Public contact verification and suppression](PUBLIC-CONTACT-VERIFICATION-AND-SUPPRESSION.md)
   — the ingestion boundary for contact evidence: publicly advertised business
   channels only, personal or registered-agent data refused fail-closed, a
   filing never a contact source, and the V1 verification and opt-out checks
-  preserved (`schema_version: 1`, awaiting owner sign-off at G1)
+  preserved (`schema_version: 1`, signed off at G1 2026-12-12)
 - [n8n ingestion and cutover](N8N-INGESTION-AND-CUTOVER.md) — the
   authenticated, idempotent ingestion endpoint the V1 research chain posts
   to instead of the `Leads` sheet, the dry-run V1 comparison that must pass
   before that write path flips, and the per-workflow adaptation plan
-  (`schema_version: 1`, awaiting G1 sign-off)
+  (`schema_version: 1`, signed off at G1 2026-12-12)
 - [Lead query and operator views](LEAD-QUERY-AND-OPERATOR-VIEWS.md) — the
   operator-facing read model over the lead store: workspace-scoped
   search, filters, sorts and pages; the two-score payload with
@@ -208,6 +210,13 @@ versioned contracts and examples that modules and products exchange.
   checkout integration only after owner approval — frozen by
   `node tests/orders-check.mjs`
   (`schema_version: 1`, awaiting sign-off)
+- [Google Places discovery](PLACES-DISCOVERY.md) — the replacement for
+  V1's Tavily news-search discovery in `01-discovery`: Google Places API
+  (New) Text Search by business type and town across the same West
+  Michigan areas, place-id dedupe into the `Sources` sheet, the no-website
+  discovery priority, and the 30-a-day / 900-a-month request cap with its
+  Cloud Console quota backstop, checked by
+  `node tests/discovery-check.mjs` (accepted 2026-12-12)
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).
