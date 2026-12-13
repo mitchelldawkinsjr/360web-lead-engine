@@ -5,7 +5,7 @@
 // expected records are the frozen orders fixture's own, loaded through
 // tests/helpers/m5-fixture.mjs — never re-typed here. The store is the live
 // file-backed SQLite database the API opens (ADR 0006) and the migration is
-// migrations/0002_guided_service_intent.sql.
+// migrations/0003_guided_service_intent.sql.
 //
 // What this proves: a request and a consultation are recorded intent-only,
 // workspace-scoped and append-only, on the closed status table — and neither
@@ -19,7 +19,8 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { TOKENS, WORKSPACE, OTHER_WORKSPACE } from '../helpers.mjs';
-import { openStore, provisionWorkspace } from '../../src/store/db.mjs';
+import { DatabaseSync } from 'node:sqlite';
+import { openStore, provisionWorkspace, migrate } from '../../src/store/db.mjs';
 import {
   CANONICAL,
   ROUTES,
@@ -34,6 +35,32 @@ import { withGuidedApi } from './helpers.mjs';
 const { consultation_requested: REQUESTED, consultation_scheduled: SCHEDULED, consultation_held: HELD } = CANONICAL;
 const TWINS = ORDERS_FIXTURE.twins;
 
+// openStore counts applied migration files in PRAGMA user_version, so the
+// expectation is derived from migrations/, never a hand-bumped literal.
+const MIGRATIONS_URL = new URL('../../../../migrations/', import.meta.url);
+const MIGRATION_FILES = fs.readdirSync(MIGRATIONS_URL).filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
+const EXPECTED_USER_VERSION = MIGRATION_FILES.length;
+
+test('migration prefixes are unique and contiguous, so a new file only ever appends', () => {
+  assert.deepEqual(MIGRATION_FILES.map((name) => Number(name.slice(0, 4))),
+    MIGRATION_FILES.map((_, index) => index + 1));
+});
+
+test('a store already migrated by main (0001 + 0002_owner) gains the guided tables and trigger', () => {
+  const db = new DatabaseSync(':memory:');
+  for (const name of MIGRATION_FILES.filter((n) => !n.startsWith('0003_'))) {
+    db.exec(fs.readFileSync(new URL(name, MIGRATIONS_URL), 'utf8'));
+  }
+  db.exec('PRAGMA user_version = 2');
+  migrate(db);
+  assert.equal(db.prepare('PRAGMA user_version').get().user_version, EXPECTED_USER_VERSION);
+  const names = db.prepare(`SELECT name FROM sqlite_master WHERE name IN
+    ('service_request','service_consultation','service_consultation_follows_frozen_table')`).all()
+    .map((row) => row.name).sort();
+  assert.deepEqual(names, ['service_consultation', 'service_consultation_follows_frozen_table', 'service_request']);
+  db.close();
+});
+
 const postRequest = (call, request, token = TOKENS.admin) =>
   call('POST', GUIDED_ROUTES.requests, { token, body: { request } });
 const postConsultation = (call, consultation, token = TOKENS.admin) =>
@@ -42,7 +69,7 @@ const ok = (status) => status === 200 || status === 201;
 
 test('the migration stores intent only — no price, payment, checkout, contact or note column', () =>
   withGuidedApi(async ({ db }) => {
-    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 2);
+    assert.equal(db.prepare('PRAGMA user_version').get().user_version, EXPECTED_USER_VERSION);
     const moneyOrCopy = /price|amount|payment|revenue|refund|checkout|provider|card|secret|token|contact|email|phone|note|message|url|body/i;
     for (const table of ['service_request', 'service_consultation']) {
       const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((column) => column.name);
@@ -67,13 +94,13 @@ test('the migration stores intent only — no price, payment, checkout, contact 
     /consultation_status_domain/);
   }));
 
-test('migration 0002 applies once, and reopening the same store never re-applies it', () => {
+test('migration 0003 applies once, and reopening the same store never re-applies it', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'm5-guided-mig-'));
   const file = path.join(dir, 'store.sqlite');
   try {
     for (let run = 0; run < 2; run += 1) {
       const db = openStore(file);
-      assert.equal(db.prepare('PRAGMA user_version').get().user_version, 2);
+      assert.equal(db.prepare('PRAGMA user_version').get().user_version, EXPECTED_USER_VERSION);
       assert.deepEqual(
         db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'
           AND name IN ('service_request','service_consultation') ORDER BY name`).all().map((row) => row.name),

@@ -1,6 +1,6 @@
 // Guided/done-for-you service requests and consultation tracking (M5 bullet 1,
 // docs/contracts/SERVICE-ORDERS-AND-PAID-TRACKING.md §1–§2): the read side of
-// the intent log whose schema is migrations/0002.
+// the intent log whose schema is migrations/0003.
 //
 // The two POSTs on these paths belong to registerManualOrderRoutes
 // (../implement-manual/routes.mjs) over the same tables. They are deliberately

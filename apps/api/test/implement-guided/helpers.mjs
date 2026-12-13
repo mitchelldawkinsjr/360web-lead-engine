@@ -9,7 +9,7 @@ import { registerManualOrderRoutes } from '../../src/implement-manual/routes.mjs
 
 // HTTP harness for the guided-service slice. The app, router, SQLite store,
 // migrations and request handlers are the real ones (src/server.mjs,
-// src/implement-guided/guided.mjs, migrations/0002). The bearer-auth wrappers
+// src/implement-guided/guided.mjs, migrations/0003). The bearer-auth wrappers
 // are private to src/server.mjs, which this slice does not own; the wiring
 // stream passes the real `scoped`/`withJson` to registerGuidedRoutes. The
 // mirror below keeps the tests on the same contract without editing the
