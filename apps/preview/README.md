@@ -1,0 +1,51 @@
+# Preview app — M3 scaffold
+
+Runnable skeleton for the untrusted public preview origin: a plain Node HTTP
+process with a package manifest, environment-driven config, an exact-path
+router, and a `test/` layout. **It serves no concept page yet.** The M3
+feature slices fill `src/<area>/` and `test/<area>/` behind their signed-off
+contracts:
+
+- [preview links and safety](../../docs/contracts/PREVIEW-LINKS-AND-SAFETY.md) —
+  opaque per-prospect links, expiry/revocation, no directory, robots and
+  cache controls, the unofficial-concept chrome, no forms or payments.
+- [origin separation and serve sandbox](../../docs/contracts/ORIGIN-SEPARATION-AND-SERVE-SANDBOX.md) —
+  the byte-frozen CSP and sandbox, manifest-gated asset paths, restricted
+  network capabilities, and no session cookie or secret shared with the admin,
+  API or claim origins.
+- [preview activity events](../../docs/contracts/PREVIEW-ACTIVITY-EVENTS.md) —
+  the closed event vocabulary, bot/scanner filtering, deterministic ids and
+  the minimized record.
+
+Runtime per [ADR 0006](../../docs/adr/0006-vps-node-sqlite-stack.md): a plain
+Node process on the owner's VPS, on its own public subdomain apart from the
+admin dashboard, zero npm dependencies. It calls the control plane through a
+versioned projection and never imports API or migration code
+(`.seos/bans.json`: apps-talk-over-http).
+
+## Routes in the scaffold
+
+| Route | Purpose |
+|---|---|
+| `GET /healthz` | Liveness for the local supervisor and CI. The reverse proxy must not publish it; the public route inventory is frozen by the preview contract. |
+| anything else | Uniform JSON `404 {"error":"not_found"}` from the router fallback. |
+
+No auth, cookie, form, payment, directory, search or external call exists
+here, and the scaffold holds no secret.
+
+## Commands
+
+```bash
+npm --prefix apps/preview start  # listens on 127.0.0.1:8789 by default
+npm --prefix apps/preview test   # node --test 'test/**/*.test.mjs'
+```
+
+## Configuration (`src/config.mjs`)
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `HOST` | `127.0.0.1` | Bind address. Keep it behind the reverse proxy; only the proxy is public. |
+| `PORT` | `8789` | Listen port. |
+
+Invalid input fails closed at startup. M3 slices extend this config rather
+than reading `process.env` directly, and no credential is added here.
