@@ -37,13 +37,13 @@ export function createApp(config = loadConfig()) {
   });
 
   const server = http.createServer((req, res) => {
-    // An unparseable target (e.g. `//[`) must 404 like any unmatched path, not throw.
-    const url = URL.canParse(req.url, 'http://localhost') && new URL(req.url, 'http://localhost');
-    const route = url && router.find(req.method, url.pathname);
+    // Match the raw path: new URL() throws on '//' and reads '//host/x' as '/x'.
+    const route = router.find(req.method, req.url.split('?', 1)[0]);
     if (!route) {
       sendJson(res, 404, { error: 'not_found' });
       return;
     }
+    const url = new URL(req.url, 'http://localhost');
     Promise.resolve(route.handler(req, res, url)).catch((error) => {
       console.error('request failed:', error.message);
       if (!res.headersSent) sendJson(res, 500, { error: 'internal_error' });

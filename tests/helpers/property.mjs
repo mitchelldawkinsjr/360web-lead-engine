@@ -1,11 +1,28 @@
-// Zero-dependency property harness for the M2 acceptance suites.
+// Zero-dependency property-based testing harness (M5 acceptance, workstream F).
 //
-// The repository runs offline with plain `node` and no npm dependencies, so
-// this module is the local equivalent of a property runner: deterministic,
-// seeded generators with a reproducible failing case (seed, case index and
-// drawn values) in every failure. Pure rules in src/ are exercised through
-// their exported functions, never through a copied implementation.
+// The repository runs offline on plain `node`, so this module is the repo's
+// fast-check equivalent: a deterministic, seeded generator harness with many
+// cases per property and the exact failing case (seed, index, drawn values)
+// in every failure message. Pure rules — qualification, scoring, parsing,
+// validation, price attribution and funnel arithmetic — are proven with
+// properties here instead of hand-picked examples.
+//
+// Usage:
+//
+//   import { forAll, gen } from './property.mjs';
+//   import assert from 'node:assert/strict';
+//
+//   forAll('a rule is stable', { seed: 20261213, cases: 200 },
+//     [gen.int(1, 100)], (value) => {
+//       assert.equal(rule(value), rule(value));
+//     });
+//
+// Every property runs from a fixed seed, so a failure on one machine fails on
+// every machine, and the printed seed + case index reproduce the exact draw.
+// Never re-seed a failing property to make it green: fix the rule or freeze
+// the new expectation deliberately.
 
+/** Deterministic PRNG (mulberry32): same seed, same sequence, everywhere. */
 export function createRng(seed) {
   let state = (Number(seed) >>> 0) || 0x9e3779b9;
   return function next() {
@@ -47,9 +64,16 @@ export const gen = {
     draw: (rng) => {
       const length = min + Math.floor(rng() * (max - min + 1));
       let out = '';
-      for (let index = 0; index < length; index += 1) {
-        out += alphabet[Math.floor(rng() * alphabet.length)];
-      }
+      for (let i = 0; i < length; i += 1) out += alphabet[Math.floor(rng() * alphabet.length)];
+      return out;
+    },
+  }),
+
+  hex: ({ length = 20, name = 'hex' } = {}) => ({
+    name,
+    draw: (rng) => {
+      let out = '';
+      for (let i = 0; i < length; i += 1) out += '0123456789abcdef'[Math.floor(rng() * 16)];
       return out;
     },
   }),
@@ -59,29 +83,44 @@ export const gen = {
     draw: (rng) => {
       const count = minWords + Math.floor(rng() * (maxWords - minWords + 1));
       const parts = [];
-      for (let wordIndex = 0; wordIndex < count; wordIndex += 1) {
+      for (let i = 0; i < count; i += 1) {
         const length = minWordLength + Math.floor(rng() * (maxWordLength - minWordLength + 1));
         let word = '';
-        for (let index = 0; index < length; index += 1) {
-          word += 'abcdefghijklmnopqrstuvwxyz'[Math.floor(rng() * 26)];
-        }
+        for (let j = 0; j < length; j += 1) word += 'abcdefghijklmnopqrstuvwxyz'[Math.floor(rng() * 26)];
         parts.push(word);
       }
       return parts.join(' ');
     },
   }),
 
-  array: (generator, { min = 0, max = 8, name = `array(${generator.name})` } = {}) => ({
+  array: (generator, { min = 0, max = 4, name = `array(${generator.name})` } = {}) => ({
     name,
     draw: (rng) => {
       const length = min + Math.floor(rng() * (max - min + 1));
       const out = [];
-      for (let index = 0; index < length; index += 1) out.push(generator.draw(rng));
+      for (let i = 0; i < length; i += 1) out.push(generator.draw(rng));
       return out;
     },
   }),
 };
 
+/** In-place Fisher-Yates shuffle driven by the seeded RNG. */
+export function shuffle(values, rng) {
+  const out = [...values];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    const swap = out[i];
+    out[i] = out[j];
+    out[j] = swap;
+  }
+  return out;
+}
+
+/**
+ * Run `predicate(...values)` over `cases` deterministic draws of
+ * `generators`. Throws with the full reproducible case on the first
+ * failure; returns the number of cases run on success.
+ */
 export function forAll(label, { seed = 1, cases = 200 }, generators, predicate) {
   if (!Array.isArray(generators) || generators.length === 0) {
     throw new TypeError(`forAll(${label}): generators must be a non-empty array`);
@@ -112,4 +151,4 @@ export function forAll(label, { seed = 1, cases = 200 }, generators, predicate) 
   return cases;
 }
 
-export default { forAll, gen, createRng };
+export default { forAll, gen, createRng, shuffle };

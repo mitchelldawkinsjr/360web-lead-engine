@@ -56,7 +56,10 @@ function rawGet(base, target) {
 
 test('an unparseable request target gets a 404 and the process stays up', () =>
   withApp(async (base) => {
-    const response = await rawGet(base, '//[');
-    assert.match(response, /^HTTP\/1\.1 404 /);
+    for (const target of ['//[', '//', '//host/healthz']) {
+      const response = await rawGet(base, target);
+      assert.match(response, /^HTTP\/1\.1 404 /, target);
+      assert.ok(response.endsWith('{"error":"not_found"}'), target);
+    }
     assert.equal((await fetch(`${base}/healthz`)).status, 200);
   }));

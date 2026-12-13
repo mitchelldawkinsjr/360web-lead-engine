@@ -10,6 +10,9 @@ fixture data, throwaway tokens and an in-memory or temporary SQLite file.
   export/QA/L&O mock import, exact preview-to-ZIP hashes, and rejected output
   that cannot be contacted. Runtime tests land skipped with their enabling
   stream; the pure-rule property foundations run now. See `m2/README.md`.
+- `m3/` — the M3 acceptance suite: scanner-like GET, repeat-event dedupe,
+  qualifying-engagement notifications and opt-out follow-up refusal. See
+  `m3/README.md` for the map and the declared activity/notification surfaces.
 - `ingestion/` — every case of `tests/fixtures/n8n-ingestion.json` replayed
   over HTTP (plus replay and dry-run no-write checks), token scoping, the
   prohibited-kind refusal, and the adapted `02-research` dry-run branch.
