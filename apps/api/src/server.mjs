@@ -13,6 +13,7 @@ import { registerDirectDownloadRoutes } from './implement-direct/routes.mjs';
 import { registerVersionedClaimExchangeRoutes } from './implement-versioned/routes.mjs';
 import { registerLaunchAndOwnRoutes } from './implement-l/routes.mjs';
 import { registerConsentedLifecycleRoutes } from './implement-consented/routes.mjs';
+import { registerOutreachRoutes } from './implement-outreach/routes.mjs';
 
 // Entry point of the API (ADR 0006: a plain Node process on the VPS with a
 // SQLite store). Routes are path-versioned; authentication and workspace
@@ -129,6 +130,12 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
     adapter: config.lifecycleAdapter,
     now,
   });
+
+  // Outreach and follow-up drafts (M3 workstream E). The draft-only Gmail
+  // workflow 03 prepares a draft here, then records the Gmail id it created;
+  // G4 approval and supersession are operator acts on the same records. Admin
+  // scope only: the workspace and actor come from the bearer token.
+  registerOutreachRoutes({ add, scoped, withJson, db, config });
 
   const server = http.createServer((req, res) => {
     // Match the raw path: new URL() throws on '//' and reads '//host/x' as '/x'.
