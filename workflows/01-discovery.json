@@ -1,5 +1,5 @@
 {
-  "name": "360Web 01 — Discover candidate sources",
+  "name": "360Web 01 — Discover businesses (Google Places)",
   "nodes": [
     {
       "name": "Manual Trigger",
@@ -35,12 +35,12 @@
       ]
     },
     {
-      "name": "Discovery queries",
+      "name": "Places cap and queries",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const areas=['Grand Rapids Kent County','Middleville Hastings Barry County','Byron Center Caledonia Wayland','Holland Zeeland Ottawa County','Allegan County']; return areas.map(area=>({json:{query:'recent new small business opening ribbon cutting business registration '+area+' Michigan last 30 days'}}));"
+        "jsCode": "const DAILY_CAP=30, MONTHLY_CAP=900, MANUAL_CAP=3;\n// Same five V1 areas, expanded to the src/lead-rules.js city allowlist towns in each.\nconst towns=['Grand Rapids','East Grand Rapids','Kentwood','Wyoming','Grandville','Walker','Comstock Park','Rockford','Lowell','Ada','Cutlerville','Middleville','Hastings','Byron Center','Caledonia','Wayland','Dorr','Holland','Zeeland','Hudsonville','Jenison','Allegan','Plainwell','Otsego'];\nconst types=['lawn care','landscaping','cleaning service','contractor','repair shop','hair salon','barber','photographer','fitness studio','plumber','electrician','auto detailing','painter','pet grooming','catering','bakery','coffee shop','spa','roofing','handyman'];\nconst day=new Date().toLocaleDateString('en-CA',{timeZone:'America/Detroit'}), month=day.slice(0,7);\nconst s=$getWorkflowStaticData('global');\nif(s.places_month!==month){s.places_month=month;s.places_month_count=0;}\nif(s.places_day!==day){s.places_day=day;s.places_day_count=0;}\n// shortcut: n8n saves static data only for production (trigger) runs, so manual runs get a small fixed cap and are not counted; the Cloud Console daily quota is the hard backstop.\nconst runCap=$execution.mode==='production'?DAILY_CAP:MANUAL_CAP;\nconst n=Math.max(0,Math.min(DAILY_CAP-s.places_day_count,MONTHLY_CAP-s.places_month_count,runCap));\nconst combos=towns.length*types.length; let c=(Number(s.places_cursor)||0)%combos; const out=[];\nfor(let i=0;i<n;i++,c=(c+1)%combos){const town=towns[c%towns.length], type=types[Math.floor(c/towns.length)%types.length]; out.push({json:{textQuery:type+' in '+town+', MI',business_type:type,town}});}\ns.places_cursor=c; s.places_day_count+=n; s.places_month_count+=n;\nreturn out;"
       },
       "id": "36000000-0000-4000-8000-010000000002",
       "position": [
@@ -49,20 +49,29 @@
       ]
     },
     {
-      "name": "Tavily discovery",
+      "name": "Places text search",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "parameters": {
         "method": "POST",
-        "url": "https://api.tavily.com/search",
+        "url": "https://places.googleapis.com/v1/places:searchText",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Goog-FieldMask",
+              "value": "places.id,places.displayName,places.formattedAddress,places.types,places.nationalPhoneNumber,places.websiteUri,places.userRatingCount"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({query:$json.query,search_depth:\"basic\",max_results:8,topic:\"general\",time_range:\"month\"}) }}",
+        "jsonBody": "={{ JSON.stringify({textQuery:$json.textQuery,pageSize:20}) }}",
         "options": {
           "timeout": 90000
-        },
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
+        }
       },
       "id": "36000000-0000-4000-8000-010000000003",
       "position": [
@@ -71,12 +80,12 @@
       ]
     },
     {
-      "name": "Collect candidate sources",
+      "name": "Collect places",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const query=$('Discovery queries').item.json.query;\nif (!Array.isArray($json.results)) throw new Error('Unexpected Tavily response');\nreturn {json:{query,results:$json.results}};"
+        "jsCode": "const q=$('Places cap and queries').item.json;\nif($json.places!==undefined&&!Array.isArray($json.places)) throw new Error('Unexpected Places response');\nreturn {json:{...q,places:$json.places||[]}};"
       },
       "id": "36000000-0000-4000-8000-010000000004",
       "position": [
@@ -85,12 +94,12 @@
       ]
     },
     {
-      "name": "Flatten source links",
+      "name": "Normalize and score places",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const seen=new Set(), out=[]; const safe=v=>/^[=+\\-@]/.test(String(v??''))?\"'\"+v:String(v??'');\nfor(const {json} of $input.all()) for(const r of json.results){const u=String(r.url||'');if(!/^https?:\\/\\/[^\\s]+$/i.test(u)||seen.has(u))continue;seen.add(u);out.push({json:{source_id:u.split('#')[0],title:safe(r.title).slice(0,300),url:u,snippet:safe(r.content).slice(0,1200),query:json.query,discovered_at:new Date().toISOString()}});}return out;"
+        "jsCode": "const safe=v=>/^[=+\\-@\\t\\r]/.test(String(v??''))?\"'\"+v:String(v??'');\nconst url=v=>/^https?:\\/\\/[^\\s]+$/i.test(String(v??''))?String(v):'';\nconst facebookOnly=u=>{try{const h=new URL(u).hostname.toLowerCase().replace(/^(www|m|web|business)\\./,'');return ['facebook.com','fb.com','fb.me'].includes(h);}catch{return false;}};\nconst seen=new Set(), out=[], now=new Date().toISOString();\nfor(const {json} of $input.all()) for(const p of json.places){\n const id=String(p.id||''); if(!/^[A-Za-z0-9_-]+$/.test(id)||seen.has(id)) continue; seen.add(id);\n const site=url(p.websiteUri), kind=!site?'none':facebookOnly(site)?'facebook_only':'website';\n const reviews=Math.max(0,Math.floor(Number(p.userRatingCount)||0));\n // Discovery priority only, never the V1 score: no site ranks highest; reviews suggest the business operates. A missing websiteUri is not proof of no website.\n const score=kind==='website'?0:(kind==='none'?70:60)+(reviews>=10?30:reviews>=1?15:0);\n const address=String(p.formattedAddress||''), types=(Array.isArray(p.types)?p.types:[]).join('|');\n out.push({json:{source_id:'places:'+id,title:safe(p.displayName?.text).slice(0,300),url:'https://www.google.com/maps/place/?q=place_id:'+id,snippet:safe(address+' | '+types+' | '+reviews+' reviews | website: '+kind).slice(0,1200),query:json.textQuery,discovered_at:now,place_id:id,address:safe(address).slice(0,300),types:safe(types).slice(0,300),phone:safe(p.nationalPhoneNumber).slice(0,40),review_count:reviews,has_website:site?'yes':'no',website_uri:safe(site).slice(0,500),website_kind:kind,discovery_score:score}});\n}\nreturn out;"
       },
       "id": "36000000-0000-4000-8000-010000000005",
       "position": [
@@ -175,6 +184,87 @@
               "display": true,
               "type": "string",
               "canBeUsedToMatch": true
+            },
+            {
+              "id": "place_id",
+              "displayName": "place_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "address",
+              "displayName": "address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "types",
+              "displayName": "types",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_count",
+              "displayName": "review_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "has_website",
+              "displayName": "has_website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "website_uri",
+              "displayName": "website_uri",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "website_kind",
+              "displayName": "website_kind",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "discovery_score",
+              "displayName": "discovery_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
             }
           ],
           "attemptToConvertTypes": false,
@@ -194,7 +284,7 @@
       "main": [
         [
           {
-            "node": "Discovery queries",
+            "node": "Places cap and queries",
             "type": "main",
             "index": 0
           }
@@ -205,47 +295,47 @@
       "main": [
         [
           {
-            "node": "Discovery queries",
+            "node": "Places cap and queries",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Discovery queries": {
+    "Places cap and queries": {
       "main": [
         [
           {
-            "node": "Tavily discovery",
+            "node": "Places text search",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Tavily discovery": {
+    "Places text search": {
       "main": [
         [
           {
-            "node": "Collect candidate sources",
+            "node": "Collect places",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Collect candidate sources": {
+    "Collect places": {
       "main": [
         [
           {
-            "node": "Flatten source links",
+            "node": "Normalize and score places",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Flatten source links": {
+    "Normalize and score places": {
       "main": [
         [
           {

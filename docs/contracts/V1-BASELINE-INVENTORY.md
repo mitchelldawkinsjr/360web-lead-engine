@@ -24,7 +24,7 @@ those files, the files win and this document is wrong.
 | Workflow | Trigger | Chain | External calls | Sheets writes |
 |---|---|---|---|---|
 | `00-demo` | Manual | Demo leads and scoring | none | none (offline demo) |
-| `01-discovery` | Manual or daily 06:00 America/Detroit | Discovery queries → Tavily discovery → Collect candidate sources → Flatten source links → Upsert Sources | Tavily search | `Sources` appendOrUpdate by `source_id` |
+| `01-discovery` | Manual or daily 06:00 America/Detroit | Places cap and queries → Places text search → Collect places → Normalize and score places → Upsert Sources | Google Places Text Search (New), ≤ 30/day, ≤ 900/month | `Sources` appendOrUpdate by `source_id` |
 | `02-research` | Manual or daily 07:00 America/Detroit | Read Intake → Read existing Leads → Prepare Research → Tavily research → Attach research evidence → Ollama advisory note → Score and draft → Upsert Leads | Tavily search, Ollama (internal) | `Leads` appendOrUpdate by `lead_id` |
 | `03-gmail-draft` | Manual only | Read Intake suppression → Read approved Leads → Select one approved lead → Create Gmail draft → Record draft ID → Mark drafted | Gmail (create draft) | `Leads` update `lead_id,status,draft_id` |
 | `04-requalify` | Manual only | Read Leads for review → Requalify reviewed rows → Update qualified rows | none | `Leads` update `lead_id,score,offer,status,draft_subject,draft_body` |
@@ -44,17 +44,25 @@ Output rows carry `research_status='demo_only'` and
 
 ### 01-discovery (source discovery)
 
-- Five fixed regional queries (Grand Rapids/Kent County, Middleville/Hastings/
-  Barry County, Byron Center/Caledonia/Wayland, Holland/Zeeland/Ottawa County,
-  Allegan County), one Tavily search each.
-- `Flatten source links` dedupes by URL across all five results, keeps only
-  absolute `http(s)` URLs, sets `source_id` = URL before any `#`, truncates
-  title (300) and snippet (1200), prefixes sheet-unsafe strings, stamps
-  `discovered_at`.
+Changed 2026-12-12: the Tavily news searches were replaced by Google Places
+Text Search. The full rules are in the
+[Places discovery spec](PLACES-DISCOVERY.md); the Tavily version is in git
+history.
+
+- Business type × town queries over the same five regional areas (Grand
+  Rapids/Kent County, Middleville/Hastings/Barry County, Byron Center/
+  Caledonia/Wayland, Holland/Zeeland/Ottawa County, Allegan County), rotated
+  by a cursor; at most 30 requests a day and 900 a month, counted in workflow
+  static data; manual runs capped at 3.
+- `Normalize and score places` dedupes by place id, sets `source_id` =
+  `places:<id>`, truncates title (300) and snippet (1200), prefixes
+  sheet-unsafe strings, stamps `discovered_at`, and adds the place columns and
+  a `discovery_score` (no website or Facebook-only ranks highest).
 - Upsert keyed by `source_id`; discovery never edits Intake or Leads.
-- Discovery is web search, not a government feed. A source row is a candidate
-  for manual verification, never a registered-business fact (README
-  "Workflows").
+- A source row is a candidate for manual verification, never a
+  registered-business fact; a missing website in Places is not proof of no
+  website (README "Workflows"). `tests/discovery-check.mjs` checks the cap,
+  dedupe and scoring offline.
 
 ### 02-research (evidence + qualification)
 
@@ -110,8 +118,10 @@ written back, with exactly `lead_id,score,offer,status,draft_subject,draft_body`
 
 Headers are frozen in `templates/*.csv` and are the sheet contracts:
 
-- `Sources`: `source_id,title,url,snippet,query,discovered_at` — upsert key
-  `source_id`.
+- `Sources`: `source_id,title,url,snippet,query,discovered_at`, plus the
+  additive Places columns
+  `place_id,address,types,phone,review_count,has_website,website_uri,website_kind,discovery_score`
+  (2026-12-12) — upsert key `source_id`.
 - `Intake`: `business_name,city,registered_date,industry,source_url,
   operating_verified,website_status,website_url,public_email,contact_url,
   contact_verified,do_not_contact` — manual entry after LARA verification;

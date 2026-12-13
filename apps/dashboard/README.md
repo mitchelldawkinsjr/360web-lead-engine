@@ -8,9 +8,12 @@ layouts behind their signed-off contracts in
 [docs/contracts/](../../docs/contracts/).
 
 Zero npm dependencies — Node >= 22 only, so the scaffold runs offline with no
-`npm install`. Plain `node:http` is a scaffold-level choice made for that
-reason; the epic's proposed React + TypeScript dashboard remains an
-owner-review decision (epic #1: proposed stack is "subject to owner review").
+`npm install`. The runtime is decided in
+[ADR 0006](../../docs/adr/0006-vps-node-sqlite-stack.md): the dashboard runs
+as a plain Node process on the owner's VPS, on its own admin subdomain apart
+from public previews. **Whether the UI uses React (+ TypeScript) is still
+open**; ADR 0006 leaves it undecided, and the scaffold stays plain Node until
+a later ADR settles it.
 
 ## Commands
 
