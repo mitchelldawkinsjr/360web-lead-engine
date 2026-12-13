@@ -129,32 +129,52 @@ function toObservation(row) {
   return observation;
 }
 
+// One workspace's stage roots. The lead store already records two stages
+// (contract §1): its creation audit row is `discovered` and its admission into
+// review is `qualified`. They are projected from the store, never copied; the
+// other stages are read from the entry table.
+const COHORT_ROOTS = `
+  WITH roots AS (
+    SELECT ${ENTRY_COLUMNS.join(', ')} FROM ${FUNNEL_ENTRY_TABLE}
+    WHERE workspace_id = :workspace
+    UNION ALL
+    SELECT t.workspace_id, t.lead_id, 'discovered', t.occurred_at, t.transition_id, lead.source_url,
+      NULL, NULL, NULL, NULL, NULL, NULL, NULL
+    FROM lead_lifecycle t JOIN lead USING (workspace_id, lead_id)
+    WHERE t.workspace_id = :workspace AND t.from_state IS NULL
+    UNION ALL
+    SELECT workspace_id, lead_id, 'qualified', occurred_at, transition_id,
+      NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+    FROM lead_lifecycle
+    WHERE workspace_id = :workspace AND to_state = 'review'
+  ), cohort AS (
+    SELECT DISTINCT lead_id FROM roots
+    WHERE stage = 'discovered' AND occurred_at >= :from AND occurred_at < :to
+  )`;
+
 // The cohort SELECT is the route's only job before projection. SQLite's
 // RETURNING-less read is deterministic: entries and observations are ordered
 // by their recorded instants and natural keys, and the projection itself is
 // order-independent for these rows.
 export function readFunnelInput(db, workspaceId, cohortFrom, cohortTo) {
-  const cohortLeads = `
-    SELECT DISTINCT lead_id FROM ${FUNNEL_ENTRY_TABLE}
-    WHERE workspace_id = ? AND stage = 'discovered'
-      AND occurred_at >= ? AND occurred_at < ?`;
-  const entries = db.prepare(`
+  const params = { workspace: workspaceId, from: cohortFrom, to: cohortTo };
+  const entries = db.prepare(`${COHORT_ROOTS}
     SELECT ${ENTRY_COLUMNS.join(', ')}
-    FROM ${FUNNEL_ENTRY_TABLE}
-    WHERE workspace_id = ? AND lead_id IN (${cohortLeads})
+    FROM roots
+    WHERE lead_id IN (SELECT lead_id FROM cohort)
     ORDER BY occurred_at ASC, lead_id ASC, stage ASC, root_ref ASC
-  `).all(workspaceId, workspaceId, cohortFrom, cohortTo).map(toEntry);
+  `).all(params).map(toEntry);
 
-  const observations = db.prepare(`
+  const observations = db.prepare(`${COHORT_ROOTS}
     SELECT ${COST_COLUMNS.join(', ')}
     FROM ${FUNNEL_COST_TABLE}
-    WHERE workspace_id = ?
+    WHERE workspace_id = :workspace
       AND (
-        (scope = 'discovery' AND observed_at >= ? AND observed_at < ?)
-        OR (scope <> 'discovery' AND lead_id IN (${cohortLeads}))
+        (scope = 'discovery' AND observed_at >= :from AND observed_at < :to)
+        OR (scope <> 'discovery' AND lead_id IN (SELECT lead_id FROM cohort))
       )
     ORDER BY observed_at ASC, observation_id ASC
-  `).all(workspaceId, cohortFrom, cohortTo, workspaceId, cohortFrom, cohortTo).map(toObservation);
+  `).all(params).map(toObservation);
 
   return {
     workspace_id: workspaceId,
@@ -199,7 +219,9 @@ function authenticate(tokens, req) {
 }
 
 export function createFunnelHandler({ db, config }) {
-  return (req, res, url) => {
+  // async so a store error rejects into the server's 500 path instead of
+  // throwing out of the request listener and ending the process.
+  return async (req, res, url) => {
     const token = authenticate(config.tokens ?? [], req);
     if (!token) {
       sendJson(res, 401, { error: 'unauthorized' });

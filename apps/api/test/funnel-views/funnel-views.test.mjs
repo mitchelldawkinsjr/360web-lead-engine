@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { TOKENS, testConfig, withApi } from '../helpers.mjs';
+import { FIXTURE, TOKENS, testConfig, withApi } from '../helpers.mjs';
 import { projectCohort } from '../../../../src/funnel/funnel-rules.mjs';
 import {
   COHORT_FROM,
@@ -237,4 +237,43 @@ test('AC-002: replaced or stale evidence refuses, and the refusal writes nothing
     assert.equal(response.body.error, 'entry_stage_unknown');
     assert.equal(response.body.funnel, undefined, 'a substituted stage never reaches a denominator');
     assert.deepEqual(countRows(app.db), before, 'the refused read mutates nothing');
+  }));
+
+test('F-001: leads that exist only in the live store reach discovered and qualified', () =>
+  withTempStore(async ({ call }) => {
+    const item = FIXTURE.cases.find((c) => c.name === 'create_eligible_from_intake').request.items[0];
+    const ingested = await call('POST', '/v1/ingest/leads', {
+      token: TOKENS.ingest, body: { schema_version: 1, items: [item] },
+    });
+    assert.equal(ingested.body.summary.created, 1, JSON.stringify(ingested.body));
+    const leadId = ingested.body.results[0].lead_id;
+    const window = { from: '2026-12-01T00:00:00.000Z', to: '2026-12-03T00:00:00.000Z' };
+    const unreviewed = (await getFunnel(call, window)).body.funnel;
+    assert.equal(unreviewed.denominator, 1);
+    assert.equal(unreviewed.stages.qualified.lead_count, 0, 'needs_review is not qualified');
+
+    const moved = await call('POST', '/v1/lead/transitions', {
+      token: TOKENS.admin, body: { lead_id: leadId, to_state: 'review', reason: 'fixture review' },
+    });
+    assert.equal(moved.status, 200, JSON.stringify(moved.body));
+    const response = await getFunnel(call, window);
+    assert.equal(response.status, 200, JSON.stringify(response.body));
+    const { funnel } = response.body;
+    assert.equal(funnel.denominator, 1);
+    assert.equal(funnel.stages.qualified.lead_count, 1);
+    assert.equal(funnel.leads[0].lead_id, leadId);
+    assert.equal(funnel.leads[0].source_url, item.intake.source_url);
+    assert.equal(funnel.stages.contacted.lead_count, 0, 'no later stage is inferred from lead state');
+
+    const other = await getFunnel(call, { ...window, token: TOKENS.otherAdmin });
+    assert.equal(other.body.funnel.denominator, 0, 'store roots stay workspace scoped');
+  }));
+
+test('F-002: a store read error answers 500 and the process keeps serving', () =>
+  withTempStore(async ({ app, call }) => {
+    app.db.exec('DROP TABLE funnel_stage_entry');
+    const response = await getFunnel(call);
+    assert.equal(response.status, 500);
+    assert.equal(response.body.error, 'internal_error');
+    assert.equal((await call('GET', '/healthz')).status, 200);
   }));
