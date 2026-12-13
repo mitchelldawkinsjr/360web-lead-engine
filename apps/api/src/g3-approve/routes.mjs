@@ -72,6 +72,7 @@ const REFUSAL_STATUS = Object.freeze({
   cap_exhausted: 409,
   budget_exhausted: 409,
   invalid_lineage: 409,
+  decision_log_invalid: 409,
 });
 
 const sha256 = (value) => createHash('sha256').update(value).digest();

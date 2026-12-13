@@ -27,9 +27,9 @@ import {
   outreachEligible,
 } from '../../../../src/approval/approval-rules.mjs';
 import { createArtifactReader, sha256Hex } from './artifact-reader.mjs';
-import { createDecisionLog } from './decision-log.mjs';
+import { createDecisionLog, DECISION_KIND } from './decision-log.mjs';
 
-export const DECISION_KIND = 'generation-approval-decision';
+export { DECISION_KIND };
 export const VERSION_KIND = 'artifact-version';
 
 const CONTENT_TYPES = Object.freeze({
@@ -71,11 +71,11 @@ const qaResultOf = (version) => {
 // `decide()` so the read model and the write gate share one source of truth.
 // A record that no longer replays is ignored (the state stays fail-closed for
 // eligibility); only a recorded approve can ever produce `approved`.
-export function deriveApproval(version, decisions = []) {
+export function deriveApproval(version, { decisions = [], valid = true } = {}) {
   const initial = version?.generation?.approval_state;
   let state = initial;
   let approvalAt = version?.generation?.approval_at ?? null;
-  let replayFailed = false;
+  let replayFailed = !valid;
   const qaResult = qaResultOf(version);
   const storedHash = version?.generation?.bundle_zip_sha256;
 
@@ -120,8 +120,8 @@ export function buildDecisionRecord({ workspaceId, artifactId, leadRef, body }) 
   return record;
 }
 
-function versionRecord(version, decisions, { includeText = true } = {}) {
-  const derived = deriveApproval(version, decisions);
+function versionRecord(version, log, { includeText = true } = {}) {
+  const derived = deriveApproval(version, log);
   const generation = {
     ...version.generation,
     approval_state: derived.approval_state,
@@ -151,7 +151,7 @@ function versionRecord(version, decisions, { includeText = true } = {}) {
     manifest: version.manifest,
     generation,
     files,
-    decisions,
+    decisions: log.decisions,
     outreach_eligible: derived.outreach_eligible,
   };
 }
@@ -189,7 +189,7 @@ export function createApprovalService({
       });
   }
 
-  const readDecisions = (workspaceId, artifactId) => log.read(workspaceId, artifactId);
+  const readLog = (workspaceId, artifactId) => log.read(workspaceId, artifactId);
 
   const readVersion = (workspaceId, artifactId) => artifactStore.readVersion(workspaceId, artifactId);
 
@@ -203,7 +203,7 @@ export function createApprovalService({
       const records = artifactStore.listVersions(workspaceId).map((summary) => {
         const version = artifactStore.readVersion(workspaceId, summary.artifact_id);
         if (!version) return null;
-        return versionRecord(version, readDecisions(workspaceId, version.artifact_id), { includeText: false });
+        return versionRecord(version, readLog(workspaceId, version.artifact_id), { includeText: false });
       }).filter(Boolean);
       return { ok: true, artifacts: records };
     },
@@ -215,7 +215,7 @@ export function createApprovalService({
       if (!version) return { ok: false, notFound: true };
       return {
         ok: true,
-        artifact: versionRecord(version, readDecisions(workspaceId, artifactId)),
+        artifact: versionRecord(version, readLog(workspaceId, artifactId)),
       };
     },
 
@@ -224,7 +224,7 @@ export function createApprovalService({
       if (!configured) return { ok: false, refusal: 'artifacts_unconfigured' };
       const version = artifactStore.readVersion(workspaceId, artifactId);
       if (!version) return { ok: false, notFound: true };
-      return { ok: true, decisions: readDecisions(workspaceId, artifactId) };
+      return { ok: true, decisions: readLog(workspaceId, artifactId).decisions };
     },
 
     /**
@@ -237,8 +237,9 @@ export function createApprovalService({
         const version = artifactStore.readVersion(workspaceId, artifactId);
         if (!version) return { ok: false, notFound: true };
 
-        const decisions = readDecisions(workspaceId, artifactId);
-        const current = deriveApproval(version, decisions);
+        const current = deriveApproval(version, readLog(workspaceId, artifactId));
+        // An unreadable or unreplayable log hides the real state: decide nothing.
+        if (!current.replay_valid) return { ok: false, refusal: 'decision_log_invalid' };
         const lineage = artifactStore.readLineage(workspaceId, version.generation.lead_ref);
         const record = buildDecisionRecord({
           workspaceId,
@@ -284,8 +285,8 @@ export function createApprovalService({
       if (!configured) return { ok: false, refusal: 'artifacts_unconfigured' };
       const version = artifactStore.readVersion(workspaceId, artifactId);
       if (!version) return { ok: false, notFound: true };
-      const derived = deriveApproval(version, readDecisions(workspaceId, artifactId));
-      if (derived.approval_state !== 'draft' && derived.approval_state !== 'approved') {
+      const derived = deriveApproval(version, readLog(workspaceId, artifactId));
+      if (!derived.replay_valid || (derived.approval_state !== 'draft' && derived.approval_state !== 'approved')) {
         return { ok: false, refusal: 'version_not_previewable' };
       }
       let decoded;
@@ -310,7 +311,7 @@ export function createApprovalService({
       if (!configured) return { ok: false, refusal: 'artifacts_unconfigured' };
       const version = artifactStore.readVersion(workspaceId, artifactId);
       if (!version) return { ok: false, notFound: true };
-      const derived = deriveApproval(version, readDecisions(workspaceId, artifactId));
+      const derived = deriveApproval(version, readLog(workspaceId, artifactId));
       if (!derived.outreach_eligible) return { ok: false, refusal: 'version_not_eligible' };
       if (!version.bundle_zip) return { ok: false, refusal: 'bundle_unavailable' };
       const digest = version.generation.bundle_zip_sha256;

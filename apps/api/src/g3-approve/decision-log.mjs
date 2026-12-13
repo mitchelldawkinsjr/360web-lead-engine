@@ -25,6 +25,7 @@ import { randomUUID } from 'node:crypto';
 
 import { isArtifactId } from './artifact-reader.mjs';
 
+export const DECISION_KIND = 'generation-approval-decision';
 const DECISION_DIR = '.approval';
 const ORDER = /^(\d{6})-[0-9a-f-]{36}\.json$/;
 
@@ -55,20 +56,24 @@ export function createDecisionLog({ artifactsDir } = {}) {
   if (typeof artifactsDir !== 'string' || artifactsDir.trim() === '') return null;
   const root = path.resolve(artifactsDir);
 
-  /** Decisions in append order for one version, or `[]`. */
+  /** Decisions in append order; `valid` is false if any record file is unusable. */
   function read(workspaceId, artifactId) {
     const directory = decisionDir(root, workspaceId, artifactId);
-    if (!directory || !fs.existsSync(directory)) return [];
     const decisions = [];
+    let valid = true;
+    if (!directory || !fs.existsSync(directory)) return { decisions, valid };
     for (const name of fs.readdirSync(directory).sort()) {
       if (!ORDER.test(name)) continue;
+      // Skipping a bad file could drop a revoke, so it fails the whole log.
       const record = readJson(path.join(directory, name));
-      if (!record) continue;
-      if (record.workspace_id !== workspaceId) continue;
-      if (record.artifact_id !== artifactId) continue;
-      decisions.push(record);
+      if (record?.schema_version === 1 && record.kind === DECISION_KIND
+        && record.workspace_id === workspaceId && record.artifact_id === artifactId) {
+        decisions.push(record);
+      } else {
+        valid = false;
+      }
     }
-    return decisions;
+    return { decisions, valid };
   }
 
   /**
@@ -84,17 +89,24 @@ export function createDecisionLog({ artifactsDir } = {}) {
     }
     fs.mkdirSync(directory, { recursive: true });
     const existing = fs.readdirSync(directory).filter((name) => ORDER.test(name)).length;
-    for (let attempt = 0; attempt < 8; attempt += 1) {
-      const ordinal = String(existing + 1 + attempt).padStart(6, '0');
-      const target = path.join(directory, `${ordinal}-${randomUUID()}.json`);
-      try {
-        fs.writeFileSync(target, `${JSON.stringify(record, null, 2)}\n`, { flag: 'wx' });
-        return record;
-      } catch (error) {
-        if (error.code !== 'EEXIST') throw error;
+    // Write aside, then hard-link: the record appears complete or not at all,
+    // and `link` never overwrites.
+    const temp = path.join(directory, `.${randomUUID()}.tmp`);
+    try {
+      fs.writeFileSync(temp, `${JSON.stringify(record, null, 2)}\n`, { flag: 'wx', flush: true });
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        const ordinal = String(existing + 1 + attempt).padStart(6, '0');
+        try {
+          fs.linkSync(temp, path.join(directory, `${ordinal}-${randomUUID()}.json`));
+          return record;
+        } catch (error) {
+          if (error.code !== 'EEXIST') throw error;
+        }
       }
+      throw Object.assign(new Error('could not append a unique decision record'), { code: 'decision_log_conflict' });
+    } finally {
+      fs.rmSync(temp, { force: true });
     }
-    throw Object.assign(new Error('could not append a unique decision record'), { code: 'decision_log_conflict' });
   }
 
   return { root, read, append };

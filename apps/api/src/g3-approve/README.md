@@ -41,6 +41,10 @@ decision, never rewritten. Reads replay those records through the same
 `src/approval/approval-rules.mjs` `decide()` the route calls, so the read model
 and the write gate cannot drift.
 
+An unreadable, schema-invalid or unreplayable record marks the whole log
+invalid: the version is not eligible, preview and ZIP are refused, and further
+decisions answer `409 decision_log_invalid` until an operator repairs the file.
+
 A version is `outreach_eligible` only when the derived state is `approved` and
 the stored QA result is `pass`. Rejected, revoked, QA-failed, draft and
 stored-state-invariant records all answer `false`, which is what makes

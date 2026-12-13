@@ -450,3 +450,27 @@ test('AC-003: substituted ZIP bytes and a corrupt decision log fail closed', () 
     assert.equal(record.body.outreach_eligible, false, 'a corrupt decision log is not eligible');
     assert.equal((await raw(bundlePath(tampered.artifactId))).status, 409);
   }));
+
+test('AC-003: an unreadable or schema-invalid decision record closes eligibility, preview, ZIP and further decisions', () =>
+  withApprovalApi(async ({ call, raw, artifactsDir }) => {
+    const bad = [
+      ['truncated', '{"schema_version":1,"kind":"generation-appro'],
+      ['null record', 'null'],
+      ['foreign workspace', '{"schema_version":1,"kind":"generation-approval-decision","workspace_id":"x"}'],
+    ];
+    for (const [index, [label, contents]] of bad.entries()) {
+      const version = writeVersion(artifactsDir, { ordinal: index + 1 });
+      assert.equal((await approve(call, version.artifactId, version.bundleSha256)).status, 200);
+      const directory = path.join(artifactsDir, '.approval', WORKSPACE, version.artifactId);
+      assert.equal(fs.readdirSync(directory).length, 1, 'the append leaves no temp file behind');
+      fs.writeFileSync(path.join(directory, '000002-00000000-0000-4000-8000-000000000000.json'), contents);
+
+      assert.equal(await eligibleOf(call, version.artifactId), false, label);
+      assert.equal((await raw(bundlePath(version.artifactId))).status, 409, label);
+      assert.equal((await raw(filePath(version.artifactId, 'index.html'))).status, 409, label);
+      const refused = await decide(call, version.artifactId, buildDecision(version.artifactId, { decision: 'revoke', reason: 'Retry.' }));
+      assert.equal(refused.status, 409, label);
+      assert.equal(refused.body.error, 'decision_log_invalid', label);
+      assert.equal(fs.readdirSync(directory).length, 2, `${label}: a refusal appends nothing`);
+    }
+  }));

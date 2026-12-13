@@ -24,10 +24,10 @@ reviewer — plus that nothing reaches the API on a refused request.
 Run with `npm test` in `apps/dashboard`, or `npm --prefix apps/dashboard
 test` from the repo root: `node --test 'test/**/*.test.mjs'`. The CI `Apps`
 workflow and the milestone gate run exactly that, so this suite must stay
-green. The runtime test lands with a `skip` option naming the M2 dashboard
-stream; the implementing stream removes it.
+green. The runtime tests are live; they mount the G3 slice on the app until
+`server.mjs` registers it.
 
-## Declared expectations (pending the dashboard stream)
+## Declared expectations
 
 - **Config knobs** (`loadConfig(env)`): the existing `PORT`, `API_ORIGIN`,
   `API_TOKEN`, `DASHBOARD_USER`, `DASHBOARD_PASSWORD`, plus the session's
