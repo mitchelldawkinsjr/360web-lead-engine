@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import net from 'node:net';
 import { createApp } from '../src/server.mjs';
 
 async function withApp(run) {
@@ -41,4 +42,25 @@ test('the scaffold origin sets no cookie and requires no sign-in', () =>
       assert.equal(response.headers.get('set-cookie'), null, `${path} must not set a cookie`);
     }
     assert.equal((await fetch(`${base}/healthz`)).status, 200, 'liveness needs no credentials');
+  }));
+
+// fetch normalizes the request target, so send the raw line over a socket.
+function rawGet(base, target) {
+  const { hostname, port } = new URL(base);
+  return new Promise((resolve, reject) => {
+    const socket = net.connect(Number(port), hostname, () => {
+      socket.end(`GET ${target} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n`);
+    });
+    let data = '';
+    socket.on('data', (chunk) => { data += chunk; });
+    socket.on('end', () => resolve(data));
+    socket.on('error', reject);
+  });
+}
+
+test('an unparseable request target gets a 404 and the process stays up', () =>
+  withApp(async (base) => {
+    const response = await rawGet(base, '//[');
+    assert.match(response, /^HTTP\/1\.1 404 /);
+    assert.equal((await fetch(`${base}/healthz`)).status, 200);
   }));

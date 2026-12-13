@@ -89,8 +89,9 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
   router.add('POST', '/v1/suppression', scoped('admin', withJson((ctx, body) => addSuppression(db, ctx, body))));
 
   const server = http.createServer((req, res) => {
-    const url = new URL(req.url, 'http://localhost');
-    const route = router.find(req.method, url.pathname);
+    // An unparseable target (e.g. `//[`) must 404 like any unmatched path, not throw.
+    const url = URL.canParse(req.url, 'http://localhost') && new URL(req.url, 'http://localhost');
+    const route = url && router.find(req.method, url.pathname);
     if (!route) {
       sendJson(res, 404, { error: 'not_found' });
       return;
