@@ -35,6 +35,9 @@ const WORKSPACE_ID = ACTIVITY.workspace_id;
 const LEAD_REF = ACTIVITY.lead_ref;
 const PATHS = [ACTIVITY.paths.entry, ACTIVITY.paths.style, ACTIVITY.paths.script, ACTIVITY.paths.pricing];
 const HUMAN_AGENTS = [ACTIVITY.human_user_agent, ACTIVITY.phone_user_agent];
+// Pure-rule rehearsal tokens: the rule takes attribution as an argument, so
+// these are never resolved to a link here (the HTTP tests issue their own).
+const SECOND_RULE_TOKEN = 'Pz8Mc3Ka6Jt1Wd5Ns9Ge2Bh7';
 
 const genEntry = {
   name: 'activityEntry',
@@ -42,7 +45,7 @@ const genEntry = {
     at: new Date(Date.parse(ACTIVITY.human_at) + gen.int(0, 600).draw(rng) * 1000).toISOString(),
     method: gen.oneOf([gen.constant('GET'), gen.constant('GET'), gen.constant('HEAD'), gen.constant('POST')], 'method').draw(rng),
     status: gen.oneOf([gen.constant(200), gen.constant(200), gen.constant(404), gen.constant(500)], 'status').draw(rng),
-    token: gen.pick([PREVIEW.live_token, PREVIEW.revoked_token], 'token').draw(rng),
+    token: gen.pick([ACTIVITY.rule_token, SECOND_RULE_TOKEN], 'token').draw(rng),
     path: gen.pick(PATHS, 'path').draw(rng),
     user_agent: gen.pick(HUMAN_AGENTS.concat(ACTIVITY.scanner_user_agents), 'userAgent').draw(rng),
   }),
@@ -81,7 +84,7 @@ test('AC-002 (property): declared robots never produce an event', { skip: SKIP_A
       at: new Date(Date.parse(ACTIVITY.human_at) + gen.int(0, 600).draw(rng) * 1000).toISOString(),
       method: 'GET',
       status: 200,
-      token: PREVIEW.live_token,
+      token: ACTIVITY.rule_token,
       path: gen.pick(PATHS, 'path').draw(rng),
       user_agent: gen.pick(ACTIVITY.scanner_user_agents, 'scannerUserAgent').draw(rng),
     }),
@@ -108,7 +111,7 @@ test('AC-002 (property): non-GET, HEAD and refused requests are never activity',
       at: new Date(Date.parse(ACTIVITY.human_at) + gen.int(0, 600).draw(rng) * 1000).toISOString(),
       method: gen.pick(['HEAD', 'POST', 'PUT', 'DELETE'], 'method').draw(rng),
       status: gen.pick([200, 404, 500], 'status').draw(rng),
-      token: PREVIEW.live_token,
+      token: ACTIVITY.rule_token,
       path: gen.pick(PATHS, 'path').draw(rng),
       user_agent: ACTIVITY.human_user_agent,
     }),
@@ -135,8 +138,8 @@ test('AC-002 (property): the same path re-served inside the dedupe window is one
       const at = ACTIVITY.human_at;
       const retryAt = new Date(Date.parse(at) + seconds * 1000).toISOString();
       const log = [
-        { at, method: 'GET', token: PREVIEW.live_token, path: ACTIVITY.paths.entry, status: 200, user_agent: ACTIVITY.human_user_agent },
-        { at: retryAt, method: 'GET', token: PREVIEW.live_token, path: ACTIVITY.paths.entry, status: 200, user_agent: ACTIVITY.human_user_agent },
+        { at, method: 'GET', token: ACTIVITY.rule_token, path: ACTIVITY.paths.entry, status: 200, user_agent: ACTIVITY.human_user_agent },
+        { at: retryAt, method: 'GET', token: ACTIVITY.rule_token, path: ACTIVITY.paths.entry, status: 200, user_agent: ACTIVITY.human_user_agent },
       ];
       const result = replayActivityLog(log, { workspace_id: WORKSPACE_ID, lead_ref: LEAD_REF });
       const visits = result.events.filter((event) => event.event_type === 'raw_visit' || event.event_type === 'return_visit');

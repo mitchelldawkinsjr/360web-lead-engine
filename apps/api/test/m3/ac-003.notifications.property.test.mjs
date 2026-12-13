@@ -34,7 +34,7 @@ import {
   ACTIVITY,
   buildEventRecord,
   buildHandoffDisplay,
-  buildOutreachDraftRequest,
+  buildOutreachRuleRequest,
   buildSuppressionRow,
 } from '../../../../tests/helpers/m3-fixture.mjs';
 
@@ -203,7 +203,7 @@ test('AC-003 (property): opt-out re-read at G4 refuses a draft prepared before t
     { seed: 20261228, cases: 80 },
     [gen.int(0, 59)],
     () => {
-      const request = buildOutreachDraftRequest();
+      const request = buildOutreachRuleRequest();
       const prepared = prepareOutreachDraft(request);
       assert.equal(prepared.ok, true, 'the clean request prepares one draft');
       const approved = approveOutreachDraft(prepared.draft, {
@@ -223,7 +223,7 @@ test('AC-003 (property): opt-out re-read at G4 refuses a draft prepared before t
 });
 
 test('AC-003 (property): an approved draft is immutable, so a changed resource cannot ride G4', { skip: SKIP_NOTIFICATION_RULES }, () => {
-  const prepared = prepareOutreachDraft(buildOutreachDraftRequest());
+  const prepared = prepareOutreachDraft(buildOutreachRuleRequest());
   assert.equal(prepared.ok, true);
   const approved = approveOutreachDraft(prepared.draft, {
     suppression_rows: [],

@@ -4,13 +4,13 @@
 // Acceptance line (milestone M3): "operator gets notification on qualifying
 // human engagement, opt-out blocks follow-up".
 //
-// Surface: the API's existing ingestion route seeds one fictional lead; the
-// preview-activity route classifies a human log and decides notifications;
-// the notification read surface is what the operator's n8n handoff and
-// dashboard consume. Preparation is the outreach route, where the store's
-// suppression read refuses fail-closed. Route names and response fields are
-// declared expectations (the events contract leaves the transport open);
-// adjust this header and test/m3/README.md first if the landed shape differs.
+// Surface: the API's existing ingestion route seeds a fictional lead; the
+// declared preview-links route issues its link; the preview-activity route
+// classifies a human log attributed from that stored link and decides
+// notifications; the notification read surface is what the operator's n8n
+// handoff and dashboard consume. Preparation is the outreach route (see
+// ac-003.outreach.test.mjs), where the store's suppression read refuses
+// fail-closed. Routes and response fields are declared in ./m3-api.mjs.
 //
 // SKIP option: awaiting the M3 notification and outreach streams.
 
@@ -18,52 +18,48 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { checkNotificationRecord } from '../../../../src/notifications/notification-rules.mjs';
-import { FIXTURE, TOKENS, withApi } from '../helpers.mjs';
+import { TOKENS, withApi } from '../helpers.mjs';
 import {
-  ACTIVITY_PATH,
-  NOTIFICATIONS_PATH,
-  OUTREACH_DRAFTS_PATH,
+  OUTREACH_BODY,
   buildActivityBatch,
   buildHumanActivityLog,
-  buildOutreachDraftRequest,
+  buildOutreachDraftBody,
   buildScannerActivityLog,
   buildSingleGetLog,
 } from '../../../../tests/helpers/m3-fixture.mjs';
+import {
+  M3_API_CONFIG,
+  assertNothingVisible,
+  getDrafts,
+  getNotifications,
+  issuePreviewLink,
+  postActivity,
+  prepareDraft,
+  readDrafts,
+  readLead,
+  readNotifications,
+  recordOptOut,
+  refusalOf,
+  seedLead,
+} from './m3-api.mjs';
 
 const SKIP_NOTIFICATION_API =
-  'AC-003 awaits the M3 notification and outreach streams: the API has no preview-activity, notification or '
-  + 'outreach route yet. Enable by removing this skip option once they land; adjust the declared routes and '
-  + 'response fields here first if the contracts differ.';
+  'AC-003 awaits the M3 notification and outreach streams: the API has no preview-links, preview-activity, '
+  + 'notification or outreach route yet. Enable by removing this skip option once they land; adjust the declared '
+  + 'routes and response fields in ./m3-api.mjs first if the contracts differ.';
 
-const SEED_ITEM = FIXTURE.cases.find((entry) => entry.name === 'create_eligible_from_intake').request.items[0];
+const withM3Api = (run) => withApi(run, M3_API_CONFIG);
 
-async function seedLead(call) {
-  const response = await call('POST', '/v1/ingest/leads', {
-    token: TOKENS.ingest,
-    body: { schema_version: 1, items: [SEED_ITEM] },
-  });
-  assert.equal(response.status, 200);
-  return response.body.results[0].lead_id;
-}
-
-async function postActivity(call, body) {
-  return call('POST', ACTIVITY_PATH, { token: TOKENS.ingest, body });
-}
-
-async function readLead(call, leadId) {
-  return call('GET', `/v1/lead?lead_id=${encodeURIComponent(leadId)}`, { token: TOKENS.admin });
-}
-
-async function readNotifications(call, leadId) {
-  const response = await call('GET', `${NOTIFICATIONS_PATH}?lead_id=${encodeURIComponent(leadId)}`, { token: TOKENS.admin });
-  assert.equal(response.status, 200);
-  return response.body.notifications ?? response.body.results ?? response.body.rows ?? [];
+async function seedLinkedLead(call) {
+  const leadId = await seedLead(call);
+  const token = await issuePreviewLink(call, leadId);
+  return { leadId, token };
 }
 
 test('AC-003: qualifying human engagement notifies the operator with a minimized record', { skip: SKIP_NOTIFICATION_API }, () =>
-  withApi(async ({ call }) => {
-    const leadId = await seedLead(call);
-    const response = await postActivity(call, buildActivityBatch(buildHumanActivityLog()));
+  withM3Api(async ({ call }) => {
+    const { leadId, token } = await seedLinkedLead(call);
+    const response = await postActivity(call, buildActivityBatch(buildHumanActivityLog({ token })));
 
     assert.equal(response.status, 200);
     assert.ok(response.body.events.length > 0, 'the human log is classified');
@@ -78,6 +74,7 @@ test('AC-003: qualifying human engagement notifies the operator with a minimized
     for (const forbidden of ['recipient_email', 'contact_email', 'phone', 'preview_token', 'preview_url', 'body']) {
       assert.ok(!(forbidden in notified), `notification must not carry ${forbidden}`);
     }
+    assert.ok(!JSON.stringify(notifications).includes(token), 'no notification carries the cleartext link token');
 
     const detail = await readLead(call, leadId);
     assert.equal(detail.status, 200);
@@ -89,73 +86,60 @@ test('AC-003: qualifying human engagement notifies the operator with a minimized
   }));
 
 test('AC-003: a scanner-like GET and a single raw visit notify nobody', { skip: SKIP_NOTIFICATION_API }, () =>
-  withApi(async ({ call }) => {
-    const leadId = await seedLead(call);
+  withM3Api(async ({ call }) => {
+    const { leadId, token } = await seedLinkedLead(call);
 
-    const scanner = await postActivity(call, buildActivityBatch(buildScannerActivityLog()));
+    const scanner = await postActivity(call, buildActivityBatch(buildScannerActivityLog({ token })));
     assert.equal(scanner.status, 200);
     assert.deepEqual(scanner.body.events, []);
     assert.deepEqual(await readNotifications(call, leadId), []);
 
-    const raw = await postActivity(call, buildActivityBatch(buildSingleGetLog()));
+    const raw = await postActivity(call, buildActivityBatch(buildSingleGetLog({ token })));
     assert.equal(raw.status, 200);
     assert.deepEqual(raw.body.events.map((event) => event.event_type), ['raw_visit']);
-    assert.deepEqual(await readNotifications(call, leadId), [], 'raw_visit notifies nothing');
+    assert.deepEqual(await readNotifications(call, leadId), [], 'raw_visit notifies nobody');
 
     const detail = await readLead(call, leadId);
     assert.equal(Number(detail.body.lead.engagement_score ?? 0), 0);
     assert.equal(detail.body.lead.follow_up_tier ?? 'none', 'none');
   }));
 
-test('AC-003: an opt-out blocks a follow-up draft even after qualifying engagement', { skip: SKIP_NOTIFICATION_API }, () =>
-  withApi(async ({ call }) => {
-    const leadId = await seedLead(call);
+test('AC-003: another workspace cannot read this lead\'s notifications or drafts', { skip: SKIP_NOTIFICATION_API }, () =>
+  withM3Api(async ({ call }) => {
+    const { leadId, token } = await seedLinkedLead(call);
+    assert.equal((await postActivity(call, buildActivityBatch(buildHumanActivityLog({ token })))).status, 200);
+    assert.ok((await readNotifications(call, leadId)).length > 0, 'the owning workspace has a notification to protect');
+    assert.equal((await prepareDraft(call, buildOutreachDraftBody({ leadId }))).status, 200, 'and a draft to protect');
+    assert.equal((await readDrafts(call, leadId)).length, 1);
 
-    const engagement = await postActivity(call, buildActivityBatch(buildHumanActivityLog()));
+    const foreignNotifications = await getNotifications(call, leadId, TOKENS.otherAdmin);
+    assertNothingVisible(foreignNotifications, 'notifications', 'cross-tenant notification read');
+    assert.ok(!JSON.stringify(foreignNotifications.body).includes(leadId), 'the refusal does not echo the lead');
+
+    const foreignDrafts = await getDrafts(call, leadId, TOKENS.otherAdmin);
+    assertNothingVisible(foreignDrafts, 'drafts', 'cross-tenant draft read');
+    assert.ok(!JSON.stringify(foreignDrafts.body).includes(OUTREACH_BODY), 'no draft wording crosses workspaces');
+  }));
+
+test('AC-003: an opt-out blocks a follow-up draft even after qualifying engagement', { skip: SKIP_NOTIFICATION_API }, () =>
+  withM3Api(async ({ call }) => {
+    const { leadId, token } = await seedLinkedLead(call);
+
+    const engagement = await postActivity(call, buildActivityBatch(buildHumanActivityLog({ token })));
     assert.equal(engagement.status, 200);
     assert.ok((await readNotifications(call, leadId)).length > 0, 'the lead has qualifying engagement first');
 
-    const suppressed = await call('POST', '/v1/suppression', {
-      token: TOKENS.admin,
-      body: { lead_id: leadId, reason: 'reply_opt_out', note: 'Fixture owner reply asking not to be contacted.' },
-    });
-    assert.equal(suppressed.status, 200);
-    assert.equal(suppressed.body.action, 'recorded');
+    await recordOptOut(call, leadId, 'Fixture owner reply asking not to be contacted.');
 
-    const request = { ...buildOutreachDraftRequest({ leadId }), lead_id: leadId };
-    const draft = await call('POST', OUTREACH_DRAFTS_PATH, { token: TOKENS.admin, body: request });
-    assert.ok(
-      draft.status === 409 || draft.status === 422,
-      `a suppressed lead refuses draft preparation, got ${draft.status}`,
-    );
-    assert.equal(draft.body.error ?? draft.body.refusal, 'suppressed_no_draft');
+    // The body carries only the lead and the wording: suppression is read
+    // from the store, so there is nothing for the caller to forge here.
+    const draft = await prepareDraft(call, buildOutreachDraftBody({ leadId }));
+    assert.ok(draft.status === 409 || draft.status === 422, `a suppressed lead refuses draft preparation, got ${draft.status}`);
+    assert.equal(refusalOf(draft.body), 'suppressed_no_draft');
     assert.ok(!JSON.stringify(draft.body).includes('unsubscribe'), 'no draft body is returned after refusal');
+    assert.deepEqual(await readDrafts(call, leadId), [], 'the refused preparation stored no draft');
 
     const detail = await readLead(call, leadId);
     assert.ok(detail.body.suppression.some((row) => row.reason === 'reply_opt_out'), 'the opt-out is stored');
     assert.equal(detail.body.lead.follow_up_tier ?? 'none', 'none', 'suppression outranks every follow-up tier');
-  }));
-
-test('AC-003: a suppression row added between preparation and G4 refuses approval', { skip: SKIP_NOTIFICATION_API }, () =>
-  withApi(async ({ call }) => {
-    const leadId = await seedLead(call);
-    const request = { ...buildOutreachDraftRequest({ leadId }), lead_id: leadId };
-
-    const prepared = await call('POST', OUTREACH_DRAFTS_PATH, { token: TOKENS.admin, body: request });
-    assert.equal(prepared.status, 200, `the clean request prepares one draft: ${JSON.stringify(prepared.body)}`);
-    const draftId = prepared.body.draft_id ?? prepared.body.draft?.draft_id;
-    assert.ok(draftId, 'the prepared draft is addressable');
-
-    const suppressed = await call('POST', '/v1/suppression', {
-      token: TOKENS.admin,
-      body: { lead_id: leadId, reason: 'reply_opt_out', note: 'Fixture opt-out arrived before G4.' },
-    });
-    assert.equal(suppressed.status, 200);
-
-    const approved = await call('POST', `${OUTREACH_DRAFTS_PATH}/${encodeURIComponent(draftId)}/approve`, {
-      token: TOKENS.admin,
-      body: { approved_by: 'operator:fixture' },
-    });
-    assert.ok(approved.status === 409 || approved.status === 422, `G4 refuses after the opt-out, got ${approved.status}`);
-    assert.equal(approved.body.error ?? approved.body.refusal, 'suppressed_no_draft');
   }));

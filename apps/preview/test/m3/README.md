@@ -55,6 +55,12 @@ Routes exercised:
   ineligible, suppressed, hash mismatch, wrong method) — HTTP 404 with the
   one frozen safe-failure page and the same headers.
 
+Serve-time byte verification is per served file. The hash-mismatch link's
+projection corrupts the recorded hash of the entry page `index.html`
+(`PREVIEW_ENTRY_PATH`, chosen by path through `corruptedFiles`), which is the
+file `/p/{token}` serves. A server that verifies the bytes it serves must
+answer that link with the safe failure.
+
 The contract itself fixes the token shape, TTL, chrome, headers and safe
 failure; those assertions are not declared expectations.
 

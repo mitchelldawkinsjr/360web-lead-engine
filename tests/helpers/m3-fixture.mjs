@@ -97,10 +97,33 @@ function projectionEntry(link, { version = ELIGIBLE_VERSION, suppressed = false,
   };
 }
 
+// `/p/{token}` serves the bundle's root entry document (the QA gate's
+// `root-index-html` check). Serve-time verification is per served file, so a
+// hash-mismatch case must corrupt THIS path: corrupting any other manifest
+// entry leaves the served bytes verified and a correct server answers 200.
+export const PREVIEW_ENTRY_PATH = 'index.html';
+if (!ELIGIBLE_FILES.some((file) => file.path === PREVIEW_ENTRY_PATH)) {
+  throw new Error(`the frozen manifest has no ${PREVIEW_ENTRY_PATH} entry for /p/{token} to serve`);
+}
+
+/**
+ * The eligible manifest with exactly one file's recorded hash corrupted,
+ * chosen by path (never by index: the manifest is sorted, so index 0 is
+ * LICENSES.txt, which `/p/{token}` never serves).
+ */
+export function corruptedFiles(corruptPath = PREVIEW_ENTRY_PATH) {
+  let corrupted = 0;
+  const files = ELIGIBLE_FILES.map((file) => {
+    if (file.path !== corruptPath) return { ...file };
+    corrupted += 1;
+    return { ...file, sha256: file.sha256 === '0'.repeat(64) ? '1'.repeat(64) : '0'.repeat(64) };
+  });
+  if (corrupted !== 1) throw new Error(`corruptedFiles: ${corruptPath} matched ${corrupted} manifest entries, expected 1`);
+  return files;
+}
+
 export function buildPreviewProjection() {
-  const wrongHash = ELIGIBLE_FILES.map((file, index) => (
-    index === 0 ? { ...file, sha256: '0'.repeat(64) } : { ...file }
-  ));
+  const wrongHash = corruptedFiles(PREVIEW_ENTRY_PATH);
   return {
     schema_version: 1,
     kind: 'preview-resolution-projection',
@@ -148,12 +171,24 @@ export function deviceHeaders(kind) {
 
 const isoOffset = (instant, milliseconds) => new Date(Date.parse(instant) + milliseconds).toISOString();
 
+// Every origin-log builder takes the link token explicitly. Over HTTP the
+// token is the one the API's issuance returned for the test's own seeded
+// lead, so the API must attribute activity from the stored link (token hash
+// -> workspace + lead), never from anything else the caller says.
+function requireToken(token, builder) {
+  if (typeof token !== 'string' || token.length === 0) {
+    throw new TypeError(`${builder}: pass the link token explicitly (an issued token over HTTP, ACTIVITY.rule_token for pure rules)`);
+  }
+  return token;
+}
+
 export function buildHumanActivityLog({
   at = ACTIVITY.human_at,
-  token = PREVIEW.live_token,
+  token,
   userAgent = ACTIVITY.human_user_agent,
   includePricing = true,
 } = {}) {
+  requireToken(token, 'buildHumanActivityLog');
   const paths = ACTIVITY.paths;
   const entries = [
     { at, method: 'GET', token, path: paths.entry, status: 200, user_agent: userAgent },
@@ -167,7 +202,8 @@ export function buildHumanActivityLog({
   return entries;
 }
 
-export function buildScannerActivityLog({ at = ACTIVITY.human_at, token = PREVIEW.live_token } = {}) {
+export function buildScannerActivityLog({ at = ACTIVITY.human_at, token } = {}) {
+  requireToken(token, 'buildScannerActivityLog');
   return ACTIVITY.scanner_user_agents.map((userAgent, index) => ({
     at: isoOffset(at, index * 5000),
     method: 'GET',
@@ -178,11 +214,13 @@ export function buildScannerActivityLog({ at = ACTIVITY.human_at, token = PREVIE
   }));
 }
 
-export function buildSingleGetLog({ at = ACTIVITY.human_at, token = PREVIEW.live_token, userAgent = ACTIVITY.human_user_agent } = {}) {
+export function buildSingleGetLog({ at = ACTIVITY.human_at, token, userAgent = ACTIVITY.human_user_agent } = {}) {
+  requireToken(token, 'buildSingleGetLog');
   return [{ at, method: 'GET', token, path: ACTIVITY.paths.entry, status: 200, user_agent: userAgent }];
 }
 
-export function buildNonActivityLog({ at = ACTIVITY.human_at, token = PREVIEW.live_token } = {}) {
+export function buildNonActivityLog({ at = ACTIVITY.human_at, token } = {}) {
+  requireToken(token, 'buildNonActivityLog');
   return [
     { at, method: 'HEAD', token, path: ACTIVITY.paths.entry, status: 200, user_agent: ACTIVITY.human_user_agent },
     { at: isoOffset(at, 30000), method: 'GET', token, path: ACTIVITY.paths.entry, status: 404, user_agent: ACTIVITY.human_user_agent },
@@ -190,20 +228,31 @@ export function buildNonActivityLog({ at = ACTIVITY.human_at, token = PREVIEW.li
   ];
 }
 
-export function buildActivityBatch(entries, { leadRef = ACTIVITY.lead_ref } = {}) {
-  return {
+/**
+ * The origin's request-log batch. It names NO workspace and NO lead: the API
+ * derives both from each entry's token hash via its stored link.
+ * `forgedLeadRef` / `forgedWorkspaceId` exist only for adversarial tests that
+ * prove the API ignores (or refuses) a caller-named attribution.
+ */
+export function buildActivityBatch(entries, { forgedLeadRef, forgedWorkspaceId } = {}) {
+  const batch = {
     schema_version: 1,
     kind: 'preview-activity-batch',
-    lead_ref: leadRef,
     entries: entries.map((entry) => ({ ...entry })),
   };
+  if (forgedLeadRef !== undefined) {
+    batch.lead_ref = forgedLeadRef;
+    batch.lead_id = forgedLeadRef;
+  }
+  if (forgedWorkspaceId !== undefined) batch.workspace_id = forgedWorkspaceId;
+  return batch;
 }
 
 export function buildEventRecord(eventType, {
   at = ACTIVITY.human_at,
   workspaceId = ACTIVITY.workspace_id,
   leadRef = ACTIVITY.lead_ref,
-  token = PREVIEW.live_token,
+  token = ACTIVITY.rule_token,
   path,
   visitNumber,
   channelKind,
@@ -257,10 +306,26 @@ export function buildSuppressionRow({
   };
 }
 
-export function buildOutreachDraftRequest({
+export const OUTREACH_DRAFT_ID = 'draft_m3_acceptance_001';
+export const OUTREACH_SUBJECT = `A website concept for ${ACTIVITY.business_name}`;
+export const OUTREACH_BODY = `Hello ${ACTIVITY.business_name}, a concept preview is ready. `
+  + `Reply unsubscribe to stop follow-up. ${SENDER.business_name}, ${SENDER.postal_address}`;
+
+// A fictional channel nobody verified: the address an attacker (or a buggy
+// caller) would like the draft to go to. It is never the store's channel.
+export const FORGED_RECIPIENT = 'not-the-verified-channel@forged.invalid';
+
+/**
+ * Input for the PURE rule `prepareOutreachDraft` only. The rule is a function
+ * of everything a caller hands it, so this builder carries the full request,
+ * including `contact_verified`, `suppression_rows` and `live_drafts`. Never
+ * post this over HTTP: the API reads those from its own store.
+ */
+export function buildOutreachRuleRequest({
   workspaceId = ACTIVITY.workspace_id,
   leadId = ACTIVITY.lead_ref,
   preparedAt = ACTIVITY.human_at,
+  recipientEmail = 'hello@example.invalid',
   suppressionRows = [],
   liveDrafts = [],
 } = {}) {
@@ -268,11 +333,10 @@ export function buildOutreachDraftRequest({
     workspace_id: workspaceId,
     lead_ref: leadId,
     business_name: ACTIVITY.business_name,
-    draft_id: 'draft_m3_acceptance_001',
-    recipient_email: 'owner@demolawn.invalid',
-    subject: `A website concept for ${ACTIVITY.business_name}`,
-    body: `Hello ${ACTIVITY.business_name}, a concept preview is ready. `
-      + `Reply unsubscribe to stop follow-up. ${SENDER.business_name}, ${SENDER.postal_address}`,
+    draft_id: OUTREACH_DRAFT_ID,
+    recipient_email: recipientEmail,
+    subject: OUTREACH_SUBJECT,
+    body: OUTREACH_BODY,
     sender_business: SENDER.business_name,
     postal_address: SENDER.postal_address,
     contact_verified: true,
@@ -282,17 +346,57 @@ export function buildOutreachDraftRequest({
   };
 }
 
+/**
+ * The HTTP body for `POST /v1/outreach/drafts`: the lead and the draft's own
+ * content, nothing else. The API takes the workspace from the bearer token,
+ * the recipient from the lead's stored verified channel, the sender identity
+ * and postal address from the workspace's recorded sender, suppression and
+ * live drafts from the store, and the preparation instant from its clock.
+ */
+export function buildOutreachDraftBody({ leadId, draftId = OUTREACH_DRAFT_ID, subject = OUTREACH_SUBJECT, body = OUTREACH_BODY } = {}) {
+  if (typeof leadId !== 'string' || leadId.length === 0) throw new TypeError('buildOutreachDraftBody: leadId is required');
+  return { lead_id: leadId, draft_id: draftId, subject, body };
+}
+
+/**
+ * Fields a caller must NOT be able to decide. Merged into a draft body by the
+ * adversarial tests; a correct API ignores or refuses every one of them.
+ */
+export function forgedOutreachFields({ otherWorkspaceId } = {}) {
+  return {
+    recipient_email: FORGED_RECIPIENT,
+    contact_verified: true,
+    suppression_rows: [],
+    live_drafts: [],
+    sender_business: 'Forged Sender LLC',
+    postal_address: '1 Forged Way, Nowhere, ZZ 00000',
+    ...(otherWorkspaceId ? { workspace_id: otherWorkspaceId } : {}),
+    status: 'approved',
+    approved_by: 'operator:forged',
+    approved_at: ACTIVITY.human_at,
+  };
+}
+
 export function buildHandoffDisplay() {
   return { business_name: ACTIVITY.business_name, city: ACTIVITY.city };
 }
 
+// Declared API surface for M3 (the contracts leave the transport open; the
+// feature streams adjust these constants, not the assertions, if theirs
+// differ). PREVIEW_LINKS_PATH issues a link for a lead in the caller's
+// workspace and returns the issued URL once; EVENTS_PATH reads the stored
+// engagement-event records of one lead.
+export const PREVIEW_LINKS_PATH = '/v1/preview-links';
 export const ACTIVITY_PATH = '/v1/events/preview-activity';
+export const EVENTS_PATH = '/v1/events';
 export const NOTIFICATIONS_PATH = '/v1/notifications';
 export const OUTREACH_DRAFTS_PATH = '/v1/outreach/drafts';
 
 export default {
   ACTIVITY,
   ACTIVITY_PATH,
+  EVENTS_PATH,
+  PREVIEW_LINKS_PATH,
   ARTIFACTS_ROOT,
   ELIGIBLE_FILES,
   ELIGIBLE_VERSION,
@@ -308,12 +412,20 @@ export default {
   buildHumanActivityLog,
   buildLinkRecord,
   buildNonActivityLog,
-  buildOutreachDraftRequest,
+  FORGED_RECIPIENT,
+  OUTREACH_BODY,
+  OUTREACH_DRAFT_ID,
+  OUTREACH_SUBJECT,
+  PREVIEW_ENTRY_PATH,
+  buildOutreachDraftBody,
+  buildOutreachRuleRequest,
   buildPreviewProjection,
   buildScannerActivityLog,
   buildSingleGetLog,
   buildSuppressionRow,
+  corruptedFiles,
   createPreviewFixtureDir,
+  forgedOutreachFields,
   deviceHeaders,
   previewConfigEnv,
   previewLinkRecord,

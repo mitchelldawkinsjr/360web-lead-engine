@@ -28,6 +28,8 @@
     "business_name": "Demo Lawn Care",
     "city": "Caledonia",
     "human_at": "2026-12-12T19:30:00.000Z",
+    "rule_token": "Vq3Lx8Tn2Wb6Ys9Kd4Hm7Rf1",
+    "rule_token_note": "Rehearsal token for the pure activity/notification rule properties only, where attribution is passed explicitly to the rule. Over HTTP the API tests never use a constant: they issue a link for their own seeded lead and use the token the issuance returns, so attribution must come from the stored link.",
     "human_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15",
     "phone_user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
     "scanner_user_agents": [
