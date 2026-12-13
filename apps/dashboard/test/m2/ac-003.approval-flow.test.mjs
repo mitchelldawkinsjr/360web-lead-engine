@@ -23,7 +23,8 @@ const SKIP_DASHBOARD =
   'AC-003 awaits the M2 dashboard stream: the artifact queue, detail and decision routes are not implemented yet. '
   + 'Enable by removing this skip option when the operator can approve, reject and regenerate a version.';
 
-const OPERATOR = 'operator:fixture';
+// No colon: Basic auth splits user:password at the first colon.
+const OPERATOR = 'operator-fixture';
 const PASSWORD = 'test-password';
 const AUTH = { authorization: `Basic ${Buffer.from(`${OPERATOR}:${PASSWORD}`).toString('base64')}` };
 const HASH = 'a'.repeat(64);
@@ -102,6 +103,14 @@ const postDecision = (base, form, headers = {}) => fetch(`${base}/artifact/decis
   body: new URLSearchParams(form),
 });
 
+// Live today: the fixture credentials authenticate against the current
+// dashboard, so an enabled suite cannot fail on 401 for the wrong reason.
+test('AC-003: the fixture operator credentials sign in to the current dashboard', () => withDashboard(async ({ base }) => {
+  assert.notEqual((await getPage(base, '/')).status, 401, 'the fixture credentials authenticate');
+  const wrong = { authorization: `Basic ${Buffer.from(`${OPERATOR}:not-the-password`).toString('base64')}` };
+  assert.equal((await getPage(base, '/', wrong)).status, 401, 'and a wrong password does not');
+}));
+
 test('AC-003: the pending queue lists QA-passed drafts and never a rejected version', { skip: SKIP_DASHBOARD }, () => withDashboard(async ({ base, stub }) => {
   const response = await getPage(base, '/artifacts?queue=pending');
   assert.equal(response.status, 200);
@@ -120,6 +129,8 @@ test('AC-003: an open draft offers approve, reject, regenerate and a preview, bu
   assert.match(html, /regenerate/i);
   assert.match(html, new RegExp(DRAFT.artifact_id));
   assert.match(html, /pass/i);
+  // G3 reviews the preview: a link naming this version that the operator can open before deciding.
+  assert.match(html, new RegExp(`<a[^>]+href="[^"]*${DRAFT.artifact_id}[^"]*"[^>]*>[^<]*preview`, 'i'), 'the draft links its preview');
   assert.ok(!/\/outreach|send now|contact now|publish now/i.test(html), 'the G3 page offers no contact or publish action');
 }));
 
@@ -162,7 +173,7 @@ test('AC-003: an API refusal becomes one notice and is never retried', { skip: S
   assert.equal(response.status, 303);
   assert.match(decodeURIComponent(response.headers.get('location') ?? ''), /already_decided/);
   assert.equal(stub.requests.length, 1, 'a refusal is not retried');
-}), { refuse: true });
+}, { refuse: true }));
 
 test('AC-003: cross-origin and origin-less decisions are refused before the API is called', { skip: SKIP_DASHBOARD }, () => withDashboard(async ({ base, stub }) => {
   const cross = await postDecision(base, { artifact_id: DRAFT.artifact_id, decision: 'approve' }, { origin: 'https://evil.example.invalid' });

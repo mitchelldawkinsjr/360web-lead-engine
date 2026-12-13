@@ -28,7 +28,9 @@ foundation property tests run today against the already-frozen pure rules.
 | AC-001 foundation — renderer determinism, escaping, forbidden facts, tel safety, mock import guards | `ac-001.render.property.test.mjs` | **live today** |
 | AC-002 — preview file bytes equal ZIP entry bytes equal manifest hashes | `ac-002.preview-zip-hashes.test.mjs` | awaiting the M2 artifact routes |
 | AC-002 foundation — deterministic ZIP round-trip and per-file hash equality | `ac-002.preview-zip.property.test.mjs` | **live today** |
-| AC-003 — rejected output cannot be approved, previewed, downloaded or contacted | `ac-003.rejected-not-contactable.test.mjs` | awaiting the M2 approval + M3 outreach routes |
+| AC-003 — rejected output cannot be approved, previewed, downloaded or made eligible; cap and budget bind direct generation and regeneration | `ac-003.rejected-not-contactable.test.mjs` | awaiting the M2 approval routes only |
+| AC-003 outreach probe — a rejected-only lead gets no draft through the real lead gates | same file, separate test | awaiting the M2 approval routes **and** the M3 outreach route |
+| AC-003 outreach shapes — the probe's request and record match the frozen outreach rules | same file | **live today** |
 | AC-003 foundation — eligibility, human-only decisions, rejection, retry cap and budget | `ac-003.rejected-not-contactable.property.test.mjs` | **live today** |
 
 The live files run now because their targets already exist: the deterministic
@@ -69,6 +71,10 @@ contracts named in each row are the frozen behavior.
   the process (ADR 0006: the VPS artifact directory; a temporary directory in
   tests). The store stays `:memory:` or a temporary SQLite file exactly as the
   M1 suites already run it.
+- **Config knob** — `copyAdapter`: the renderer's existing copy/model adapter
+  port (`src/render/copy.mjs`: `{ id, model, proposeCopy(facts) → { values,
+  cost_usd } }`). Unset means the deployment default (Ollama); the budget
+  test injects `createStubCopyAdapter` and counts its calls.
 - **Generation** — `POST /v1/generation/drafts` with an admin-scoped bearer
   token. The body is the contract's own business brief
   (`SITE-TEMPLATES-AND-RENDERER.md` §4): `schema_version`, `kind`,
@@ -78,16 +84,22 @@ contracts named in each row are the frozen behavior.
   answer is an artifact record (below) with `approval_state: "draft" | "qa_failed"`.
   A refused brief or pack answers `400`/`422` with `{ error }` from the
   renderer's own vocabulary (`brief_invalid`, `pack_invalid`,
-  `template_unknown`, `render_failed`) and writes nothing.
+  `template_unknown`, `render_failed`) and writes nothing. The retry limits
+  (`GENERATION-APPROVAL.md` §5) bind here too, checked before the adapter is
+  called: a sixth attempt for one lead lineage answers `409 cap_exhausted`,
+  and an attempt once the lineage's recorded cost is ≥ $5.00 answers
+  `409 budget_exhausted`; neither writes a version. The delivered file set
+  is the pack's files plus `LICENSES.txt` (storage contract §3.2).
 - **Artifact read** — `GET /v1/artifacts` lists the workspace's versions
   (`artifacts` / `results` / `rows`); `GET /v1/artifacts/{artifact_id}` returns
   the version record: `workspace_id`, `artifact_id`, `lead_ref`,
   `template_id`, `template_version`, `lineage_ordinal`, `supersedes`,
   `approval_state`, `generated_at`, `bundle_zip_sha256`, `manifest`
   (`ARTIFACT-AND-CLAIM-RECORDS.md`), `generation` (with `qa` and
-  `cost_micro_usd`, `ARTIFACT-VERSIONS-AND-STORAGE.md` §3.3) and `files` with
-  `{ path, bytes, sha256, text }` for the delivered text files. Unknown or
-  other-workspace ids answer `404`.
+  `cost_micro_usd`, `ARTIFACT-VERSIONS-AND-STORAGE.md` §3.3), `files` with
+  `{ path, bytes, sha256, text }` for the delivered text files, and
+  `outreach_eligible` — derived at read time, never stored (§4: `approved`
+  and QA `pass`). Unknown or other-workspace ids answer `404`.
 - **G3 decisions** — `POST /v1/artifacts/{artifact_id}/decisions` with an
   admin-scoped token and the contract's decision record
   (`GENERATION-APPROVAL.md` §2): `decision`, `reviewer`, `decided_at`,
@@ -98,24 +110,31 @@ contracts named in each row are the frozen behavior.
   `cap_exhausted`, `budget_exhausted`, …). `GET` on the same path returns the
   append-only decisions (`decisions` / `results` / `rows`), so a duplicate or
   concurrent retry leaves exactly one record.
-- **Preview files** — `GET /v1/artifacts/{artifact_id}/files/{path}` serves
-  the stored `files/<path>` bytes verbatim, with an admin-scoped token, only
-  when the version is outreach-eligible (`approved` + QA `pass`); otherwise
-  `409` and no bytes. Unknown or other-workspace ids answer `404`; a path that
-  does not name a manifest file or tries to climb out of the prefix is
-  refused.
+- **Operator preview files** — `GET /v1/artifacts/{artifact_id}/files/{path}`
+  serves the stored `files/<path>` bytes verbatim to an admin-scoped token
+  for a `draft` or `approved` version, so G3 reviews the preview before
+  deciding. The bytes never render as a page on the API origin (origin
+  separation §1.2): `x-content-type-options: nosniff` plus a `sandbox` CSP
+  or `content-disposition: attachment`. A `rejected` or `revoked` version
+  answers `409` and no bytes. Unknown or other-workspace ids answer `404`; a
+  path that does not name a manifest file or tries to climb out of the
+  prefix is refused.
 - **Bundle ZIP** — `GET /v1/artifacts/{artifact_id}/bundle.zip` serves the
-  stored deterministic `bundle.zip` (storage contract §4) under the same
-  eligibility and workspace rules. The ZIP hash equals
+  stored deterministic `bundle.zip` (storage contract §4) only when the
+  version is outreach-eligible (`approved` + QA `pass`); otherwise `409`.
+  Same workspace rules. The ZIP hash equals
   `bundle_zip_sha256`, its entries are exactly the manifest file set, and its
   entry bytes equal the preview bytes per file.
-- **Outreach preparation** — `POST /v1/outreach/drafts` with an admin-scoped
-  token and `{ lead_ref, artifact_id? }` (the M3 outreach surface). A request
-  naming a non-eligible artifact is refused (`409`/`422`,
-  `version_not_eligible` / `rejected_not_eligible` / `no_eligible_version`)
-  with no `draft_id`; the only eligible version a lead may resolve to is its
-  newest `approved` + QA `pass` version. This is the contactability probe for
-  AC-003.
+- **Outreach probe (separately skipped, M3)** — uses the M3 suite's declared
+  `POST /v1/outreach/drafts` body unchanged (`buildOutreachDraftBody`:
+  `lead_id`, `draft_id`, `subject`, `body`; the API supplies workspace,
+  recipient, sender, postal address, suppression and instant) and the
+  frozen draft record allowlist, which carries no `artifact_id`. Both leads
+  walk the real gates `review → site_approved → outreach_ready`. A lead
+  whose only version is rejected gets a `409`/`422` (at a gate or at
+  preparation) and no stored draft; the approved lead prepares a record that
+  passes `checkOutreachDraftRecord`. The refusal code is the outreach
+  stream's to assign.
 
 ## Adversarial cases
 
@@ -134,7 +153,11 @@ contracts named in each row are the frozen behavior.
 - duplicate and concurrent decisions yield one durable record, and a refused
   regeneration leaves the lineage and spend unchanged;
 - a decision without a durable instant or a required reason is refused;
-- the five-attempt cap is refused before any new version is created;
+- the five-attempt cap and the $5.00 budget are refused on direct
+  generation and on regenerate before any version is written or the copy
+  adapter is called;
+- a brief naming another workspace is scoped to the token's workspace (or
+  refused), and the other workspace can neither list nor read it;
 - every refusal is observed with the outbound-call guard
   (`tests/helpers/m2-fixture.mjs`), which records and refuses every fetch /
   HTTP request outside the app under test — a guard that is removed makes the
@@ -145,7 +168,7 @@ contracts named in each row are the frozen behavior.
 - `tests/helpers/m2-fixture.mjs` — the fictional workspace ids, reviewer,
   decision instant and route constants; `buildBrief` / `templateBrief` /
   `buildBriefFromIntake` over the frozen three briefs; `buildDecision`,
-  `buildOutreachRequest`, `seedIngestionBody`; `normalizeFiles`,
+  `createStubCopyAdapter`, `seedIngestionBody`; `normalizeFiles`,
   `sha256Hex`, `manifestDigest`, `buildManifest`, and `mockLoImport` — an
   independent provider-side mock of Launch & Own's import rules and digest;
   `withHttpApp`, `jsonFetch`, `startStubServer` and `withOutboundGuard`.

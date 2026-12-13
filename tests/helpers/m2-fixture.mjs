@@ -73,7 +73,6 @@ export const ROUTES = Object.freeze({
     `/v1/artifacts/${encodeURIComponent(artifactId)}/files/${filePath.split('/').map(encodeURIComponent).join('/')}`,
   artifactBundle: (artifactId) => `/v1/artifacts/${encodeURIComponent(artifactId)}/bundle.zip`,
   artifactDecisions: (artifactId) => `/v1/artifacts/${encodeURIComponent(artifactId)}/decisions`,
-  outreach: '/v1/outreach/drafts',
 });
 
 const clone = (value) => structuredClone(value);
@@ -146,13 +145,27 @@ export function buildDecision({
   };
 }
 
-export function buildOutreachRequest({ leadRef, artifactId }) {
-  return {
-    schema_version: 1,
-    kind: 'outreach-draft-request',
-    lead_ref: leadRef,
-    artifact_id: artifactId,
+// A recording stub for the renderer's existing copy/model adapter port
+// (`src/render/copy.mjs`, SITE-TEMPLATES-AND-RENDERER.md §6): fixed copy at
+// a fixed per-call cost. `calls` counts proposeCopy invocations, so a test
+// can prove a refused generation never reached the (paid) model.
+export function createStubCopyAdapter({ costUsd = 0, id = 'stub', model = 'fixture-1' } = {}) {
+  const adapter = {
+    id,
+    model,
+    calls: 0,
+    proposeCopy(facts) {
+      adapter.calls += 1;
+      return {
+        values: {
+          headline: `Local service in ${facts.city}`,
+          about: `${facts.business_name} is a fictional fixture business; no customer is contacted.`,
+        },
+        cost_usd: costUsd,
+      };
+    },
   };
+  return adapter;
 }
 
 // --- file-set helpers ----------------------------------------------------
@@ -461,7 +474,7 @@ export default {
   buildDecision,
   buildGenerationRequest,
   buildManifest,
-  buildOutreachRequest,
+  createStubCopyAdapter,
   createTempDir,
   isImportablePath,
   jsonFetch,

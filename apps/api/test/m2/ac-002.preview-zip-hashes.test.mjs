@@ -54,10 +54,25 @@ async function rawFetch(base, pathname, token = TOKENS.admin) {
   });
   return {
     status: response.status,
-    contentType: response.headers.get('content-type') ?? '',
+    headers: response.headers,
     bytes: Buffer.from(await response.arrayBuffer()),
   };
 }
+
+// The operator preview hands back the stored bytes verbatim, and they can
+// never render as a live page on the authenticated API origin (origin
+// separation §1.2): served sandboxed or as a download, never sniffed.
+function assertOperatorPreview(preview, file, label) {
+  assert.equal(preview.status, 200, `${label} operator preview failed`);
+  assert.equal(preview.bytes.byteLength, file.bytes, `${label} preview length`);
+  assert.equal(sha256Hex(preview.bytes), file.sha256, `${label} preview hash`);
+  assert.equal(preview.headers.get('x-content-type-options'), 'nosniff', `${label} is not sniffed`);
+  const csp = preview.headers.get('content-security-policy') ?? '';
+  const disposition = preview.headers.get('content-disposition') ?? '';
+  assert.ok(/\bsandbox\b/.test(csp) || /^attachment\b/i.test(disposition), `${label} cannot render on the API origin`);
+}
+
+const eligibleOf = async (call, artifactId) => (await readArtifact(call, artifactId)).body.outreach_eligible;
 
 function manifestFiles(record) {
   if (record?.manifest?.files) return record.manifest.files;
@@ -80,6 +95,14 @@ test('AC-002: preview file bytes and ZIP entry bytes hash-match the manifest for
       ?? artifact.body.generation?.bundle_zip_sha256
       ?? generated.body.bundle_zip_sha256;
 
+    // G3 reviews the preview, so the operator sees the draft's stored bytes
+    // before approving; delivery and eligibility stay closed until approval.
+    for (const file of listed) {
+      assertOperatorPreview(await rawFetch(base, ROUTES.artifactFile(artifactId, file.path)), file, `${templateId}/${file.path} (draft)`);
+    }
+    assert.equal((await rawFetch(base, ROUTES.artifactBundle(artifactId))).status, 409, `${templateId} draft ZIP is not delivered`);
+    assert.equal(await eligibleOf(call, artifactId), false, `${templateId} draft is not outreach-eligible`);
+
     const approved = await decide(call, artifactId, buildDecision({
       artifactId,
       decision: 'approve',
@@ -87,13 +110,12 @@ test('AC-002: preview file bytes and ZIP entry bytes hash-match the manifest for
       bundleZipSha256: expectedZipHash,
     }));
     assert.equal(approved.status, 200, `${templateId} approval failed: ${JSON.stringify(approved.body)}`);
+    assert.equal(await eligibleOf(call, artifactId), true, `${templateId} approved + QA pass is outreach-eligible`);
 
     // Preview: every served file is byte-identical to its manifest entry.
     for (const file of listed) {
       const preview = await rawFetch(base, ROUTES.artifactFile(artifactId, file.path));
-      assert.equal(preview.status, 200, `${templateId}/${file.path} preview failed`);
-      assert.equal(preview.bytes.byteLength, file.bytes, `${templateId}/${file.path} preview length`);
-      assert.equal(sha256Hex(preview.bytes), file.sha256, `${templateId}/${file.path} preview hash`);
+      assertOperatorPreview(preview, file, `${templateId}/${file.path}`);
 
       // The route serves the delivered bytes, not a rewritten or chrome-wrapped copy.
       assert.ok(!preview.bytes.toString('utf8').includes('preview-chrome'), `${templateId}/${file.path} carries no stored chrome`);
@@ -140,14 +162,16 @@ test('AC-002: an approval that pins different bytes is refused and the version n
   assert.equal(refused.body.error, 'hash_mismatch');
   assert.equal((await readArtifact(call, artifactId)).body.approval_state, 'draft', 'a refused decision changes no state');
 
-  // A draft is not outreach-eligible, so neither preview nor ZIP may serve.
-  assert.equal((await rawFetch(base, ROUTES.artifactFile(artifactId, 'index.html'))).status, 409);
+  // The draft stays reviewable (operator preview) but is neither delivered nor eligible.
+  assert.equal((await rawFetch(base, ROUTES.artifactFile(artifactId, 'index.html'))).status, 200);
   assert.equal((await rawFetch(base, ROUTES.artifactBundle(artifactId))).status, 409);
+  assert.equal(await eligibleOf(call, artifactId), false);
 
   // Approving the real bytes succeeds, proving the refusal was the pin, not the route.
   const approved = await decide(call, artifactId, buildDecision({ artifactId, decision: 'approve', bundleZipSha256: realHash }));
   assert.equal(approved.status, 200);
-  assert.equal((await rawFetch(base, ROUTES.artifactFile(artifactId, 'index.html'))).status, 200);
+  assert.equal((await rawFetch(base, ROUTES.artifactBundle(artifactId))).status, 200);
+  assert.equal(await eligibleOf(call, artifactId), true);
 }));
 
 test('AC-002: a revoked or replaced approval stops serving the old bytes', { skip: SKIP_ARTIFACTS }, () => withArtifactApi(async ({ call, base }) => {
@@ -165,11 +189,14 @@ test('AC-002: a revoked or replaced approval stops serving the old bytes', { ski
   assert.equal((await readArtifact(call, artifactId)).body.approval_state, 'revoked');
   assert.equal((await rawFetch(base, ROUTES.artifactFile(artifactId, 'index.html'))).status, 409);
   assert.equal((await rawFetch(base, ROUTES.artifactBundle(artifactId))).status, 409);
+  assert.equal(await eligibleOf(call, artifactId), false);
 
-  // A newer draft does not inherit the old approval or its bytes.
+  // A newer draft does not inherit the old approval: reviewable, not delivered.
   const newer = await generate(call, buildBrief('cleaning', { facts: { business_name: 'Freshpoint Cleaning Services', city: 'Grand Rapids' } }));
   assert.equal(newer.status, 200);
-  assert.equal((await rawFetch(base, ROUTES.artifactFile(newer.body.artifact_id, 'index.html'))).status, 409);
+  assert.equal((await rawFetch(base, ROUTES.artifactFile(newer.body.artifact_id, 'index.html'))).status, 200);
+  assert.equal((await rawFetch(base, ROUTES.artifactBundle(newer.body.artifact_id))).status, 409);
+  assert.equal(await eligibleOf(call, newer.body.artifact_id), false);
 }));
 
 test('AC-002: unknown, cross-tenant and traversal requests never serve a byte', { skip: SKIP_ARTIFACTS }, () => withArtifactApi(async ({ call, base }) => {

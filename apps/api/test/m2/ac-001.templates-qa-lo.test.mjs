@@ -22,7 +22,6 @@ import {
   REJECTED_BRIEF,
   ROUTES,
   TEMPLATE_IDS,
-  WORKSPACE_A,
   WORKSPACE_B,
   buildBrief,
   buildManifest,
@@ -80,7 +79,9 @@ test('AC-001: landscaping, cleaning and auto-detailing briefs render, pass QA, a
     const artifact = await readArtifact(call, generated.body.artifact_id);
     assert.equal(artifact.status, 200);
     const files = filesWithContent(artifact.body);
-    assert.deepEqual(files.map((file) => file.path), ['index.html', 'styles.css']);
+    // The pack's two files plus the in-set LICENSES.txt the storage contract
+    // requires (ARTIFACT-VERSIONS-AND-STORAGE.md §3.2); byte-order sorted.
+    assert.deepEqual(files.map((file) => file.path), ['LICENSES.txt', 'index.html', 'styles.css']);
     assert.ok(files.find((file) => file.path === 'index.html').bytes.length > 0, 'root index.html is delivered');
 
     assert.equal(validateExport(files).ok, true, `${templateId} passes the portable export contract`);
@@ -139,19 +140,34 @@ test('AC-001: an unknown template id is refused without writing anything', { ski
 }));
 
 test('AC-001: generation is workspace-scoped from the token, not the brief body', { skip: SKIP_GENERATION }, () => withGenerationApi(async ({ call }) => {
-  const brief = buildBrief('cleaning', { workspaceId: WORKSPACE_A });
-  const generated = await generate(call, brief);
-  assert.equal(generated.status, 200);
-  assert.equal(generated.body.workspace_id, WORKSPACE, 'workspace A token wins');
+  const listOf = (body) => body.artifacts ?? body.results ?? body.rows ?? [];
+  assert.notEqual(WORKSPACE_B, WORKSPACE, 'the forged body workspace really differs from the token workspace');
 
-  const crossTenant = await generate(call, { ...brief, workspace_id: WORKSPACE_B }, TOKENS.otherAdmin);
-  assert.equal(crossTenant.status, 200, 'workspace B may generate its own draft');
-  assert.equal(crossTenant.body.workspace_id, OTHER_WORKSPACE);
-  assert.notEqual(crossTenant.body.artifact_id, generated.body.artifact_id);
+  // Workspace A's token, a brief that names workspace B: the body never decides.
+  const forged = await generate(call, buildBrief('cleaning', { workspaceId: WORKSPACE_B }));
+  if (forged.status === 200) {
+    assert.equal(forged.body.workspace_id, WORKSPACE, 'scoped to the token workspace, not the body');
+    const own = await readArtifact(call, forged.body.artifact_id);
+    assert.equal(own.status, 200);
+    assert.equal(own.body.workspace_id, WORKSPACE);
+    assert.equal((await readArtifact(call, forged.body.artifact_id, TOKENS.otherAdmin)).status, 404, 'workspace B cannot read it');
+  } else {
+    assert.ok([400, 403, 422].includes(forged.status), `a mismatched workspace is scoped or refused, got ${forged.status}`);
+    assert.equal(forged.body.artifact_id, undefined, 'a refused brief writes nothing');
+  }
 
-  const hidden = await readArtifact(call, generated.body.artifact_id, TOKENS.otherAdmin);
-  assert.equal(hidden.status, 404, 'workspace B can never read workspace A art');
-  assert.equal((await readArtifact(call, crossTenant.body.artifact_id, TOKENS.admin)).status, 404);
+  // Whatever the outcome, nothing landed in workspace B.
+  const otherList = await call('GET', ROUTES.artifacts, { token: TOKENS.otherAdmin });
+  assert.equal(otherList.status, 200);
+  assert.deepEqual(listOf(otherList.body), [], 'workspace B lists nothing it did not generate');
+
+  // Workspace B generating its own draft stays in B and is invisible to A.
+  const own = await generate(call, buildBrief('cleaning', { workspaceId: WORKSPACE_B }), TOKENS.otherAdmin);
+  assert.equal(own.status, 200, 'workspace B may generate its own draft');
+  assert.equal(own.body.workspace_id, OTHER_WORKSPACE);
+  assert.equal((await readArtifact(call, own.body.artifact_id, TOKENS.admin)).status, 404);
+  const ownList = listOf((await call('GET', ROUTES.artifacts, { token: TOKENS.admin })).body);
+  assert.ok(!ownList.some((row) => row.artifact_id === own.body.artifact_id), 'workspace A never lists B art');
 }));
 
 test('AC-001: an unauthenticated or ingest-scoped generation request is refused', { skip: SKIP_GENERATION }, () => withGenerationApi(async ({ call }) => {

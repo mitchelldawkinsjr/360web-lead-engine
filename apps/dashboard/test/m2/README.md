@@ -38,7 +38,9 @@ stream; the implementing stream removes it.
   link to the detail page. A `rejected` or `revoked` version is not in the
   pending queue.
 - **Detail**: `GET /artifact?artifact_id=` renders the version's QA evidence,
-  stored `bundle_zip_sha256`, preview link, and the G3 controls:
+  stored `bundle_zip_sha256`, a preview link (an `<a>` whose href names the
+  artifact id and whose text says "preview", so G3 reviews the draft before
+  deciding), and the G3 controls:
   - `approve` when the QA result is a pass and the state is open;
   - `reject` from an open state, with a required reason;
   - `regenerate` from an open or approved state, with a required reason;
