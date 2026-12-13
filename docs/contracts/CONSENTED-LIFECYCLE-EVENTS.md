@@ -1,15 +1,11 @@
 # Consented lifecycle events contract (Lead Engine ↔ Launch & Own)
 
-**Status:** Proposed, revision 1 (`schema_version: 1`). Awaiting Launch &
-Own and owner sign-off at **G1**
-([lifecycle and review gates](../architecture/LIFECYCLE-AND-REVIEW-GATES.md))
-— an agent may prepare this evidence but not approve it. Until it is
-signed off, no module code may claim to implement it beyond the frozen
-rules module and offline check below. The milestone's own posture
-governs the whole contract: **mock initially; confirm actual L&O
-support** — the module, the fixture and the check below are the entire
-implementation until L&O confirms its counter, its keys and its
-emission points at sign-off (open point 1).
+**Status:** Signed off at **G1** on 2026-12-12, revision 1 (`schema_version:
+1`), by the owner, who also owns Launch & Own and signs for that side. The
+contract is accepted as written: §5 records how each open point is decided.
+Module code may implement this contract. The milestone's posture still
+governs: **mock initially; confirm actual L&O support**. The mock stays the
+implementation until Launch & Own ships its counter, keys and emission points.
 
 This contract freezes the sixth M4 bullet: **Proposed minimal
 consented lifecycle events: claim.completed, site.imported,
@@ -319,7 +315,15 @@ transport-shaped name on the surface.
 | Deployment, repository or account authorization | [claim exchange §8](VERSIONED-CLAIM-EXCHANGE.md) — an event is a notice, never a grant |
 | The tier vocabulary, the paid kinds, the assistance id pattern | [claim CTA](CLAIM-CTA-AND-TIER-OFFERS.md), imported, never re-frozen |
 
-## 5. Open points for sign-off (G1)
+## 5. Sign-off decisions (2026-12-12)
+
+Each point below was open at sign-off. The owner accepted the contract as
+written on 2026-12-12, so each is decided the way the text above already
+specifies: where a point asks whether to add, extend, relax or relocate
+something the contract does not already do, the answer for this revision is
+no, and any change is a later revision under this contract's freeze policy.
+Where a point names a storage location, ADR 0006 applies (the live SQLite
+store, or the artifact directory on the VPS).
 
 1. **Confirm actual L&O support** — the milestone's own closing words.
    The offline rehearsal proves the shapes and the guards, nothing

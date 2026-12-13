@@ -1,8 +1,11 @@
 # Artifact versions and storage contract
 
-**Status:** Proposed, revision 1 (`schema_version: 1`). Awaiting owner review at
-the M2 contract gate — an agent may prepare this evidence but not approve it.
-Until it is reviewed, no module code may claim to implement it.
+**Status:** Signed off at the **M2 contract gate** on 2026-12-12, revision 1
+(`schema_version: 1`), by the owner. The contract is accepted as written: §8
+records how each open point is decided. Module code may implement this
+contract. Per [ADR 0006](../adr/0006-vps-node-sqlite-stack.md), read "D1" as
+the live SQLite store and "R2" as the artifact directory on the same VPS, with
+the same keys and layout; fixtures and pinned digests are unchanged.
 
 This contract adds the **storage layer** on top of the frozen artifact record:
 where immutable versions live in R2, the per-file asset license record, the
@@ -209,7 +212,15 @@ in [handoff §6](SITE-BUNDLE-AND-CLAIM-HANDOFF.md): contract review, a
 re-freeze with the full diff in the pull request. Never re-freeze to make an
 unexplained failure green.
 
-## 8. Open points for owner review
+## 8. Sign-off decisions (2026-12-12)
+
+Each point below was open at sign-off. The owner accepted the contract as
+written on 2026-12-12, so each is decided the way the text above already
+specifies: where a point asks whether to add, extend, relax or relocate
+something the contract does not already do, the answer for this revision is
+no, and any change is a later revision under this contract's freeze policy.
+Where a point names a storage location, ADR 0006 applies (the live SQLite
+store, or the artifact directory on the VPS).
 
 1. R2 bucket configuration: app-level write-once only, or Object Lock layered
    on; retention durations per `approval_state` (owner decision pending).

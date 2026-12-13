@@ -5,14 +5,14 @@ versioned contracts and examples that modules and products exchange.
 
 - [V1 baseline inventory](V1-BASELINE-INVENTORY.md) — every shipped workflow,
   sheet, scoring rule and test, plus the fixture freeze policy
-- [Site bundle and claim handoff](SITE-BUNDLE-AND-CLAIM-HANDOFF.md) — proposed
+- [Site bundle and claim handoff](SITE-BUNDLE-AND-CLAIM-HANDOFF.md) — the
   Lead Engine ↔ Launch & Own contract: supported ZIP shape, file/size/security
   limits, out-of-band manifest and shared bundle digest, claim ticket exchange
-  and lifecycle (`schema_version: 1`, awaiting L&O sign-off)
+  and lifecycle (`schema_version: 1`, signed off 2026-12-12)
 - [Artifact and claim records](ARTIFACT-AND-CLAIM-RECORDS.md) — the
   provider-independent records Lead Engine owns, the launch-provider adapter
   port, and the mock L&O adapter that runs the port offline against the
-  shared fixture (`schema_version: 1`, awaiting sign-off)
+  shared fixture (`schema_version: 1`, signed off 2026-12-12)
 - [Lead store and lifecycle](LEAD-STORE-AND-LIFECYCLE.md) — the
   workspace-scoped SQLite lead store ([ADR 0006](../adr/0006-vps-node-sqlite-stack.md)):
   tables, the V1 column/state map, the
@@ -36,13 +36,13 @@ versioned contracts and examples that modules and products exchange.
   `engagement_score` reserved `null` until the M3 engagement contract;
   lead detail with evidence, timeline and allowed transitions; review
   queues; rule-first manual qualification; and per-lead batches, frozen by
-  `node tests/lead-query-check.mjs` (`schema_version: 1`, awaiting sign-off)
+  `node tests/lead-query-check.mjs` (`schema_version: 1`, signed off 2026-12-12)
 - [Generation approval](GENERATION-APPROVAL.md) — the human G3 gate between
   a QA-passed preview and outreach eligibility: the approve/reject/
   regenerate/revoke decision table, the derived eligibility that makes
   rejected output un-contactable by construction, and regeneration bounded
   by a 5-attempt cap and a $5.00 per-lead budget, frozen by
-  `node tests/approval-check.mjs` (`schema_version: 1`, awaiting sign-off)
+  `node tests/approval-check.mjs` (`schema_version: 1`, signed off 2026-12-12)
 - [Preview links and safety](PREVIEW-LINKS-AND-SAFETY.md) — the first M3
   bullet: opaque high-entropy per-prospect preview links with the token
   stored only as a SHA-256, expiry and append-only revocation with one
@@ -51,7 +51,7 @@ versioned contracts and examples that modules and products exchange.
   banner for unsolicited concepts, and no active business forms,
   payments, or impersonation — every resolution refusal answers with one
   indistinguishable safe failure, frozen by
-  `node tests/preview-links-check.mjs` (`schema_version: 1`, awaiting sign-off)
+  `node tests/preview-links-check.mjs` (`schema_version: 1`, signed off 2026-12-12)
 - [Origin separation and serve sandbox](ORIGIN-SEPARATION-AND-SERVE-SANDBOX.md)
   — the second M3 bullet: the untrusted preview origin split from the
   authenticated admin/API/claim origins, a byte-frozen serve-sandbox
@@ -61,7 +61,7 @@ versioned contracts and examples that modules and products exchange.
   authenticated cookies with cross-refused session kinds and no secret
   serving two origins, and preview/claim chrome served separately so
   exported files carry no outreach tracking — frozen by
-  `node tests/origin-separation-check.mjs` (`schema_version: 1`, awaiting sign-off)
+  `node tests/origin-separation-check.mjs` (`schema_version: 1`, signed off 2026-12-12)
 - [Preview activity events](PREVIEW-ACTIVITY-EVENTS.md) — the third M3
   bullet: the closed event vocabulary (raw visit unverified, likely
   human interaction, return visit, pricing view, assistance request,
@@ -71,7 +71,7 @@ versioned contracts and examples that modules and products exchange.
   activity notice, and the structural never-identity invariant — a
   link visit never confirms identity and a raw visit never notifies —
   frozen by `node tests/preview-activity-check.mjs`
-  (`schema_version: 1`, awaiting sign-off)
+  (`schema_version: 1`, signed off 2026-12-12)
 - [Engagement notifications and follow-up](NOTIFICATIONS-AND-FOLLOW-UP.md)
   — the fourth M3 bullet: notifications via n8n for meaningful
   engagement and explicit intent only (the qualifying set is the
@@ -86,7 +86,7 @@ versioned contracts and examples that modules and products exchange.
   fail-closed on any suppression row, and the n8n handoff payload
   that structurally cannot address a prospect — frozen by
   `node tests/notifications-check.mjs`
-  (`schema_version: 1`, awaiting sign-off)
+  (`schema_version: 1`, signed off 2026-12-12)
 - [Outreach drafts and compliance](OUTREACH-DRAFTS-AND-COMPLIANCE.md)
   — the fifth M3 bullet: the outreach draft record and its
   minimize-data allowlist, suppression re-read fail-closed at every
@@ -99,7 +99,7 @@ versioned contracts and examples that modules and products exchange.
   the MVP: one draft per manual execution, no send path in the
   module's frozen surface at all — frozen by
   `node tests/outreach-check.mjs`
-  (`schema_version: 1`, awaiting sign-off)
+  (`schema_version: 1`, signed off 2026-12-12)
 - [Claim CTA and tier offers](CLAIM-CTA-AND-TIER-OFFERS.md) — the
   first M4 bullet: the claim CTA offers all three tiers at configured
   prices — the $0 free claim naming the ZIP with no payment and no
@@ -113,7 +113,7 @@ versioned contracts and examples that modules and products exchange.
   route step, never bundled with the claim in either direction, and a
   paid tier is never preselected — frozen by
   `node tests/claim-cta-check.mjs`
-  (`schema_version: 1`, awaiting sign-off)
+  (`schema_version: 1`, signed off 2026-12-12)
 - [Owner verification and claim binding](OWNER-VERIFICATION-AND-CLAIM-BINDING.md)
   — the second M4 bullet: control of an authorized business contact
   channel verified by an email challenge to the lead's verified public
@@ -127,7 +127,7 @@ versioned contracts and examples that modules and products exchange.
   tampered digest under the same artifact id refuses, and a newer
   version is its own claim — frozen by
   `node tests/owner-verification-check.mjs`
-  (`schema_version: 1`, awaiting sign-off)
+  (`schema_version: 1`, signed off 2026-12-12)
 - [Direct ZIP download, rights and ownership portability](DIRECT-ZIP-DOWNLOAD-AND-RIGHTS.md)
   — the third M4 bullet: the verified owner downloads the exact ZIP
   directly from Lead Engine, authorized by the workspace's own claim
@@ -141,7 +141,7 @@ versioned contracts and examples that modules and products exchange.
   two modes, never required, with the manual upload fallback named
   whenever the automated handoff is unavailable — frozen by
   `node tests/direct-download-check.mjs`
-  (`schema_version: 1`, awaiting sign-off)
+  (`schema_version: 1`, signed off 2026-12-12)
 - [Versioned claim exchange](VERSIONED-CLAIM-EXCHANGE.md) — the
   fourth M4 bullet: the server-to-server half of the optional L&O
   handoff — a short-lived (≤ 60 s) single-use opaque claim-exchange
@@ -156,7 +156,7 @@ versioned contracts and examples that modules and products exchange.
   query-string secrets, no PII in the sealed shapes, and the
   exchange authorizes a delivery only, never a deployment — frozen
   by `node tests/claim-exchange-check.mjs`
-  (`schema_version: 1`, awaiting sign-off)
+  (`schema_version: 1`, signed off 2026-12-12)
 - [L&O import path, private preview and publication gates](LO-IMPORT-PREVIEW-AND-PUBLICATION-GATES.md)
   — the fifth M4 bullet: the L&O side of the optional handoff — one
   existing ZIP security/import path with exactly two doors (the
@@ -171,7 +171,7 @@ versioned contracts and examples that modules and products exchange.
   creation, deployment or account access, with the ZIP
   download/manual upload remaining the fallback through the same
   door — frozen by `node tests/lo-import-check.mjs`
-  (`schema_version: 1`, awaiting sign-off)
+  (`schema_version: 1`, signed off 2026-12-12)
 - [Consented lifecycle events](CONSENTED-LIFECYCLE-EVENTS.md) — the
   sixth M4 bullet: the proposed minimal consented lifecycle event
   vocabulary — `claim.completed`, `site.imported`,
@@ -186,7 +186,7 @@ versioned contracts and examples that modules and products exchange.
   first-acceptance ledger — mock initially, actual L&O support is
   open point 1 at sign-off — frozen by
   `node tests/lifecycle-events-check.mjs`
-  (`schema_version: 1`, awaiting sign-off)
+  (`schema_version: 1`, signed off 2026-12-12)
 - [Service orders and paid tracking](SERVICE-ORDERS-AND-PAID-TRACKING.md)
   — the first M5 bullet: guided/done-for-you requests as intent-only
   records, consultation tracking on a closed status table with
@@ -209,7 +209,7 @@ versioned contracts and examples that modules and products exchange.
   — with no checkout-shaped field, reference or export anywhere: paid
   checkout integration only after owner approval — frozen by
   `node tests/orders-check.mjs`
-  (`schema_version: 1`, awaiting sign-off)
+  (`schema_version: 1`, signed off 2026-12-12)
 - [Google Places discovery](PLACES-DISCOVERY.md) — the replacement for
   V1's Tavily news-search discovery in `01-discovery`: Google Places API
   (New) Text Search by business type and town across the same West

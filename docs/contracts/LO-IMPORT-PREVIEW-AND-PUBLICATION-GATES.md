@@ -1,11 +1,9 @@
 # L&O import path, private preview and publication gates contract (Lead Engine ↔ Launch & Own)
 
-**Status:** Proposed, revision 1 (`schema_version: 1`). Awaiting Launch & Own
-and owner sign-off at **G1**
-([lifecycle and review gates](../architecture/LIFECYCLE-AND-REVIEW-GATES.md))
-— an agent may prepare this evidence but not approve it. Until it is signed
-off, no module code may claim to implement it beyond the frozen rules module
-and offline check below.
+**Status:** Signed off at **G1** on 2026-12-12, revision 1 (`schema_version:
+1`), by the owner, who also owns Launch & Own and signs for that side. The
+contract is accepted as written: §9 records how each open point is decided.
+Module code may implement this contract.
 
 This contract freezes the fifth M4 bullet: **L&O must use its existing ZIP
 security/import path, preserve imported content, show private preview, and
@@ -347,7 +345,15 @@ end to end.
 | G6's approver identity and approval-record persistence | [lifecycle](../architecture/LIFECYCLE-AND-REVIEW-GATES.md) G6; L&O |
 | The lifecycle events vocabulary and this journey's event mapping | M4 events workstream (open point 5) |
 
-## 9. Open points for sign-off (G1)
+## 9. Sign-off decisions (2026-12-12)
+
+Each point below was open at sign-off. The owner accepted the contract as
+written on 2026-12-12, so each is decided the way the text above already
+specifies: where a point asks whether to add, extend, relax or relocate
+something the contract does not already do, the answer for this revision is
+no, and any change is a later revision under this contract's freeze policy.
+Where a point names a storage location, ADR 0006 applies (the live SQLite
+store, or the artifact directory on the VPS).
 
 1. **L&O's own confirmation that a consumed exchange delivery enters
    `extractWebsiteZip` exactly as a manual upload does** — no pre-staged,

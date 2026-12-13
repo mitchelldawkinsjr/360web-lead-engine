@@ -1,15 +1,15 @@
 # Service orders and paid tracking contract
 
-**Status:** Proposed, revision 1 (`schema_version: 1`). Awaiting 360Web
-Solutions and owner sign-off at **G1**
-([lifecycle and review gates](../architecture/LIFECYCLE-AND-REVIEW-GATES.md))
-— an agent may prepare this evidence but not approve it. Until it is
-signed off, no module code may claim to implement it beyond the frozen
-rules module and offline check below. The milestone's own closing words
-govern the whole contract: **Paid checkout integration only after owner
-approval** — no checkout exists in v1, payments arrive out-of-band and
-are recorded manually, and a checkout integration is a future
-owner-approved contract of its own, never an amendment here (§6).
+**Status:** Signed off at **G1** on 2026-12-12, revision 1 (`schema_version:
+1`), by the owner, who also owns 360Web Solutions and signs for that side. The
+contract is accepted as written: §8 records how each open point is decided.
+Module code may implement this contract. Per [ADR
+0006](../adr/0006-vps-node-sqlite-stack.md), read "D1" as the live SQLite
+store and "R2" as the artifact directory on the same VPS, with the same keys
+and layout; fixtures and pinned digests are unchanged. The milestone's closing
+words still govern: **Paid checkout integration only after owner approval**.
+No checkout exists in v1; payments are recorded manually, and a checkout is a
+future contract of its own (§6).
 
 This contract freezes the first M5 bullet: **Guided/done-for-you
 requests, consultation tracking, manual order/payment/fulfilment status,
@@ -437,7 +437,15 @@ records it (§5). The teeth are structural, not aspirational:
 | Where order, consultation and transaction records persist | platform workstream (D1 mirror or R2 prefix) |
 | A paid checkout integration | nobody yet — §6's owner approval precedes any owner |
 
-## 8. Open points for sign-off (G1)
+## 8. Sign-off decisions (2026-12-12)
+
+Each point below was open at sign-off. The owner accepted the contract as
+written on 2026-12-12, so each is decided the way the text above already
+specifies: where a point asks whether to add, extend, relax or relocate
+something the contract does not already do, the answer for this revision is
+no, and any change is a later revision under this contract's freeze policy.
+Where a point names a storage location, ADR 0006 applies (the live SQLite
+store, or the artifact directory on the VPS).
 
 1. **A closed payment-evidence vocabulary** — v1 carries `reference`
    and `recorded_by` only; should the owner want evidence kinds
