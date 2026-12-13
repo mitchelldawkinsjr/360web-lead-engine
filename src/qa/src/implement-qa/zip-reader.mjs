@@ -120,6 +120,10 @@ export function readZipEntries(zipBytes) {
       });
       offset = next;
     }
+    // Size-walkers (CPython zipfile) and EOCD-relative readers must see the
+    // same directory as this count-walk: no hidden records, no gap.
+    require(offset === centralOffset + centralBytes, 'central directory size disagrees with its entry count');
+    require(offset === eocd, 'central directory does not end at the EOCD record');
     return { ok: true, entries, violations: [] };
   } catch (error) {
     return { ok: false, entries: [], violations: [violation('zip_unreadable', '(archive)', error?.message ?? 'unreadable archive')] };

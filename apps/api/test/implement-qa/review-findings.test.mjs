@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 
 import { MAX_ZIP_BYTES } from '../../../../src/qa/qa-rules.mjs';
 import { buildCanonicalZip } from '../../../../src/qa/src/implement-qa/zip-writer.mjs';
+import { chromiumPath } from '../../../../src/qa/src/implement-qa/capture.mjs';
+import { createSandboxBrowserPort } from '../../src/implement-qa/browser-port.mjs';
 import { createQaService } from '../../src/implement-qa/qa-service.mjs';
 import { ARTIFACT_ID, SITE_FILES, WORKSPACE_ID, fixtureEvidence } from './support.mjs';
 
@@ -49,6 +51,48 @@ test('F-001: an extra file whose Unix mode claims "directory" is refused', async
   assert.equal(answer.ok, false, JSON.stringify(answer));
   assert.equal(answer.error, 'zip_content_mismatch', JSON.stringify(answer));
 });
+
+const EOCD = Buffer.from([0x50, 0x4b, 0x05, 0x06]);
+const assertUnreadable = (answer, detail) => {
+  assert.notEqual(answer.result?.verdict, 'pass', JSON.stringify(answer));
+  assert.equal(answer.result.verdict, 'fail', JSON.stringify(answer));
+  assert.equal(answer.archive.extracted, false, 'no entry of a refused archive is inflated');
+  assert.match(answer.result.violations.find((v) => v.code === 'zip_unreadable').detail, new RegExp(detail));
+};
+
+const hiddenRecordZip = () => {
+  const zip = buildCanonicalZip([...SITE_FILES, { path: 'zz-extra.js', bytes: Buffer.from('alert(1)') }]);
+  const eocd = zip.lastIndexOf(EOCD);
+  // The extra file must be the last central record, so the decrement hides it and nothing else.
+  const last = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]), eocd);
+  assert.equal(zip.toString('utf8', last + 46, last + 46 + zip.readUInt16LE(last + 28)), 'zz-extra.js');
+  // Hide the last record from a count-walker; a size-walker (CPython zipfile) still sees it.
+  zip.writeUInt16LE(zip.readUInt16LE(eocd + 8) - 1, eocd + 8);
+  zip.writeUInt16LE(zip.readUInt16LE(eocd + 10) - 1, eocd + 10);
+  return zip;
+};
+
+const gappedZip = () => {
+  const zip = buildCanonicalZip(SITE_FILES);
+  const eocd = zip.lastIndexOf(EOCD);
+  return Buffer.concat([zip.subarray(0, eocd), Buffer.alloc(16), zip.subarray(eocd)]);
+};
+
+const noChromium = !chromiumPath() && !process.env.CI && 'no Chromium on this machine';
+
+for (const [name, archive, detail] of [
+  ['a central directory record beyond the EOCD count', hiddenRecordZip, 'size disagrees'],
+  ['bytes between the central directory and the EOCD', gappedZip, 'does not end at the EOCD']
+]) {
+  test(`F-001: ${name} is refused`, async () => {
+    assertUnreadable(await runQa({ archive: archive() }), detail);
+  });
+  test(`F-001: ${name} is refused with the sandbox browser`, { skip: noChromium }, async () => {
+    const answer = await createQaService({ browserPort: createSandboxBrowserPort() })
+      .run({ workspaceId: WORKSPACE_ID, artifactId: ARTIFACT_ID, files: SITE_FILES, archive: archive() });
+    assertUnreadable(answer, detail);
+  });
+}
 
 for (const [name, markup] of [
   ['page link', '<a href="nope.html">Gone</a>'],
