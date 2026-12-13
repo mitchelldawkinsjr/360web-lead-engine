@@ -12,6 +12,9 @@ The acceptance line:
 Run with `npm test` in `apps/preview`, or
 `npm --prefix apps/preview test` from the repo root:
 `node --test 'test/**/*.test.mjs'`. The CI `Apps` workflow runs exactly that.
+The milestone gate does not call `apps/preview` directly; it reaches this
+suite through `tests/m3-acceptance-check.mjs`, which runs it and fails on any
+failing test.
 
 ## The map: clause → file → status
 
