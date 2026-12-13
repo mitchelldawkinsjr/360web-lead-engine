@@ -1,0 +1,28 @@
+# Manual order slice tests (M5 workstream B)
+
+This slice's own regression suite for the manual order, payment and
+fulfilment tracks. It complements — never replaces — the milestone
+acceptance suite in `test/m5/`, which stays skipped until the M4 claim route
+(`POST /v1/claims`, AC-001's seed) exists and the wiring stream registers
+these routes in `src/server.mjs`.
+
+- `orders-http.test.mjs` — AC-001's behavior over HTTP against the live
+  file-backed SQLite store: the canonical birth → named-operator payment →
+  frozen paid moment → revenue story; intent never counted; unauthenticated,
+  ingest-scoped and cross-tenant refusals; unrecorded, altered and mismatched
+  payment evidence; one act per track; typed-in price refusal; duplicate and
+  concurrent retries; no checkout-shaped field; reference resolution. The
+  routes are mounted exactly as the wiring stream will mount them; the edge
+  used here mirrors the scaffold's frozen M1 auth wrapper (see
+  `support.mjs`).
+- `orders-store.test.mjs` — idempotent provisioning, the append-only triggers,
+  price-history conflict and tenancy, consultation transitions, and a restart
+  of the same SQLite file reproducing the paid order and revenue.
+- `support.mjs` — the harness: a real `createApp` instance on an ephemeral
+  port, a temporary file-backed store, the fixture's frozen clock, and a
+  claims reader injected the way wiring will inject the M4 store.
+
+Run with `npm --prefix apps/api test` from the repo root, or
+`node --test 'test/implement-manual/*.test.mjs'` from `apps/api`. Every
+fixture is fictional and comes from `tests/helpers/m5-fixture.mjs` (the
+frozen orders fixture), never re-typed here.
