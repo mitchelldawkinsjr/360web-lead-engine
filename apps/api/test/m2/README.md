@@ -28,8 +28,8 @@ foundation property tests run today against the already-frozen pure rules.
 | AC-001 foundation — renderer determinism, escaping, forbidden facts, tel safety, mock import guards | `ac-001.render.property.test.mjs` | **live today** |
 | AC-002 — preview file bytes equal ZIP entry bytes equal manifest hashes | `ac-002.preview-zip-hashes.test.mjs` | awaiting the M2 artifact routes |
 | AC-002 foundation — deterministic ZIP round-trip and per-file hash equality | `ac-002.preview-zip.property.test.mjs` | **live today** |
-| AC-003 — rejected output cannot be approved, previewed, downloaded or made eligible; cap and budget bind direct generation and regeneration | `ac-003.rejected-not-contactable.test.mjs` | awaiting the M2 approval routes only |
-| AC-003 outreach probe — a rejected-only lead gets no draft through the real lead gates | same file, separate test | awaiting the M2 approval routes **and** the M3 outreach route |
+| AC-003 — rejected output cannot be approved, previewed, downloaded or made eligible; cap and budget bind direct generation and regeneration | `ac-003.rejected-not-contactable.test.mjs` | **live today** (slices mounted in the test until `server.mjs` registers them) |
+| AC-003 outreach probe — a rejected-only lead gets no draft through the real lead gates | same file, separate test | blocked on the M3 outreach route |
 | AC-003 outreach shapes — the probe's request and record match the frozen outreach rules | same file | **live today** |
 | AC-003 foundation — eligibility, human-only decisions, rejection, retry cap and budget | `ac-003.rejected-not-contactable.property.test.mjs` | **live today** |
 

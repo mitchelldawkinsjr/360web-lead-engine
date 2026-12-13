@@ -7,21 +7,16 @@
 // offers no contact path on a rejected version. It never imports API code:
 // a recording stub API stands in for the real service.
 //
-// The test is written ahead of the M2 dashboard stream, so it lands with a
-// skip option naming that stream. Enable by removing the option when the
-// artifact queue, detail and decision routes exist. The decision record and
-// the reviewer rule are contracted (`GENERATION-APPROVAL.md` §2-§3) and are
-// asserted as written.
+// The decision record and the reviewer rule are contracted
+// (`GENERATION-APPROVAL.md` §2-§3) and are asserted as written. server.mjs does
+// not register the G3 routes yet (wiring stream), so the suite mounts them.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createApp } from '../../src/server.mjs';
+import { registerG3ApproveRoutes } from '../../src/g3-approve/routes.mjs';
 import { startStubServer } from '../../../../tests/helpers/m2-fixture.mjs';
-
-const SKIP_DASHBOARD =
-  'AC-003 awaits the M2 dashboard stream: the artifact queue, detail and decision routes are not implemented yet. '
-  + 'Enable by removing this skip option when the operator can approve, reject and regenerate a version.';
 
 // No colon: Basic auth splits user:password at the first colon.
 const OPERATOR = 'operator-fixture';
@@ -71,14 +66,25 @@ async function withDashboard(run, { refuse = false } = {}) {
     return { status: 404, json: { error: 'not_found' } };
   });
 
-  const app = createApp({
+  const config = {
     host: '127.0.0.1',
     port: 0,
     apiOrigin: stub.base,
     apiToken: 'test-admin-token',
     user: OPERATOR,
     password: PASSWORD,
-  });
+  };
+  const app = createApp(config);
+  // Mirrors server.mjs's own API client, which it does not export.
+  const api = async (method, path, body) => {
+    const response = await fetch(new URL(path, config.apiOrigin), {
+      method,
+      headers: { authorization: `Bearer ${config.apiToken}`, ...(body ? { 'content-type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    return { status: response.status, body: await response.json() };
+  };
+  registerG3ApproveRoutes({ add: (method, path, handler) => app.router.add(method, path, handler), api, config });
   const address = await app.listen();
   const base = `http://${address.address}:${address.port}`;
   try {
@@ -111,7 +117,7 @@ test('AC-003: the fixture operator credentials sign in to the current dashboard'
   assert.equal((await getPage(base, '/', wrong)).status, 401, 'and a wrong password does not');
 }));
 
-test('AC-003: the pending queue lists QA-passed drafts and never a rejected version', { skip: SKIP_DASHBOARD }, () => withDashboard(async ({ base, stub }) => {
+test('AC-003: the pending queue lists QA-passed drafts and never a rejected version',() => withDashboard(async ({ base, stub }) => {
   const response = await getPage(base, '/artifacts?queue=pending');
   assert.equal(response.status, 200);
   const html = await response.text();
@@ -120,7 +126,7 @@ test('AC-003: the pending queue lists QA-passed drafts and never a rejected vers
   assert.equal(stub.requests[0].path, '/v1/artifacts');
 }));
 
-test('AC-003: an open draft offers approve, reject, regenerate and a preview, but no contact control', { skip: SKIP_DASHBOARD }, () => withDashboard(async ({ base }) => {
+test('AC-003: an open draft offers approve, reject, regenerate and a preview, but no contact control',() => withDashboard(async ({ base }) => {
   const response = await getPage(base, `/artifact?artifact_id=${encodeURIComponent(DRAFT.artifact_id)}`);
   assert.equal(response.status, 200);
   const html = await response.text();
@@ -134,7 +140,7 @@ test('AC-003: an open draft offers approve, reject, regenerate and a preview, bu
   assert.ok(!/\/outreach|send now|contact now|publish now/i.test(html), 'the G3 page offers no contact or publish action');
 }));
 
-test('AC-003: a rejected version offers no approve control and no contact path', { skip: SKIP_DASHBOARD }, () => withDashboard(async ({ base }) => {
+test('AC-003: a rejected version offers no approve control and no contact path',() => withDashboard(async ({ base }) => {
   const response = await getPage(base, `/artifact?artifact_id=${encodeURIComponent(REJECTED.artifact_id)}`);
   assert.equal(response.status, 200);
   const html = await response.text();
@@ -143,7 +149,7 @@ test('AC-003: a rejected version offers no approve control and no contact path',
   assert.ok(!/\/outreach|send now|contact now|publish now/i.test(html), 'no contact path on a rejected version');
 }));
 
-test('AC-003: a decision relays one record with the session reviewer, ignoring a form-supplied reviewer', { skip: SKIP_DASHBOARD }, () => withDashboard(async ({ base, stub }) => {
+test('AC-003: a decision relays one record with the session reviewer, ignoring a form-supplied reviewer',() => withDashboard(async ({ base, stub }) => {
   const response = await postDecision(base, {
     artifact_id: DRAFT.artifact_id,
     decision: 'reject',
@@ -163,7 +169,7 @@ test('AC-003: a decision relays one record with the session reviewer, ignoring a
   assert.notEqual(call.body.reviewer, 'automation');
 }));
 
-test('AC-003: an API refusal becomes one notice and is never retried', { skip: SKIP_DASHBOARD }, () => withDashboard(async ({ base, stub }) => {
+test('AC-003: an API refusal becomes one notice and is never retried',() => withDashboard(async ({ base, stub }) => {
   const response = await postDecision(base, {
     artifact_id: REJECTED.artifact_id,
     decision: 'approve',
@@ -175,7 +181,7 @@ test('AC-003: an API refusal becomes one notice and is never retried', { skip: S
   assert.equal(stub.requests.length, 1, 'a refusal is not retried');
 }, { refuse: true }));
 
-test('AC-003: cross-origin and origin-less decisions are refused before the API is called', { skip: SKIP_DASHBOARD }, () => withDashboard(async ({ base, stub }) => {
+test('AC-003: cross-origin and origin-less decisions are refused before the API is called',() => withDashboard(async ({ base, stub }) => {
   const cross = await postDecision(base, { artifact_id: DRAFT.artifact_id, decision: 'approve' }, { origin: 'https://evil.example.invalid' });
   assert.equal(cross.status, 403);
   const originless = await fetch(`${base}/artifact/decision`, {
@@ -188,7 +194,7 @@ test('AC-003: cross-origin and origin-less decisions are refused before the API 
   assert.equal(stub.requests.length, 0, 'no refused decision reaches the API');
 }));
 
-test('AC-003: an unauthenticated operator is refused and the API is never called', { skip: SKIP_DASHBOARD }, () => withDashboard(async ({ base, stub }) => {
+test('AC-003: an unauthenticated operator is refused and the API is never called',() => withDashboard(async ({ base, stub }) => {
   assert.equal((await getPage(base, '/artifacts', {})).status, 401);
   assert.equal((await getPage(base, `/artifact?artifact_id=${encodeURIComponent(DRAFT.artifact_id)}`, {})).status, 401);
   const post = await fetch(`${base}/artifact/decision`, {
