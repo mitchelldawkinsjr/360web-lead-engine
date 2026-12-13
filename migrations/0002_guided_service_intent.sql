@@ -35,8 +35,7 @@ CREATE TABLE service_request (
   workspace_id TEXT NOT NULL REFERENCES workspace (workspace_id),
   request_id TEXT NOT NULL CONSTRAINT service_request_id_shape
     CHECK (length(request_id) = 24 AND request_id GLOB 'srq_[0-9a-f]*'),
-  requested_at TEXT NOT NULL CONSTRAINT service_request_requested_at_instant
-    CHECK (datetime(requested_at) IS NOT NULL),
+  requested_at TEXT NOT NULL, -- no datetime() CHECK: it rejects instants the frozen rules accept
   service TEXT NOT NULL CONSTRAINT service_request_service_domain
     CHECK (service IN ('guided','done_for_you')),
   record TEXT NOT NULL,
@@ -55,8 +54,7 @@ CREATE TABLE service_consultation (
   workspace_id TEXT NOT NULL REFERENCES workspace (workspace_id),
   consultation_id TEXT NOT NULL CONSTRAINT consultation_id_shape
     CHECK (length(consultation_id) = 24 AND consultation_id GLOB 'con_[0-9a-f]*'),
-  status_at TEXT NOT NULL CONSTRAINT consultation_status_at_instant
-    CHECK (datetime(status_at) IS NOT NULL),
+  status_at TEXT NOT NULL,
   status_at_ms INTEGER NOT NULL,
   status TEXT NOT NULL CONSTRAINT consultation_status_domain
     CHECK (status IN ('requested','scheduled','held','cancelled','declined')),

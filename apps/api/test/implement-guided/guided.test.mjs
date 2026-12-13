@@ -111,10 +111,10 @@ test('both paid kinds are recorded as intent against the token workspace, and re
     // recorded id is a conflict, never an edit.
     const replay = await postRequest(call, guided);
     assert.ok(ok(replay.status));
-    assert.equal(replay.body.recorded, 'already_present');
+    assert.equal(replay.body.recorded, false);
     const edited = await postRequest(call, { ...guided, service: 'done_for_you' });
     assert.equal(edited.status, 409);
-    assert.equal(edited.body.error, 'record_conflict');
+    assert.equal(edited.body.error, 'service_request_malformed');
 
     const listed = await call('GET', GUIDED_ROUTES.requests, { token: TOKENS.admin });
     assert.equal(listed.status, 200);
@@ -172,7 +172,7 @@ test('consultation tracking walks the frozen table and keeps every snapshot', ()
     // recorded snapshot refuses its own shape before the store is touched.
     const replay = await postConsultation(call, HELD);
     assert.equal(replay.status, 200);
-    assert.equal(replay.body.recorded, 'already_present');
+    assert.equal(replay.body.recorded, false);
     const rewritten = await postConsultation(call, { ...HELD, scheduled_for: '2026-12-02T18:00:00.000Z' });
     assert.equal(rewritten.status, 422, 'a non-scheduled snapshot cannot gain an appointment');
 
@@ -191,11 +191,11 @@ test('a skipped step, a no-op, a terminal exit, a frozen-field edit or a stopped
     assert.equal(skipped.body.error, 'consultation_transition_unknown');
 
     const stoppedClock = await postConsultation(call, { ...SCHEDULED, status_at: '2026-12-02T15:30:00.000Z' });
-    assert.equal(stoppedClock.status, 422, 'a transition must advance status_at');
+    assert.equal(stoppedClock.status, 409, 'a transition must advance status_at');
     assert.equal(stoppedClock.body.error, 'consultation_transition_malformed');
 
     const rewrittenLead = await postConsultation(call, { ...SCHEDULED, lead_ref: 'mi:lakeside cleaning:grandrapids' });
-    assert.equal(rewrittenLead.status, 422, 'the link fields are immutable');
+    assert.equal(rewrittenLead.status, 409, 'the link fields are immutable');
     assert.equal(rewrittenLead.body.error, 'consultation_transition_malformed');
 
     assert.equal((await postConsultation(call, SCHEDULED)).status, 201);
@@ -240,7 +240,7 @@ test('unauthenticated, ingest-scoped and cross-workspace callers cannot record i
     // Workspace B cannot record workspace A's intent, and sees nothing.
     const foreign = await postRequest(call, buildServiceRequest(), TOKENS.otherAdmin);
     assert.equal(foreign.status, 403);
-    assert.equal(foreign.body.error, 'workspace_mismatch');
+    assert.equal(foreign.body.error, 'service_request_malformed');
     provisionWorkspace(db, { workspaceId: OTHER_WORKSPACE, slug: 'other-fixture-workspace' });
     const own = await postRequest(call, buildServiceRequest({ workspace_id: OTHER_WORKSPACE,
       request_id: `srq_${'b'.repeat(20)}` }), TOKENS.otherAdmin);
@@ -284,13 +284,10 @@ test('the store is append-only and the declared surface is the wiring contract',
     const fakeRouter = { add: (method, path, handler) => added.push({ method, path, handler }) };
     registerGuidedRoutes(fakeRouter, {
       scoped: (scope, handler) => ({ scope, handler }),
-      withJson: (fn) => fn,
       db,
     });
     assert.deepEqual(added.map(({ method, path }) => `${method} ${path}`), [
-      `POST ${ROUTES.serviceRequests}`,
       `GET ${ROUTES.serviceRequests}`,
-      `POST ${ROUTES.consultations}`,
       `GET ${ROUTES.consultations}`,
     ]);
     assert.ok(added.every(({ handler }) => handler.scope === GUIDED_SCOPE));

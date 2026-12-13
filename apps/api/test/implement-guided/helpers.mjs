@@ -90,16 +90,16 @@ export function mountManual(app, config, claims) {
 }
 
 // Starts the real API on an ephemeral port over a real file-backed SQLite
-// database, with this slice's routes registered on the app's own router.
-// `manual: true` additionally mounts the manual-order slice against the same
-// store, for the integration seam.
-export async function withGuidedApi(run, overrides = {}, { manual = false, claims } = {}) {
+// database, with both slices registered on the app's own router, as the wiring
+// stream will mount them; `manualFirst` flips the registration order.
+export async function withGuidedApi(run, overrides = {}, { manualFirst = false, claims } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'm5-guided-'));
   const databasePath = path.join(dir, 'store.sqlite');
   const config = testConfig({ databasePath, ...overrides });
   const app = createApp(config);
-  mountGuided(app, config);
-  if (manual) mountManual(app, config, claims);
+  const mounts = [() => mountGuided(app, config), () => mountManual(app, config, claims)];
+  if (manualFirst) mounts.reverse();
+  for (const mount of mounts) mount();
   const client = {
     async call(method, route, { token, body } = {}) {
       const address = app.server.address();
