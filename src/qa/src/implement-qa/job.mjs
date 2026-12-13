@@ -21,6 +21,7 @@ import { performance } from 'node:perf_hooks';
 
 import {
   CHECK_CODES,
+  MAX_ZIP_BYTES,
   QA_BUDGET,
   QA_RULES_VERSION,
   QA_VIEWPORTS,
@@ -30,6 +31,7 @@ import {
   validateZipActualSizes,
   validateZipEntries
 } from '../../qa-rules.mjs';
+import { validateExport } from '../../../export/portable-rules.mjs';
 import { extractZipEntries, readZipEntries } from './zip-reader.mjs';
 import { buildCanonicalZip } from './zip-writer.mjs';
 
@@ -63,6 +65,15 @@ const GATE_CODES = Object.freeze({
     'blank_screenshot'
   ]
 });
+
+// Export-contract verdicts that mean "this link or asset does not load". They
+// are outside the closed QA vocabulary, so they refuse the pass instead.
+const DEAD_REFERENCE_CODES = new Set([
+  'missing_reference_target', 'reference_escapes_export', 'root_relative_reference'
+]);
+
+const sameFileSet = (a, b) => a.length === b.length
+  && a.every((file, index) => file.path === b[index].path && file.bytes.equals(b[index].bytes));
 
 const isHtmlPath = (path) => /\.html?$/i.test(path);
 const byPath = (a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
@@ -188,6 +199,21 @@ function archivePhase(archiveBytes, requestFiles) {
   const source = archiveBytes ? 'delivered' : 'rebuilt';
   const zip = archiveBytes ?? buildCanonicalZip(requestFiles);
 
+  // Launch & Own's upload limit (bundle §2), before a single entry is read.
+  if (zip.byteLength > MAX_ZIP_BYTES) {
+    return {
+      source,
+      fileSet: requestFiles,
+      metadata: {
+        ok: false,
+        violations: [asViolation('site_bytes_limit', '(archive)',
+          'archive is ' + zip.byteLength + ' bytes, over the ' + MAX_ZIP_BYTES + ' byte upload limit')]
+      },
+      actual: { ok: false, violations: [] },
+      extracted: false
+    };
+  }
+
   const read = readZipEntries(zip);
   if (!read.ok) {
     return {
@@ -243,6 +269,21 @@ export function executeQaJob(request) {
     : encodeBytes(archiveValue);
   const archive = archivePhase(archiveBytes, requestFiles);
   const files = archive.fileSet;
+
+  // §2 content match: what ships must be byte for byte what was previewed.
+  if (archive.source === 'delivered' && archive.extracted && !sameFileSet(files, requestFiles)) {
+    return { ok: false, error: 'zip_content_mismatch', detail: 'the delivered archive differs from the export set' };
+  }
+
+  const dead = validateExport(requestFiles).violations.filter((v) => DEAD_REFERENCE_CODES.has(v.code));
+  if (dead.length > 0) {
+    return {
+      ok: false,
+      error: 'export_reference_broken',
+      detail: dead.map((v) => v.path + ': ' + v.detail).join('; ').slice(0, 500),
+      violations: dead
+    };
+  }
 
   const violations = [];
   const addViolation = (code, path, detail) => violations.push(asViolation(code, path, detail));

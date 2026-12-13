@@ -242,19 +242,14 @@ test('QA job: workspace and artifact identity come from the caller and are never
   assert.equal(otherWorkspace.result.workspace_id, '6e2d3f45-1b8e-4f69-9c30-4d1e5f0a3b52', 'the record is scoped to the caller workspace');
 });
 
-test('QA job: a supplied archive is the bytes validated, not the rebuilt export set', async () => {
+test('QA job: a supplied archive must equal the export set', async () => {
   const archive = buildZip([
     { name: 'index.html', bytes: Buffer.from('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>X</title></head><body><h1>Archived</h1></body></html>') },
     { name: 'assets/logo.svg', bytes: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>') }
   ]);
-  const answer = await runQaJob(qaRequest({
-    archive: archive.toString('base64'),
-    evidence: fixtureEvidence({ pages: ['index.html'] })
-  }));
-  assert.equal(answer.ok, true);
-  assert.equal(answer.archive.source, 'delivered');
-  assert.equal(answer.result.budget.pages, 1, 'the delivered archive has one HTML page, not the export set\'s two');
-  assert.deepEqual(answer.result.screenshots.map((shot) => shot.page), ['index.html', 'index.html']);
+  const answer = await runQaJob(qaRequest({ archive: archive.toString('base64') }));
+  assert.equal(answer.ok, false);
+  assert.equal(answer.error, 'zip_content_mismatch', 'delivered bytes that differ from the export set never pass');
 });
 
 test('QA job: every rendered template pack clears the static gates; only missing captures fail', async () => {

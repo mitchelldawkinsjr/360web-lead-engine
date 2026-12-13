@@ -9,12 +9,14 @@
 //   - the isolated worker validates the evidence and folds it into the QA
 //     record.
 //
-// This module is the seam between them. It deliberately does not launch a
-// browser: an in-process render would put untrusted markup in the privileged
-// API runtime, which §6 forbids. `captureEvidence` must run the sandbox host
-// (a separate, disposable process with no credentials and no egress) and
-// return its evidence. Unset means no browser pass ran, and the job fails
-// closed with `screenshot_missing` rather than pretending a site was seen.
+// This module is the seam between them. An in-process render would put
+// untrusted markup in the privileged API runtime, which §6 forbids, so the
+// production port (createSandboxBrowserPort) runs the separate, disposable
+// sandbox host (src/qa/src/implement-qa/capture.mjs: no credentials, no
+// egress). No port means no browser pass ran, and the job fails closed with
+// `screenshot_missing` rather than pretending a site was seen.
+
+import { captureSite } from '../../../../src/qa/src/implement-qa/capture.mjs';
 
 export const MAX_SCREENSHOT_BYTES = 4 * 1024 * 1024;
 export const MAX_EVIDENCE_BYTES = 8 * 1024 * 1024;
@@ -86,4 +88,9 @@ export function createBrowserPort({ id, capture }) {
   if (typeof id !== 'string' || id.trim() === '') throw new TypeError('browser port needs an id');
   if (typeof capture !== 'function') throw new TypeError('browser port needs a capture function');
   return Object.freeze({ id: id.trim(), capture });
+}
+
+/** The production port: real Chromium in the sandbox host. `options` is trusted config. */
+export function createSandboxBrowserPort(options) {
+  return createBrowserPort({ id: 'sandbox-chromium', capture: (input) => captureSite(input, options) });
 }

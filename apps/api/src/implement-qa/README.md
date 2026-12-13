@@ -16,7 +16,7 @@ only exposes the caller-facing module; it adds no HTTP route and does not edit
 | File | Contents |
 |---|---|
 | `qa-service.mjs` | `createQaService({ now, browserPort, limits })` → `{ run(input) }` |
-| `browser-port.mjs` | Evidence shape validation and the `{ id, capture }` sandbox-host hook |
+| `browser-port.mjs` | Evidence shape validation, the `{ id, capture }` sandbox-host hook and `createSandboxBrowserPort()` (real Chromium, see the worker README) |
 
 ## Wiring (owned by the wiring stream)
 
@@ -29,7 +29,7 @@ const qa = createQaService({
   // Runs the separate sandbox browser host (no egress, no credentials) and
   // returns { browser, screenshots: [...] }. Unset means no browser pass ran
   // and every QA result fails closed with screenshot_missing.
-  browserPort: config.qaBrowserPort
+  browserPort: createSandboxBrowserPort()   // from ./implement-qa/browser-port.mjs
 });
 
 // inside the generation route, after a successful render

@@ -15,7 +15,7 @@
 // capture hook the wiring stream injects (`browserPort`), and that hook must
 // run the separate sandbox host — see browser-port.mjs.
 
-import { runQaJob } from '../../../../src/qa/src/implement-qa/run.mjs';
+import { budgetResult, runQaJob } from'../../../../src/qa/src/implement-qa/run.mjs';
 import { normalizeEvidence } from './browser-port.mjs';
 
 const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
@@ -104,17 +104,27 @@ export function createQaService({
       try {
         files = normalizeFiles(input.files);
         archive = normalizeArchive(input.archive);
-        const rawEvidence = input.evidence ?? (input.capture ? await input.capture() : null);
-        const supplied = rawEvidence ?? (browserPort && typeof browserPort.capture === 'function'
-          ? await browserPort.capture({
-            workspaceId,
-            artifactId,
-            generatedAt: input.generatedAt,
-            files: input.files
-          })
-          : null);
+        let supplied = input.evidence ?? (input.capture ? await input.capture() : null);
+        if (!supplied && browserPort) {
+          supplied = await browserPort.capture({ workspaceId, artifactId, generatedAt: input.generatedAt, files });
+        }
         evidence = normalizeEvidence(supplied);
       } catch (error) {
+        if (error?.code === 'qa_budget_exceeded') {
+          // §6: a killed pass is a recorded fail, never a silent skip.
+          return {
+            ok: false,
+            error: error.code,
+            breach: error.breach,
+            detail: error.message,
+            result: budgetResult(
+              { workspace_id: workspaceId, artifact_id: artifactId, generated_at: input.generatedAt ?? now(), files },
+              error.breach,
+              error.measured
+            )
+          };
+        }
+        if (error?.code === 'qa_browser_failed') return { ok: false, error: error.code, detail: error.message };
         return badRequest(error?.message ?? 'invalid QA input');
       }
 

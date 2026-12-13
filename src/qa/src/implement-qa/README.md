@@ -72,12 +72,28 @@ rebuild.
   is refused (`qa_worker_mismatch`), so a stale or substituted record can
   never authorize a different version.
 
+## Sandbox browser host
+
+`capture.mjs` starts `capture-host.mjs` as its own process group (stripped
+environment, throwaway `HOME`, 10 min and summed-RSS kill). The host serves the
+export from memory on loopback, makes that server Chromium's only proxy (every
+other request is refused, loopback included), drives Chromium over the DevTools
+pipe with its sandbox on, and returns one PNG plus the runtime verdicts per
+page x viewport. It refuses to run as root.
+
+The VPS needs a Chrome or Chromium binary (the Google Chrome `.deb`, not the
+snap stub) at a standard path or in `QA_CHROMIUM_PATH`. Without one the pass is
+refused with `qa_browser_failed`.
+
+## Refusals outside the QA vocabulary
+
+- `zip_content_mismatch`: a delivered archive differs from the export set.
+- `export_reference_broken`: a page or asset reference has no target in the
+  export (the portable export contract's own rule).
+- An archive over 6 MiB is a recorded `site_bytes_limit` fail.
+
 ## What is *not* here
 
-- The sandbox browser itself (the VPS Playwright host) is a separate process
-  configured by the wiring stream through
-  `apps/api/src/implement-qa/browser-port.mjs`. This job never launches a
-  browser in the API runtime.
 - Storage of the QA result on the artifact version belongs to the artifact
   stream; the G3 decision belongs to the approval stream.
 - A green job run is offline evidence. It says nothing about a live preview
