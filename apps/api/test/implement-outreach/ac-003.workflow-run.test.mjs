@@ -1,15 +1,24 @@
-// AC-003 / F-002: runs workflows/03-gmail-draft.json's Code nodes and request
-// expressions against the real API over HTTP. The HTTP, Gmail and Sheets nodes
-// are stood in for. No live n8n, Gmail or Sheet.
+// AC-003 / F-001, F-002: runs workflows/03-gmail-draft.json's Code nodes and
+// request expressions against the API that `createApp()` ships — the routes
+// apps/api/src/server.mjs registers itself, no test-mounted router. The HTTP,
+// Gmail and Sheets nodes are stood in for. No live n8n, Gmail or Sheet.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 
 import { loadConfig } from '../../src/config.mjs';
 import { TOKENS } from '../helpers.mjs';
 import { SENDER } from '../../../../tests/helpers/m3-fixture.mjs';
-import { M3_API_CONFIG, SEED_ITEM, readDrafts, recordOptOut, seedLead } from '../m3/m3-api.mjs';
+import {
+  SEED_ITEM,
+  UNVERIFIED_ITEM,
+  getDrafts,
+  readDrafts,
+  recordOptOut,
+  seedLead,
+} from '../m3/m3-api.mjs';
 import { withOutreachApi } from './support.mjs';
 
 const WORKFLOW = JSON.parse(fs.readFileSync(new URL('../../../../workflows/03-gmail-draft.json', import.meta.url), 'utf8'));
@@ -22,19 +31,27 @@ const ITEM = structuredClone(SEED_ITEM);
 ITEM.intake.public_email = CHANNEL;
 const NAME = ITEM.intake.business_name;
 const BODY = `Hello, we are ${SENDER.business_name}.\n${SENDER.postal_address}\nReply unsubscribe to stop.`;
+// The V1 provisional key, the Leads sheet's own lead_id for this row.
+const SHEET_KEY = `mi:${NAME.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()}:${ITEM.intake.city.toLowerCase()}`;
 
-async function run({ call, base, leadId, row = {}, gmail = () => 'gmail-draft-1' }) {
+async function run({ base, leadId, row = {}, gmail = () => 'gmail-draft-1' }) {
   const sheetRow = {
     lead_id: leadId, business_name: NAME, status: 'approved', draft_id: '', contact_verified: 'yes',
     operating_verified: 'yes', website_status: 'not_found_after_review', website_url: '', offer: '$99',
     public_email: CHANNEL, draft_subject: `A website concept for ${NAME}`, draft_body: BODY, ...row,
   };
   const outputs = { 'Read Intake suppression': [], 'Read approved Leads': [{ json: sheetRow }] };
-  const seen = { gmail: [], marked: [] };
+  const seen = { gmail: [], marked: [], requests: [] };
   const $ = (name) => ({ all: () => outputs[name], first: () => outputs[name][0], item: outputs[name]?.[0] });
-  const evaluate = (value, $json) => (value.startsWith('=')
-    ? value.slice(1).replace(/\{\{([\s\S]*?)\}\}/g, (_, code) => new Function('$json', '$', `return (${code})`)($json, $))
-    : value);
+  // `=expression` is n8n's whole-value form: one interpolation, possibly with
+  // nested braces inside it (the preflight body builds an object).
+  const evaluate = (value, $json) => {
+    if (!value.startsWith('=')) return value;
+    const expression = value.slice(1).trim();
+    const whole = /^\{\{([\s\S]*)\}\}$/.exec(expression);
+    if (whole) return new Function('$json', '$', `return (${whole[1]})`)($json, $);
+    return expression.replace(/\{\{([\s\S]*?)\}\}/g, (_, code) => new Function('$json', '$', `return (${code})`)($json, $));
+  };
 
   let items = outputs['Read approved Leads'];
   for (let name = 'Select one approved lead'; name && items.length; name = next(name)) {
@@ -44,10 +61,12 @@ async function run({ call, base, leadId, row = {}, gmail = () => 'gmail-draft-1'
       const input = { all: () => items, first: () => items[0] };
       items = [new Function('$input', '$json', '$', parameters.jsCode)(input, $json, $)].flat();
     } else if (type === 'n8n-nodes-base.httpRequest') {
+      const body = evaluate(parameters.jsonBody, $json);
+      seen.requests.push({ name, body: JSON.parse(body) });
       const response = await fetch(evaluate(parameters.url, $json).replace('REPLACE_WITH_API_ORIGIN', base), {
         method: parameters.method,
         headers: { authorization: `Bearer ${TOKENS.admin}`, 'content-type': 'application/json' },
-        body: evaluate(parameters.jsonBody, $json),
+        body,
       });
       items = [{ json: { statusCode: response.status, body: await response.json() } }];
     } else if (type === 'n8n-nodes-base.gmail') {
@@ -67,13 +86,18 @@ async function run({ call, base, leadId, row = {}, gmail = () => 'gmail-draft-1'
 
 const withRun = (check) => withOutreachApi(async (api) => {
   await check({ ...api, leadId: await seedLead(api.call, { item: ITEM }) });
-}, M3_API_CONFIG);
+});
+
+// The Sheets bridge: a verified, approved Sheet row and a store that never
+// saw the lead (the pre-cutover state `02-research` posts with dry_run).
+const withBridgeRun = (check) => withOutreachApi((api) => check({ ...api, leadId: SHEET_KEY }));
 
 async function refusedBeforeGmail(api, options, pattern) {
   let created = 0;
   await assert.rejects(run({ ...api, ...options, gmail: () => ++created }), pattern);
   assert.equal(created, 0, 'no Gmail draft was created');
-  assert.deepEqual(await readDrafts(api.call, api.leadId), []);
+  const stored = await getDrafts(api.call, api.leadId);
+  assert.ok(stored.status === 404 || stored.body.drafts.length === 0, 'the refused run recorded no draft');
 }
 
 test('AC-003: the workflow reads the API before Gmail and records after it', () => {
@@ -83,6 +107,10 @@ test('AC-003: the workflow reads the API before Gmail and records after it', () 
   const requests = order.filter((name) => node(name).type === 'n8n-nodes-base.httpRequest');
   assert.equal(requests.length, 2);
   assert.ok(order.indexOf(requests[0]) < gmail && order.indexOf(requests[1]) > gmail);
+  // The Sheets bridge may end the run after the sheet's own draft_id write:
+  // the store holds no lead to bind a record to, so it is never asked.
+  const bridgeGate = order.indexOf('Record if API holds the lead');
+  assert.ok(bridgeGate > order.indexOf('Mark drafted') && bridgeGate < order.indexOf(requests[1]));
   for (const name of requests) {
     const { parameters, onError, continueOnFail } = node(name);
     assert.equal(parameters.method, 'POST');
@@ -97,6 +125,7 @@ test('AC-003: a clean lead makes one Gmail draft and records exactly its words',
     const seen = await run(api);
     assert.equal(seen.gmail.length, 1);
     assert.equal(seen.marked.length, 1);
+    assert.equal(seen.requests.length, 2, 'preflight, then the record');
     const [stored] = await readDrafts(api.call, api.leadId);
     assert.equal(stored.draft_id, 'gmail-draft-1');
     assert.equal(stored.status, 'prepared');
@@ -120,6 +149,14 @@ for (const [label, row, pattern] of [
   test(`AC-003: ${label} yields no Gmail draft`, () => withRun((api) => refusedBeforeGmail(api, { row }, pattern)));
 }
 
+test('AC-003: a sheet row without the opt-out line is never selected', () =>
+  withRun(async (api) => {
+    const seen = await run({ ...api, row: { draft_body: `${SENDER.business_name}. ${SENDER.postal_address}` } });
+    assert.equal(seen.gmail.length, 0, 'no Gmail draft');
+    assert.equal(seen.requests.length, 0, 'the V1 opt-out guard stops the run before the API');
+    assert.equal(seen.marked.length, 0);
+  }));
+
 test('AC-003: a refused record marks the row drafted and says not to send', () =>
   withRun(async (api) => {
     // The opt-out lands after the preflight, while Gmail is creating the draft.
@@ -131,6 +168,52 @@ test('AC-003: a refused record marks the row drafted and says not to send', () =
     };
     await assert.rejects(run({ ...api, gmail }), /Do NOT send Gmail draft gmail-draft-2.*suppressed_no_draft/);
     assert.deepEqual(await readDrafts(api.call, api.leadId), []);
+  }));
+
+test('AC-003: a verified Sheet row with no stored lead still makes one Gmail draft', () =>
+  withBridgeRun(async (api) => {
+    const seen = await run(api);
+    assert.equal(seen.gmail.length, 1, 'exactly one Gmail draft');
+    assert.deepEqual(seen.gmail[0], { to: CHANNEL, subject: `A website concept for ${NAME}`, body: BODY });
+    assert.equal(seen.requests.length, 1, 'the bridge preflight runs; no record is written for a lead the store lacks');
+    assert.equal(seen.requests[0].body.dry_run, true);
+    assert.equal(seen.marked.length, 1, 'the sheet row is marked drafted, as V1 did');
+    assert.equal(seen.marked[0].status, 'drafted');
+    assert.equal(seen.marked[0].draft_id, 'gmail-draft-1');
+    assert.equal((await getDrafts(api.call, api.leadId)).status, 404, 'the store holds no lead, so it holds no draft');
+  }));
+
+test('AC-003: a store opt-out for a lead the store never saw creates no Gmail draft', () =>
+  withBridgeRun(async (api) => {
+    await recordOptOut(api.call, api.leadId, 'Fixture reply opt-out, keyed by the provisional key.');
+    await refusedBeforeGmail(api, {}, /suppressed_no_draft/);
+  }));
+
+test('AC-003: a lead ingested before the human verified it still drafts from the verified sheet', () =>
+  withOutreachApi(async (api) => {
+    const leadId = await seedLead(api.call, { item: UNVERIFIED_ITEM });
+    const seen = await run({ ...api, leadId });
+    assert.equal(seen.gmail.length, 1, 'the sheet is still the gate until cutover');
+    assert.equal(seen.requests.length, 1);
+    assert.deepEqual(await getDrafts(api.call, leadId).then((r) => r.body.drafts), [], 'nothing is recorded for an unverified store lead');
+    assert.equal(seen.marked.length, 1);
+  }));
+
+test('AC-003: a missing route is not a missing lead — no route means no draft', () =>
+  withBridgeRun(async (api) => {
+    // An API that answers the scaffold's uniform 404 for an unregistered path.
+    // Only an explicit lead_not_in_store answer may bridge; this must refuse.
+    const bare = http.createServer((_req, res) => {
+      res.writeHead(404, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ error: 'not_found' }));
+    });
+    await new Promise((resolve) => bare.listen(0, '127.0.0.1', resolve));
+    try {
+      const { port } = bare.address();
+      await refusedBeforeGmail(api, { base: `http://127.0.0.1:${port}` }, /not_found/);
+    } finally {
+      await new Promise((resolve) => bare.close(resolve));
+    }
   }));
 
 test('AC-003: the sender identity and postal address load from the environment', () => {

@@ -60,15 +60,45 @@ const ACTOR_REQUIRED = { status: 403, body: { error: 'actor_required' } };
 const parse = (row) => JSON.parse(row.record);
 
 // V1 drafts only operating-verified, no-website leads that are not on hold or
-// finished. needs_review is the store's ingestion entry state.
+// finished. needs_review is the store's ingestion entry state. A stored
+// lifecycle state is a human judgment: it refuses whether or not the sheet
+// says otherwise.
 const ELIGIBLE_STATES = new Set(['needs_review', 'review', 'site_approved', 'outreach_ready', 'approved', 'sent', 'engaged']);
-const eligible = (lead) => ELIGIBLE_STATES.has(lead.state)
-  && lead.website_status === 'not_found_after_review'
-  && !str(lead.website_url)
-  && lead.operating_verified === 'yes';
+const stateEligible = (lead) => ELIGIBLE_STATES.has(lead.state);
+// The V1 eligibility facts: no website found after review, and operation
+// confirmed. They are read from the store when it holds the lead, and from
+// the sheet on a dry-run preflight only (see `sheetFacts`).
+const factsEligible = (facts) => str(facts.website_status) === 'not_found_after_review'
+  && str(facts.website_url) === ''
+  && str(facts.operating_verified) === 'yes';
+const eligible = (lead) => stateEligible(lead) && factsEligible(lead);
+
+// The Sheets bridge (ingestion contract §5/§6): until a reviewed cutover the
+// Leads sheet is the human's record of verification, and `02-research` writes
+// to the sheet rather than to the store. A dry-run preflight may therefore
+// carry the sheet's own verified facts, and they are judged by the same rules
+// the store's facts are. They never authorize a stored draft: the recording
+// call still needs the lead in the store.
+const sheetFacts = (body) => {
+  const sheet = body?.sheet;
+  if (!sheet || typeof sheet !== 'object' || Array.isArray(sheet)) return null;
+  return {
+    business_name: str(sheet.business_name),
+    recipient_email: str(sheet.recipient_email),
+    contact_verified: str(sheet.contact_verified) === 'yes',
+    operating_verified: str(sheet.operating_verified),
+    website_status: str(sheet.website_status),
+    website_url: str(sheet.website_url),
+  };
+};
+
 // The contract's refusal vocabulary is frozen, so ineligibility reuses its
 // "no draft for this lead" code and says why in `reason`.
 const INELIGIBLE = { status: 409, body: { error: 'suppressed_no_draft', reason: 'lead_not_eligible' } };
+// A lead this store has never seen answers distinctly from the scaffold's own
+// 404 for an unknown path: the workflow may keep drafting from a verified
+// sheet row, but a missing route must never read as a missing lead.
+const NOT_IN_STORE = { status: 404, body: { error: 'lead_not_in_store' } };
 
 export function createOutreachStore(db, { config = {} } = {}) {
   ensureOutreachSchema(db);
@@ -128,7 +158,9 @@ export function createOutreachStore(db, { config = {} } = {}) {
    * Prepare at most one draft. The body may carry only the lead and the
    * draft's own content; everything else is read here, from the store and the
    * workspace's recorded sender. `dry_run: true` runs every verdict without a
-   * Gmail draft id and stores nothing: the workflow's check before Gmail.
+   * Gmail draft id and stores nothing: the workflow's check before Gmail. A
+   * dry run may carry the V1 sheet's own verified facts when the store cannot
+   * confirm them; that bridged clearance never stores a draft.
    */
   function prepare(ctx, body = {}) {
     const actor = actorOf(ctx);
@@ -153,33 +185,68 @@ export function createOutreachStore(db, { config = {} } = {}) {
     if (storedSuppression.length > 0) return refusal('suppressed_no_draft');
 
     const lead = leadInWorkspace(workspaceId, leadId);
-    if (!lead) return { status: 404, body: { error: 'not_found' } };
-
-    // The lead's stored human judgment and public channel — never the body.
-    const contactVerified = lead.contact_verified === 'yes' && str(lead.public_email) !== '';
     const liveDrafts = latestForLead(workspaceId, leadId)
       .filter((draft) => LIVE_DRAFT_STATUSES.includes(draft.status));
+    const dryRun = body.dry_run === true;
+
+    // A state the store holds is a lifecycle judgment and never bridged.
+    if (lead && !stateEligible(lead)) return INELIGIBLE;
+
+    // The facts the draft is judged on. The store's own record decides while
+    // it holds a verified lead; otherwise a dry run may use the sheet's, and
+    // anything else refuses exactly as before.
+    const sheet = dryRun ? sheetFacts(body) : null;
+    const storeConfirms = lead
+      && lead.contact_verified === 'yes'
+      && str(lead.public_email) !== ''
+      && factsEligible(lead);
+    let source;
+    if (storeConfirms) {
+      source = {
+        business_name: lead.business_name,
+        recipient_email: lead.public_email,
+        contact_verified: true,
+        operating_verified: lead.operating_verified,
+        website_status: lead.website_status,
+        website_url: lead.website_url,
+        bridged: false,
+      };
+    } else if (sheet) {
+      source = { ...sheet, bridged: true };
+    } else if (lead) {
+      source = {
+        business_name: lead.business_name,
+        recipient_email: lead.public_email,
+        contact_verified: lead.contact_verified === 'yes',
+        operating_verified: lead.operating_verified,
+        website_status: lead.website_status,
+        website_url: lead.website_url,
+        bridged: false,
+      };
+    } else {
+      return NOT_IN_STORE;
+    }
 
     const verdict = prepareOutreachDraft({
       workspace_id: workspaceId,
       lead_ref: leadId,
-      business_name: lead.business_name,
-      draft_id: body.dry_run === true ? 'preflight' : body.draft_id,
-      recipient_email: contactVerified ? lead.public_email : '',
+      business_name: source.business_name,
+      draft_id: dryRun ? 'preflight' : body.draft_id,
+      recipient_email: source.contact_verified ? source.recipient_email : '',
       subject: body.subject,
       body: body.body,
       sender_business: senderBusiness,
       postal_address: postalAddress,
-      contact_verified: contactVerified,
+      contact_verified: source.contact_verified,
       suppression_rows: storedSuppression,
       live_drafts: liveDrafts,
       prepared_at: ctx.now(),
     });
     if (!verdict.ok) return refusal(verdict.refusal);
-    if (!eligible(lead)) return INELIGIBLE;
-    if (body.dry_run === true) {
+    if (!factsEligible(source)) return INELIGIBLE;
+    if (dryRun) {
       const { draft_id: _placeholder, ...draft } = verdict.draft;
-      return { status: 200, body: { dry_run: true, draft } };
+      return { status: 200, body: { dry_run: true, bridge: source.bridged, storable: !source.bridged, draft } };
     }
 
     // The external draft id is the preservation anchor: it is recorded once
