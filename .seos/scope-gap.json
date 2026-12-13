@@ -1,0 +1,9 @@
+{
+  "paths": [
+    "docs/contracts/UNIT-ECONOMICS.md",
+    "src/economics/unit-economics-rules.mjs",
+    "tests/fixtures/economics/unit-economics.json",
+    "tests/economics-check.mjs"
+  ],
+  "reason": "This bulletin is explicitly blocked on the unit-economics reporting contract (#70 / PR #89), and that contract is not in this checkout: it exists only on branch seos/BP-721519a2, whose PR #89 is an unmerged draft. The contract's own status line says 'Proposed, revision 1 ... Awaiting owner sign-off at G1' and 'no module code may claim to implement it beyond the frozen rules module and offline check', and hub #115 says 'Build only after it merges and passes G1.' These four files are outside this workstream's scope globs (apps/api/src|test/implement-cost/** and apps/dashboard/src|test/implement-cost/**), so I cannot add them. Without the frozen rules module, fixture and check there is no reviewed shape or arithmetic to implement: hand-writing the seven-measure rollup (generation and outreach costs, support time, revenue, refunds, recurring attachment, contribution margin, estimate vs observed) inside implement-cost would duplicate an unsigned 1,255-line contract module and invent money shapes, exactly the unsafe substitute AGENTS.md ('Docs and contracts before code') and the SEOS scope rules forbid. Persisting the record families would additionally need a migrations/ schema, which this workstream's scope also excludes. Once PR #89 merges and passes G1, this stream can implement the SQLite store, the API route and the dashboard report over the frozen src/economics/unit-economics-rules.mjs and its fixture without touching shared entry points. No files in scope were changed."
+}
