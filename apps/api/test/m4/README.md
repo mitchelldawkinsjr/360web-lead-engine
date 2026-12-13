@@ -79,8 +79,10 @@ workspace and actor come from the bearer token, never a body.
 
 | Method and path | Caller | Body / query | Answer |
 |---|---|---|---|
-| `POST /v1/claims/verifications` | admin bearer | `{ verification }` | the accepted verification record |
-| `POST /v1/claims/authorize` | admin bearer | `{ attempt }` | a claim id (top level, under `claim`, or under `binding`) plus an `idempotent` marker (top level or under `binding`/`claim`) |
+| `POST /v1/claims/challenges` | admin bearer | `{ challenge: { lead_ref } }` | the challenge (with its generated `owner_ref`) and the prepared manual-send message carrying the single-use code |
+| `POST /v1/claims/challenges/complete` | admin bearer | `{ completion: { challenge_id, code } }` | the stored `email_challenge` verification — the only way that method is written |
+| `POST /v1/claims/verifications` | admin bearer | `{ verification }` | a named `manual_review` only, with `reviewed_by` equal to the token's actor; an `email_challenge` body refuses `verification_requires_challenge` |
+| `POST /v1/claims/authorize` | admin bearer | `{ attempt }` | a claim id (top level, under `claim`, or under `binding`) plus an `idempotent` marker (top level or under `binding`/`claim`); the version must exist at `<artifactsDir>/<artifact_id>/manifest.json` with this workspace, lead and digest, so seed the artifact first |
 | `GET /v1/claims/{claim_id}/download` | admin bearer | — | the rights/license notice projection, and the optional handoff offer at `offer` or `offers[0]` |
 | `GET /v1/claims/{claim_id}/zip` | admin bearer | `owner_ref`, `artifact_id`, `bundle_sha256` in the query | `application/zip` bytes exactly equal to the stored deterministic archive; repeatable |
 | `GET /v1/claim-cta` | admin bearer | `lead_ref`, `artifact_id` | the composed CTA (`offers`, `free_route`, `preselected_tier`, `controls`, `pricing_config_version`) |
@@ -127,7 +129,10 @@ An in-window retry returns the identical bytes and envelope with
 
 - **The claim binds the token's workspace, the verified claimant and one
   immutable artifact version.** A client-supplied claim/artifact id/digest is
-  a claim to verify against the store, never an address to resolve.
+  a claim to verify against the store, never an address to resolve. The
+  verified claimant comes from a completed email challenge (`verifyOwner` in
+  `m4-api.mjs`) or a named manual review; a posted `email_challenge` record
+  verifies nobody.
 - **The direct download serves the stored `bundle.zip` verbatim and never
   consumes the claim.** Every live/outcome/security-recorded claim state still
   downloads; only `revoked` and `expired` refuse.
@@ -173,7 +178,8 @@ The feature streams can reuse these instead of re-deriving:
 
 - `apps/api/test/m4/m4-api.mjs` — the declared HTTP seam: `withM4Api`,
   `seedClaimWorld`, `seedArtifact`, `seedVerificationStore`, `seedClaimStore`,
-  `recordVerification`, `authorizeClaim`, `downloadZip`, `readNotice`, `mint`,
+  `verifyOwner` (the challenge → complete flow), `recordVerification`
+  (manual review only), `authorizeClaim`, `downloadZip`, `readNotice`, `mint`,
   `redeem`, `postImport`, `postPublication`, `readClaimCta`,
   `recordTierChoice`, `recordAssistance`, `readLifecycleEvents`,
   `deliveryEnvelopeOf`, `assertRefused`, the clock and `ROUTES`/`TOKENS`.

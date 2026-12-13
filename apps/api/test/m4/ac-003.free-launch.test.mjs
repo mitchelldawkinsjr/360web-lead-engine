@@ -150,7 +150,7 @@ test('AC-003: the free tier choice and the assistance request are separate acts'
     assertRefusal(overprivileged, 'assistance_request_overprivileged', 'assistance overreach');
 
     // Asking for help changed nothing about the free ZIP path.
-    const download = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId }));
+    const download = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
     assert.equal(download.status, 200, 'the claim still downloads after an assistance request');
     assert.ok(download.bytes.subarray(0, 2).toString('latin1') === 'PK', 'the free ZIP is still served');
   }));
@@ -158,7 +158,7 @@ test('AC-003: the free tier choice and the assistance request are separate acts'
 test('AC-003: an independent customer completes the free launch from the manual ZIP with no purchase', { skip: SKIP_FREE_LAUNCH }, () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
-    const downloaded = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId }));
+    const downloaded = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
     assert.equal(downloaded.status, 200, JSON.stringify(downloaded.json ?? {}));
 
     // The fallback door is the same existing security path (§1/§7), not a
