@@ -123,8 +123,9 @@ export function createApp(config = loadConfig()) {
   router.add('POST', '/lead/suppress', action('/v1/suppression', ['lead_id', 'reason', 'note']));
 
   const server = http.createServer((req, res) => {
-    const url = new URL(req.url, 'http://localhost');
-    const route = router.find(req.method, url.pathname);
+    // An unparseable target (e.g. `//[`) must 404 like any unmatched path, not throw.
+    const url = URL.canParse(req.url, 'http://localhost') && new URL(req.url, 'http://localhost');
+    const route = url && router.find(req.method, url.pathname);
     if (!route) {
       sendJson(res, 404, { error: 'not_found' });
       return;
