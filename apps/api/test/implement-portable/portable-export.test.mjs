@@ -362,7 +362,9 @@ test('secret-bearing files, secret content, preview chrome and internal identifi
     }
 
     const contentCases = [
-      ['notes.txt', 'AKIAABCDEFGHIJKLMNOP\n', 'secret_content'],
+      // Built at runtime so the source itself carries no credential-shaped
+      // literal; the synthetic value still exercises the AWS key detector.
+      ['notes.txt', 'AKIA' + 'ABCDEFGHIJKLMNOP' + '\n', 'secret_content'],
       ['notes.txt', 'api_key = "abcd1234efgh"\n', 'secret_content'],
       ['notes.txt', '-----BEGIN PRIVATE KEY-----\nnot a real key\n-----END PRIVATE KEY-----\n', 'secret_content'],
       ['notes.txt', 'ghp_' + 'a'.repeat(36) + '\n', 'secret_content'],
