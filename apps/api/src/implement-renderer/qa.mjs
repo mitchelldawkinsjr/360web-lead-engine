@@ -14,7 +14,7 @@
 // The other two need the isolated browser worker (the QA workstream), reached
 // through the injected `qaWorker` port:
 //
-//   qaWorker(files: [{ path, bytes }]) → Promise<[{ id, result }]>
+//   qaWorker(files: [{ path, bytes }], { workspaceId, artifactId, generatedAt }) → Promise<[{ id, result }]>
 //
 // A browser verdict is never invented: no worker, a worker that throws, or
 // anything but an explicit `pass` records that check as `fail`.
@@ -38,13 +38,13 @@ const NAVIGATION_CODES = new Set(['orphan_page']);
 const has = (violations, codes) => violations.some((violation) => codes.has(violation.code));
 const check = (id, ok) => ({ id, result: ok ? 'pass' : 'fail' });
 
-async function browserChecks(files, qaWorker) {
+async function browserChecks(files, qaWorker, context) {
   let verdicts = [];
   if (qaWorker) {
     try {
       // Copies: the worker judges the bytes, it must not be able to change them.
       // shortcut: no timeout here; the worker enforces QA_BUDGET.wallClockMaxMs.
-      const answer = await qaWorker(files.map((file) => ({ path: file.path, bytes: Buffer.from(file.bytes) })));
+      const answer = await qaWorker(files.map((file) => ({ path: file.path, bytes: Buffer.from(file.bytes) })), context);
       if (Array.isArray(answer)) verdicts = answer;
     } catch (error) {
       console.error('implement-renderer: QA worker failed: ' + (error?.message ?? String(error)));
@@ -64,7 +64,7 @@ async function browserChecks(files, qaWorker) {
  * `{ result, checks, violations, zip }` where `result` is `pass` only when
  * every check passes.
  */
-export async function runQa(files, qaWorker) {
+export async function runQa(files, qaWorker, context = {}) {
   const exportResult = validateExport(files);
   const smoke = validateSiteSmoke(files);
   const zip = buildDeterministicZip(files);
@@ -75,7 +75,7 @@ export async function runQa(files, qaWorker) {
     check('navigation', !has(smoke.violations, NAVIGATION_CODES)),
     check('accessibility', !has(smoke.violations, ACCESSIBILITY_CODES)),
     check('broken_links', !has(smoke.violations, BROKEN_LINK_CODES)),
-    ...await browserChecks(files, qaWorker),
+    ...await browserChecks(files, qaWorker, context),
   ];
   // Contract order; a gate check with no verdict is a `fail`, never a silent pass.
   const checks = CHECK_CODES.map((id) => byId.find((entry) => entry.id === id) ?? check(id, false));

@@ -18,6 +18,21 @@ import { registerVersionedClaimExchangeRoutes } from './implement-versioned/rout
 import { registerLaunchAndOwnRoutes } from './implement-l/routes.mjs';
 import { registerConsentedLifecycleRoutes } from './implement-consented/routes.mjs';
 import { registerOutreachRoutes } from './implement-outreach/routes.mjs';
+import { createQaService } from './implement-qa/qa-service.mjs';
+import { createSandboxBrowserPort } from './implement-qa/browser-port.mjs';
+
+// The renderer's default `qaWorker` (stream D): the isolated QA job with the
+// sandbox Chromium port. Its `{ code, verdict }` checks map to the renderer's
+// `{ id, result }`. No Chromium, a budget kill or a refusal yields no `pass`
+// verdicts, so the version is stored qa_failed (fail closed).
+function createDefaultQaWorker() {
+  const service = createQaService({ browserPort: createSandboxBrowserPort() });
+  return async (files, { workspaceId, artifactId, generatedAt } = {}) => {
+    const answer = await service.run({ workspaceId, artifactId, generatedAt, files });
+    if (!answer.ok) console.error('api: QA job refused: ' + answer.error + (answer.detail ? ' (' + answer.detail + ')' : ''));
+    return (answer.result?.checks ?? []).map((check) => ({ id: check.code, result: check.verdict }));
+  };
+}
 
 // Entry point of the API (ADR 0006: a plain Node process on the VPS with a
 // SQLite store). Routes are path-versioned; authentication and workspace
@@ -113,10 +128,12 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
   // `artifactsDir` as its storage fallback; G3 reads that same layout and
   // keeps its append-only decision log beside it. The immutable SQLite index
   // (migration 0005, implement-immutable) is the staging store for that
-  // layout and is exercised by its own suite. The QA job is an injected
-  // worker port (`config.qaWorker`), not an HTTP route.
+  // layout and is exercised by its own suite. The QA job is the renderer's
+  // worker port, not an HTTP route: `createDefaultQaWorker()` unless config
+  // injects `qaWorker` (a function overrides it; `null` runs with no worker).
   registerVerifiedFactsRoutes({ add, scoped, withJson, db });
-  registerRendererRoutes({ add, scoped, withJson, db, config, now });
+  const rendererConfig = config.qaWorker === undefined ? { ...config, qaWorker: createDefaultQaWorker() } : config;
+  registerRendererRoutes({ add, scoped, withJson, db, config: rendererConfig, now });
   registerPortableExportRoutes({ add, scoped, withJson, config });
   registerG3ApproveRoutes({ router, add, config, now });
 

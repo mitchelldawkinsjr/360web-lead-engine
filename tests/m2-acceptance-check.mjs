@@ -113,6 +113,9 @@ const mountProof = [
   ['apps/api/src/server.mjs', './implement-portable/routes.mjs', 'registerPortableExportRoutes'],
   ['apps/api/src/server.mjs', './g3-approve/routes.mjs', 'registerG3ApproveRoutes'],
   ['apps/dashboard/src/server.mjs', './g3-approve/routes.mjs', 'registerG3ApproveRoutes'],
+  // Stream D is not a router: the server builds the renderer's default qaWorker from it.
+  ['apps/api/src/server.mjs', './implement-qa/qa-service.mjs', 'createQaService'],
+  ['apps/api/src/server.mjs', './implement-qa/browser-port.mjs', 'createSandboxBrowserPort'],
 ];
 for (const [file, modulePath, registration] of mountProof) {
   if (!exists(file)) {

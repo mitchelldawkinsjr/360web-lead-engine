@@ -38,9 +38,11 @@ The acceptance files run against the same entry points the deployment uses:
 portable-export stage and the G3 artifact routes. The deterministic renderer
 lives in `src/render/`; the portable export and QA rules in `src/export/` and
 `src/qa/`; the approval rules in `src/approval/`. The browser QA worker is the
-QA stream's isolated job, injected through the renderer's declared
-`config.qaWorker` port (the suite supplies an explicit pass/fail stub; the
-real worker is covered by `test/implement-qa/`). Renders in the acceptance
+QA stream's isolated job, which `src/server.mjs` wires as the renderer's
+default `config.qaWorker`. Most suites inject an explicit pass/fail stub;
+`ac-001.default-qa-worker.test.mjs` injects none and proves the shipped worker
+passes the three templates (skipped only with no Chromium outside CI) and
+fails closed without Chromium. Renders in the acceptance
 suite use template-default copy so no model endpoint is contacted.
 
 The operator-facing half of the G3 flow — the dashboard's approve / reject /
@@ -76,10 +78,10 @@ contracts named in each row are the frozen behavior.
   suite sets `copyAdapter: null` for the offline template-default path, and
   the budget test injects `createStubCopyAdapter` and counts its calls.
 - **Config knob** — `qaWorker`: the renderer's browser-verdict seam
-  (`files → [{ id, result }]`). The isolated QA job injects it in production;
-  the acceptance suite supplies an explicit pass stub so the route's
-  QA-passed path is exercised without a browser. Unset fails closed
-  (`qa_failed`), so a missing worker never mints an approvable version.
+  (`files, context → [{ id, result }]`). Unset means the shipped isolated QA
+  job; a function overrides it (the stub suites) and `null` runs with no
+  worker. No worker or no Chromium fails closed (`qa_failed`), so a missing
+  browser never mints an approvable version.
 - **Generation** — `POST /v1/generation/drafts` with an admin-scoped bearer
   token. The body is the contract's own business brief
   (`SITE-TEMPLATES-AND-RENDERER.md` §4): `schema_version`, `kind`,

@@ -271,9 +271,9 @@ export function createGenerationService({
       : rendered.provenance;
 
     const delivered = withLicenses(rendered.files);
-    const qa = await runQa(delivered, config.qaWorker);
     const artifactId = randomUUID();
     const generatedAt = now();
+    const qa = await runQa(delivered, config.qaWorker, { workspaceId: ctx.workspaceId, artifactId, generatedAt });
     const bundleZipSha256 = sha256Hex(qa.zip);
     const costMicroUsd = Math.round((provenance.adapter?.cost_usd ?? 0) * 1_000_000);
     const manifest = buildManifest({

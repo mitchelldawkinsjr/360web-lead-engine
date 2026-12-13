@@ -32,6 +32,7 @@ import {
 import { validateExport } from '../../../../src/export/portable-rules.mjs';
 import { decide, outreachEligible } from '../../../../src/approval/approval-rules.mjs';
 import { CHECK_CODES, validateSiteSmoke } from '../../../../src/qa/qa-rules.mjs';
+import { chromiumPath } from '../../../../src/qa/src/implement-qa/capture.mjs';
 import { readStoredJson, storedVersions, withRendererApi } from './support.mjs';
 
 // The fixture briefs carry operator copy (landscaping, auto-detailing) or no
@@ -202,12 +203,15 @@ test('M2 renderer: with only an artifact directory configured, the three frozen 
   // This is the acceptance suites' environment: no adapter injected, no model
   // reachable. Landscaping and auto-detailing carry operator/model-labelled
   // copy; cleaning carries none and resolves from the pack defaults.
+  // No qaWorker injected: the shipped QA job runs (PR #214 F-001), so the
+  // verdict is pass with Chromium and fails closed without it.
   const expected = { landscaping: 'operator', cleaning: 'template-default', 'auto-detailing': 'model:fixture-mock/1' };
+  const shippedQa = chromiumPath() ? 'pass' : 'fail';
   for (const templateId of TEMPLATE_IDS) {
     const response = await call('POST', ROUTES.generation, { token: TOKENS.admin, body: buildBrief(templateId) });
     assert.equal(response.status, 200, `${templateId}: ${JSON.stringify(response.body)}`);
-    assert.equal(response.body.qa.result, 'fail', 'no QA worker configured fails closed');
-    assert.equal(response.body.approval_state, 'qa_failed');
+    assert.equal(response.body.qa.result, shippedQa, `${templateId}: ${JSON.stringify(response.body.qa.checks)}`);
+    assert.equal(response.body.approval_state, shippedQa === 'pass' ? 'draft' : 'qa_failed');
     assert.equal(response.body.copy_source, expected[templateId], `${templateId} copy provenance`);
   }
 }));
@@ -255,7 +259,7 @@ const storageCheck = (artifactsDir, artifactId) =>
 
 const QA_CASES = [
   ['a passing worker', passingWorker, 'pass'],
-  ['no worker', undefined, 'fail'],
+  ['no worker', null, 'fail'],
   ['a throwing worker', async () => { throw new Error('browser crashed'); }, 'fail'],
   ['a worker missing one verdict', async () => passing().slice(1), 'fail'],
   ['a failing verdict', async () => [passing()[0], { id: 'screenshot_quality', result: 'fail' }], 'fail'],

@@ -75,10 +75,10 @@ apply — is
   dashboard [`apps/dashboard/src/g3-approve/README.md`](apps/dashboard/src/g3-approve/README.md).
 
 Run `npm --prefix apps/api test`, `npm --prefix apps/dashboard test` and
-`node tests/m2-acceptance-check.mjs` for the milestone suites. The QA browser
-worker is injected through the renderer's `config.qaWorker` port; unset means
-every render is `qa_failed`, so wire the isolated worker before generating for
-real leads.
+`node tests/m2-acceptance-check.mjs` for the milestone suites. `createApp`
+wires the isolated QA job (sandbox Chromium) as the renderer's default
+`config.qaWorker`; with no Chromium on the host (or `QA_CHROMIUM_PATH` unset
+and none found) every render fails closed as `qa_failed`.
 
 ## V2 M4 claim and L&O handoff
 

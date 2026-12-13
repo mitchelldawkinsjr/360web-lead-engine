@@ -61,9 +61,11 @@ Verified facts and assets use
 Immutable artifact versions use
 [`migrations/0005_artifact_versions.sql`](../../migrations/0005_artifact_versions.sql);
 both apply automatically in name order on start. The QA job is not an HTTP
-route: generation calls the isolated worker through the injected
-`config.qaWorker` port. With no worker, every render is stored `qa_failed`,
-which G3 can never approve and outreach can never resolve.
+route: `createApp` builds the renderer's default `config.qaWorker` from
+`implement-qa` (`createQaService` + `createSandboxBrowserPort`); an injected
+function overrides it and `null` runs with no worker. With no worker or no
+Chromium (`QA_CHROMIUM_PATH`), every render is stored `qa_failed`, which G3
+can never approve and outreach can never resolve.
 
 ## M4 claim and L&O routes
 
