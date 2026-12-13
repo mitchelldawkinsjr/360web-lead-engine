@@ -1,13 +1,14 @@
 # API test layout
 
 Run with `npm test` in `apps/api`, or `npm --prefix apps/api test` from the
-repo root: `node --test 'test/**/*.test.mjs'`.
+repo root: `node --test 'test/**/*.test.mjs'`. Every test uses fictional
+fixture data, throwaway tokens and an in-memory or temporary SQLite file.
 
-Feature slices add one directory per area mirroring `src/<area>/` —
-`test/<area>/` — for example `test/leads/`. The scaffold's own tests stay at
-the top level:
-
-- `server.test.mjs` — starts the server on an ephemeral port and probes
-  `/healthz` and the 404 fallback.
-- `router.test.mjs` — matching semantics of the router.
-- `config.test.mjs` — defaults, overrides, and fail-closed validation.
+- `store/` — migration 0001 is the frozen fixture DDL; the rule seed matches
+  the fixture; migrations and provisioning are idempotent; store triggers hold.
+- `ingestion/` — every case of `tests/fixtures/n8n-ingestion.json` replayed
+  over HTTP (plus replay and dry-run no-write checks), token scoping, the
+  prohibited-kind refusal, and the adapted `02-research` dry-run branch.
+- `leads/` — manual qualification with audit, rule refusals, suppression
+  before a lead exists and across restarts, workspace isolation.
+- `server.test.mjs`, `router.test.mjs`, `config.test.mjs` — the HTTP edge.

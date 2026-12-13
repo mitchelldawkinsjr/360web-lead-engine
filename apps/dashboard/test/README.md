@@ -4,11 +4,8 @@ Run with `npm test` in `apps/dashboard`, or
 `npm --prefix apps/dashboard test` from the repo root:
 `node --test 'test/**/*.test.mjs'`.
 
-Feature slices add one directory per area mirroring `src/<area>/` —
-`test/<area>/` — for example `test/leads/`. The scaffold's own tests stay at
-the top level:
-
-- `server.test.mjs` — starts the server on an ephemeral port and probes the
-  placeholder page, `/healthz`, and the 404 fallback.
-- `router.test.mjs` — matching semantics of the router.
-- `config.test.mjs` — defaults, overrides, and fail-closed validation.
+- `leads/` — queue and lead pages against a stub API (the dashboard never
+  imports API code): escaping, allowed transitions only, forwarded actions,
+  refusal notices, and the cross-origin post guard.
+- `server.test.mjs` — `/healthz`, fail-closed sign-in, the 404 fallback.
+- `router.test.mjs`, `config.test.mjs` — matching and configuration.

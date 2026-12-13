@@ -412,6 +412,43 @@
         1920,
         0
       ]
+    },
+    {
+      "name": "Build ingestion request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const research=$('Attach research evidence').all();const fields=['business_name','city','registered_date','industry','source_url','operating_verified','website_status','website_url','public_email','contact_url','contact_verified','do_not_contact'];const items=$input.all().map((i,n)=>{const r=research[n].json;return {intake:Object.fromEntries(fields.map(f=>[f,r[f]??''])),contact_source_kind:'operator_verification',qualification:{score:i.json.score,offer:i.json.offer,status:i.json.status},research:{status:r.research_status,links:r.research_results||[],note:String(i.json.ai_note||'').replace(/^'/,'')}};});// Dry run until the reviewed cutover (docs/contracts/N8N-INGESTION-AND-CUTOVER.md section 5): the Sheets upsert stays the write path.\nreturn items.length?[{json:{schema_version:1,dry_run:true,items}}]:[];"
+      },
+      "id": "36000000-0000-4000-8000-020000000010",
+      "position": [
+        1920,
+        200
+      ]
+    },
+    {
+      "name": "Ingest leads (dry run)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "REPLACE_WITH_API_ORIGIN/v1/ingest/leads",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "onError": "continueRegularOutput",
+      "id": "36000000-0000-4000-8000-020000000011",
+      "position": [
+        2160,
+        200
+      ]
     }
   ],
   "connections": {
@@ -508,6 +545,22 @@
         [
           {
             "node": "Upsert Leads",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build ingestion request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build ingestion request": {
+      "main": [
+        [
+          {
+            "node": "Ingest leads (dry run)",
             "type": "main",
             "index": 0
           }

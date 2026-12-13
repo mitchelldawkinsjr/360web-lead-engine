@@ -5,3 +5,8 @@ node_modules/
 exports/
 private/
 *.local.json
+# Local SQLite stores (ADR 0006); never commit lead data
+data/
+*.sqlite
+*.sqlite-*
+*.db
