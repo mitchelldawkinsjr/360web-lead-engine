@@ -1,0 +1,158 @@
+{
+  "name": "05-notify-operator",
+  "nodes": [
+    {
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 200],
+      "id": "36000000-0000-4000-8000-050000000001",
+      "parameters": {}
+    },
+    {
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 420],
+      "id": "36000000-0000-4000-8000-050000000002",
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pull due handoffs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 300],
+      "id": "36000000-0000-4000-8000-050000000003",
+      "parameters": {
+        "method": "POST",
+        "url": "REPLACE_WITH_API_ORIGIN/v1/notifications/handoffs",
+        "options": {
+          "timeout": 15000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "notes": "Header Auth credential only: the per-workspace token never lives in this JSON. The API paces handoffs; an empty answer is normal."
+    },
+    {
+      "name": "Dedupe notifications",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300],
+      "id": "36000000-0000-4000-8000-050000000004",
+      "parameters": {
+        "jsCode": "// Drop any payload that could address a prospect or point at the untrusted\n// preview origin, and any duplicate id inside one execution. Cross-run\n// redelivery is the API's job: a handoff stays pending until the acknowledge\n// node succeeds, so a failed operator ping is offered again after its lease.\nconst seenSet = new Set();\nconst forbidden = ['to', 'cc', 'bcc', 'contact_email', 'phone', 'recipient_email', 'preview_url', 'preview_token', 'token', 'body'];\nconst unsafe = (payload) => {\n  if (!payload || typeof payload !== 'object') return true;\n  if (forbidden.some((field) => field in payload)) return true;\n  if (typeof payload.dashboard_url !== 'string') return true;\n  if (/preview|token/i.test(payload.dashboard_url)) return true;\n  return !/^https:\\/\\/[a-z0-9][a-z0-9.-]*\\/w\\/[^/]+\\/leads\\/[^/]+\\/follow-up$/i.test(payload.dashboard_url);\n};\nconst out = [];\nfor (const item of $input.all()) {\n  const handoffs = Array.isArray(item.json.handoffs) ? item.json.handoffs : [];\n  for (const payload of handoffs) {\n    if (typeof payload.notification_id !== 'string' || seenSet.has(payload.notification_id)) continue;\n    if (unsafe(payload)) continue;\n    seenSet.add(payload.notification_id);\n    out.push({ json: payload });\n  }\n}\nreturn out;"
+      },
+      "notes": "Informs a human. It never resolves, guesses or stores a prospect recipient."
+    },
+    {
+      "name": "Notify operator channel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300],
+      "id": "36000000-0000-4000-8000-050000000005",
+      "parameters": {
+        "method": "POST",
+        "url": "REPLACE_WITH_OPERATOR_NOTIFICATION_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 15000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "notes": "The workspace's own operator channel (chat, push or email relay), configured in n8n. No prospect address exists in the payload. A human still sends every outreach draft manually."
+    },
+    {
+      "name": "Acknowledge handoff",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 300],
+      "id": "36000000-0000-4000-8000-050000000006",
+      "parameters": {
+        "method": "POST",
+        "url": "=REPLACE_WITH_API_ORIGIN/v1/notifications/handoffs/ack?notification_id={{ encodeURIComponent($('Dedupe notifications').item.json.notification_id) }}",
+        "options": {
+          "timeout": 15000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "notes": "Runs only after the operator channel succeeded. Without this call the API offers the notification again once its lease expires, so a failed ping is never silently lost."
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Pull due handoffs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Pull due handoffs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pull due handoffs": {
+      "main": [
+        [
+          {
+            "node": "Dedupe notifications",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dedupe notifications": {
+      "main": [
+        [
+          {
+            "node": "Notify operator channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify operator channel": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "36000000-0000-4000-8000-050000000000"
+}
