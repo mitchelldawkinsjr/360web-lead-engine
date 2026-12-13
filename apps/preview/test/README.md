@@ -7,6 +7,9 @@ Run with `npm test` in `apps/preview`, or
 Feature slices add one directory per area — `test/<area>/` — beside the
 scaffold checks:
 
+- `m3/` — the M3 acceptance suite: the preview link on phone and desktop, the
+  one safe failure for every refusal, and the link-safety properties. See
+  `m3/README.md` for the map and the declared serving surface.
 - `server.test.mjs` — `/healthz`, the uniform 404 fallback, and the scaffold
   trust boundary: the origin sets no cookie and exposes no authenticated or
   directory route.

@@ -17,6 +17,11 @@ contracts:
   the closed event vocabulary, bot/scanner filtering, deterministic ids and
   the minimized record.
 
+The M4 claim CTA, owner verification and direct ZIP download live on the
+authenticated claim origin, not here: the preview origin exposes no claim
+control, session or form
+([origin separation §6](../../docs/contracts/ORIGIN-SEPARATION-AND-SERVE-SANDBOX.md)).
+
 Runtime per [ADR 0006](../../docs/adr/0006-vps-node-sqlite-stack.md): a plain
 Node process on the owner's VPS, on its own public subdomain apart from the
 admin dashboard, zero npm dependencies. It calls the control plane through a
