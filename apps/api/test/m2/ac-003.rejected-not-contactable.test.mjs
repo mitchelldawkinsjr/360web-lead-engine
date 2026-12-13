@@ -42,8 +42,9 @@ import {
 import { M3_API_CONFIG, secondLeadItem } from '../m3/m3-api.mjs';
 
 const SKIP_OUTREACH =
-  'AC-003 outreach probe is blocked on the M3 outreach stream: apps/api has no POST /v1/outreach/drafts route '
-  + 'bound to artifact eligibility. Enable when that route lands.';
+  'AC-003 outreach probe is a cross-milestone M2 check. The M3 wiring stream mounted POST /v1/outreach/drafts '
+  + 'and the M3 acceptance suite proves the opt-out refusal there; the M2 acceptance wiring stream owns '
+  + 'enabling this probe in the M2 suite.';
 
 const listOf = (body) => body.artifacts ?? body.results ?? body.rows ?? [];
 

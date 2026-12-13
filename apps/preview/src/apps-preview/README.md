@@ -59,10 +59,9 @@ failure for every other path. That last step is the server edge's
 (existing unmatched branch), not a route this slice claims. The acceptance
 tests below exercise the `/p` family and `/robots.txt`.
 
-The `apps/preview/test/m3` acceptance suite (workstream G) turns its
-`skip` options on once this seam is wired; the tests in
-`apps/preview/test/apps-preview/` drive the same HTTP surface through the
-seam today.
+The `apps/preview/test/m3` acceptance suite (AC-001) runs unskipped now that
+this seam is wired; the tests in `apps/preview/test/apps-preview/` drive the
+same HTTP surface directly.
 
 ## Invariants
 

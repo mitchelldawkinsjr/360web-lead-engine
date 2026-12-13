@@ -5,8 +5,8 @@
 // generalize the milestone's line: a scanner-like GET never becomes a
 // qualifying signal, and a replayed log yields the same events and ids.
 //
-// Each test carries a `skip` option naming the M3 activity stream. The
-// implementing stream turns them on with the HTTP suite.
+// The wiring stream (H) mounted the activity route; these properties run
+// unskipped beside the HTTP suite.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,9 +27,6 @@ import {
   buildEventRecord,
 } from '../../../../tests/helpers/m3-fixture.mjs';
 
-const SKIP_ACTIVITY_RULES =
-  'AC-002 awaits the M3 preview-activity stream: the API route and its persistence are not implemented yet. '
-  + 'Enable by removing this skip option when the route classifies the origin log.';
 
 const WORKSPACE_ID = ACTIVITY.workspace_id;
 const LEAD_REF = ACTIVITY.lead_ref;
@@ -53,7 +50,7 @@ const genEntry = {
 
 const genLog = gen.array(genEntry, { min: 0, max: 12, name: 'activityLog' });
 
-test('AC-002 (property): every replay keeps the event allowlist and is byte-identical when repeated', { skip: SKIP_ACTIVITY_RULES }, () => {
+test('AC-002 (property): every replay keeps the event allowlist and is byte-identical when repeated', () => {
   forAll(
     'AC-002: replayActivityLog is deterministic and emits only contract-shaped records',
     { seed: 20261217, cases: 200 },
@@ -77,7 +74,7 @@ test('AC-002 (property): every replay keeps the event allowlist and is byte-iden
   );
 });
 
-test('AC-002 (property): declared robots never produce an event', { skip: SKIP_ACTIVITY_RULES }, () => {
+test('AC-002 (property): declared robots never produce an event', () => {
   const genBotLog = gen.array({
     name: 'botEntry',
     draw: (rng) => ({
@@ -104,7 +101,7 @@ test('AC-002 (property): declared robots never produce an event', { skip: SKIP_A
   );
 });
 
-test('AC-002 (property): non-GET, HEAD and refused requests are never activity', { skip: SKIP_ACTIVITY_RULES }, () => {
+test('AC-002 (property): non-GET, HEAD and refused requests are never activity', () => {
   const genNonActivity = gen.array({
     name: 'nonActivityEntry',
     draw: (rng) => ({
@@ -129,7 +126,7 @@ test('AC-002 (property): non-GET, HEAD and refused requests are never activity',
   );
 });
 
-test('AC-002 (property): the same path re-served inside the dedupe window is one event', { skip: SKIP_ACTIVITY_RULES }, () => {
+test('AC-002 (property): the same path re-served inside the dedupe window is one event', () => {
   forAll(
     'AC-002: a retry inside sixty seconds dedupes',
     { seed: 20261220, cases: 150 },
@@ -148,7 +145,7 @@ test('AC-002 (property): the same path re-served inside the dedupe window is one
   );
 });
 
-test('AC-002 (property): raw_visit never notifies, and the activity notice follows the banner', { skip: SKIP_ACTIVITY_RULES }, () => {
+test('AC-002 (property): raw_visit never notifies, and the activity notice follows the banner', () => {
   forAll(
     'AC-002: a raw visit cannot drive notify-operator',
     { seed: 20261221, cases: 80 },

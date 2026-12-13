@@ -12,7 +12,8 @@
 // ac-003.outreach.test.mjs), where the store's suppression read refuses
 // fail-closed. Routes and response fields are declared in ./m3-api.mjs.
 //
-// SKIP option: awaiting the M3 notification and outreach streams.
+// The wiring stream (H) mounted the notification and outreach routes; the
+// suite runs unskipped.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,10 +44,6 @@ import {
   seedLead,
 } from './m3-api.mjs';
 
-const SKIP_NOTIFICATION_API =
-  'AC-003 awaits the M3 notification and outreach streams: the API has no preview-links, preview-activity, '
-  + 'notification or outreach route yet. Enable by removing this skip option once they land; adjust the declared '
-  + 'routes and response fields in ./m3-api.mjs first if the contracts differ.';
 
 const withM3Api = (run) => withApi(run, M3_API_CONFIG);
 
@@ -56,7 +53,7 @@ async function seedLinkedLead(call) {
   return { leadId, token };
 }
 
-test('AC-003: qualifying human engagement notifies the operator with a minimized record', { skip: SKIP_NOTIFICATION_API }, () =>
+test('AC-003: qualifying human engagement notifies the operator with a minimized record', () =>
   withM3Api(async ({ call }) => {
     const { leadId, token } = await seedLinkedLead(call);
     const response = await postActivity(call, buildActivityBatch(buildHumanActivityLog({ token })));
@@ -85,7 +82,7 @@ test('AC-003: qualifying human engagement notifies the operator with a minimized
     );
   }));
 
-test('AC-003: a scanner-like GET and a single raw visit notify nobody', { skip: SKIP_NOTIFICATION_API }, () =>
+test('AC-003: a scanner-like GET and a single raw visit notify nobody', () =>
   withM3Api(async ({ call }) => {
     const { leadId, token } = await seedLinkedLead(call);
 
@@ -104,7 +101,7 @@ test('AC-003: a scanner-like GET and a single raw visit notify nobody', { skip: 
     assert.equal(detail.body.lead.follow_up_tier ?? 'none', 'none');
   }));
 
-test('AC-003: another workspace cannot read this lead\'s notifications or drafts', { skip: SKIP_NOTIFICATION_API }, () =>
+test('AC-003: another workspace cannot read this lead\'s notifications or drafts', () =>
   withM3Api(async ({ call }) => {
     const { leadId, token } = await seedLinkedLead(call);
     assert.equal((await postActivity(call, buildActivityBatch(buildHumanActivityLog({ token })))).status, 200);
@@ -121,7 +118,7 @@ test('AC-003: another workspace cannot read this lead\'s notifications or drafts
     assert.ok(!JSON.stringify(foreignDrafts.body).includes(OUTREACH_BODY), 'no draft wording crosses workspaces');
   }));
 
-test('AC-003: an opt-out blocks a follow-up draft even after qualifying engagement', { skip: SKIP_NOTIFICATION_API }, () =>
+test('AC-003: an opt-out blocks a follow-up draft even after qualifying engagement', () =>
   withM3Api(async ({ call }) => {
     const { leadId, token } = await seedLinkedLead(call);
 

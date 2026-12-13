@@ -1,4 +1,4 @@
-# API app — M1 lead platform, M2 generation pipeline and M4 claim/L&O surfaces
+# API app — M1 lead platform, M2 generation pipeline, M3 engagement and M4 claim/L&O surfaces
 
 The authenticated API of the V2 lead platform: the workspace-scoped SQLite
 lead store, the n8n ingestion endpoint, and the operator routes the dashboard
@@ -23,8 +23,8 @@ dependencies. Nothing here sends email, calls an external service, or deploys.
 |---|---|---|
 | `GET /healthz` | none | liveness only |
 | `POST /v1/ingest/leads` | `ingest` | ingestion §2–§5: batch ≤ 10, decision table, idempotent replay, `dry_run` |
-| `GET /v1/leads?state=&page=&page_size=` | `admin` | workspace-scoped list, `opportunity_score DESC, updated_at DESC, lead_id ASC`, `engagement_score: null` |
-| `GET /v1/lead?lead_id=` | `admin` | lead row, evidence, timeline, suppression rows, allowed next transitions |
+| `GET /v1/leads?state=&page=&page_size=` | `admin` | workspace-scoped list; `state=follow_up` is the M3 priority queue (tier order, suppression excluded), other states sort by `opportunity_score DESC, updated_at DESC, lead_id ASC` |
+| `GET /v1/lead?lead_id=` | `admin` | lead row with the M3 `engagement_score`/`follow_up_tier` when activity exists, evidence, timeline, suppression rows, allowed next transitions |
 | `POST /v1/lead/transitions` `{lead_id,to_state,reason}` | `admin` | lead store §4: rule re-asserted first, state + audit row in one transaction |
 | `POST /v1/suppression` `{lead_id,reason,note}` | `admin` | lead store §5: insert-once, keyed by the provisional key, `other` needs a note |
 
@@ -34,15 +34,37 @@ actions are not here yet: they belong to the
 [lead query contract](../../docs/contracts/LEAD-QUERY-AND-OPERATOR-VIEWS.md),
 signed off 2026-12-12 and built in M3.
 
-## M2 website generation and artifact routes
+## M3 preview, engagement and outreach routes
 
+Registered beside the M1 routes in `src/server.mjs`; the full stream-by-stream
+index is [M3 preview, engagement and outreach surfaces](../../docs/architecture/M3-PREVIEW-ENGAGEMENT-AND-OUTREACH-SURFACES.md).
+Every write is workspace-scoped from the bearer token and the recorded actor;
+preview batches carry no workspace or lead in the body.
+
+| Route | Token scope | Contract | Slice |
+|---|---|---|---|
+| `POST /v1/preview-links` `{lead_id,artifact_id,supersedes?}` | `admin` | preview links §1/§3 | [`implement-preview`](src/implement-preview/README.md) |
+| `POST /v1/events/preview-activity` | `ingest` | preview activity §3 | `implement-preview` |
+| `GET /v1/events?lead_id=` | `admin` | preview activity §6 | `implement-preview` |
+| `POST /v1/events` `{lead_id,event_type,channel_kind}` | `admin` | preview activity §2 | `implement-preview` |
+| `GET /v1/notifications?lead_id=` | `admin` | notifications §2 | [`implement-notifications`](src/implement-notifications/README.md) |
+| `POST /v1/notifications/handoffs` | `admin` | notifications §3/§6 | `implement-notifications` |
+| `POST /v1/notifications/handoffs/ack?notification_id=` | `admin` | notifications §3/§6 | `implement-notifications` |
+| `POST /v1/outreach/drafts` | `admin` | outreach §2/§5 | [`implement-outreach`](src/implement-outreach/README.md) |
+| `GET /v1/outreach/drafts?lead_id=` | `admin` | outreach §2 | `implement-outreach` |
+| `POST /v1/outreach/drafts/{draft_id}/approve` | `admin` | outreach §4 (G4) | `implement-outreach` |
+| `POST /v1/outreach/drafts/{draft_id}/supersede` | `admin` | outreach §4 | `implement-outreach` |
+
+The preview-link/activity tables, the notification ledger and the outreach
+snapshots are provisioned idempotently on registration; M3 adds no migration
+file and reuses `migrations/0001_lead_store.sql` for leads and suppression.
+Nothing here sends, calls Gmail, activates a workflow, or addresses a prospect
+from a notification handoff.
+## M2 website generation and artifact routes
 These are registered beside the M1 routes in `src/server.mjs`; the full
 stream-by-stream index (router, config, migration or lazy schema, tests and
 non-applicable surfaces) is
 [M2 website generation and artifact surfaces](../../docs/architecture/M2-GENERATION-AND-ARTIFACT-SURFACES.md).
-
-| Route | Token scope | Contract | Slice |
-|---|---|---|---|
 | `POST /v1/generation/drafts` | `admin` | site templates §4–§7; storage §2–§4; QA §7 | [`implement-renderer`](src/implement-renderer/README.md) |
 | `POST /v1/business/briefs` | `admin` | business facts §1–§6 | [`implement-verified`](src/implement-verified/README.md) |
 | `GET /v1/business/briefs?lead_id=&limit=` | `admin` | business facts §1, §4 | `implement-verified` |
@@ -55,7 +77,6 @@ non-applicable surfaces) is
 | `GET/POST /v1/artifacts/{artifact_id}/decisions` | `admin` | approval §2–§3 | `g3-approve` |
 | `GET /v1/artifacts/{artifact_id}/files/{path}` | `admin` | storage §3.2; origin separation §1.2 | `g3-approve` |
 | `GET /v1/artifacts/{artifact_id}/bundle.zip` | `admin` | storage §4; approval §4 | `g3-approve` |
-
 Verified facts and assets use
 [`migrations/0004_business_facts_and_assets.sql`](../../migrations/0004_business_facts_and_assets.sql).
 Immutable artifact versions use

@@ -132,7 +132,9 @@ contracts named in each row are the frozen behavior.
   Same workspace rules. The ZIP hash equals
   `bundle_zip_sha256`, its entries are exactly the manifest file set, and its
   entry bytes equal the preview bytes per file.
-- **Outreach probe (separately skipped, M3)** — uses the M3 suite's declared
+- **Outreach probe (separately skipped; M2 wiring owns enabling it)** — the
+  route now exists and the M3 acceptance suite proves the opt-out refusal.
+  The probe uses the M3 suite's declared
   `POST /v1/outreach/drafts` body unchanged (`buildOutreachDraftBody`:
   `lead_id`, `draft_id`, `subject`, `body`; the API supplies workspace,
   recipient, sender, postal address, suppression and instant) and the

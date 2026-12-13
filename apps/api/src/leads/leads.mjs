@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { PRIORITY_TIERS } from '../../../../src/notifications/notification-rules.mjs';
 import { transaction } from '../store/db.mjs';
 
 // Operator reads and actions over the lead store (lead store contract §2,
@@ -13,36 +14,91 @@ const MAX_PAGE_SIZE = 200;
 const str = (v) => String(v ?? '').trim();
 const fail = (status, error, extra = {}) => ({ status, body: { error, ...extra } });
 
+// The engagement read model is the M3 additive change reserved by the lead
+// query contract §1. `engagement` is the preview activity slice's read seam
+// ({ storedEvents, score, tier }); the owner of that slice injects it from the
+// server, so this module never imports a feature slice's runtime.
+const engagementView = (engagement, workspaceId, leadId) => {
+  if (!engagement || typeof engagement.storedEvents !== 'function') return null;
+  const events = engagement.storedEvents(workspaceId, leadId);
+  return {
+    events,
+    score: typeof engagement.score === 'function' ? engagement.score(events) : 0,
+    tier: typeof engagement.tier === 'function' ? engagement.tier(events) : 'none',
+  };
+};
+
+const LEAD_ROW = `SELECT workspace_id, lead_id, business_name, city, industry, state, segment, website_status,
+      opportunity_score, operating_verified, contact_verified, updated_at,
+      (SELECT json_group_array(reason) FROM suppression s WHERE s.workspace_id = lead.workspace_id AND s.lead_id = lead.lead_id) AS suppression_reasons
+    FROM lead WHERE workspace_id = ?`;
+
+// The follow-up queue is ordered by the notification contract's frozen tier
+// order, never gated: suppression excludes a row, a raw-visit-only lead has
+// tier `none` and is excluded, and every value is read-time derived.
+function listFollowUpLeads(db, workspaceId, page, pageSize, engagement) {
+  const rows = db.prepare(`${LEAD_ROW} ORDER BY updated_at DESC, lead_id ASC`).all(workspaceId);
+  const tierRank = (tier) => {
+    const index = PRIORITY_TIERS.indexOf(tier);
+    return index === -1 ? PRIORITY_TIERS.length : index;
+  };
+  const leads = rows
+    .map((row) => {
+      const suppressionReasons = JSON.parse(row.suppression_reasons);
+      const view = engagementView(engagement, workspaceId, row.lead_id);
+      return {
+        ...row,
+        engagement_score: view?.score ?? 0,
+        follow_up_tier: suppressionReasons.length ? 'none' : (view?.tier ?? 'none'),
+        suppression_reasons: suppressionReasons,
+      };
+    })
+    .filter((lead) => lead.suppression_reasons.length === 0 && lead.follow_up_tier !== 'none')
+    .sort((a, b) => tierRank(a.follow_up_tier) - tierRank(b.follow_up_tier)
+      || b.engagement_score - a.engagement_score
+      || String(b.updated_at).localeCompare(String(a.updated_at))
+      || String(a.lead_id).localeCompare(String(b.lead_id)));
+  return { status: 200, body: { page, page_size: pageSize, leads: leads.slice((page - 1) * pageSize, page * pageSize) } };
+}
+
 // shortcut: state filter + paging only; the full search/filter/queue/batch
 // surface waits for LEAD-QUERY-AND-OPERATOR-VIEWS.md to pass G1.
-export function listLeads(db, workspaceId, params) {
+export function listLeads(db, workspaceId, params, engagement = null) {
   const state = params.get('state');
-  if (state && !STATES.includes(state)) return fail(422, 'invalid_state');
+  if (state && state !== 'follow_up' && !STATES.includes(state)) return fail(422, 'invalid_state');
   const page = Number(params.get('page') ?? 1);
   const pageSize = Number(params.get('page_size') ?? 50);
   if (!Number.isInteger(page) || page < 1 || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE)
     return fail(422, 'invalid_page');
-  const rows = db.prepare(`SELECT workspace_id, lead_id, business_name, city, industry, state, segment, website_status,
-      opportunity_score, operating_verified, contact_verified, updated_at,
-      (SELECT json_group_array(reason) FROM suppression s WHERE s.workspace_id = lead.workspace_id AND s.lead_id = lead.lead_id) AS suppression_reasons
-    FROM lead WHERE workspace_id = ? AND (? IS NULL OR state = ?)
+  if (state === 'follow_up' && engagement) return listFollowUpLeads(db, workspaceId, page, pageSize, engagement);
+  const rows = db.prepare(`${LEAD_ROW} AND (? IS NULL OR state = ?)
     ORDER BY opportunity_score DESC, updated_at DESC, lead_id ASC LIMIT ? OFFSET ?`)
     .all(workspaceId, state, state, pageSize, (page - 1) * pageSize);
   const leads = rows.map((r) => ({ ...r, engagement_score: null, suppression_reasons: JSON.parse(r.suppression_reasons) }));
   return { status: 200, body: { page, page_size: pageSize, leads } };
 }
 
-export function getLead(db, workspaceId, leadId) {
+export function getLead(db, workspaceId, leadId, engagement = null) {
   const lead = db.prepare('SELECT * FROM lead WHERE workspace_id = ? AND lead_id = ?').get(workspaceId, leadId);
   if (!lead) return fail(404, 'not_found');
   const args = [workspaceId, leadId];
+  const suppression = db.prepare('SELECT reason, suppressed_at, suppressed_by, note FROM suppression WHERE workspace_id = ? AND lead_id = ? ORDER BY suppressed_at').all(...args);
+  const view = engagementView(engagement, workspaceId, leadId);
+  const payloadLead = { ...lead, engagement_score: null };
+  if (view) {
+    // The slot stays null until there is activity; that preserves the
+    // contract's reserved null for a lead no event has touched while the M3
+    // additive read exposes the derived value once one has.
+    if (view.events.length > 0) payloadLead.engagement_score = view.score;
+    payloadLead.follow_up_tier = suppression.length ? 'none' : view.tier;
+  }
   return {
     status: 200,
     body: {
-      lead: { ...lead, engagement_score: null },
+      lead: payloadLead,
       evidence: db.prepare('SELECT evidence_id, kind, observed, source_url, observed_at, recorded_by, note FROM lead_evidence WHERE workspace_id = ? AND lead_id = ? ORDER BY observed_at DESC, evidence_id').all(...args),
       timeline: db.prepare('SELECT transition_id, from_state, to_state, reason, actor, occurred_at FROM lead_lifecycle WHERE workspace_id = ? AND lead_id = ? ORDER BY occurred_at ASC, transition_id ASC').all(...args),
-      suppression: db.prepare('SELECT reason, suppressed_at, suppressed_by, note FROM suppression WHERE workspace_id = ? AND lead_id = ? ORDER BY suppressed_at').all(...args),
+      suppression,
       allowed_next_transitions: allowedNext(db, workspaceId, lead.state),
     },
   };

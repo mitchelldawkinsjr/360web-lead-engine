@@ -38,39 +38,21 @@ banner or refusal.
 A refused link and an unknown path answer the *same* bytes with the same
 headers; the refusal code exists only in the `log` callback.
 
-## Wiring (owned by the wiring stream)
+## Wiring (reference flow — not a second mount)
 
-`src/server.mjs` is the scaffold entry point and is not edited by this slice.
-The wiring stream mounts the origin as the request fallback, after the
-scaffold's `/healthz` route and instead of the JSON 404:
+`src/server.mjs` does not mount this flow. The shipped serve path is
+[`../apps-preview/preview-routes.mjs`](../apps-preview/preview-routes.mjs), which
+imports the same frozen rules from `src/origin/origin-separation-rules.mjs` and
+serves `/robots.txt`, the `/p/{token}` family and the one safe failure. This
+module's `createPreviewOrigin` remains the capability/response reference the
+origin-separation suite drives directly (a bare-listener harness), so the
+frozen header, cookie, egress and projection boundaries are still exercised.
+Mounting it beside `apps-preview` would be a second competing implementation,
+which the wiring stream does not do.
 
-```js
-import { createPreviewOrigin } from './implement-origin/origin.mjs';
-
-// inside createApp, after the router exists
-const origin = createPreviewOrigin({
-  projectionFile: config.previewProjectionFile,
-  artifactRoot: config.previewArtifactRoot,
-  now: config.previewNow,
-  // The provisioned settings, not the ambient shell (the control plane builds
-  // this object in apps/api/src/implement-origin/origin-env.mjs).
-  env: {
-    HOST: config.host,
-    PORT: config.port,
-    PREVIEW_PROJECTION_FILE: config.previewProjectionFile,
-    PREVIEW_ARTIFACT_ROOT: config.previewArtifactRoot,
-    PREVIEW_NOW: config.previewNow,
-  },
-  log: (event) => console.log(JSON.stringify(event)),
-});
-
-// inside the http.createServer callback, after the router lookup
-if (origin.handle(req, res, url)) return;
-```
-
-`config.mjs` is scaffold-owned; the wiring stream adds the three
-`PREVIEW_PROJECTION_FILE`, `PREVIEW_ARTIFACT_ROOT` and `PREVIEW_NOW` knobs and
-passes them here. The projection file is written by the control plane
+The shipped preview config reads `PREVIEW_PROJECTION_FILE`,
+`PREVIEW_ARTIFACT_ROOT`, `PREVIEW_NOW` and the optional
+`PREVIEW_ACTIVITY_LOG_DIR`. The projection file is written by the control plane
 (`apps/api/src/implement-origin/projection.mjs`).
 
 ## Invariants

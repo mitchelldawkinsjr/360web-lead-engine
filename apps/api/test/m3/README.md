@@ -20,29 +20,28 @@ exactly that.
 
 | AC clause | File | Status today |
 |---|---|---|
-| AC-002 — scanner-like GET produces no event, notification or tier | `ac-002.scanner-and-dedupe.test.mjs` | awaiting the M3 activity stream |
-| AC-002 — one raw visit is recorded but never notifies or promotes | `ac-002.scanner-and-dedupe.test.mjs` | awaiting the M3 activity stream |
-| AC-002 — non-GET/refused requests are never activity | `ac-002.scanner-and-dedupe.test.mjs` | awaiting the M3 activity stream |
-| AC-002 — replay and concurrent retries dedupe (same id set, stored once) | `ac-002.scanner-and-dedupe.test.mjs` | awaiting the M3 activity stream |
-| AC-002 — workspace comes from the token | `ac-002.scanner-and-dedupe.test.mjs` | awaiting the M3 activity stream |
-| AC-002 — lead comes from the link, never the body | `ac-002.scanner-and-dedupe.test.mjs` | awaiting the M3 activity stream |
-| AC-002 — another workspace's token, or an unissued token, attributes nothing | `ac-002.scanner-and-dedupe.test.mjs` | awaiting the M3 activity stream |
-| AC-002 — classification, bot filtering and retry properties | `ac-002.activity.property.test.mjs` | awaiting the M3 activity stream |
-| AC-003 — qualifying engagement notifies with a minimized record | `ac-003.notifications.test.mjs` | awaiting the M3 notification/outreach streams |
-| AC-003 — scanner-like GET and raw visit notify nobody | `ac-003.notifications.test.mjs` | awaiting the M3 notification/outreach streams |
-| AC-003 — another workspace cannot read notifications or drafts | `ac-003.notifications.test.mjs` | awaiting the M3 notification/outreach streams |
-| AC-003 — opt-out blocks a follow-up draft | `ac-003.notifications.test.mjs`, `ac-003.outreach.test.mjs` | awaiting the M3 notification/outreach streams |
-| AC-003 — recipient is the stored verified channel; body fields ignored | `ac-003.outreach.test.mjs` | awaiting the M3 outreach stream |
-| AC-003 — unverified channel refused whatever the body claims | `ac-003.outreach.test.mjs` | awaiting the M3 outreach stream |
-| AC-003 — stored suppression / live draft refuse despite the body | `ac-003.outreach.test.mjs` | awaiting the M3 outreach stream |
-| AC-003 — suppression added between preparation and G4 blocks approval | `ac-003.outreach.test.mjs` | awaiting the M3 outreach stream |
-| AC-003 — another workspace cannot prepare or approve | `ac-003.outreach.test.mjs` | awaiting the M3 outreach stream |
-| AC-003 — notification, cooldown, handoff and draft properties | `ac-003.notifications.property.test.mjs` | awaiting the M3 notification/outreach streams |
+| AC-002 — scanner-like GET produces no event, notification or tier | `ac-002.scanner-and-dedupe.test.mjs` | Wired; run by the API app suite |
+| AC-002 — one raw visit is recorded but never notifies or promotes | `ac-002.scanner-and-dedupe.test.mjs` | Wired; run by the API app suite |
+| AC-002 — non-GET/refused requests are never activity | `ac-002.scanner-and-dedupe.test.mjs` | Wired; run by the API app suite |
+| AC-002 — replay and concurrent retries dedupe (same id set, stored once) | `ac-002.scanner-and-dedupe.test.mjs` | Wired; run by the API app suite |
+| AC-002 — workspace comes from the token | `ac-002.scanner-and-dedupe.test.mjs` | Wired; run by the API app suite |
+| AC-002 — lead comes from the link, never the body | `ac-002.scanner-and-dedupe.test.mjs` | Wired; run by the API app suite |
+| AC-002 — another workspace's token, or an unissued token, attributes nothing | `ac-002.scanner-and-dedupe.test.mjs` | Wired; run by the API app suite |
+| AC-002 — classification, bot filtering and retry properties | `ac-002.activity.property.test.mjs` | Wired; run by the API app suite |
+| AC-003 — qualifying engagement notifies with a minimized record | `ac-003.notifications.test.mjs` | Wired; run by the API app suite |
+| AC-003 — scanner-like GET and raw visit notify nobody | `ac-003.notifications.test.mjs` | Wired; run by the API app suite |
+| AC-003 — another workspace cannot read notifications or drafts | `ac-003.notifications.test.mjs` | Wired; run by the API app suite |
+| AC-003 — opt-out blocks a follow-up draft | `ac-003.notifications.test.mjs`, `ac-003.outreach.test.mjs` | Wired; run by the API app suite |
+| AC-003 — recipient is the stored verified channel; body fields ignored | `ac-003.outreach.test.mjs` | Wired; run by the API app suite |
+| AC-003 — unverified channel refused whatever the body claims | `ac-003.outreach.test.mjs` | Wired; run by the API app suite |
+| AC-003 — stored suppression / live draft refuse despite the body | `ac-003.outreach.test.mjs` | Wired; run by the API app suite |
+| AC-003 — suppression added between preparation and G4 blocks approval | `ac-003.outreach.test.mjs` | Wired; run by the API app suite |
+| AC-003 — another workspace cannot prepare or approve | `ac-003.outreach.test.mjs` | Wired; run by the API app suite |
+| AC-003 — notification, cooldown, handoff and draft properties | `ac-003.notifications.property.test.mjs` | Wired; run by the API app suite |
 
-Each test carries a `skip` option naming the stream that turns it on. The
-implementing stream removes the option when the route lands. If the landed
-shape differs, adjust the declared expectations in `m3-api.mjs` and this table
-first; the contract behavior asserted by the tests is not adjustable here.
+The wiring stream (H) mounted the routes and removed the skip options. If the
+landed shape differs, adjust the declared expectations in `m3-api.mjs` and this
+table first; the contract behavior asserted by the tests is not adjustable here.
 
 ## Invariants the HTTP suites hold
 
@@ -60,7 +59,7 @@ first; the contract behavior asserted by the tests is not adjustable here.
   answer the same id set, and the store, notifications and score match a
   single post into a fresh store.
 
-## Declared expectations (pending the M3 streams)
+## Declared expectations (wired)
 
 All of these are named once in `m3-api.mjs` (plus the path constants in
 `tests/helpers/m3-fixture.mjs`). The suites seed through the existing API
