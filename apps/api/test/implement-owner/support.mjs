@@ -120,7 +120,12 @@ export async function withOwnerApi(run, {
   fs.mkdirSync(artifacts, { recursive: true });
   if (seedManifest) seedArtifactManifest(artifacts);
   const clock = createClock(nowMs);
-  const config = testConfig({ databasePath: file, artifactsDir: artifacts, ...overrides });
+  const config = testConfig({
+    databasePath: file,
+    artifactsDir: artifacts,
+    ...(tierChoice ? { claimTierChoice: tierChoice } : {}),
+    ...overrides,
+  });
   const app = createApp(config, { now: clock.now, rules: frozenRules });
   const { scoped, withJson } = mirrorEdge(config, clock);
   registerOwnerClaimRoutes({

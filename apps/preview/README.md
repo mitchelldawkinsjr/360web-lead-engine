@@ -1,10 +1,12 @@
-# Preview app — M3 scaffold
+# Preview app — M3 serve surface
 
-Runnable skeleton for the untrusted public preview origin: a plain Node HTTP
-process with a package manifest, environment-driven config, an exact-path
-router, and a `test/` layout. **It serves no concept page yet.** The M3
-feature slices fill `src/<area>/` and `test/<area>/` behind their signed-off
-contracts:
+The untrusted public preview origin: a plain Node HTTP process with a package
+manifest, environment-driven config, an exact-path router, and a `test/`
+layout. The preview link surface is mounted from
+[`src/apps-preview/preview-routes.mjs`](src/apps-preview/preview-routes.mjs)
+when its projection/artifact knobs are configured; without them the process
+still answers `/healthz` and every link fails closed. The M3 feature slices
+live in `src/<area>/` and `test/<area>/` behind their signed-off contracts:
 
 - [preview links and safety](../../docs/contracts/PREVIEW-LINKS-AND-SAFETY.md) —
   opaque per-prospect links, expiry/revocation, no directory, robots and
@@ -28,15 +30,19 @@ admin dashboard, zero npm dependencies. It calls the control plane through a
 versioned projection and never imports API or migration code
 (`.seos/bans.json`: apps-talk-over-http).
 
-## Routes in the scaffold
+## Routes
 
 | Route | Purpose |
 |---|---|
 | `GET /healthz` | Liveness for the local supervisor and CI. The reverse proxy must not publish it; the public route inventory is frozen by the preview contract. |
+| `GET`/`HEAD /robots.txt` | The frozen disallow-all file. |
+| `GET`/`HEAD /p/{token}` | The pinned entry document wrapped in the serve-time preview chrome, after every resolution guard and byte check passes. |
+| `GET`/`HEAD /p/{token}/{path}` | One manifest-gated asset from the same pinned version (origin separation §3); an unlisted path is the one safe failure. |
 | anything else | Uniform JSON `404 {"error":"not_found"}` from the router fallback. |
 
-No auth, cookie, form, payment, directory, search or external call exists
-here, and the scaffold holds no secret.
+Every refused link answers the one indistinguishable safe-failure page with
+the composed preview headers. No auth, cookie, form, payment, directory,
+search or external call exists here, and the origin holds no secret.
 
 ## Commands
 
@@ -51,6 +57,11 @@ npm --prefix apps/preview test   # node --test 'test/**/*.test.mjs'
 |---|---|---|
 | `HOST` | `127.0.0.1` | Bind address. Keep it behind the reverse proxy; only the proxy is public. |
 | `PORT` | `8789` | Listen port. |
+| `PREVIEW_PROJECTION_FILE` | unset | The read-only, hash-only resolution projection. Setting it (with the artifact root) mounts the link surface. |
+| `PREVIEW_ARTIFACT_ROOT` | unset | The private artifact root the origin reads manifest-gated bytes from. |
+| `PREVIEW_NOW` | current time | Optional pinned serve-time clock for expiry tests and rehearsals. |
 
-Invalid input fails closed at startup. M3 slices extend this config rather
-than reading `process.env` directly, and no credential is added here.
+Invalid input fails closed at startup. With no preview knobs the process still
+starts for `/healthz`; with them, registration fails loud on a missing required
+knob and a missing/unreadable projection fails every link closed at request
+time. No credential is added here.

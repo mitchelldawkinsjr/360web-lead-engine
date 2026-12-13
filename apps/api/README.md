@@ -1,4 +1,4 @@
-# API app — M1 lead platform
+# API app — M1 lead platform and M4 claim/L&O surfaces
 
 The authenticated API of the V2 lead platform: the workspace-scoped SQLite
 lead store, the n8n ingestion endpoint, and the operator routes the dashboard
@@ -34,6 +34,41 @@ actions are not here yet: they belong to the
 [lead query contract](../../docs/contracts/LEAD-QUERY-AND-OPERATOR-VIEWS.md),
 signed off 2026-12-12 and built in M3.
 
+## M4 claim and L&O routes
+
+These are registered beside the M1 routes in `src/server.mjs`; the full
+stream-by-stream index (router, config, migration or lazy schema, tests and
+non-applicable surfaces) is
+[M4 claim and L&O surfaces](../../docs/architecture/M4-CLAIM-AND-LO-SURFACES.md).
+
+| Route | Token scope | Contract | Slice |
+|---|---|---|---|
+| `GET /v1/claim-cta?lead_ref=&artifact_id=` | `admin` | claim CTA §1–§3 | [`serve-claim`](src/serve-claim/README.md) |
+| `POST /v1/claim-cta/tier-choice` `{choice}` | `admin` | claim CTA §3 | `serve-claim` |
+| `POST /v1/claim-cta/assistance` `{assistance}` | `admin` | claim CTA §3 | `serve-claim` |
+| `POST /v1/claims/challenges` `{challenge}` | `admin` | owner verification §1–§3 | [`implement-owner`](src/implement-owner/README.md) |
+| `POST /v1/claims/challenges/complete` `{completion}` | `admin` | owner verification §1–§3 | `implement-owner` |
+| `POST /v1/claims/verifications` `{verification}` | `admin` | owner verification §1 | `implement-owner` |
+| `POST /v1/claims/authorize` `{attempt}` | `admin` | owner verification §4 | `implement-owner` |
+| `GET /v1/claims/{claim_id}/download` | `admin` | direct download §3–§5 | [`implement-direct`](src/implement-direct/README.md) |
+| `GET /v1/claims/{claim_id}/zip` | `admin` | direct download §1–§2 | `implement-direct` |
+| `POST /v1/claim-exchange/mint` `{request}` | sealed request | claim exchange §3 | [`implement-versioned`](src/implement-versioned/README.md) |
+| `POST /v1/claim-exchange/redeem` `{token}` | sealed token | claim exchange §4 | `implement-versioned` |
+| `POST /v1/launch-and-own/imports` `{attempt}` | `admin` | L&O import §1–§3 | [`implement-l`](src/implement-l/README.md) |
+| `POST /v1/launch-and-own/publications` `{attempt}` | `admin` | L&O publication §5–§6 | `implement-l` |
+| `GET /v1/launch-and-own/adapter` | `admin` | adapter status (read only) | `implement-l` |
+| `GET /v1/lifecycle-events?claim_id=` | `admin` | lifecycle events | [`implement-consented`](src/implement-consented/README.md) |
+| `POST /v1/lifecycle-events/deliver` | delivery credential | lifecycle events §3 | `implement-consented` |
+
+The owner claim store uses
+[`migrations/0002_owner_verification_claim_binding.sql`](../../migrations/0002_owner_verification_claim_binding.sql).
+The CTA, exchange and lifecycle slices provision their own append-only,
+workspace-scoped tables idempotently when their area registers; they add no
+migration file. The guided-intent tables in
+[`migrations/0003_guided_service_intent.sql`](../../migrations/0003_guided_service_intent.sql)
+belong to the M5 order slice, not M4. Nothing here sends email, fetches a URL,
+publishes a site or authorizes a deployment.
+
 ## Commands
 
 ```bash
@@ -51,6 +86,14 @@ npm --prefix apps/api test     # node --test 'test/**/*.test.mjs'
 | `DATABASE_PATH` | `data/lead-engine.sqlite` | SQLite file (git-ignored). Migrations apply on start, forward-only. |
 | `WORKSPACE_ID`, `WORKSPACE_SLUG` | unset | The workspace provisioned at startup. |
 | `API_TOKENS` | `[]` | JSON array of `{sha256, scope, actor, workspace_id}`. Only token hashes are configured; with none, every business route answers 401. |
+| `ARTIFACTS_DIR` (or `ARTIFACT_ROOT`) | unset | Private artifact root: `<root>/<artifact_id>/{files/, manifest.json, bundle.zip}`. Unset makes every claim/CTA/import/artifact route fail closed. |
+| `CLAIM_EXCHANGE_KEY_HEX` | unset | 64-hex AES-256-GCM key for the versioned exchange; unset makes mint/redeem fail closed. |
+| `CLAIM_CTA_PRICING_CONFIG` / `CLAIM_CTA_PRICING_FILE` | unset | The workspace's versioned pricing record (inline JSON or file). No hardcoded price fallback. |
+| `LAUNCH_ADAPTER_MODE` | `mock` | `mock` (rehearsal adapter) or `unavailable` (manual upload fallback; the same ZIP security path). |
+| `LAUNCH_HANDOFF_KEY_HEX` | unset | Optional 64-hex handoff key for a real adapter integration. |
+| `LIFECYCLE_CREDENTIALS` | `[]` | JSON array of per-workspace, per-direction delivery credentials; each `key` and optional `token_sha256` is 64 lowercase hex. |
+| `OWNER_VERIFICATION_TTL_SECONDS`, `OWNER_VERIFICATION_MAX_ATTEMPTS` | `900`, `5` | Email-challenge lifetime and wrong-code cap. The challenge is prepared for manual sending, never sent here. |
+| `RIGHTS_NOTICE_STATEMENT` | frozen default | Optional owner wording for the download rights notice; every frozen marker is still required. |
 
 Invalid input fails closed at startup.
 

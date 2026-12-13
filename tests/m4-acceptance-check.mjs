@@ -11,10 +11,10 @@
 //      apps/api/test/m4 or apps/preview/test/m4;
 //   3. runs the preview M4 suite, so the gate proves the preview half too.
 //
-// The tests are currently skipped (the M4 feature streams remove the skip as
-// each surface lands). Skipped tests still have to load, be named and run
-// their suite green; a feature stream that enables one gets the real
-// assertions here without changing the gate.
+// The wiring stream (I) mounted the M4 routes in the shipped apps and enabled
+// the tests. Every test still has to load, be named and run green; the
+// preview half is executed here because the milestone command does not call
+// apps/preview directly.
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

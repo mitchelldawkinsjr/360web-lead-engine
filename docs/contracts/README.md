@@ -217,6 +217,13 @@ versioned contracts and examples that modules and products exchange.
   discovery priority, and the 30-a-day / 900-a-month request cap with its
   Cloud Console quota backstop, checked by
   `node tests/discovery-check.mjs` (accepted 2026-12-12)
+- **M4 runtime surfaces** — the routers, app config knobs, migration or lazy
+  schema and test suites for every M4 contract are indexed in
+  [M4 claim and L&O surfaces](../architecture/M4-CLAIM-AND-LO-SURFACES.md).
+  The owner verification and claim binding stream's table is
+  [`migrations/0002_owner_verification_claim_binding.sql`](../../migrations/0002_owner_verification_claim_binding.sql);
+  the CTA, exchange and lifecycle slices provision their own append-only
+  tables idempotently on registration, so they add no migration file.
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).

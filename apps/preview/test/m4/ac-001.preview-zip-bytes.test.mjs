@@ -10,9 +10,8 @@
 // preview route and compares its bytes with the deterministic ZIP entry the
 // owner downloads, so "approved preview" and "imported bytes" cannot drift.
 //
-// The test is written ahead of the M3/M4 serving slices, so it lands skipped.
-// The implementing streams remove the skip when `/p/{token}` and the claim
-// download exist.
+// The wiring stream mounts the preview link surface and the M4 claim routes, so
+// this suite runs unskipped.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,10 +28,6 @@ import {
   sha256Hex,
 } from '../../../../tests/helpers/m4-fixture.mjs';
 
-const SKIP_PREVIEW_SERVE =
-  'AC-001 awaits the M3 preview serving slice and the M4 claim bundle wiring: the preview '
-  + 'app has no /p/{token} route and no claim-bundle projection yet. Enable by removing '
-  + 'this skip once the preview origin serves the frozen claim bundle.';
 
 async function withPreviewApp(run) {
   const fixture = createClaimPreviewFixtureDir();
@@ -53,7 +48,7 @@ async function fetchBytes(base, pathname) {
   };
 }
 
-test('AC-001: a served preview asset is byte-identical to the ZIP entry and the frozen manifest hash', { skip: SKIP_PREVIEW_SERVE }, () =>
+test('AC-001: a served preview asset is byte-identical to the ZIP entry and the frozen manifest hash', () =>
   withPreviewApp(async (base) => {
     const zip = parseDeterministicZip(buildBoundZip());
     const styles = zip.find((entry) => entry.path === 'styles.css');
@@ -67,7 +62,7 @@ test('AC-001: a served preview asset is byte-identical to the ZIP entry and the 
     assert.equal(preview.headers.get('set-cookie'), null, 'the untrusted origin sets no session cookie');
   }));
 
-test('AC-001: the preview entry page wraps the delivered HTML without changing the site bytes', { skip: SKIP_PREVIEW_SERVE }, () =>
+test('AC-001: the preview entry page wraps the delivered HTML without changing the site bytes', () =>
   withPreviewApp(async (base) => {
     const zip = parseDeterministicZip(buildBoundZip());
     const home = zip.find((entry) => entry.path === 'index.html');
@@ -88,7 +83,7 @@ test('AC-001: the preview entry page wraps the delivered HTML without changing t
     assert.doesNotMatch(html, /paypal\.com|stripe\.com|checkout/i, 'no payment mechanism on the preview');
   }));
 
-test('AC-001: the preview and the claim download resolve the same content identity', { skip: SKIP_PREVIEW_SERVE }, () =>
+test('AC-001: the preview and the claim download resolve the same content identity', () =>
   withPreviewApp(async (base) => {
     // The served asset hash is one third of the content identity; the ZIP
     // entry hash and the preview hash agree, so an L&O import of the ZIP

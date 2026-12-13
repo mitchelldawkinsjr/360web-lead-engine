@@ -70,7 +70,10 @@ function previewTestConfig(env) {
 async function withPreview(run, { fixture = createPreviewFixtureDir(), config, env = {} } = {}) {
   const settings = { ...previewConfigEnv(fixture), ...env };
   const built = config ? config(settings, fixture) : previewTestConfig(settings);
-  const app = createApp(built);
+  // This slice suite mounts the seam itself so it can capture the internal
+  // refusal log. The scaffold's own preview registration is skipped here.
+  const { preview: _preview, ...scaffold } = built;
+  const app = createApp(scaffold);
   const refusals = [];
   registerPreviewRoutes({ router: app.router, config: built, log: (line) => refusals.push(line) });
   try {
