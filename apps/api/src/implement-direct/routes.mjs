@@ -130,6 +130,27 @@ function claimIdFromPath(pathname) {
   }
 }
 
+// Handoff §5 / direct-download open point 3: the pre-exchange live states
+// carry their own clock. A record still `minted` or `presented` whose `exp`
+// (integer epoch seconds, exclusive) is not an integer greater than now is
+// expired whatever its state row says — the same rule as
+// src/claim/claim-exchange-rules.mjs. A lifetime that cannot be read, or a
+// clock that cannot be read, is not a live one. The later states already
+// crossed before their lifetime could pass and stay downloadable.
+export const CLOCKED_CLAIM_STATES = Object.freeze(['minted', 'presented']);
+
+function nowSeconds(now) {
+  const value = now();
+  const ms = typeof value === 'number' ? value : Date.parse(value);
+  return Number.isFinite(ms) ? Math.floor(ms / 1000) : null;
+}
+
+export function claimLifetimePassed(claim, nowSec) {
+  if (!CLOCKED_CLAIM_STATES.includes(claim?.state)) return false;
+  if (!Number.isInteger(nowSec)) return true;
+  return !Number.isInteger(claim.exp) || claim.exp <= nowSec;
+}
+
 function findClaim(claims, workspaceId, claimId) {
   const records = claims(workspaceId, claimId);
   if (!Array.isArray(records)) return null;
@@ -143,8 +164,11 @@ function findClaim(claims, workspaceId, claimId) {
  * behavior behind whatever edge adapter it lands, without re-implementing the
  * gate. `claims(workspaceId, claimId)` defaults to the workspace's own claim
  * log; a claim store with a different shape may inject its resolver.
+ * `now` is the same clock `createApp` takes (ISO string or epoch ms); it
+ * decides whether a minted/presented claim's `exp` has passed.
  */
-export function createDirectDownloadHandler({ db, config = {}, claims } = {}) {
+export function createDirectDownloadHandler({ db, config = {}, claims, now = () => new Date().toISOString() } = {}) {
+  if (typeof now !== 'function') throw new Error('createDirectDownloadHandler needs a now() clock');
   if (!db && typeof claims !== 'function') {
     throw new Error('createDirectDownloadHandler needs the live SQLite store or a claims resolver');
   }
@@ -181,6 +205,10 @@ export function createDirectDownloadHandler({ db, config = {}, claims } = {}) {
         refuse(res, 'claim_unauthorized');
         return;
       }
+      if (claimLifetimePassed(claim, nowSeconds(now))) {
+        refuse(res, 'claim_expired');
+        return;
+      }
       const projected = projectDownloadStep(claim, { statement, mode: handoffMode });
       if (!projected.ok) {
         refuse(res, projected.refusal);
@@ -206,6 +234,13 @@ export function createDirectDownloadHandler({ db, config = {}, claims } = {}) {
     const verdict = authorizeDownload({ request, claims: Array.isArray(records) ? records : [] });
     if (!verdict.ok) {
       refuse(res, verdict.refusal);
+      return;
+    }
+    // The binding gate passed; now the bound record's own lifetime, checked
+    // before any artifact read so an expired claim never touches storage.
+    const bound = findClaim(() => records, token.workspace_id, parsed.claimId);
+    if (!bound || claimLifetimePassed(bound, nowSeconds(now))) {
+      refuse(res, 'claim_expired');
       return;
     }
 
@@ -258,9 +293,10 @@ function installClaimRouteMatcher(router) {
  * Register the two direct-download routes on the live router.
  * `db` is the API's SQLite store; `config` carries `tokens`, the private
  * artifact root and the optional handoff-mode/statement knobs. `claims` may
- * inject the claim log reader the wiring stream owns.
+ * inject the claim log reader the wiring stream owns. `now` should be the
+ * same clock passed to `createApp`.
  */
-export function registerDirectDownloadRoutes({ router, db, config = {}, claims } = {}) {
+export function registerDirectDownloadRoutes({ router, db, config = {}, claims, now } = {}) {
   if (!router || typeof router.add !== 'function' || typeof router.find !== 'function') {
     throw new Error('registerDirectDownloadRoutes needs the scaffold router');
   }
@@ -268,7 +304,7 @@ export function registerDirectDownloadRoutes({ router, db, config = {}, claims }
     throw new Error('registerDirectDownloadRoutes needs the live SQLite store or a claims resolver');
   }
 
-  const handler = createDirectDownloadHandler({ db, config, claims });
+  const handler = createDirectDownloadHandler({ db, config, claims, ...(now ? { now } : {}) });
   router.add('GET', DIRECT_DOWNLOAD_PATHS.notice, handler);
   router.add('GET', DIRECT_DOWNLOAD_PATHS.zip, handler);
   installClaimRouteMatcher(router);

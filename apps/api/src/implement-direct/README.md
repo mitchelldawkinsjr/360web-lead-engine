@@ -43,8 +43,13 @@ Inside `createApp`, after the store is open:
 
 ```js
 import { registerDirectDownloadRoutes } from './implement-direct/routes.mjs';
-registerDirectDownloadRoutes({ router, db, config });
+registerDirectDownloadRoutes({ router, db, config, now });
 ```
+
+`now` is `createApp`'s own clock. A `minted` or `presented` claim whose `exp`
+is not an integer greater than now refuses `claim_expired` (410) on both routes,
+the same rule as `src/claim/claim-exchange-rules.mjs`; later states stay
+downloadable past `exp`.
 
 The route paths are parameterized. The scaffold router currently matches exact
 paths only, so registration installs a narrow `:claim_id` matcher for these two

@@ -18,7 +18,8 @@ import path from 'node:path';
 import { createApp } from '../../src/server.mjs';
 import { registerDirectDownloadRoutes } from '../../src/implement-direct/routes.mjs';
 import { frozenRules, testConfig } from '../helpers.mjs';
-import { seedArtifact, seedClaimStore } from '../m4/m4-api.mjs';
+import { createClock, seedArtifact, seedClaimStore } from '../m4/m4-api.mjs';
+import { DOWNLOAD_NOW_MS } from '../../../../tests/helpers/m4-fixture.mjs';
 
 /**
  * Start the API on an ephemeral port with the direct-download routes mounted.
@@ -30,6 +31,7 @@ export async function withDirectDownloadApi(run, {
   databasePath,
   artifactsDir,
   keepDir = false,
+  nowMs = DOWNLOAD_NOW_MS,
 } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'm4-direct-download-'));
   const database = databasePath ?? path.join(dir, 'store.sqlite');
@@ -41,8 +43,11 @@ export async function withDirectDownloadApi(run, {
     artifactsDir: artifacts,
     ...config,
   });
-  const app = createApp(effective, { now: () => new Date().toISOString(), rules: frozenRules });
-  registerDirectDownloadRoutes({ router: app.router, db: app.db, config: effective });
+  // The clock is pinned inside the fixture claim's live [iat, exp) window and
+  // shared with createApp, exactly as the README wiring passes it.
+  const clock = createClock(nowMs);
+  const app = createApp(effective, { now: clock.now, rules: frozenRules });
+  registerDirectDownloadRoutes({ router: app.router, db: app.db, config: effective, now: clock.now });
 
   const address = await app.listen();
   const base = `http://${address.address}:${address.port}`;
@@ -92,7 +97,7 @@ export async function withDirectDownloadApi(run, {
   };
 
   try {
-    return await run({ app, base, call, raw, db: app.db, dir, databasePath: database, artifactsDir: artifacts });
+    return await run({ app, base, call, raw, clock, db: app.db, dir, databasePath: database, artifactsDir: artifacts });
   } finally {
     await app.close();
     if (!keepDir) fs.rmSync(dir, { recursive: true, force: true });
