@@ -20,8 +20,10 @@ jobs:
       - run: node tests/ingestion-check.mjs
       - run: node tests/lead-query-check.mjs
       - run: node tests/render-check.mjs
+      - run: node tests/facts-check.mjs
       - run: node tests/export-check.mjs
       - run: node tests/qa-check.mjs
+      - run: node tests/artifact-check.mjs
       - run: node tests/approval-check.mjs
       - run: node tests/preview-links-check.mjs
       - run: node tests/origin-separation-check.mjs
@@ -36,4 +38,5 @@ jobs:
       - run: node tests/lifecycle-events-check.mjs
       - run: node tests/orders-check.mjs
       - run: node tests/m3-acceptance-check.mjs
+      - run: node tests/m2-acceptance-check.mjs
       - run: node tests/m4-acceptance-check.mjs

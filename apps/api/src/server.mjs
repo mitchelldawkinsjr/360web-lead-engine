@@ -7,6 +7,11 @@ import { openStore, provisionWorkspace } from './store/db.mjs';
 import { loadLeadRules } from './store/lead-rules.mjs';
 import { ingestRequest } from './ingestion/ingest.mjs';
 import { listLeads, getLead, transitionLead, addSuppression } from './leads/leads.mjs';
+import { registerVerifiedFactsRoutes } from './implement-verified/routes.mjs';
+import { registerRendererRoutes } from './implement-renderer/routes.mjs';
+import { registerPortableExportRoutes } from './implement-portable/routes.mjs';
+import { registerG3ApproveRoutes } from './g3-approve/routes.mjs';
+import { createApprovalService } from './g3-approve/service.mjs';
 import { registerClaimCtaRoutes } from './serve-claim/routes.mjs';
 import { registerOwnerClaimRoutes } from './implement-owner/routes.mjs';
 import { registerDirectDownloadRoutes } from './implement-direct/routes.mjs';
@@ -19,6 +24,21 @@ import { registerPreviewLinkRoutes } from './implement-preview/link-routes.mjs';
 import { createPreviewActivityStore, engagementScore } from './implement-preview/store.mjs';
 import { registerNotificationRoutes } from './implement-notifications/routes.mjs';
 import { followUpPriority } from '../../../src/notifications/notification-rules.mjs';
+import { createQaService } from './implement-qa/qa-service.mjs';
+import { createSandboxBrowserPort } from './implement-qa/browser-port.mjs';
+
+// The renderer's default `qaWorker` (stream D): the isolated QA job with the
+// sandbox Chromium port. Its `{ code, verdict }` checks map to the renderer's
+// `{ id, result }`. No Chromium, a budget kill or a refusal yields no `pass`
+// verdicts, so the version is stored qa_failed (fail closed).
+function createDefaultQaWorker() {
+  const service = createQaService({ browserPort: createSandboxBrowserPort() });
+  return async (files, { workspaceId, artifactId, generatedAt } = {}) => {
+    const answer = await service.run({ workspaceId, artifactId, generatedAt, files });
+    if (!answer.ok) console.error('api: QA job refused: ' + answer.error + (answer.detail ? ' (' + answer.detail + ')' : ''));
+    return (answer.result?.checks ?? []).map((check) => ({ id: check.code, result: check.verdict }));
+  };
+}
 
 // Entry point of the API (ADR 0006: a plain Node process on the VPS with a
 // SQLite store). Routes are path-versioned; authentication and workspace
@@ -124,7 +144,35 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
   registerPreviewLinkRoutes({ add, scoped, withJson, db, config });
   registerPreviewActivityRoutes({ add, scoped, withJson, db, store: previewActivity });
   registerNotificationRoutes({ add, scoped, db, config });
-  registerOutreachRoutes({ add, scoped, withJson, db, config });
+  // One G3 approval service, shared: the G3 routes decide on it and outreach
+  // reads its derived eligibility, so a lead whose versions are all rejected
+  // (or otherwise ineligible) is never drafted (M2 AC-003). Without an
+  // artifacts directory nothing can be generated, so no lead has versions.
+  const approval = createApprovalService({ artifactsDir: config.artifactsDir ?? config.artifactRoot });
+  const artifactEligibility = (workspaceId, leadRef) => {
+    const listed = approval.listArtifacts(workspaceId);
+    if (!listed.ok) {
+      if (listed.refusal === 'artifacts_unconfigured') return { versions: 0, eligible: 0 };
+      throw new Error(listed.refusal);
+    }
+    const own = listed.artifacts.filter((record) => record.lead_ref === leadRef);
+    return { versions: own.length, eligible: own.filter((record) => record.outreach_eligible === true).length };
+  };
+  registerOutreachRoutes({ add, scoped, withJson, db, config, artifactEligibility });
+  // M2 website generation and artifact pipeline. The verified-facts store
+  // owns migration 0004 and its routes. Generation writes the private
+  // write-once version layout and the portable export stage reuses
+  // `artifactsDir` as its storage fallback; G3 reads that same layout and
+  // keeps its append-only decision log beside it. The immutable SQLite index
+  // (migration 0005, implement-immutable) is the staging store for that
+  // layout and is exercised by its own suite. The QA job is the renderer's
+  // worker port, not an HTTP route: `createDefaultQaWorker()` unless config
+  // injects `qaWorker` (a function overrides it; `null` runs with no worker).
+  registerVerifiedFactsRoutes({ add, scoped, withJson, db });
+  const rendererConfig = config.qaWorker === undefined ? { ...config, qaWorker: createDefaultQaWorker() } : config;
+  registerRendererRoutes({ add, scoped, withJson, db, config: rendererConfig, now });
+  registerPortableExportRoutes({ add, scoped, withJson, config });
+  registerG3ApproveRoutes({ router, add, config, now, service: approval });
 
   registerClaimCtaRoutes({ add, scoped, withJson, db, config });
 

@@ -49,13 +49,13 @@ const segment = (draftId) => encodeURIComponent(String(draftId));
 export const approvePath = (draftId) => `/v1/outreach/drafts/${segment(draftId)}/approve`;
 export const supersedePath = (draftId) => `/v1/outreach/drafts/${segment(draftId)}/supersede`;
 
-export function registerOutreachRoutes({ add, scoped, withJson, db, config = {} } = {}) {
+export function registerOutreachRoutes({ add, scoped, withJson, db, config = {}, artifactEligibility } = {}) {
   if (typeof add !== 'function' || typeof scoped !== 'function' || typeof withJson !== 'function') {
     throw new Error('registerOutreachRoutes needs the scaffold edge: add, scoped, withJson');
   }
   if (!db) throw new Error('registerOutreachRoutes needs the live SQLite store');
 
-  const store = createOutreachStore(db, { config });
+  const store = createOutreachStore(db, { config, artifactEligibility });
   const admin = (handler) => scoped('admin', handler);
   const adminJson = (handler) => scoped('admin', withJson(handler));
   const registered = new Set();

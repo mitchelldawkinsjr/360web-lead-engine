@@ -79,6 +79,14 @@ registerG3ApproveRoutes({ router, config, now, store: artifactStore });
 reads it through `readVersion` and derives approval state from its own
 append-only decision log. Neither slice rewrites a committed version.
 
+The shipped `src/server.mjs` currently registers the renderer's write-once file
+store and the G3 reader directly. Both operate on this same on-disk layout, so
+the preview, ZIP and approval behavior is identical. Injecting the
+SQLite-backed store into the HTTP edge additionally requires a provisioned
+`workspace` row for every token's workspace (the `0005` foreign key); the
+acceptance and storage suites exercise the store directly against a real
+SQLite database.
+
 ## Invariants enforced by the store
 
 - **Write-once.** A version prefix is staged under `<root>/.staging` and

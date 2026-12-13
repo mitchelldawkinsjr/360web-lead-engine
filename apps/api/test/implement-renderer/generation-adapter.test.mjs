@@ -129,7 +129,7 @@ test('M2 adapter: an injected adapter produces labelled copy, is called once, an
     assert.equal(response.body.qa.result, 'fail', 'no QA worker configured fails closed');
     const bytes = response.body.files.map((file) => ({ path: file.path, bytes: Buffer.from(file.text, 'utf8') }));
     assert.equal(validateExport(bytes).ok, true);
-  }, { config: { copyAdapter: stub } });
+  }, { config: { copyAdapter: stub, qaWorker: null } });
 });
 
 test('M2 adapter: operator copy in the brief never calls the adapter', () => {
@@ -219,6 +219,7 @@ test('M2 adapter: an unreachable deployment-default Ollama falls back to determi
     assert.equal(response.body.qa.result, 'fail', 'no QA worker configured fails closed');
   }, {
     config: {
+      qaWorker: null, // opt out of the shipped QA job: this test is about copy only
       renderer: {
         copyAdapterMode: 'ollama',
         // Loopback port 9 is closed: the connection is refused immediately and

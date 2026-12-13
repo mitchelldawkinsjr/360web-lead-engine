@@ -144,16 +144,17 @@ write-once record is committed, so `qa.result` is only ever `pass` or `fail`.
 the isolated browser worker through `config.qaWorker`:
 
 ```js
-qaWorker(files: [{ path, bytes }]) => Promise<[{ id, result: 'pass' | 'fail' }]>
+qaWorker(files: [{ path, bytes }], { workspaceId, artifactId, generatedAt }) => Promise<[{ id, result: 'pass' | 'fail' }]>
 ```
 
 No worker, a worker that throws, or anything but an explicit `pass` records the
 check as `fail`. A failed check stores the version as `qa_failed`, which G3 can
 never approve and outreach can never resolve.
 
-**Until the QA workstream wires `config.qaWorker`, every render is
-`qa_failed`**, and each one counts toward the lead's 5-attempt cap. Wire the
-worker before generating for real leads.
+`src/server.mjs` supplies the default worker: the isolated QA job
+(`implement-qa`) with the sandbox Chromium port, its `{ code, verdict }` checks
+mapped to `{ id, result }`. A host without Chromium stores every render
+`qa_failed`, and each one counts toward the lead's 5-attempt cap.
 
 ## Tests
 
@@ -171,9 +172,9 @@ npm --prefix apps/api test                          # from the repo root
 - Artifact **reads** (`GET /v1/artifacts`, `/{id}`, preview files,
   `bundle.zip`) and the **G3 decisions** routes are the artifact and approval
   streams' surface. This slice writes the versions they read.
-- The M2 acceptance suites (`apps/api/test/m2/`) expect those read/decision
-  routes before their skips can be removed; AC-001 additionally needs the
-  wiring call above. Neither file is in this slice's scope.
-- `docs/` action: the M2 acceptance README's "unset `copyAdapter` means the
-  deployment default (Ollama)" note should record the fallback rule in
-  §"Copy policy" above, so the declared surface and the landed surface match.
+- The M2 acceptance suites (`apps/api/test/m2/`) now run enabled against the
+  shipped `src/server.mjs` wiring; most supply a QA verdict stub through
+  `config.qaWorker`, and `ac-001.default-qa-worker.test.mjs` runs the shipped
+  worker with no stub. All use template-default copy.
+- `docs/` action: the M2 acceptance README's copy-policy note records the
+  deployment-default fallback; §"Copy policy" above is the source.

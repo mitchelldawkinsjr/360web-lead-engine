@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { loadConfig } from './config.mjs';
 import { createRouter } from './router.mjs';
 import { QUEUES, page, esc, queueView, leadView } from './leads/views.mjs';
+import { registerG3ApproveRoutes } from './g3-approve/routes.mjs';
 import { followUpQueueView, registerFollowUpQueueRoutes } from './implement-notifications/follow-up-queue.mjs';
 
 // Entry point of the operator dashboard (ADR 0006: a plain Node process on
@@ -77,7 +78,7 @@ function readForm(req) {
   });
 }
 
-export function createApp(config = loadConfig()) {
+export function createApp(config = loadConfig(), { now = () => new Date().toISOString() } = {}) {
   const router = createRouter();
 
   const api = async (method, path, body) => {
@@ -130,6 +131,15 @@ export function createApp(config = loadConfig()) {
   // above carries the same view at /?queue=follow_up. Both ask the API for
   // its priority read with the dashboard's admin token over HTTP.
   registerFollowUpQueueRoutes({ add: (method, path, handler) => router.add(method, path, handler), api });
+  // M2 G3 operator flow: the human approve/reject/regenerate surface over the
+  // API's immutable artifact versions. The slice uses the same HTTP client
+  // above; the signed-in operator is the recorded reviewer.
+  registerG3ApproveRoutes({
+    add: (method, path, handler) => router.add(method, path, handler),
+    api,
+    config,
+    now,
+  });
 
   const server = http.createServer((req, res) => {
     // An unparseable target (e.g. `//[`) must 404 like any unmatched path, not throw.
