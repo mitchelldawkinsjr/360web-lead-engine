@@ -25,6 +25,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { TOKENS, withApi } from '../helpers.mjs';
+import { projectCohort } from '../../../../src/funnel/funnel-rules.mjs';
 import {
   COHORT_FROM,
   COHORT_TO,
@@ -107,12 +108,56 @@ test('AC-002: the projection survives a restart of the same SQLite file and stil
   }
 });
 
-test('AC-002: a cohort window that excludes the fixture’s discoveries refuses rather than widening the denominator', { skip: SKIP_FUNNEL }, () =>
+// The expected cohort for a window is derived here, independently of the
+// route: the in-window discovered leads, their entries, the in-window
+// discovery spend and the selected leads' outreach spend, projected by the
+// pure frozen rule. The route must SELECT the cohort before projecting
+// (FUNNEL-METRICS section 2: the projection itself refuses an out-of-window
+// discovery, so a route that hands it every stored entry would refuse every
+// narrower window).
+function expectedForWindow(from, to) {
+  const input = buildFunnelInput();
+  const inWindow = (instant) => Date.parse(from) <= Date.parse(instant) && Date.parse(instant) < Date.parse(to);
+  const leads = new Set(input.entries
+    .filter((entry) => entry.stage === 'discovered' && inWindow(entry.occurred_at))
+    .map((entry) => entry.lead_id));
+  const projected = projectCohort({
+    workspace_id: input.workspace_id,
+    cohort_from: from,
+    cohort_to: to,
+    entries: input.entries.filter((entry) => leads.has(entry.lead_id)),
+    cost_observations: input.cost_observations.filter((observation) => (
+      observation.scope === 'discovery' ? inWindow(observation.observed_at) : leads.has(observation.lead_id))),
+  });
+  assert.ok(projected.ok, `the independent expectation must project: ${projected.refusal}`);
+  return {
+    funnel: projected.funnel,
+    excluded: [...new Set(input.entries.map((entry) => entry.lead_id))].filter((id) => !leads.has(id)),
+  };
+}
+
+test('AC-002: two cohorts in one workspace — each window returns 200 with only its own leads, rows and discovery spend', { skip: SKIP_FUNNEL }, () =>
   withTempStore(async ({ call, db }) => {
     seedFunnelStore(db, buildFunnelInput());
-    const response = await getFunnel(call, { from: '2026-11-21T00:00:00.000Z' });
-    assert.ok(response.status >= 400 && response.status < 500, `expected a cohort refusal, got ${response.status}`);
-    assert.match(JSON.stringify(response.body), /entry_window_mismatch|cohort_malformed|entry_not_in_cohort/);
+    const windows = [
+      { from: '2026-11-20T00:00:00.000Z', to: '2026-11-21T00:00:00.000Z', denominator: 7 },
+      { from: '2026-11-21T00:00:00.000Z', to: '2026-11-28T00:00:00.000Z', denominator: 2 },
+    ];
+    for (const { from, to, denominator } of windows) {
+      const expected = expectedForWindow(from, to);
+      const response = await getFunnel(call, { from, to });
+      assert.equal(response.status, 200, `${from}: ${JSON.stringify(response.body)}`);
+      const funnel = response.body.funnel ?? response.body;
+      assert.equal(funnel.denominator, denominator, 'the denominator is only the window’s discovered leads');
+      assert.deepEqual(funnel, expected.funnel, 'counts, discovery spend and cost divisions are the window’s own');
+      const text = JSON.stringify(response.body);
+      for (const excluded of expected.excluded) {
+        assert.ok(!text.includes(excluded), `an excluded lead is not leaked into the window: ${excluded}`);
+      }
+    }
+    // The frozen window still reproduces the frozen fixture exactly.
+    const frozen = await getFunnel(call);
+    assert.deepEqual(frozen.body.funnel ?? frozen.body, expectedFunnel());
   }));
 
 test('AC-002: another workspace’s token can never read this cohort', { skip: SKIP_FUNNEL }, () =>

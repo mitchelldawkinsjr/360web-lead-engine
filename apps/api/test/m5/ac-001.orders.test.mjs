@@ -209,6 +209,54 @@ test('AC-001: a payment nobody named is not a payment, and an unauthenticated or
     assert.equal(paidOrdersOf((await revenue(call)).body), 0);
   }));
 
+// A refusal asserts the one guard under test: no catch-all alternatives.
+function assertRefusedWith(response, code, message) {
+  assert.ok(refusalStatus(response.status), `${message}: expected a refusal, got ${response.status}`);
+  assert.match(JSON.stringify(response.body), new RegExp(`"${code}"|${code}`), message);
+}
+
+test('AC-001: transition to paid with an unrecorded transaction_id is refused and payment_status stays unpaid', { skip: SKIP_ORDERS }, () =>
+  withOrderApi(async ({ call }) => {
+    await seedOrderWorld(call);
+    assert.ok(okStatus((await acceptOrder(call)).status));
+    const transaction = buildTransaction();
+
+    // The server resolves the transaction from its own log, never from the
+    // request body: a valid, canonical transaction that was never recorded
+    // through POST /v1/orders/payments pays nothing.
+    const unrecorded = await transitionOrder(call, buildPaidOrder(), transaction);
+    assertRefusedWith(unrecorded, 'order_not_paid', 'an unrecorded transaction cannot mark an order paid');
+    assert.equal((await readOrder(call)).body.order.payment_status, 'unpaid');
+    assert.equal(paidOrdersOf((await revenue(call)).body), 0);
+    assert.equal(revenueUsdOf((await revenue(call)).body), 0);
+
+    // Once the genuine transaction is recorded, an altered copy under the
+    // same id (different reference, operator, or actual paid moment) is not
+    // the recorded money and is refused; the body is never trusted.
+    assert.ok(okStatus((await recordTransaction(call, transaction)).status));
+    const alterations = [
+      [buildTransaction({ reference: 'altered-reference-0001' }), buildPaidOrder()],
+      [buildTransaction({ recorded_by: 'Eve Impostor' }), buildPaidOrder()],
+      [
+        buildTransaction({ paid_at: '2026-12-02T18:19:59.000Z' }),
+        buildPaidOrder({ paid_at: '2026-12-02T18:19:59.000Z' }),
+      ],
+    ];
+    for (const [altered, order] of alterations) {
+      const refused = await transitionOrder(call, order, altered);
+      assertRefusedWith(refused, 'payment_transaction_mismatch', 'an altered copy of a recorded transaction');
+      assert.equal((await readOrder(call)).body.order.payment_status, 'unpaid');
+      assert.equal((await readOrder(call)).body.order.paid_at, null);
+      assert.equal(paidOrdersOf((await revenue(call)).body), 0);
+    }
+
+    // The refusals poisoned nothing: the genuine recorded transaction still pays.
+    const paid = await transitionOrder(call, buildPaidOrder(), transaction);
+    assert.equal(paid.status, 200, JSON.stringify(paid.body));
+    assert.equal((await readOrder(call)).body.order.paid_at, PAID_AT);
+    assert.equal(paidOrdersOf((await revenue(call)).body), 1);
+  }));
+
 test('AC-001: stale, substituted or doctored payment evidence never moves the reported paid instant', { skip: SKIP_ORDERS }, () =>
   withOrderApi(async ({ call }) => {
     await seedOrderWorld(call);
@@ -217,21 +265,23 @@ test('AC-001: stale, substituted or doctored payment evidence never moves the re
     assert.ok(okStatus((await recordTransaction(call, transaction)).status));
     assert.equal((await transitionOrder(call, buildPaidOrder(), transaction)).status, 200);
 
-    // A doctored copy under the frozen id cannot move the paid moment, even
-    // by one second.
+    // A doctored copy under the frozen id cannot overwrite the recorded
+    // one: re-recording a different body under the same id is refused, not
+    // idempotently accepted.
     const doctored = buildTransaction({ paid_at: '2026-12-02T18:19:59.000Z' });
     const doctoredResponse = await recordTransaction(call, doctored);
-    assert.ok(refusalStatus(doctoredResponse.status) || doctoredResponse.status === 200,
-      `a replay is idempotent or refused, got ${doctoredResponse.status}`);
+    assert.ok(refusalStatus(doctoredResponse.status),
+      `a different body under a recorded id is a conflict, got ${doctoredResponse.status}`);
     let order = await readOrder(call);
     assert.equal(order.body.order.paid_at, PAID_AT, 'the reported instant never moves');
     assert.equal(paidOrdersOf((await revenue(call)).body), 1);
 
-    // The transition presenting the doctored copy refuses and leaves the
-    // paid snapshot exactly as it was.
-    const badTransition = await transitionOrder(call, buildPaidOrder(), doctored);
-    assert.ok(refusalStatus(badTransition.status), 'a substituted moment cannot mark a second payment');
-    assert.match(JSON.stringify(badTransition.body), /payment_transaction_mismatch|payment_after_entry|order_update_malformed/);
+    // A second payment act on the already-paid order is refused and leaves
+    // the paid snapshot exactly as it was. (Which guard fires is covered
+    // below, on the unpaid -> paid transition, where the substitution guard
+    // is actually reached.)
+    const badTransition = await transitionOrder(call, buildPaidOrder(), transaction);
+    assert.ok(refusalStatus(badTransition.status), 'a paid order cannot be marked paid a second time');
     order = await readOrder(call);
     assert.equal(order.body.order.paid_at, PAID_AT);
     assert.equal(order.body.order.paid_transaction_ref, transaction.transaction_id);
@@ -293,22 +343,35 @@ test('AC-001: a partial or mismatched payment leaves no paid state and no revenu
     await seedOrderWorld(call);
     assert.ok(okStatus((await acceptOrder(call)).status));
 
-    const wrongAmount = buildTransaction({ amount_usd: buildOrder().accepted_price_usd + 1 });
-    const amountRefusal = await transitionOrder(call, buildPaidOrder(), wrongAmount);
-    assert.ok(refusalStatus(amountRefusal.status), 'an amount mismatch refuses');
-    assert.match(JSON.stringify(amountRefusal.body), /payment_amount_mismatch/);
-    assert.equal((await readOrder(call)).body.order.payment_status, 'unpaid');
+    // Each mismatched transaction is recorded first (the transition reads
+    // the server's own log, so an unrecorded one would only prove the
+    // not-recorded refusal). A record that is itself refused on the same
+    // ground is equally fine; what must never happen is a paid state.
+    const refuseOnTransition = async (transaction, order, code, message) => {
+      const recorded = await recordTransaction(call, transaction);
+      if (okStatus(recorded.status)) {
+        assertRefusedWith(await transitionOrder(call, order, transaction), code, message);
+      } else {
+        assertRefusedWith(recorded, code, `${message} (refused at record)`);
+      }
+      assert.equal((await readOrder(call)).body.order.payment_status, 'unpaid');
+    };
 
-    const wrongOrder = buildTransaction({ order_id: `ord_${'2'.repeat(20)}` });
-    const orderRefusal = await transitionOrder(call, buildPaidOrder(), wrongOrder);
-    assert.ok(refusalStatus(orderRefusal.status), 'another order’s transaction refuses');
-    assert.match(JSON.stringify(orderRefusal.body), /payment_order_mismatch/);
-    assert.equal((await readOrder(call)).body.order.payment_status, 'unpaid');
+    await refuseOnTransition(
+      buildTransaction({ transaction_id: 'txn_a1a1a1a1a1a1a1a1a1a1', amount_usd: buildOrder().accepted_price_usd + 1 }),
+      buildPaidOrder({ paid_transaction_ref: 'txn_a1a1a1a1a1a1a1a1a1a1' }),
+      'payment_amount_mismatch', 'an amount mismatch refuses');
 
-    const beforeAcceptance = buildTransaction({ paid_at: '2026-12-02T17:59:59.000Z' });
-    const chronologyRefusal = await transitionOrder(call, buildPaidOrder({ paid_at: beforeAcceptance.paid_at }), beforeAcceptance);
-    assert.ok(refusalStatus(chronologyRefusal.status), 'money before acceptance refuses');
-    assert.match(JSON.stringify(chronologyRefusal.body), /payment_before_acceptance/);
+    await refuseOnTransition(
+      buildTransaction({ transaction_id: 'txn_b2b2b2b2b2b2b2b2b2b2', order_id: `ord_${'2'.repeat(20)}` }),
+      buildPaidOrder({ paid_transaction_ref: 'txn_b2b2b2b2b2b2b2b2b2b2' }),
+      'payment_order_mismatch', 'another order’s transaction refuses');
+
+    const beforeAcceptance = '2026-12-02T17:59:59.000Z';
+    await refuseOnTransition(
+      buildTransaction({ transaction_id: 'txn_c3c3c3c3c3c3c3c3c3c3', paid_at: beforeAcceptance }),
+      buildPaidOrder({ paid_transaction_ref: 'txn_c3c3c3c3c3c3c3c3c3c3', paid_at: beforeAcceptance }),
+      'payment_before_acceptance', 'money before acceptance refuses');
 
     assert.equal((await readOrder(call)).body.order.payment_status, 'unpaid');
     assert.equal(paidOrdersOf((await revenue(call)).body), 0);

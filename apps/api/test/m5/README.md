@@ -84,7 +84,7 @@ The contracts are
 | `POST /v1/orders/consultations` | `{ consultation }` | Records a consultation snapshot; the closed status table and immutable link fields are re-asserted. |
 | `POST /v1/orders` | `{ order }` | The acceptance gate, the only birth path: `open`/`unpaid`/`not_started`, no payment binding, the frozen offer attributed to the workspace’s own price history, and both references resolved. A mid-life snapshot refuses `service_order_malformed`; a typed-in price refuses `price_not_in_history`. |
 | `POST /v1/orders/payments` | `{ transaction }` | Records the `payment-transaction-record` by its **named operator** (`recorded_by`), with the actual `paid_at` and the operator’s `recorded_at` kept distinct. A blank operator refuses `payment_transaction_malformed`; a URL-shaped reference refuses `payment_reference_is_url`; provider/card/checkout fields refuse `payment_transaction_overprivileged`. |
-| `POST /v1/orders/transitions` | `{ order, transaction? }` | One recorded act moves one of the three tracks. `unpaid → paid` requires the passing transaction bound to this order and attributed offer; without it refuses `order_not_paid`. The paid transition freezes the transaction id and its actual `paid_at` on the order snapshot; a substituted id or shifted moment refuses `payment_transaction_mismatch`, money before acceptance refuses `payment_before_acceptance`, an entry after the act refuses `payment_after_transition`. |
+| `POST /v1/orders/transitions` | `{ order, transaction? }` | One recorded act moves one of the three tracks. `unpaid → paid` requires the passing transaction bound to this order and attributed offer; without it refuses `order_not_paid`. The paid transition freezes the transaction id and its actual `paid_at` on the order snapshot; the server resolves the transaction from its own payment log by id, never from the request body: an unrecorded transaction refuses `order_not_paid`, and a copy differing from the recorded one (reference, operator, shifted moment) or a substituted id refuses `payment_transaction_mismatch`, money before acceptance refuses `payment_before_acceptance`, an entry after the act refuses `payment_after_transition`. |
 | `GET /v1/orders?order_id=` | — | The newest snapshot plus its append-only history. A workspace B token gets `404`. |
 | `GET /v1/revenue` | — | Revenue counts only **paid orders** and the accepted price of their recorded transactions; `intent_requests` (requests/consultations) is reported separately and never added to revenue. |
 
@@ -116,8 +116,11 @@ public `GET /v1/funnel` response and compares it field for field with
 `tests/fixtures/funnel/funnel-metrics.json`’s `canonical.expected`.
 
 Adversarial cases in `ac-002.funnel.test.mjs`: a restart of the same SQLite
-file still reproduces the fixture; a cohort window that excludes the
-discoveries refuses rather than widening the denominator; another workspace’s
+file still reproduces the fixture; two cohorts in one workspace each
+return 200 with only their own in-window discovered leads, rows and discovery
+spend (the route selects the cohort before projecting; `entry_window_mismatch`
+is the pure projection's refusal, covered by `funnel-check.mjs`, never the
+outcome of a narrower window); another workspace’s
 token sees nothing; an estimated observation refuses `cost_basis_estimated`;
 a cohort lead’s trailing outreach spend past `cohort_to` counts while
 discovery spend outside the window refuses; and every ratio is the floored

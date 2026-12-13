@@ -40,8 +40,10 @@ option naming the dashboard funnel stream; the implementing stream removes it.
 
 ## Adversarial cases
 
-- a cohort window that excludes the discovery refuses and the page shows the
-  API's refusal, not an empty or silently widened funnel;
+- an API refusal (a stubbed `entry_window_mismatch`, for example) is shown as
+  the API's refusal, not an empty or silently widened funnel; the API itself
+  selects the cohort by window, so a narrower window returns only its own
+  leads rather than refusing;
 - a stub with unusual counts (not the frozen fixture's) is rendered verbatim,
   so a dashboard that hardcodes or recomputes the numbers fails;
 - an unauthenticated funnel request never reaches the API;
