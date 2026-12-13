@@ -126,7 +126,7 @@ test('M2 adapter: an injected adapter produces labelled copy, is called once, an
     assert.equal(response.body.generation.cost_micro_usd, 2500);
     assert.equal(response.body.generation.copy_source, 'model:stub/fixture-1', 'the generation record carries the copy provenance');
     assert.equal(response.body.generation.renderer_version, '0.1.0');
-    assert.equal(response.body.qa.result, 'pass');
+    assert.equal(response.body.qa.result, 'pending');
     const bytes = response.body.files.map((file) => ({ path: file.path, bytes: Buffer.from(file.text, 'utf8') }));
     assert.equal(validateExport(bytes).ok, true);
   }, { config: { copyAdapter: stub } });
@@ -216,7 +216,7 @@ test('M2 adapter: an unreachable deployment-default Ollama falls back to determi
     assert.equal(response.body.copy_source, 'template-default', 'the record never claims model copy the model did not write');
     assert.equal(response.body.generation.adapter_id, 'none');
     assert.equal(response.body.generation.cost_micro_usd, 0);
-    assert.equal(response.body.qa.result, 'pass');
+    assert.equal(response.body.qa.result, 'pending');
   }, {
     config: {
       renderer: {

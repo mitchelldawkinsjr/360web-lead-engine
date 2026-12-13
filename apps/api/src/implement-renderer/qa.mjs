@@ -70,8 +70,17 @@ export function runOfflineQa(files) {
     check('broken_links', !has(smoke.violations, BROKEN_LINK_CODES)),
   ];
 
+  // `pass` means every frozen gate check passed (contract §7). Only the five
+  // offline checks ran here, so a clean render is `pending` until the isolated
+  // browser worker records responsiveness and screenshot_quality; the QA
+  // stream alone upgrades it. G3 refuses to approve anything but `pass`
+  // (approve_requires_qa_pass), and outreach eligibility needs `pass` too.
+  const ranAll = CHECK_CODES.every((id) => checks.some((entry) => entry.id === id));
+  const anyFail = checks.some((entry) => entry.result === 'fail');
+  const result = anyFail ? 'fail' : ranAll ? 'pass' : 'pending';
+
   return {
-    result: checks.every((entry) => entry.result === 'pass') ? 'pass' : 'fail',
+    result,
     checks,
     violations: [...exportResult.violations, ...smoke.violations],
     zip,

@@ -297,7 +297,7 @@ export function createGenerationService({
       seed: seedFor(brief, lineage.next_ordinal),
       costMicroUsd,
       qa,
-      approvalState: qa.result === 'pass' ? 'draft' : 'qa_failed',
+      approvalState: qa.result === 'fail' ? 'qa_failed' : 'draft', // 'pending' stays draft but is not approvable
       bundleZipSha256,
       finishedAt: now(),
     });

@@ -28,7 +28,8 @@ import {
   sha256Hex,
 } from '../../../../tests/helpers/m2-fixture.mjs';
 import { validateExport } from '../../../../src/export/portable-rules.mjs';
-import { validateSiteSmoke } from '../../../../src/qa/qa-rules.mjs';
+import { decide, outreachEligible } from '../../../../src/approval/approval-rules.mjs';
+import { CHECK_CODES, validateSiteSmoke } from '../../../../src/qa/qa-rules.mjs';
 import { readStoredJson, storedVersions, withRendererApi } from './support.mjs';
 
 // The fixture briefs carry operator copy (landscaping, auto-detailing) or no
@@ -59,8 +60,18 @@ test('M2 renderer: all three industry briefs render, pass export/QA and the L&O 
     assert.match(response.body.artifact_id, uuid);
     assert.equal(response.body.template_id, templateId);
     assert.equal(response.body.template_version, '1.0.0');
-    assert.equal(response.body.approval_state, 'draft', 'a QA-passed render starts at draft');
-    assert.equal(response.body.qa.result, 'pass', `${templateId} records a passing QA result`);
+    assert.equal(response.body.approval_state, 'draft', 'a clean render starts at draft');
+    assert.equal(response.body.qa.result, 'pending', `${templateId}: only offline checks ran, so QA is pending, not pass`);
+    assert.notEqual(response.body.qa.checks.length, CHECK_CODES.length);
+    assert.ok(response.body.qa.checks.every((check) => check.result === 'pass'));
+    // G3 cannot approve it until the browser checks upgrade the result.
+    const stored = { approval_state: response.body.approval_state, qa_result: response.body.qa.result, bundle_zip_sha256: response.body.bundle_zip_sha256 };
+    const gate = decide(stored, {
+      decision: 'approve', reviewer: 'operator-1', decided_at: '2026-01-01T00:00:00Z', bundle_zip_sha256: response.body.bundle_zip_sha256,
+    });
+    assert.equal(gate.ok, false);
+    assert.equal(gate.refusal, 'approve_requires_qa_pass');
+    assert.equal(outreachEligible(stored), false);
     assert.equal(response.body.outreach_eligible, false, 'a fresh draft is never outreach-eligible');
 
     const files = response.body.files;
@@ -81,7 +92,11 @@ test('M2 renderer: all three industry briefs render, pass export/QA and the L&O 
     const storedLicenses = readStoredJson(artifactsDir, WORKSPACE, response.body.artifact_id, 'asset-licenses.json');
     assert.equal(storedManifest.bundle_sha256, response.body.manifest.bundle_sha256);
     assert.equal(storedGeneration.template_id, templateId);
-    assert.equal(storedGeneration.qa.result, 'pass');
+    assert.equal(storedGeneration.qa.result, 'pending');
+    // Regression: a stored `pass` must carry exactly the frozen gate set.
+    if (storedGeneration.qa.result === 'pass') {
+      assert.deepEqual(storedGeneration.qa.checks.map((c) => c.id).sort(), [...CHECK_CODES].sort());
+    }
     assert.equal(storedGeneration.bundle_zip_sha256, response.body.bundle_zip_sha256);
     assert.equal(storedLicenses.assets.length, 3);
     assert.ok(fs.existsSync(`${artifactsDir}/${WORKSPACE}/${response.body.artifact_id}/bundle.zip`), 'the deterministic ZIP is stored');
@@ -193,7 +208,7 @@ test('M2 renderer: with only an artifact directory configured, the three frozen 
   for (const templateId of TEMPLATE_IDS) {
     const response = await call('POST', ROUTES.generation, { token: TOKENS.admin, body: buildBrief(templateId) });
     assert.equal(response.status, 200, `${templateId}: ${JSON.stringify(response.body)}`);
-    assert.equal(response.body.qa.result, 'pass');
+    assert.equal(response.body.qa.result, 'pending');
     assert.equal(response.body.copy_source, expected[templateId], `${templateId} copy provenance`);
   }
 }));

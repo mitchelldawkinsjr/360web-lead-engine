@@ -142,7 +142,9 @@ exactly once, and a refused or failed render leaves no visible version.
 `accessibility`, `broken_links`. A failed check stores the version as
 `qa_failed`, which G3 can never approve and outreach can never resolve.
 Responsive screenshots and visual quality are the isolated QA worker's
-verdicts, never invented here.
+verdicts, never invented here: until they are recorded, a clean render stores
+`qa.result: "pending"` (state `draft`), and G3 refuses to approve it
+(`approve_requires_qa_pass`). `pass` requires all seven frozen checks.
 
 ## Tests
 
