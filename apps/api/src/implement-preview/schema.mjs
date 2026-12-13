@@ -1,7 +1,7 @@
 // Persistence for preview activity events (M3, docs/contracts/PREVIEW-ACTIVITY-EVENTS.md,
 // schema_version 1).
 //
-// Two workspace-scoped, append-only tables; a correction is a new row, never
+// Three workspace-scoped, append-only tables; a correction is a new row, never
 // an edit (contract §2). The event table is keyed on the deterministic
 // `event_id`, so ingestion dedupes a replay by construction — the primary key
 // is the dedupe.
@@ -13,12 +13,20 @@
 // `bindLink` seam; nothing else may write it, and no UPDATE or DELETE is
 // possible once written.
 //
+// The request table is the classifier's input: each link's served, non-bot GETs
+// as instant and path only (no user agent, no clear token). Events are derived
+// by replaying a link's whole history, so how the origin's log was windowed or
+// chunked cannot change them.
+// shortcut: history grows for as long as a link is served and every ingest
+// replays it; add retention or a session checkpoint when links outlive that.
+//
 // DDL is created idempotently so the slice runs on a fresh store; a later
 // migration may replace it with the same shape (the funnel and manual-order
 // slices follow the same convention).
 
 export const PREVIEW_LINK_TABLE = 'preview_activity_link';
 export const PREVIEW_EVENT_TABLE = 'preview_activity_event';
+export const PREVIEW_REQUEST_TABLE = 'preview_activity_request';
 
 export function ensurePreviewActivitySchema(db) {
   db.exec(`
@@ -51,6 +59,23 @@ export function ensurePreviewActivitySchema(db) {
 
     CREATE INDEX IF NOT EXISTS ${PREVIEW_EVENT_TABLE}_lead
       ON ${PREVIEW_EVENT_TABLE} (workspace_id, lead_ref, occurred_at);
+
+    CREATE TABLE IF NOT EXISTS ${PREVIEW_REQUEST_TABLE} (
+      workspace_id TEXT NOT NULL,
+      token_sha256 TEXT NOT NULL,
+      at TEXT NOT NULL,
+      at_ms INTEGER NOT NULL,
+      path TEXT NOT NULL,
+      PRIMARY KEY (workspace_id, token_sha256, at, path)
+    );
+
+    CREATE TRIGGER IF NOT EXISTS ${PREVIEW_REQUEST_TABLE}_frozen_update
+      BEFORE UPDATE ON ${PREVIEW_REQUEST_TABLE}
+      BEGIN SELECT RAISE(ABORT, 'append_only'); END;
+
+    CREATE TRIGGER IF NOT EXISTS ${PREVIEW_REQUEST_TABLE}_frozen_delete
+      BEFORE DELETE ON ${PREVIEW_REQUEST_TABLE}
+      BEGIN SELECT RAISE(ABORT, 'append_only'); END;
 
     CREATE TRIGGER IF NOT EXISTS ${PREVIEW_LINK_TABLE}_frozen_update
       BEFORE UPDATE ON ${PREVIEW_LINK_TABLE}

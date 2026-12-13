@@ -3,10 +3,11 @@
 //
 // The origin ships its request log out-of-band; this module is the control
 // plane's ingest step. It attributes every entry from the stored link its token
-// hashes to (never from the body), groups by link, and hands each group to the
+// hashes to (never from the body), groups by link, adds each group's served
+// requests to the link's stored history, and hands that whole history to the
 // frozen pure classifier, which owns the drop filters, the session shapes and
-// the deterministic event ids. Then it persists with the store's idempotent
-// insert, so a replay or a concurrent retry stores nothing twice.
+// the deterministic event ids. A batch is only a delivery: windowing and
+// chunking do not change the events, and a replay stores nothing twice.
 //
 // The batch names no workspace and no lead. A forged `workspace_id` or
 // `lead_ref` in the body is not read at all; an entry whose token does not
@@ -14,6 +15,7 @@
 
 import {
   checkEventRecord,
+  dropRequest,
   replayActivityLog,
 } from '../../../../src/events/preview-activity-rules.mjs';
 
@@ -67,25 +69,39 @@ export function ingestPreviewActivity(store, ctx, body) {
   }
 
   const events = [];
-  for (const group of byToken.values()) {
-    const replay = replayActivityLog(group.entries, {
-      workspace_id: workspaceId,
-      lead_ref: group.leadRef,
+  const history = [];
+  let late = 0;
+  for (const [token, group] of byToken) {
+    // Refused serves and declared robots never touch session state, so they are
+    // reported here and never stored.
+    const served = group.entries.filter((entry) => {
+      const { drop } = dropRequest(entry, null, null);
+      if (drop) drops.push({ at: entry.at, drop });
+      return !drop;
     });
+    const stored = store.recordRequests(workspaceId, token, served);
+    late += stored.late;
+    const replay = replayActivityLog(
+      stored.history.map(({ at, path }) => ({ at, path, token, method: 'GET', status: 200 })),
+      { workspace_id: workspaceId, lead_ref: group.leadRef },
+    );
     if (!replay.ok) return fail(422, replay.refusal);
-    events.push(...replay.events);
-    drops.push(...replay.drops);
+    // The answer speaks about this delivery; the write covers the history.
+    const delivered = new Set(stored.accepted.map((entry) => entry.at));
+    history.push(...replay.events);
+    events.push(...replay.events.filter((event) => delivered.has(event.occurred_at)));
+    drops.push(...replay.drops.filter((drop) => delivered.has(drop.at)));
   }
 
-  // Fail closed on anything the allowlist would refuse, before a single row is
+  // Fail closed on anything the allowlist would refuse, before a single event is
   // written: the classifier and the record freeze disagreeing is a bug, not a
   // partial write.
-  for (const event of events) {
+  for (const event of history) {
     const verdict = checkEventRecord(event);
     if (!verdict.ok) return fail(422, verdict.refusal);
   }
 
-  const created = store.appendEvents(workspaceId, events);
+  const created = store.appendEvents(workspaceId, history);
   return {
     status: 200,
     body: {
@@ -94,8 +110,9 @@ export function ingestPreviewActivity(store, ctx, body) {
       drops,
       summary: {
         created,
-        deduped: events.length - created,
+        deduped: Math.max(0, events.length - created),
         unattributed,
+        late,
       },
     },
   };

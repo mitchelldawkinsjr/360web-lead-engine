@@ -32,7 +32,7 @@ The workspace comes from the bearer token; each entry's prospect comes from the
 link its token hashes to, in that workspace. A token issued elsewhere, or never
 issued, attributes nothing (counted in `summary.unattributed`). A forged
 `workspace_id`, `lead_ref` or `lead_id` in the body is never read. The answer is
-`{ workspace_id, events, drops, summary: { created, deduped, unattributed } }`.
+`{ workspace_id, events, drops, summary: { created, deduped, unattributed, late } }`.
 
 `GET /v1/events` answers
 `{ workspace_id, lead_id, events, engagement_score, follow_up_tier }`; another
@@ -127,15 +127,21 @@ the stored link, unknown and foreign tokens, the record allowlist, the closed
 vocabulary, operator intent, claim projection, append-only triggers, the
 scope surface, and the collector shipping over HTTP.
 
-## Known limit (the transport's open point 3)
+## Delivery windows
 
-Classification runs over one delivered batch: session shapes are read inside
-the window the origin ships. Event ids are the natural key, so the store dedupes
-globally and a replay is free — but a session split across two batches reads as
-two sessions (a second batch's first serve is a `raw_visit`, not a
-`return_visit`). The contract leaves the transport and its window open (point
-3); narrowing it is a transport change, not an event-contract change. No test
-claims otherwise.
+A batch is only a delivery. Each link's served, non-bot GETs are kept in
+`preview_activity_request` (instant and path; no user agent, no clear token,
+append-only) and every ingest replays that link's whole history, so re-shipping
+a slid window stores nothing new, and a session or return visit split across
+batches classifies the same as in one. The answer's `events` and `drops` cover
+the delivered requests.
+
+A new request older than the newest one stored for its link is left out and
+counted in `summary.late`: the events already stored cannot be removed. The
+collector ships oldest first and stops on a failure, so this takes out-of-order
+delivery, and the result is an undercount.
+
+Known limit: the request history has no retention yet.
 
 A green run says nothing about a live origin, a real prospect, a delivered
 notification or a sent email; those remain human-gated.

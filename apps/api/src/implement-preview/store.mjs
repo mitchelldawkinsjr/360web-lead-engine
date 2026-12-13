@@ -42,6 +42,7 @@ import { transaction } from '../store/db.mjs';
 import {
   PREVIEW_EVENT_TABLE,
   PREVIEW_LINK_TABLE,
+  PREVIEW_REQUEST_TABLE,
   ensurePreviewActivitySchema,
 } from './schema.mjs';
 
@@ -158,6 +159,39 @@ export function createPreviewActivityStore(db, { now = () => new Date().toISOStr
     });
   }
 
+  /**
+   * Add a link's served requests to its history and return the whole history in
+   * time order. A request already stored is a no-op. A new request older than
+   * the newest stored one is counted `late` and left out: taking it would
+   * reclassify instants whose events are already stored and cannot be removed.
+   */
+  function recordRequests(workspaceId, token, entries) {
+    const sha = tokenSha256(token);
+    const scope = `FROM ${PREVIEW_REQUEST_TABLE} WHERE workspace_id = ? AND token_sha256 = ?`;
+    return transaction(db, () => {
+      const newest = db.prepare(`SELECT MAX(at_ms) AS at_ms ${scope}`).get(workspaceId, sha).at_ms;
+      const known = db.prepare(`SELECT 1 ${scope} AND at = ? AND path = ?`);
+      const insert = db.prepare(
+        `INSERT OR IGNORE INTO ${PREVIEW_REQUEST_TABLE} (workspace_id, token_sha256, at, at_ms, path)
+         VALUES (?, ?, ?, ?, ?)`,
+      );
+      const accepted = [];
+      let late = 0;
+      for (const entry of [...entries].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) {
+        const path = String(entry.path ?? '');
+        const atMs = Date.parse(entry.at);
+        if (newest !== null && atMs < newest && !known.get(workspaceId, sha, entry.at, path)) {
+          late += 1;
+          continue;
+        }
+        insert.run(workspaceId, sha, entry.at, atMs, path);
+        accepted.push(entry);
+      }
+      const history = db.prepare(`SELECT at, path ${scope} ORDER BY at_ms, rowid`).all(workspaceId, sha);
+      return { history, accepted, late };
+    });
+  }
+
   function storedEvents(workspaceId, leadId) {
     return db.prepare(
       `SELECT ${EVENT_COLUMNS.join(', ')} FROM ${PREVIEW_EVENT_TABLE}
@@ -219,6 +253,8 @@ export function createPreviewActivityStore(db, { now = () => new Date().toISOStr
     },
 
     storedEvents,
+
+    recordRequests,
 
     /**
      * GET /v1/events?lead_id= — the lead's stored events plus the two
