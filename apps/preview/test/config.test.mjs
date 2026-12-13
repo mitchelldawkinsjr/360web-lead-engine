@@ -15,3 +15,16 @@ test('an invalid port fails closed', () => {
   assert.throws(() => loadConfig({ PORT: '-1' }), /PORT/);
   assert.throws(() => loadConfig({ PORT: '70000' }), /PORT/);
 });
+test('the preview link and serve knobs are read only when present', () => {
+  assert.equal(loadConfig({}).preview, undefined, 'a bare process still starts for /healthz');
+  const config = loadConfig({
+    PREVIEW_PROJECTION_FILE: '/var/lib/lead-engine/preview-projection.json',
+    PREVIEW_ARTIFACT_ROOT: '/var/lib/lead-engine/artifacts',
+    PREVIEW_NOW: '2026-12-02T12:20:00.000Z',
+  });
+  assert.deepEqual(config.preview, {
+    projectionFile: '/var/lib/lead-engine/preview-projection.json',
+    artifactRoot: '/var/lib/lead-engine/artifacts',
+    now: '2026-12-02T12:20:00.000Z',
+  });
+});

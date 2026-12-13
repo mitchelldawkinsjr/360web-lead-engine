@@ -7,6 +7,13 @@ import { openStore, provisionWorkspace } from './store/db.mjs';
 import { loadLeadRules } from './store/lead-rules.mjs';
 import { ingestRequest } from './ingestion/ingest.mjs';
 import { listLeads, getLead, transitionLead, addSuppression } from './leads/leads.mjs';
+import { registerClaimCtaRoutes } from './serve-claim/routes.mjs';
+import { registerOwnerClaimRoutes } from './implement-owner/routes.mjs';
+import { registerDirectDownloadRoutes } from './implement-direct/routes.mjs';
+import { registerVersionedClaimExchangeRoutes } from './implement-versioned/routes.mjs';
+import { registerLaunchAndOwnRoutes } from './implement-l/routes.mjs';
+import { registerConsentedLifecycleRoutes } from './implement-consented/routes.mjs';
+import { registerOutreachRoutes } from './implement-outreach/routes.mjs';
 
 // Entry point of the API (ADR 0006: a plain Node process on the VPS with a
 // SQLite store). Routes are path-versioned; authentication and workspace
@@ -88,14 +95,56 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
   router.add('POST', '/v1/lead/transitions', scoped('admin', withJson((ctx, body) => transitionLead(db, ctx, body))));
   router.add('POST', '/v1/suppression', scoped('admin', withJson((ctx, body) => addSuppression(db, ctx, body))));
 
+  // M4 claim and L&O surfaces. Each feature slice exposes one registration
+  // seam; this is the one place they join the scaffold's authenticated edge,
+  // so bearer authentication and workspace scoping stay in this file. The CTA
+  // registers first because the claim binding reads its recorded tier; the
+  // schedule/lifecycle slices read the same claim log the verification slice
+  // writes.
+  const add = (method, path, handler) => router.add(method, path, handler);
+  registerClaimCtaRoutes({ add, scoped, withJson, db, config });
+
+  const recordedTier = ({ workspaceId, leadRef } = {}) => {
+    if (!workspaceId || !leadRef) return undefined;
+    const row = db.prepare(`
+      SELECT tier FROM claim_tier_choice
+      WHERE workspace_id = ? AND lead_ref = ?
+      ORDER BY chosen_at DESC, rowid DESC
+      LIMIT 1
+    `).get(workspaceId, leadRef);
+    return row?.tier;
+  };
+  const claimTierChoice = typeof config.claimTierChoice === 'function'
+    ? config.claimTierChoice
+    : recordedTier;
+  registerOwnerClaimRoutes({ add, scoped, withJson, db, config, tierChoice: claimTierChoice });
+
+  registerDirectDownloadRoutes({ router, db, config, now });
+  registerVersionedClaimExchangeRoutes({ add, db, config, now });
+  registerLaunchAndOwnRoutes({ add, scoped, withJson, db, config, now });
+  const lifecycleEvents = registerConsentedLifecycleRoutes({
+    add,
+    scoped,
+    db,
+    config,
+    adapter: config.lifecycleAdapter,
+    now,
+  });
+
+  // Outreach and follow-up drafts (M3 workstream E). The draft-only Gmail
+  // workflow 03 prepares a draft here, then records the Gmail id it created;
+  // G4 approval and supersession are operator acts on the same records. Admin
+  // scope only: the workspace and actor come from the bearer token.
+  registerOutreachRoutes({ add, scoped, withJson, db, config });
+
   const server = http.createServer((req, res) => {
-    // An unparseable target (e.g. `//[`) must 404 like any unmatched path, not throw.
-    const url = URL.canParse(req.url, 'http://localhost') && new URL(req.url, 'http://localhost');
-    const route = url && router.find(req.method, url.pathname);
+    // Match the raw path: new URL() throws on '//' and reads '//host/x' as '/x'.
+    const route = router.find(req.method, req.url.split('?', 1)[0]);
     if (!route) {
       sendJson(res, 404, { error: 'not_found' });
       return;
     }
+    const url = new URL(req.url, 'http://localhost');
     Promise.resolve(route.handler(req, res, url)).catch((error) => {
       console.error('request failed:', error.message);
       if (!res.headersSent) sendJson(res, 500, { error: 'internal_error' });
@@ -106,6 +155,7 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
     router,
     server,
     db,
+    lifecycleEvents,
     listen() {
       return new Promise((resolve, reject) => {
         server.once('error', reject);

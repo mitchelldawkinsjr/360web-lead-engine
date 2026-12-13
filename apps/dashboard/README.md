@@ -29,7 +29,7 @@ The dashboard calls the API over HTTP and never imports API or migration code
 
 ```bash
 npm --prefix apps/dashboard start  # listens on 127.0.0.1:8788 by default
-npm --prefix apps/dashboard test   # node --test 'test/**/*.test.mjs'
+npm --prefix apps/dashboard test   # tests/app-test-runner.mjs, Node >=22.13
 ```
 
 ## Configuration (`src/config.mjs`, template in [`.env.example`](../../.env.example))
