@@ -55,6 +55,13 @@ export function loadConfig(env = process.env) {
       if (!UUID.test(t.workspace_id ?? '')) throw new Error('API_TOKENS: workspace_id must be a lowercase UUID');
     }
   }
+  // The sender every outreach draft is checked against. Blank refuses drafts.
+  const sender = {
+    business_name: env.SENDER_BUSINESS_NAME ?? '',
+    postal_address: env.SENDER_POSTAL_ADDRESS ?? '',
+  };
+  const configured = env.SENDER_BUSINESS_NAME || env.SENDER_POSTAL_ADDRESS;
+
   // M4 knobs. They stay absent until configured so a bare process still
   // starts for a health probe and every claim surface fails closed rather
   // than inventing a key, an artifact root or a price.
@@ -106,5 +113,5 @@ export function loadConfig(env = process.env) {
     m4.rightsNoticeStatement = env.RIGHTS_NOTICE_STATEMENT;
   }
 
-  return { host, port, databasePath, workspace, tokens, ...m4 };
+  return { host, port, databasePath, workspace, tokens, ...(configured && { sender }), ...m4 };
 }
