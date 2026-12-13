@@ -1,4 +1,4 @@
-# Dashboard app — M1 operator views
+# Dashboard app — M1 operator views and M2 G3 gate
 
 Server-rendered operator views over the API: the `needs_review`, `review` and
 `hold` queues, a lead page (facts, both scores with `engagement_score` still
@@ -6,6 +6,24 @@ Server-rendered operator views over the API: the `needs_review`, `review` and
 offers only the transitions the frozen rules allow, and a suppression form.
 Every action goes through the API, which re-asserts the rules and writes the
 audit row.
+
+## M2 G3 approve / reject / regenerate
+
+The M2 operator gate is registered in `src/server.mjs` from
+[`src/g3-approve/`](src/g3-approve/README.md):
+
+| Route | Purpose |
+|---|---|
+| `GET /artifacts?queue=pending` | QA-passed drafts waiting for G3; rejected versions never appear |
+| `GET /artifact?artifact_id=` | QA evidence, stored ZIP hash, preview link and the allowed decisions |
+| `POST /artifact/decision` | relay exactly one human decision to the API |
+| `GET /artifact/preview?artifact_id=&path=` | proxy the stored preview bytes from the API |
+
+The signed-in operator is the recorded reviewer; a form-supplied reviewer is
+ignored. Cross-origin decisions are refused before the API is called, and a
+rejected or QA-failed version offers no approve or contact control. The runtime
+index is
+[docs/architecture/M2-GENERATION-AND-ARTIFACT-SURFACES.md](../../docs/architecture/M2-GENERATION-AND-ARTIFACT-SURFACES.md).
 
 Runtime per [ADR 0006](../../docs/adr/0006-vps-node-sqlite-stack.md): a plain
 Node process on the owner's VPS, on its own admin subdomain apart from public

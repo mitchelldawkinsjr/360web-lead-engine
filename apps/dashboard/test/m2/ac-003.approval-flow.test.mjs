@@ -15,7 +15,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createApp } from '../../src/server.mjs';
-import { registerG3ApproveRoutes } from '../../src/g3-approve/routes.mjs';
 import { startStubServer } from '../../../../tests/helpers/m2-fixture.mjs';
 
 // No colon: Basic auth splits user:password at the first colon.
@@ -75,16 +74,6 @@ async function withDashboard(run, { refuse = false } = {}) {
     password: PASSWORD,
   };
   const app = createApp(config);
-  // Mirrors server.mjs's own API client, which it does not export.
-  const api = async (method, path, body) => {
-    const response = await fetch(new URL(path, config.apiOrigin), {
-      method,
-      headers: { authorization: `Bearer ${config.apiToken}`, ...(body ? { 'content-type': 'application/json' } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    return { status: response.status, body: await response.json() };
-  };
-  registerG3ApproveRoutes({ add: (method, path, handler) => app.router.add(method, path, handler), api, config });
   const address = await app.listen();
   const base = `http://${address.address}:${address.port}`;
   try {

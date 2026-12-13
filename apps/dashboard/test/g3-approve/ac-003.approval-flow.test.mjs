@@ -4,8 +4,8 @@
 // apps-talk-over-http), so a recording stub API stands in and the tests
 // assert what the dashboard actually sends: path, method, decision record
 // and the session's reviewer, plus that nothing reaches the API on a refused
-// request. The app is the real `createApp`; the slice is mounted exactly as
-// the wiring stream will mount it.
+// request. The app is the real `createApp`, whose shipped wiring registers
+// the G3 routes.
 //
 // Acceptance line (milestone M2): "rejected output cannot be contacted".
 
@@ -13,7 +13,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createApp } from '../../src/server.mjs';
-import { registerG3ApproveRoutes } from '../../src/g3-approve/routes.mjs';
 import { startStubServer } from '../../../../tests/helpers/m2-fixture.mjs';
 
 const OPERATOR = 'operator-fixture';
@@ -77,25 +76,7 @@ async function withDashboard(run, { refuse = false } = {}) {
     user: OPERATOR,
     password: PASSWORD,
   };
-  const app = createApp(config);
-  const api = async (method, path, body) => {
-    const response = await fetch(new URL(path, config.apiOrigin), {
-      method,
-      headers: {
-        authorization: `Bearer ${config.apiToken}`,
-        ...(body ? { 'content-type': 'application/json' } : {}),
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    return { status: response.status, body: await response.json() };
-  };
-  registerG3ApproveRoutes({
-    add: (method, path, handler) => app.router.add(method, path, handler),
-    api,
-    config,
-    now: () => DECIDED_AT,
-  });
-
+  const app = createApp(config, { now: () => DECIDED_AT });
   const address = await app.listen();
   const base = `http://${address.address}:${address.port}`;
   try {

@@ -52,7 +52,9 @@ repository — not a rewrite and not a second product in this checkout.
    `node tests/public-contact-check.mjs`,
    `node tests/resolve-index-conflicts-check.mjs`,
    `node tests/ingestion-check.mjs`, `node tests/lead-query-check.mjs`,
-   `node tests/approval-check.mjs`,
+   `node tests/render-check.mjs`, `node tests/facts-check.mjs`,
+   `node tests/export-check.mjs`, `node tests/qa-check.mjs`,
+   `node tests/artifact-check.mjs`, `node tests/approval-check.mjs`,
    `node tests/preview-links-check.mjs`,
    `node tests/origin-separation-check.mjs`,
    `node tests/preview-activity-check.mjs`,
@@ -65,6 +67,7 @@ repository — not a rewrite and not a second product in this checkout.
    `node tests/lo-import-check.mjs`, and
    `node tests/lifecycle-events-check.mjs`, and
    `node tests/orders-check.mjs`, and
+   `node tests/m2-acceptance-check.mjs`, and
    `node tests/m3-acceptance-check.mjs`, and
    `node tests/m4-acceptance-check.mjs`.
    Run `npm --prefix apps/api test`, `npm --prefix apps/preview test` and
@@ -100,6 +103,11 @@ node tests/public-contact-check.mjs # frozen contact-boundary fixture; prohibite
 node tests/resolve-index-conflicts-check.mjs # additive index conflicts keep both sides
 node tests/ingestion-check.mjs   # frozen n8n-ingestion fixture; idempotent ingestion decision table, replay, suppression precedence, dry-run V1 comparison
 node tests/lead-query-check.mjs  # frozen lead-query fixture; workspace scoping, read model, review queues, transitions, batches
+node tests/render-check.mjs      # frozen site-template fixture; brief validation, three packs, deterministic render, copy adapter, QA smoke, fail-closed refusals
+node tests/facts-check.mjs       # frozen business-facts fixture; provenance, omitted unknowns, licensed assets, prohibited-kind refusal
+node tests/export-check.mjs      # frozen portable-export fixture; root index.html, relative references, no runtime/SPA/secrets
+node tests/qa-check.mjs          # frozen site-QA fixture; seven gate checks, ZIP/L&O limits, unfaithful-report refusals
+node tests/artifact-check.mjs    # frozen artifact fixture; immutable version records, per-file SHA-256, manifest/ZIP digest, license and chrome rules
 node tests/approval-check.mjs   # frozen generation-approval fixture; G3 approve/reject/regenerate table, outreach eligibility, retry cap and budget
 node tests/preview-links-check.mjs  # frozen preview-links fixture; opaque issuance/supersession, fail-closed resolution, unofficial serve-time chrome
 node tests/origin-separation-check.mjs  # frozen origin-separation fixture; untrusted/authenticated origin split, sandbox CSP, manifest-gated asset paths, cookie/session and chrome separation
@@ -113,6 +121,7 @@ node tests/claim-exchange-check.mjs  # frozen claim-exchange fixture; short-live
 node tests/lo-import-check.mjs  # frozen lo-import fixture; one existing ZIP security path behind two doors (exchange delivery, manual upload), content preservation across delivered/staged/previewed/approved bytes, private preview as gate and binding, separate provider OAuth, explicit G6 publication approval, no automatic repo creation, deployment or account access
 node tests/lifecycle-events-check.mjs  # frozen lifecycle-events fixture; the seven consented event types projected from the owning contracts' own roots, referral-only context, deterministic ids, POST-only signed delivery, direction binding, 600-second replay window, idempotent first-acceptance ledger, mock initially — actual L&O support is the contract's open point 1
 node tests/orders-check.mjs  # frozen orders fixture; guided/done-for-you requests as intent-only records, consultation tracking on the closed status table, the three manual order/payment/fulfilment tracks with one act per update, the mandatory acceptance gate that births the initial unpaid snapshot only against the workspace's own attributed price history, append-only price history with per-order attribution bound to the order's own workspace and re-verified on the money path (a typed-in price is never born, never paid, never projected), the named-operator payment transaction as the only thing that marks an order paid, its actual paid moment kept distinct from the operator's entry (the transition freezing the transaction's id and paid moment onto the snapshot, the projection reading those frozen facts only — a doctored copy under the same id with a shifted moment cannot move the reported paid instant), the purchase projected from the paid moment only (the events contract's own root and emission gate cross-validated), and no checkout-shaped field or export at all — paid checkout integration only after owner approval
+node tests/m2-acceptance-check.mjs  # M2 acceptance wiring; AC ids named and enabled, M2 index links resolve, shipped servers mount the M2 slices, CI carries the new suites
 node tests/m3-acceptance-check.mjs  # M3 acceptance wiring; every AC-001..AC-003 id has named tests in apps/*/test/m3, and the apps/preview suite (AC-001) runs under the milestone gate
 ```
 

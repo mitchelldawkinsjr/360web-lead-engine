@@ -1,4 +1,4 @@
-# API app — M1 lead platform and M4 claim/L&O surfaces
+# API app — M1 lead platform, M2 generation pipeline and M4 claim/L&O surfaces
 
 The authenticated API of the V2 lead platform: the workspace-scoped SQLite
 lead store, the n8n ingestion endpoint, and the operator routes the dashboard
@@ -33,6 +33,37 @@ the request body. Search filters, review-queue presentation rules and batch
 actions are not here yet: they belong to the
 [lead query contract](../../docs/contracts/LEAD-QUERY-AND-OPERATOR-VIEWS.md),
 signed off 2026-12-12 and built in M3.
+
+## M2 website generation and artifact routes
+
+These are registered beside the M1 routes in `src/server.mjs`; the full
+stream-by-stream index (router, config, migration or lazy schema, tests and
+non-applicable surfaces) is
+[M2 website generation and artifact surfaces](../../docs/architecture/M2-GENERATION-AND-ARTIFACT-SURFACES.md).
+
+| Route | Token scope | Contract | Slice |
+|---|---|---|---|
+| `POST /v1/generation/drafts` | `admin` | site templates §4–§7; storage §2–§4; QA §7 | [`implement-renderer`](src/implement-renderer/README.md) |
+| `POST /v1/business/briefs` | `admin` | business facts §1–§6 | [`implement-verified`](src/implement-verified/README.md) |
+| `GET /v1/business/briefs?lead_id=&limit=` | `admin` | business facts §1, §4 | `implement-verified` |
+| `GET /v1/business/brief?brief_id=` | `admin` | business facts §1, §4 | `implement-verified` |
+| `GET /v1/business/brief/latest?lead_id=` | `admin` | business facts §1, §4 | `implement-verified` |
+| `POST /v1/portable-exports` | `admin` | portable export §1–§4 | [`implement-portable`](src/implement-portable/README.md) |
+| `GET /v1/portable-exports?export_id=` | `admin` | portable export §1–§4 | `implement-portable` |
+| `GET /v1/artifacts` | `admin` | generation approval §4 | [`g3-approve`](src/g3-approve/README.md) |
+| `GET /v1/artifacts/{artifact_id}` | `admin` | storage §3.3; approval §4 | `g3-approve` |
+| `GET/POST /v1/artifacts/{artifact_id}/decisions` | `admin` | approval §2–§3 | `g3-approve` |
+| `GET /v1/artifacts/{artifact_id}/files/{path}` | `admin` | storage §3.2; origin separation §1.2 | `g3-approve` |
+| `GET /v1/artifacts/{artifact_id}/bundle.zip` | `admin` | storage §4; approval §4 | `g3-approve` |
+
+Verified facts and assets use
+[`migrations/0004_business_facts_and_assets.sql`](../../migrations/0004_business_facts_and_assets.sql).
+Immutable artifact versions use
+[`migrations/0005_artifact_versions.sql`](../../migrations/0005_artifact_versions.sql);
+both apply automatically in name order on start. The QA job is not an HTTP
+route: generation calls the isolated worker through the injected
+`config.qaWorker` port. With no worker, every render is stored `qa_failed`,
+which G3 can never approve and outreach can never resolve.
 
 ## M4 claim and L&O routes
 
@@ -86,7 +117,12 @@ npm --prefix apps/api test     # tests/app-test-runner.mjs, Node >=22.13 (node:s
 | `DATABASE_PATH` | `data/lead-engine.sqlite` | SQLite file (git-ignored). Migrations apply on start, forward-only. |
 | `WORKSPACE_ID`, `WORKSPACE_SLUG` | unset | The workspace provisioned at startup. |
 | `API_TOKENS` | `[]` | JSON array of `{sha256, scope, actor, workspace_id}`. Only token hashes are configured; with none, every business route answers 401. |
-| `ARTIFACTS_DIR` (or `ARTIFACT_ROOT`) | unset | Private artifact root: `<root>/<artifact_id>/{files/, manifest.json, bundle.zip}`. Unset makes every claim/CTA/import/artifact route fail closed. |
+| `ARTIFACTS_DIR` (or `ARTIFACT_ROOT`) | unset | Private artifact root: `<root>/<workspace_id>/<artifact_id>/{files/, manifest.json, asset-licenses.json, generation.json, bundle.zip}`. Unset makes generation and every claim/CTA/import/artifact route fail closed. The portable export stage uses `<root>/portable-exports/` unless `portableExportsDir` is set in-process. |
+| `RENDER_COPY_ADAPTER` | `ollama` | `ollama` (private VPS model) or `template-default` (deterministic pack copy, no model). |
+| `RENDER_OLLAMA_URL` | `http://ollama:11434` | Private Docker-network Ollama base URL; never a public host. |
+| `RENDER_OLLAMA_MODEL` | `llama3.1:8b` | Model tag. The recorded label is tag-safe and matches `copy_source`. |
+| `RENDER_OLLAMA_TIMEOUT_MS` | `60000` | Per-call model timeout. |
+| `RENDER_MAX_ADAPTER_COST_USD` | `5` | Per-render adapter proposal budget. |
 | `CLAIM_EXCHANGE_KEY_HEX` | unset | 64-hex AES-256-GCM key for the versioned exchange; unset makes mint/redeem fail closed. |
 | `CLAIM_CTA_PRICING_CONFIG` / `CLAIM_CTA_PRICING_FILE` | unset | The workspace's versioned pricing record (inline JSON or file). No hardcoded price fallback. |
 | `LAUNCH_ADAPTER_MODE` | `mock` | `mock` (rehearsal adapter) or `unavailable` (manual upload fallback; the same ZIP security path). |

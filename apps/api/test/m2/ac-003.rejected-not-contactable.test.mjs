@@ -15,9 +15,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { TOKENS, testConfig } from '../helpers.mjs';
-import { withRendererApi } from '../implement-renderer/support.mjs';
-import { registerG3ApproveRoutes } from '../../src/g3-approve/routes.mjs';
+import { TOKENS, withApi } from '../helpers.mjs';
 import {
   BUDGET_MICRO_USD_PER_LEAD,
   MAX_ATTEMPTS_PER_LEAD,
@@ -30,6 +28,8 @@ import {
   buildBriefFromIntake,
   buildDecision,
   createStubCopyAdapter,
+  createTempDir,
+  removeTempDir,
   seedIngestionBody,
   withOutboundGuard,
 } from '../../../../tests/helpers/m2-fixture.mjs';
@@ -54,15 +54,14 @@ const qaWorker = async () => [
   { id: 'screenshot_quality', result: 'pass' },
 ];
 
-// server.mjs does not register the M2 routes yet (wiring stream), so mount the
-// real renderer and G3 slices on the real app the way that stream will.
-const withApprovalApi = (run, overrides = {}) => withRendererApi((harness) => {
-  registerG3ApproveRoutes({
-    router: harness.app.router,
-    config: testConfig({ artifactsDir: harness.artifactsDir }),
-  });
-  return run(harness);
-}, { config: { qaWorker, ...overrides } });
+// The shipped server registers the M2 generation and G3 routes. The QA
+// worker is the QA stream's; this suite supplies the same explicit verdict
+// stub the other M2 acceptance suites use through `config.qaWorker`.
+const withApprovalApi = (run, overrides = {}) => {
+  const artifactsDir = createTempDir('m2-ac-003-');
+  return withApi(run, { artifactsDir, qaWorker, copyAdapter: null, ...overrides })
+    .finally(() => removeTempDir(artifactsDir));
+};
 
 async function ingest(call, item) {
   const response = await call('POST', '/v1/ingest/leads', { token: TOKENS.ingest, body: { schema_version: 1, items: [item] } });

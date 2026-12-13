@@ -7,6 +7,10 @@ import { openStore, provisionWorkspace } from './store/db.mjs';
 import { loadLeadRules } from './store/lead-rules.mjs';
 import { ingestRequest } from './ingestion/ingest.mjs';
 import { listLeads, getLead, transitionLead, addSuppression } from './leads/leads.mjs';
+import { registerVerifiedFactsRoutes } from './implement-verified/routes.mjs';
+import { registerRendererRoutes } from './implement-renderer/routes.mjs';
+import { registerPortableExportRoutes } from './implement-portable/routes.mjs';
+import { registerG3ApproveRoutes } from './g3-approve/routes.mjs';
 import { registerClaimCtaRoutes } from './serve-claim/routes.mjs';
 import { registerOwnerClaimRoutes } from './implement-owner/routes.mjs';
 import { registerDirectDownloadRoutes } from './implement-direct/routes.mjs';
@@ -101,6 +105,20 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
   // schedule/lifecycle slices read the same claim log the verification slice
   // writes.
   const add = (method, path, handler) => router.add(method, path, handler);
+
+  // M2 website generation and artifact pipeline. The verified-facts store
+  // owns migration 0004 and its routes. Generation writes the private
+  // write-once version layout and the portable export stage reuses
+  // `artifactsDir` as its storage fallback; G3 reads that same layout and
+  // keeps its append-only decision log beside it. The immutable SQLite index
+  // (migration 0005, implement-immutable) is the staging store for that
+  // layout and is exercised by its own suite. The QA job is an injected
+  // worker port (`config.qaWorker`), not an HTTP route.
+  registerVerifiedFactsRoutes({ add, scoped, withJson, db });
+  registerRendererRoutes({ add, scoped, withJson, db, config, now });
+  registerPortableExportRoutes({ add, scoped, withJson, config });
+  registerG3ApproveRoutes({ router, add, config, now });
+
   registerClaimCtaRoutes({ add, scoped, withJson, db, config });
 
   const recordedTier = ({ workspaceId, leadRef } = {}) => {

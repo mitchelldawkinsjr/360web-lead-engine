@@ -171,9 +171,8 @@ npm --prefix apps/api test                          # from the repo root
 - Artifact **reads** (`GET /v1/artifacts`, `/{id}`, preview files,
   `bundle.zip`) and the **G3 decisions** routes are the artifact and approval
   streams' surface. This slice writes the versions they read.
-- The M2 acceptance suites (`apps/api/test/m2/`) expect those read/decision
-  routes before their skips can be removed; AC-001 additionally needs the
-  wiring call above. Neither file is in this slice's scope.
-- `docs/` action: the M2 acceptance README's "unset `copyAdapter` means the
-  deployment default (Ollama)" note should record the fallback rule in
-  §"Copy policy" above, so the declared surface and the landed surface match.
+- The M2 acceptance suites (`apps/api/test/m2/`) now run enabled against the
+  shipped `src/server.mjs` wiring; AC-001 supplies the QA verdict stub through
+  `config.qaWorker` and uses template-default copy.
+- `docs/` action: the M2 acceptance README's copy-policy note records the
+  deployment-default fallback; §"Copy policy" above is the source.

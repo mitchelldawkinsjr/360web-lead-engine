@@ -1,10 +1,10 @@
 # M2 acceptance tests (AC-001, AC-002, AC-003) — API surface
 
 This directory is the M2 acceptance suite for the API app: the tests that
-prove the milestone's acceptance lines, written before the features exist
-(workstream H, verification-first). Every test is named with its AC id, and
-every fixture is fictional (`AGENTS.md`: no real lead, contact, token or
-credential ever appears; hosts use the reserved `.invalid` TLD, RFC 2606).
+prove the milestone's acceptance lines against the shipped server. Every test
+is named with its AC id, and every fixture is fictional (`AGENTS.md`: no real
+lead, contact, token or credential ever appears; hosts use the reserved
+`.invalid` TLD, RFC 2606).
 
 The acceptance lines (milestone M2):
 
@@ -16,50 +16,49 @@ The acceptance lines (milestone M2):
 
 Run with `npm test` in `apps/api`, or `npm --prefix apps/api test` from the
 repo root: `node --test 'test/**/*.test.mjs'`. The CI `Apps` workflow and the
-milestone gate run exactly that, so this suite must stay green. Each runtime
-test lands with a `skip` option naming the stream that turns it on; the
-foundation property tests run today against the already-frozen pure rules.
+milestone gate run exactly that, so this suite must stay green. Every runtime
+test is enabled against the shipped `src/server.mjs` wiring; the foundation
+property tests exercise the frozen pure rules directly.
 
 ## The map: clause → file → status
 
 | AC clause | File | Status today |
 |---|---|---|
-| AC-001 — three template types render, pass export/QA and the L&O mock import | `ac-001.templates-qa-lo.test.mjs` | awaiting the M2 generation route |
-| AC-001 foundation — renderer determinism, escaping, forbidden facts, tel safety, mock import guards | `ac-001.render.property.test.mjs` | **live today** |
-| AC-002 — preview file bytes equal ZIP entry bytes equal manifest hashes | `ac-002.preview-zip-hashes.test.mjs` | awaiting the M2 artifact routes |
-| AC-002 foundation — deterministic ZIP round-trip and per-file hash equality | `ac-002.preview-zip.property.test.mjs` | **live today** |
-| AC-003 — rejected output cannot be approved, previewed, downloaded or made eligible; cap and budget bind direct generation and regeneration | `ac-003.rejected-not-contactable.test.mjs` | **live today** (slices mounted in the test until `server.mjs` registers them) |
+| AC-001 — three template types render, pass export/QA and the L&O mock import | `ac-001.templates-qa-lo.test.mjs` | **live** |
+| AC-001 foundation — renderer determinism, escaping, forbidden facts, tel safety, mock import guards | `ac-001.render.property.test.mjs` | **live** |
+| AC-002 — preview file bytes equal ZIP entry bytes equal manifest hashes | `ac-002.preview-zip-hashes.test.mjs` | **live** |
+| AC-002 foundation — deterministic ZIP round-trip and per-file hash equality | `ac-002.preview-zip.property.test.mjs` | **live** |
+| AC-003 — rejected output cannot be approved, previewed, downloaded or made eligible; cap and budget bind direct generation and regeneration | `ac-003.rejected-not-contactable.test.mjs` | **live** through the shipped server |
 | AC-003 outreach probe — a rejected-only lead gets no draft through the real lead gates | same file, separate test | blocked on the M3 outreach route |
-| AC-003 outreach shapes — the probe's request and record match the frozen outreach rules | same file | **live today** |
-| AC-003 foundation — eligibility, human-only decisions, rejection, retry cap and budget | `ac-003.rejected-not-contactable.property.test.mjs` | **live today** |
+| AC-003 outreach shapes — the probe's request and record match the frozen outreach rules | same file | **live** |
+| AC-003 foundation — eligibility, human-only decisions, rejection, retry cap and budget | `ac-003.rejected-not-contactable.property.test.mjs` | **live** |
 
-The live files run now because their targets already exist: the deterministic
-renderer in `src/render/`, the portable export and QA rules in
-`src/export/` and `src/qa/`, and the approval rules in
-`src/approval/`. They are the foundation the skipped HTTP suites stand on and
-stay valid as the M2 streams land.
+The acceptance files run against the same entry points the deployment uses:
+`src/server.mjs` registers the verified-facts store, the renderer, the
+portable-export stage and the G3 artifact routes. The deterministic renderer
+lives in `src/render/`; the portable export and QA rules in `src/export/` and
+`src/qa/`; the approval rules in `src/approval/`. The browser QA worker is the
+QA stream's isolated job, injected through the renderer's declared
+`config.qaWorker` port (the suite supplies an explicit pass/fail stub; the
+real worker is covered by `test/implement-qa/`). Renders in the acceptance
+suite use template-default copy so no model endpoint is contacted.
 
 The operator-facing half of the G3 flow — the dashboard's approve / reject /
 regenerate surface — lives in `apps/dashboard/test/m2/` with its own README.
 
 ## Enablement protocol
 
-Each runtime test carries a `skip` option naming the stream that turns it on.
-When the enabling stream lands:
-
-1. If the landed surface matches the declared expectations below, remove the
-   file's `skip` options — nothing else should need to change.
-2. If the landed surface differs, adjust the **declared** surface here first,
-   then enable. Contracted behavior — template inputs, export rules, QA
-   floor, L&O import rules, the approval decision table, the eligibility
-   derivation, the five-attempt cap and the $5.00 budget — is asserted as
-   written and is not adjustable here. A contract change goes through the
-   owning contract's review and re-freeze first.
+The M2 runtime tests are enabled. If a future stream changes the landed
+surface, adjust the **declared** surface here first, then the test. Contracted
+behavior — template inputs, export rules, QA floor, L&O import rules, the
+approval decision table, the eligibility derivation, the five-attempt cap and
+the $5.00 budget — is asserted as written and is not adjustable here. A
+contract change goes through the owning contract's review and re-freeze first.
 
 Never delete a runtime test to make a stream land green: the acceptance
 suite is the milestone's proof.
 
-## Declared expectations (pending the M2 routes)
+## Declared surface (shipped)
 
 The suites drive the app through the existing `withApi` helper
 (`createApp(testConfig(overrides))`) on an ephemeral port. The app talks to
@@ -73,8 +72,14 @@ contracts named in each row are the frozen behavior.
   M1 suites already run it.
 - **Config knob** — `copyAdapter`: the renderer's existing copy/model adapter
   port (`src/render/copy.mjs`: `{ id, model, proposeCopy(facts) → { values,
-  cost_usd } }`). Unset means the deployment default (Ollama); the budget
-  test injects `createStubCopyAdapter` and counts its calls.
+  cost_usd } }`). Unset means the deployment default (Ollama); the acceptance
+  suite sets `copyAdapter: null` for the offline template-default path, and
+  the budget test injects `createStubCopyAdapter` and counts its calls.
+- **Config knob** — `qaWorker`: the renderer's browser-verdict seam
+  (`files → [{ id, result }]`). The isolated QA job injects it in production;
+  the acceptance suite supplies an explicit pass stub so the route's
+  QA-passed path is exercised without a browser. Unset fails closed
+  (`qa_failed`), so a missing worker never mints an approvable version.
 - **Generation** — `POST /v1/generation/drafts` with an admin-scoped bearer
   token. The body is the contract's own business brief
   (`SITE-TEMPLATES-AND-RENDERER.md` §4): `schema_version`, `kind`,
