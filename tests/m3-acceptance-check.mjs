@@ -22,8 +22,17 @@ for (const id of ['AC-001', 'AC-002', 'AC-003']) {
   if (named.length === 0) failures.push(`${id}: no test named with its AC id under ${suites.join(', ')}`);
 }
 
-const preview = spawnSync(process.execPath, ['--test', 'test/**/*.test.mjs'], {
-  cwd: path.join(root, 'apps/preview'),
+// List the files explicitly: `node --test <glob>` only expands globs on Node 22+,
+// and this check must run under whatever Node the gate uses.
+const previewDir = path.join(root, 'apps/preview');
+const previewTests = fs.readdirSync(path.join(previewDir, 'test'), { recursive: true })
+  .map(String)
+  .filter((name) => name.endsWith('.test.mjs'))
+  .map((name) => path.join('test', name))
+  .sort();
+if (previewTests.length === 0) failures.push('apps/preview: no test files found under apps/preview/test');
+const preview = spawnSync(process.execPath, ['--test', ...previewTests], {
+  cwd: previewDir,
   encoding: 'utf8',
 });
 if (preview.status !== 0) {
