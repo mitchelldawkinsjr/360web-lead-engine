@@ -197,7 +197,8 @@ test('AC-003: the assistance request is a separate record, standalone or claim-l
     assert.equal(standalone.status, 200, JSON.stringify(standalone.body));
     assert.equal(standalone.body.record.claim_ref, null);
 
-    db.exec(`CREATE TABLE claim_record (
+    // migrations/0002 provisions claim_record; keep the frozen shape if it is absent.
+    db.exec(`CREATE TABLE IF NOT EXISTS claim_record (
       workspace_id TEXT NOT NULL, claim_id TEXT NOT NULL, lead_ref TEXT NOT NULL,
       owner_ref TEXT NOT NULL, tier TEXT NOT NULL, artifact_id TEXT NOT NULL,
       bundle_sha256 TEXT NOT NULL, iat INTEGER NOT NULL, exp INTEGER NOT NULL,
