@@ -1,4 +1,0 @@
-{
-  "paths": ["apps/api/test/store/store.test.mjs"],
-  "reason": "Adding the required migrations/0002_owner_verification_claim_binding.sql makes PRAGMA user_version 2 on a fresh store, so apps/api/test/store/store.test.mjs:32 (hard-coded assert.equal(user_version, 1)) fails with 2 !== 1. That stale literal is the only failure: `npm --prefix apps/api test` reports 258 tests, 175 pass, 1 fail, 82 skipped, and all 29 new implement-owner tests pass. The file is outside this workstream's scope globs (apps/api/src/implement-owner/**, apps/api/test/implement-owner/**, migrations/**). The owning/wiring stream should derive the expected version from the migration files, exactly as the M5 A follow-up already did on its branch (commit 210d6d7), or bump the literal to 2. No production behavior or other test is affected; every root tests/*-check.mjs and the dashboard suite pass."
-}

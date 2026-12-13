@@ -102,7 +102,10 @@ frozen exchange-facing shape; the verification record's internal `actor`
   (`artifact_id` + `bundle_sha256`, with `lead_ref` held equal): the same
   triple returns the same claim; a changed digest under the same artifact id
   refuses `claim_binding_mismatch`; a different version is a different claim;
-  the older claim stays addressable.
+  the older claim stays addressable. The digest check holds across claimants
+  too: the artifact version is immutable for the workspace, so a second
+  verified claimant presenting other bytes under the same `artifact_id`
+  refuses rather than minting a contradictory version.
 - **A fresh claim starts `minted`** with a 24-hour owner-facing lifetime, the
   handoff lifecycle's own first state. This slice never downloads, exchanges or
   deploys anything; those are other M4 slices and remain human-gated (G5/G6).

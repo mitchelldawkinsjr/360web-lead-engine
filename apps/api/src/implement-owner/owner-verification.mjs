@@ -500,6 +500,15 @@ export function authorizeOwnerClaim(db, ctx, body, hooks = {}) {
   if (!verdict.ok) {
     return refused(CLAIM_STATUS[verdict.refusal] ?? 422, verdict.refusal);
   }
+  // §4 step 4 across claimants: the artifact version is immutable for the
+  // whole workspace, not only for the caller. The pure rules see the claims
+  // they are handed per claimant; a second verified claimant presenting a
+  // different digest under the same artifact_id is the same tampering and must
+  // not mint a second, contradictory version. `claims` is this workspace's own
+  // claim log for this artifact, so the comparison never crosses tenants.
+  if (claims.some((claim) => claim.bundle_sha256 !== attempt.bundle_sha256)) {
+    return refused(409, 'claim_binding_mismatch');
+  }
   if (verdict.idempotent) {
     const claim = claimRow(db, ctx.workspaceId, verdict.claim_id);
     return accepted(200, {

@@ -134,6 +134,42 @@ test('a changed digest under the same artifact id is tampering, not a version, a
     assert.equal(countRows(db, CLAIM_TABLE, 'workspace_id = ?', WORKSPACE_A), 1, 'no second claim is born');
   }));
 
+test('the artifact version is immutable across claimants, not only for the first one', () =>
+  withOwnerApi(async ({ call, db }) => {
+    const { leadId } = await verifiedLead(call);
+    const first = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId }));
+    assert.equal(first.status, 201, JSON.stringify(first.body));
+
+    // A second verified claimant for the same lead (the contract's open point
+    // 3 leaves conflicting claimants to review; it never lets one re-point the
+    // immutable version). The digest above is the artifact's; presenting
+    // another digest under the same artifact id is tampering whoever presents
+    // it.
+    const secondOwner = 'ovr_99999999999999999999';
+    const review = buildManualReview({ lead_ref: leadId, owner_ref: secondOwner });
+    assert.equal((await recordVerification(call, review)).status, 201);
+
+    const tampered = await authorizeClaim(call, buildClaimAttempt({
+      lead_ref: leadId,
+      owner_ref: secondOwner,
+      bundle_sha256: 'e'.repeat(64),
+    }));
+    assert.equal(tampered.status, 409, JSON.stringify(tampered.body));
+    assert.equal(tampered.body.error, 'claim_binding_mismatch');
+    assert.equal(countRows(db, CLAIM_TABLE, 'workspace_id = ?', WORKSPACE_A), 1,
+      'a foreign claimant cannot mint a second, contradictory version');
+
+    // The same immutable version is a legitimate second claim for its own
+    // claimant: immutability forbids a changed digest, not another owner.
+    const sameVersion = await authorizeClaim(call, buildClaimAttempt({
+      lead_ref: leadId,
+      owner_ref: secondOwner,
+    }));
+    assert.equal(sameVersion.status, 201, JSON.stringify(sameVersion.body));
+    assert.equal(sameVersion.body.claim.bundle_sha256, BUNDLE_SHA256);
+    assert.equal(sameVersion.body.claim.owner_ref, secondOwner);
+  }));
+
 test('no verification record means owner_unverified — whatever link or portal the claimer arrived through', () =>
   withOwnerApi(async ({ call, db }) => {
     const leadId = await seedLead(call);
