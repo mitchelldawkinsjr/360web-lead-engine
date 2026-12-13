@@ -2,10 +2,10 @@
   "name": "@360web-lead-engine/dashboard",
   "version": "0.0.0",
   "private": true,
-  "description": "Authenticated operator dashboard of the 360Web Lead Engine V2 — M1 runnable scaffold, no features yet.",
+  "description": "Authenticated operator dashboard of the 360Web Lead Engine V2 — M1 server-rendered operator views over the API.",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "scripts": {
     "start": "node src/server.mjs",

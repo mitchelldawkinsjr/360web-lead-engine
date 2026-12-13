@@ -1,16 +1,17 @@
-// Scaffold config for the dashboard app. Every knob is read from the
-// environment; nothing an operator may need to change per environment is
-// hardcoded, and no credential ever lives here (AGENTS.md: read credentials
-// from the environment, never commit them).
+// Config for the dashboard app. Every knob is read from the environment;
+// nothing an operator may need to change per environment is hardcoded, and no
+// credential ever lives here (AGENTS.md: read credentials from the
+// environment, never commit them). See .env.example at the repo root.
 //
-// This is skeleton config only. API_ORIGIN is the one forward-looking knob:
-// the dashboard reaches the API over HTTP and never by importing API code
-// (.seos/bans.json: apps-talk-over-http). The scaffold itself never calls
-// the API — feature slices read this value when they add operator views.
+// The dashboard reaches the API over HTTP at API_ORIGIN with an admin-scoped
+// API_TOKEN and never by importing API code (.seos/bans.json:
+// apps-talk-over-http). Operators sign in with HTTP Basic credentials
+// (DASHBOARD_USER / DASHBOARD_PASSWORD); with either unset every page
+// answers 401, so a misconfigured dashboard fails closed.
 
-const DEFAULT_HOST = '127.0.0.1'; // loopback only: the scaffold has no authentication yet
+const DEFAULT_HOST = '127.0.0.1'; // loopback: the VPS reverse proxy terminates TLS in front of it
 const DEFAULT_PORT = 8788;
-const DEFAULT_API_ORIGIN = 'http://127.0.0.1:8787'; // the API scaffold's default listener
+const DEFAULT_API_ORIGIN = 'http://127.0.0.1:8787'; // the API's default listener
 
 export function loadConfig(env = process.env) {
   const host = env.HOST ?? DEFAULT_HOST;
@@ -24,5 +25,12 @@ export function loadConfig(env = process.env) {
   } catch {
     throw new Error(`API_ORIGIN must be an absolute URL, got: ${apiOrigin}`);
   }
-  return { host, port, apiOrigin };
+  return {
+    host,
+    port,
+    apiOrigin,
+    apiToken: env.API_TOKEN ?? '',
+    user: env.DASHBOARD_USER ?? '',
+    password: env.DASHBOARD_PASSWORD ?? '',
+  };
 }

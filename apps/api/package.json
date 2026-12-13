@@ -2,10 +2,10 @@
   "name": "@360web-lead-engine/api",
   "version": "0.0.0",
   "private": true,
-  "description": "Authenticated admin API of the 360Web Lead Engine V2 — M1 runnable scaffold, no features yet.",
+  "description": "Authenticated admin API of the 360Web Lead Engine V2 — M1 lead store, ingestion and operator routes (SQLite, ADR 0006).",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "scripts": {
     "start": "node src/server.mjs",

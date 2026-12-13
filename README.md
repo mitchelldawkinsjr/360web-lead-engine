@@ -32,13 +32,26 @@ Start with [`docs/`](docs/README.md), then the
 [lifecycle and review gates](docs/architecture/LIFECYCLE-AND-REVIEW-GATES.md).
 Agent instructions are in [`AGENTS.md`](AGENTS.md).
 
+## V2 M1 lead platform
+
+[`apps/api`](apps/api/README.md) and [`apps/dashboard`](apps/dashboard/README.md)
+are plain Node processes with a SQLite store ([ADR 0006](docs/adr/0006-vps-node-sqlite-stack.md)):
+the workspace-scoped lead store, the authenticated idempotent ingestion
+endpoint `02-research` posts to, and server-rendered operator queues where a
+lead is qualified or suppressed with an audit row. Configure them from
+[`.env.example`](.env.example); keys and tokens live only in the environment
+and in n8n credentials. Run `npm --prefix apps/api test` and
+`npm --prefix apps/dashboard test`. The Sheets path stays the system of record
+until the reviewed cutover in the
+[ingestion contract](docs/contracts/N8N-INGESTION-AND-CUTOVER.md).
+
 ## Workflows
 
 | File | Purpose |
 |---|---|
 | 00-demo | Offline scoring demonstration |
 | 01-discovery | Google Places Text Search by business type and town (≤ 30/day, ≤ 900/month); upsert candidate businesses by place id |
-| 02-research | Research up to ten new Intake rows; advisory Ollama notes; upsert Leads |
+| 02-research | Research up to ten new Intake rows; advisory Ollama notes; upsert Leads. Also posts the same batch to the V2 API as a **dry run** for the pre-cutover V1 comparison; the Sheets upsert stays the write path |
 | 03-gmail-draft | Create at most one approved draft; never send |
 | 04-requalify | Recompute qualification for manually verified rows |
 

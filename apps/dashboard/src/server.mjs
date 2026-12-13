@@ -1,18 +1,23 @@
 import http from 'node:http';
-import fs from 'node:fs';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { loadConfig } from './config.mjs';
 import { createRouter } from './router.mjs';
+import { QUEUES, page, esc, queueView, leadView } from './leads/views.mjs';
 
-// Entry point of the dashboard scaffold. The only routes are the operational
-// liveness probe GET /healthz and a placeholder page at GET / — neither is a
-// business contract (docs/architecture/V2-ARCHITECTURE.md: no contract is
-// invented in code before it is documented). M1 feature slices register
-// their areas' operator views here, behind their signed-off contracts in
-// docs/contracts/.
+// Entry point of the operator dashboard (ADR 0006: a plain Node process on
+// the VPS, on its own admin subdomain). It renders server-side HTML over the
+// API's lead routes, reached over HTTP with an admin-scoped token. Operator
+// sign-in is HTTP Basic; with no credentials configured it fails closed.
 
 const SERVICE = 'dashboard';
-const INDEX_PATH = new URL('../public/index.html', import.meta.url);
+const MAX_FORM_BYTES = 64 * 1024;
+const SECURITY_HEADERS = {
+  'cache-control': 'no-store',
+  'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'same-origin',
+};
 
 function sendJson(res, status, body) {
   const payload = JSON.stringify(body);
@@ -24,37 +29,115 @@ function sendJson(res, status, body) {
   res.end(payload);
 }
 
+function sendHtml(res, status, html) {
+  res.writeHead(status, { 'content-type': 'text/html; charset=utf-8', 'content-length': Buffer.byteLength(html), ...SECURITY_HEADERS });
+  res.end(html);
+}
+
+const digest = (v) => createHash('sha256').update(String(v)).digest();
+
+function signedIn(config, req) {
+  if (!config.user || !config.password) return false;
+  const match = /^Basic (\S+)$/.exec(req.headers.authorization ?? '');
+  if (!match) return false;
+  const decoded = Buffer.from(match[1], 'base64').toString('utf8');
+  const split = decoded.indexOf(':');
+  if (split < 0) return false;
+  // Compare digests so the comparison is constant-time whatever the lengths.
+  return Boolean(timingSafeEqual(digest(decoded.slice(0, split)), digest(config.user))
+    & timingSafeEqual(digest(decoded.slice(split + 1)), digest(config.password)));
+}
+
+// Basic auth rides along on cross-site form posts, so every POST must come
+// from this origin (CSRF guard).
+function sameOrigin(req) {
+  const source = req.headers.origin ?? req.headers.referer;
+  if (!source) return false;
+  try {
+    return new URL(source).host === req.headers.host;
+  } catch {
+    return false;
+  }
+}
+
+function readForm(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > MAX_FORM_BYTES) {
+        req.destroy();
+        reject(new Error('form too large'));
+      } else chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Object.fromEntries(new URLSearchParams(Buffer.concat(chunks).toString('utf8')))));
+    req.on('error', reject);
+  });
+}
+
 export function createApp(config = loadConfig()) {
   const router = createRouter();
 
-  router.add('GET', '/', (_req, res) => {
-    let page;
-    try {
-      page = fs.readFileSync(INDEX_PATH);
-    } catch (error) {
-      sendJson(res, 500, { error: 'index_unreadable', detail: error.message });
-      return;
-    }
-    res.writeHead(200, {
-      'content-type': 'text/html; charset=utf-8',
-      'content-length': page.length,
-      'cache-control': 'no-store',
+  const api = async (method, path, body) => {
+    const res = await fetch(new URL(path, config.apiOrigin), {
+      method,
+      headers: { authorization: `Bearer ${config.apiToken}`, ...(body ? { 'content-type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
     });
-    res.end(page);
-  });
+    return { status: res.status, body: await res.json() };
+  };
+  const apiError = (res, result) =>
+    sendHtml(res, result.status === 404 ? 404 : 502, page('Error', `<p class="flag">API answered ${esc(result.status)}: ${esc(result.body.error)}</p>`));
 
   router.add('GET', '/healthz', (_req, res) => {
     sendJson(res, 200, { ok: true, service: SERVICE });
   });
 
+  router.add('GET', '/', async (_req, res, url) => {
+    const queue = url.searchParams.get('queue') ?? 'needs_review';
+    if (!QUEUES.includes(queue)) return sendHtml(res, 400, page('Error', '<p>Unknown queue.</p>'));
+    const result = await api('GET', `/v1/leads?state=${queue}&page_size=200`);
+    if (result.status !== 200) return apiError(res, result);
+    sendHtml(res, 200, queueView(queue, result.body.leads));
+  });
+
+  router.add('GET', '/lead', async (_req, res, url) => {
+    const result = await api('GET', `/v1/lead?lead_id=${encodeURIComponent(url.searchParams.get('lead_id') ?? '')}`);
+    if (result.status !== 200) return apiError(res, result);
+    sendHtml(res, 200, leadView(result.body, url.searchParams.get('notice') ?? ''));
+  });
+
+  // Both actions post to the API, then redirect back to the lead with the
+  // API's own outcome or error as a notice.
+  const action = (apiPath, fields) => async (req, res) => {
+    if (!sameOrigin(req)) return sendHtml(res, 403, page('Forbidden', '<p>Cross-origin form posts are refused.</p>'));
+    const form = await readForm(req);
+    const body = Object.fromEntries(fields.map((f) => [f, form[f] ?? '']));
+    const result = await api('POST', apiPath, body);
+    const notice = result.status === 200 ? '' : `Refused: ${result.body.error}${result.body.from_state ? ` (${result.body.from_state} → ${result.body.to_state})` : ''}`;
+    res.writeHead(303, { location: `/lead?lead_id=${encodeURIComponent(body.lead_id)}${notice ? `&notice=${encodeURIComponent(notice)}` : ''}`, 'cache-control': 'no-store' });
+    res.end();
+  };
+  router.add('POST', '/lead/transition', action('/v1/lead/transitions', ['lead_id', 'to_state', 'reason']));
+  router.add('POST', '/lead/suppress', action('/v1/suppression', ['lead_id', 'reason', 'note']));
+
   const server = http.createServer((req, res) => {
-    const pathname = req.url.split('?')[0];
-    const route = router.find(req.method, pathname);
+    const url = new URL(req.url, 'http://localhost');
+    const route = router.find(req.method, url.pathname);
     if (!route) {
       sendJson(res, 404, { error: 'not_found' });
       return;
     }
-    route.handler(req, res);
+    if (url.pathname !== '/healthz' && !signedIn(config, req)) {
+      res.writeHead(401, { 'www-authenticate': 'Basic realm="lead-engine", charset="UTF-8"', 'cache-control': 'no-store' });
+      res.end();
+      return;
+    }
+    Promise.resolve(route.handler(req, res, url)).catch((error) => {
+      console.error('request failed:', error.message);
+      if (!res.headersSent) sendHtml(res, 502, page('Error', '<p class="flag">The API could not be reached.</p>'));
+    });
   });
 
   return {
@@ -76,12 +159,10 @@ export function main() {
   const app = createApp();
   app.listen().then(
     (address) => {
-      console.log(
-        `dashboard scaffold listening on http://${address.address}:${address.port} (service: ${SERVICE})`,
-      );
+      console.log(`dashboard listening on http://${address.address}:${address.port} (service: ${SERVICE})`);
     },
     (error) => {
-      console.error('dashboard scaffold failed to start:', error.message);
+      console.error('dashboard failed to start:', error.message);
       process.exitCode = 1;
     },
   );

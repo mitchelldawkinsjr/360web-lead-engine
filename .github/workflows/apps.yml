@@ -11,8 +11,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Start and probe /healthz
+      - name: Start, migrate a throwaway store, probe /healthz
         working-directory: apps/api
+        env:
+          DATABASE_PATH: ${{ runner.temp }}/ci-lead-engine.sqlite
         run: |
           set -e
           node src/server.mjs &
@@ -35,7 +37,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Start and probe / and /healthz
+      - name: Start, probe /healthz, and check / fails closed without sign-in
         working-directory: apps/dashboard
         run: |
           set -e
@@ -48,6 +50,6 @@ jobs:
             sleep 0.2
           done
           test "$healthy" -eq 1
-          curl -fsS http://127.0.0.1:8788/ >/dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8788/)" = 401
       - name: Test
         run: npm --prefix apps/dashboard test

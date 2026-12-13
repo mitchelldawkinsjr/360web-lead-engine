@@ -82,6 +82,8 @@ and required evidence are in
 
 ```bash
 node tests/check.mjs             # V1 workflow graphs, Code syntax, scoring, offline demo
+npm --prefix apps/api test       # M1 API: SQLite lead store, ingestion fixture replay over HTTP, operator routes
+npm --prefix apps/dashboard test # M1 dashboard: sign-in, queues, lead page, forwarded actions
 node tests/discovery-check.mjs   # 01-discovery Places nodes; 30/day and 900/month cap, rotation, place-id dedupe, discovery priority, no keys
 node tests/docs-check.mjs        # required V2 docs, ADR format, relative links
 node tests/fixtures-check.mjs    # frozen scoring fixture; embedded rule copies in sync
