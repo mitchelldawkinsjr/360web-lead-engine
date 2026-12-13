@@ -2,7 +2,7 @@
   "name": "@360web-lead-engine/preview",
   "version": "0.0.0",
   "private": true,
-  "description": "Untrusted public preview origin of the 360Web Lead Engine V2 — concept previews over frozen artifact versions.",
+  "description": "Untrusted public preview origin of the 360Web Lead Engine V2 — M3 concept previews over frozen artifact versions.",
   "type": "module",
   "engines": {
     "node": ">=22.13"

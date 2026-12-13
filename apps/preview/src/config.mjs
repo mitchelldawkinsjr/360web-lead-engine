@@ -6,7 +6,7 @@
 // The preview origin is the untrusted public origin: it serves concept pages
 // to anyone holding a link and never shares a host, cookie or secret with the
 // admin, API or claim origins (docs/contracts/ORIGIN-SEPARATION-AND-SERVE-SANDBOX.md).
-// The scaffold therefore holds no auth or provider credentials at all. The
+// The scaffold therefore holds no auth or provider credentials at all. The M3
 // preview-link and origin-separation slices extend this config when their
 // contracts need a value; they do not read process.env directly.
 

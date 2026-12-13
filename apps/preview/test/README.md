@@ -14,4 +14,4 @@ scaffold checks:
 
 Every test uses fictional data and no external service. A green test says
 nothing about a live preview origin, a real link or a real browser; per-site
-evidence belongs to the preview contracts.
+evidence belongs to the M3 preview contracts.

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'node:http';
+import net from 'node:net';
 import { createApp } from '../src/server.mjs';
 
 async function withApp(run) {
@@ -40,22 +40,26 @@ test('with no tokens configured every business route fails closed', () =>
     assert.equal((await fetch(`${base}/v1/ingest/leads`, { method: 'POST', body: '{}' })).status, 401);
   }));
 
-// fetch cannot send these request targets as written, so use node:http.
-function rawGet(base, path) {
+// fetch normalizes the request target, so send the raw line over a socket.
+function rawGet(base, target) {
   const { hostname, port } = new URL(base);
   return new Promise((resolve, reject) => {
-    http.get({ hostname, port, path }, (res) => {
-      let data = '';
-      res.on('data', (chunk) => (data += chunk));
-      res.on('end', () => resolve({ status: res.statusCode, body: JSON.parse(data) }));
-    }).on('error', reject);
+    const socket = net.connect(Number(port), hostname, () => {
+      socket.end(`GET ${target} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n`);
+    });
+    let data = '';
+    socket.on('data', (chunk) => { data += chunk; });
+    socket.on('end', () => resolve(data));
+    socket.on('error', reject);
   });
 }
 
-test('a malformed request target gets the uniform 404 and the server keeps serving', () =>
+test('an unparseable request target gets a 404 and the process stays up', () =>
   withApp(async (base) => {
-    for (const path of ['//', '//host/healthz']) {
-      assert.deepEqual(await rawGet(base, path), { status: 404, body: { error: 'not_found' } }, path);
+    for (const target of ['//[', '//', '//host/healthz']) {
+      const response = await rawGet(base, target);
+      assert.match(response, /^HTTP\/1\.1 404 /, target);
+      assert.ok(response.endsWith('{"error":"not_found"}'), target);
     }
     assert.equal((await fetch(`${base}/healthz`)).status, 200);
   }));

@@ -1,10 +1,10 @@
-# Preview app — runnable scaffold
+# Preview app — M3 scaffold
 
 Runnable skeleton for the untrusted public preview origin: a plain Node HTTP
 process with a package manifest, environment-driven config, an exact-path
-router, and `src/` and `test/` layouts. **It serves no concept page, claim
-control or ZIP yet.** Feature slices fill `src/<area>/` and `test/<area>/`
-behind their signed-off contracts:
+router, and a `test/` layout. **It serves no concept page yet.** The M3
+feature slices fill `src/<area>/` and `test/<area>/` behind their signed-off
+contracts:
 
 - [preview links and safety](../../docs/contracts/PREVIEW-LINKS-AND-SAFETY.md) —
   opaque per-prospect links, expiry/revocation, no directory, robots and
@@ -52,5 +52,5 @@ npm --prefix apps/preview test   # node --test 'test/**/*.test.mjs'
 | `HOST` | `127.0.0.1` | Bind address. Keep it behind the reverse proxy; only the proxy is public. |
 | `PORT` | `8789` | Listen port. |
 
-Invalid input fails closed at startup. Feature slices extend this config
-rather than reading `process.env` directly, and no credential is added here.
+Invalid input fails closed at startup. M3 slices extend this config rather
+than reading `process.env` directly, and no credential is added here.

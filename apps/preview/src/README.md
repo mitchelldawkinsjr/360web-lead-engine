@@ -1,9 +1,9 @@
 # Preview source layout
 
 Feature slices add one directory per area — `src/<area>/` — and register that
-area's routes in [`server.mjs`](server.mjs) through the router. The preview
-areas land here (for example `src/links/`, `src/serve/`, `src/activity/`),
-each behind its signed-off contract in [docs/contracts/](../../../docs/contracts/):
+area's routes in [`server.mjs`](server.mjs) through the router. The M3 areas
+land here (for example `src/links/`, `src/serve/`, `src/activity/`), each
+behind its signed-off contract in [docs/contracts/](../../../docs/contracts/):
 
 - [preview links and safety](../../../docs/contracts/PREVIEW-LINKS-AND-SAFETY.md)
 - [origin separation and serve sandbox](../../../docs/contracts/ORIGIN-SEPARATION-AND-SERVE-SANDBOX.md)

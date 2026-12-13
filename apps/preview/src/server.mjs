@@ -7,7 +7,7 @@ import { createRouter } from './router.mjs';
 // on its own public subdomain apart from the admin dashboard). Feature slices
 // add their area's routes here through the router. This scaffold serves no
 // concept page, resolves no link, injects no chrome and calls no external
-// service: the preview-link and origin-separation contracts own that work.
+// service: the M3 preview-link and origin-separation contracts own that work.
 //
 // /healthz is liveness for the local process supervisor and CI only. The
 // reverse proxy must not publish it: the public origin's route inventory is
