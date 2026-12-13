@@ -47,15 +47,17 @@ until the reviewed cutover in the
 
 ## V2 M4 claim and L&O handoff
 
-The M4 streams are wired into `apps/api` and the preview origin, with the
-claim chrome on the authenticated claim origin rather than the public preview.
-The runtime index — every router, config knob, migration or lazy schema, test
+The M4 streams are wired into `apps/api` and the preview origin. The claim
+CTA chrome (`apps/preview/src/serve-claim`) is **not mounted** yet: there is no
+claim host or owner-claim session, so customers have no running claim page.
+That deferral is open and needs owner acceptance. The runtime index — every router, config knob, migration or lazy schema, test
 suite and the surfaces that do not apply — is
 [docs/architecture/M4-CLAIM-AND-LO-SURFACES.md](docs/architecture/M4-CLAIM-AND-LO-SURFACES.md).
 
 - Claim CTA and offers: [contract](docs/contracts/CLAIM-CTA-AND-TIER-OFFERS.md),
   [`apps/api/src/serve-claim/README.md`](apps/api/src/serve-claim/README.md),
-  claim chrome [`apps/preview/src/serve-claim/README.md`](apps/preview/src/serve-claim/README.md).
+  claim chrome [`apps/preview/src/serve-claim/README.md`](apps/preview/src/serve-claim/README.md)
+  (not mounted; no claim host yet).
 - Owner verification and binding: [contract](docs/contracts/OWNER-VERIFICATION-AND-CLAIM-BINDING.md),
   [`apps/api/src/implement-owner/README.md`](apps/api/src/implement-owner/README.md),
   [`migrations/0002_owner_verification_claim_binding.sql`](migrations/0002_owner_verification_claim_binding.sql).

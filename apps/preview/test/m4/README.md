@@ -58,10 +58,10 @@ uses:
 
 Routes exercised:
 
-- `GET /p/{token}` — the entry page, wrapped in the preview chrome and the
-  activity notice at serve time.
-- `GET /p/{token}/<manifest path>` — one manifest-gated asset, byte-verified
-  before serving.
+- `GET /p/{token}` — a 308 to `/p/{token}/`, which serves the entry page
+  wrapped in the preview chrome and the activity notice at serve time.
+- `GET /p/{token}/<manifest path>` — one manifest-gated file, byte-verified
+  before serving; every HTML page is wrapped in the same chrome.
 - A `POST` to the preview origin or to `/checkout`/`/claim` — no handler; the
   origin never starts a purchase or a claim.
 

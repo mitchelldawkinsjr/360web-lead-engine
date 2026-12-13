@@ -8,8 +8,10 @@ and the serve half of
 read-only projection that carries only token **hashes**, reads expiry,
 revocation, suppression and the pinned version's eligibility at request
 time, re-verifies the served file's SHA-256 against the manifest, injects
-the unofficial-concept banner and the activity notice on the entry page, and
-answers **one indistinguishable safe failure** for every refusal. It serves
+the unofficial-concept banner and the activity notice on every served HTML
+page, and answers **one indistinguishable safe failure** for every refusal.
+`/p/{token}` answers a `308` to `/p/{token}/`, where the entry page is served,
+so its relative references resolve under the token. It serves
 `/robots.txt` (disallow-all), the entry link, and exactly the pinned version's
 manifest-gated asset paths: no directory, listing, search, form, payment or
 session route exists.

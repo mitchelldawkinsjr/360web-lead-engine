@@ -61,16 +61,48 @@ for (const { file, text } of sources) {
   }
 }
 
+// The M4 surfaces index must match what the shipped servers mount. Every
+// apps/<app>/src/<slice>/ module linked in the wiring matrix's router column
+// resolves, and that slice is imported by apps/<app>/src/server.mjs, unless
+// the row says "not mounted". In that case it must NOT be imported, so the
+// index cannot claim a surface runs when it doesn't, or the other way round.
+const indexFile = 'docs/architecture/M4-CLAIM-AND-LO-SURFACES.md';
+const indexText = fs.readFileSync(path.join(root, indexFile), 'utf8');
+const matrix = indexText.split('## Wiring matrix')[1]?.split('\n## ')[0] ?? '';
+const rows = matrix.split('\n').filter((line) => line.startsWith('| ') && !line.startsWith('| M4 stream') && !line.startsWith('|---'));
+if (rows.length === 0) failures.push(`${indexFile}: wiring matrix has no rows`);
+// One `;`-separated clause per surface: "not mounted" binds to its clause.
+const clauses = rows.flatMap((row) => (row.split(' | ')[2] ?? '').split(';'));
+for (const clause of clauses) {
+  const unmounted = /not mounted/i.test(clause);
+  for (const [, target] of clause.matchAll(/\]\(\.\.\/\.\.\/(apps\/[^)]+)\)/g)) {
+    if (!fs.existsSync(path.join(root, target))) {
+      failures.push(`${indexFile}: link does not resolve: ${target}`);
+      continue;
+    }
+    const slice = /^apps\/([^/]+)\/src\/([^/]+)\//.exec(target);
+    if (!slice) continue; // server.mjs itself
+    const server = fs.readFileSync(path.join(root, 'apps', slice[1], 'src', 'server.mjs'), 'utf8');
+    const imported = server.includes(`from './${slice[2]}/`);
+    if (unmounted && imported) failures.push(`${indexFile}: ${target} is marked not mounted but apps/${slice[1]}/src/server.mjs imports it`);
+    if (!unmounted && !imported) failures.push(`${indexFile}: ${target} is listed as wired but apps/${slice[1]}/src/server.mjs never imports ./${slice[2]}/`);
+  }
+}
+
 // Run the preview half explicitly. List the files: `node --test <glob>` only
 // expands globs on Node 22+, and this check must run under whatever Node the
-// gate uses.
+// gate uses. The preview route slice suite runs too: it carries the served-
+// page chrome and relative-reference regressions AC-001's preview bytes rest on.
 const previewDir = path.join(root, 'apps/preview');
 const previewSuite = path.join(previewDir, 'test', 'm4');
 const previewTests = fs.existsSync(previewSuite)
-  ? fs.readdirSync(previewSuite)
-    .filter((name) => name.endsWith('.test.mjs'))
-    .sort()
-    .map((name) => path.join('test', 'm4', name))
+  ? [
+    ...fs.readdirSync(previewSuite)
+      .filter((name) => name.endsWith('.test.mjs'))
+      .sort()
+      .map((name) => path.join('test', 'm4', name)),
+    path.join('test', 'apps-preview', 'preview-routes.test.mjs'),
+  ]
   : [];
 if (previewTests.length === 0) {
   failures.push('apps/preview/test/m4: no preview acceptance tests found');
@@ -88,4 +120,4 @@ if (failures.length) {
   console.error(failures.join('\n'));
   process.exit(1);
 }
-console.log('m4-acceptance-check: AC-001..AC-003 named in apps/*/test/m4; apps/preview M4 suite green');
+console.log('m4-acceptance-check: AC-001..AC-003 named in apps/*/test/m4; M4 index matches mounted servers; apps/preview M4 and route suites green');

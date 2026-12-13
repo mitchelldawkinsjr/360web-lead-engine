@@ -1,8 +1,9 @@
 // The preview origin's link surface (M3 workstream A).
 //
 // docs/contracts/PREVIEW-LINKS-AND-SAFETY.md §1/§4/§5: exactly `/robots.txt`
-// (disallow-all), `GET|HEAD /p/{token}` (the pinned version's entry document
-// wrapped in the serve-time chrome) and **one indistinguishable safe
+// (disallow-all), `GET|HEAD /p/{token}` (a 308 to `/p/{token}/`, which serves
+// the pinned version's entry document wrapped in the serve-time chrome; every
+// manifest HTML page under it is wrapped the same way) and **one indistinguishable safe
 // failure** for every other request in that family. No directory, listing,
 // search, feed, form, checkout, payment or session route is registered here,
 // and serving performs no outbound call.
@@ -57,6 +58,8 @@ export const PREVIEW_ENTRY_PATH = 'index.html';
 // still present.
 const NEUTRAL_PREVIEW_SUBJECT = 'this business';
 const SINGLE_SEGMENT = /^[A-Za-z0-9._-]+$/;
+// Preview §1's URL-safe token charset; length and entropy stay resolveLink's.
+const TOKEN_CHARSET = /^[A-Za-z0-9_-]+$/;
 
 const CONTENT_TYPES = Object.freeze({
   '.html': 'text/html; charset=utf-8',
@@ -110,6 +113,17 @@ function sendBytes(res, status, contentType, body) {
 export function sendSafeFailure(_req, res) {
   const failure = safeFailureResponse();
   sendHtml(res, failure.status, failure.html);
+}
+
+// The caller has checked the token against the URL-safe charset, so the
+// Location is origin-relative and adds only the trailing slash.
+function sendEntryRedirect(res, token) {
+  res.writeHead(308, {
+    Location: `${PREVIEW_LINK_PREFIX}${token}/`,
+    'Content-Length': 0,
+    ...FULL_PREVIEW_HEADERS,
+  });
+  res.end();
 }
 
 function sendRobots(_req, res) {
@@ -240,16 +254,17 @@ export function createPreviewHost({ config, log = console.error, now } = {}) {
     }, settings.clock());
     if (!verdict.ok) return refuse(res, verdict.refusal);
 
-    // 4. The entry document gets the serve-time preview chrome; every other
-    //    manifest entry is delivered unchanged with its own content type.
-    const isEntry = requested.path === PREVIEW_ENTRY_PATH;
-    const composed = isEntry ? composeServedPage(document.bytes) : null;
-    if (isEntry && !composed.ok) return refuse(res, composed.refusal);
+    // 4. Every served HTML document (preview §5, "every served HTML page")
+    //    gets the serve-time chrome and the page checks; only non-HTML
+    //    assets are delivered unchanged with their own content type.
+    const isHtml = /\.html?$/i.test(requested.path);
+    const composed = isHtml ? composeServedPage(document.bytes) : null;
+    if (isHtml && !composed.ok) return refuse(res, composed.refusal);
 
     // 5. The origin-separation contract's response policy over the exact
     //    headers and bytes about to be sent: no cookie, no active control,
     //    the byte-frozen CSP, no tracking token.
-    const content = isEntry ? composed.html : document.bytes.toString('utf8');
+    const content = isHtml ? composed.html : document.bytes.toString('utf8');
     const policy = checkUntrustedResponse({
       method: req.method,
       headers: FULL_PREVIEW_HEADERS,
@@ -258,7 +273,7 @@ export function createPreviewHost({ config, log = console.error, now } = {}) {
     });
     if (!policy.ok) return refuse(res, policy.refusal);
 
-    if (isEntry) return sendHtml(res, 200, composed.html);
+    if (isHtml) return sendHtml(res, 200, composed.html);
     return sendBytes(res, 200, contentTypeFor(requested.path), document.bytes);
   }
 
@@ -274,8 +289,17 @@ export function createPreviewHost({ config, log = console.error, now } = {}) {
     const token = slash === -1 ? rest : rest.slice(0, slash);
     const assetPath = slash === -1 ? null : rest.slice(slash + 1);
     if (token === '' || token.includes('/')) return refuse(res, 'malformed_path');
-    if (assetPath === '') return refuse(res, 'malformed_path');
-    return serveLink(req, res, token, assetPath);
+    // The issued `/p/{token}` redirects to `/p/{token}/`, where the entry is
+    // served, so the page's relative css/js/img/page references resolve under
+    // the token (a <base> is impossible: the CSP sets base-uri 'none'). The
+    // redirect is decided before any lookup, so live, dead and unknown tokens
+    // answer it identically; only GET/HEAD redirect (308 keeps the method).
+    if (assetPath === null) {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return refuse(res, 'method_not_handled');
+      if (!TOKEN_CHARSET.test(token)) return refuse(res, 'malformed_token');
+      return sendEntryRedirect(res, token);
+    }
+    return serveLink(req, res, token, assetPath === '' ? null : assetPath);
   }
 
   return {

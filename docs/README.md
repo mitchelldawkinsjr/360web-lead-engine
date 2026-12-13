@@ -25,7 +25,7 @@ origin).
 
 | Surface | Code | Contract |
 |---|---|---|
-| Claim CTA and offers | [`apps/api/src/serve-claim/README.md`](../apps/api/src/serve-claim/README.md), claim chrome [`apps/preview/src/serve-claim/README.md`](../apps/preview/src/serve-claim/README.md) | [claim CTA](contracts/CLAIM-CTA-AND-TIER-OFFERS.md) |
+| Claim CTA and offers | [`apps/api/src/serve-claim/README.md`](../apps/api/src/serve-claim/README.md), claim chrome [`apps/preview/src/serve-claim/README.md`](../apps/preview/src/serve-claim/README.md) (not mounted; no claim host yet) | [claim CTA](contracts/CLAIM-CTA-AND-TIER-OFFERS.md) |
 | Owner verification and binding | [`apps/api/src/implement-owner/README.md`](../apps/api/src/implement-owner/README.md), [`migrations/0002_owner_verification_claim_binding.sql`](../migrations/0002_owner_verification_claim_binding.sql) | [owner verification](contracts/OWNER-VERIFICATION-AND-CLAIM-BINDING.md) |
 | Direct ZIP download and rights | [`apps/api/src/implement-direct/README.md`](../apps/api/src/implement-direct/README.md) | [direct download](contracts/DIRECT-ZIP-DOWNLOAD-AND-RIGHTS.md) |
 | Versioned claim exchange | [`apps/api/src/implement-versioned/README.md`](../apps/api/src/implement-versioned/README.md) | [claim exchange](contracts/VERSIONED-CLAIM-EXCHANGE.md) |

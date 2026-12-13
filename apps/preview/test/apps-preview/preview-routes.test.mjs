@@ -20,6 +20,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 import { createApp } from '../../src/server.mjs';
 import { loadConfig } from '../../src/config.mjs';
@@ -271,6 +272,96 @@ test('a stale or substituted artifact is refused before any byte is served', asy
     fixture.cleanup();
     fs.rmSync(artifactRoot, { recursive: true, force: true });
   }
+});
+
+// A live link whose pinned manifest carries extra HTML pages beside the
+// frozen fixture's: a second top-level page, a nested index and a page that
+// fails the served-page checks. The frozen artifact is copied, never edited.
+function withExtraPages(pages) {
+  const artifactRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'm4-preview-pages-'));
+  fs.cpSync(ARTIFACTS_ROOT, artifactRoot, { recursive: true });
+  const projection = buildPreviewProjection();
+  for (const [pagePath, html] of Object.entries(pages)) {
+    const target = path.join(artifactRoot, PREVIEW.artifact_id, 'files', pagePath);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, html);
+    const sha256 = createHash('sha256').update(html).digest('hex');
+    projection.links[0].files.push({ path: pagePath, sha256 });
+  }
+  const fixture = fixtureWithProjection(projection);
+  fixture.artifactRoot = artifactRoot;
+  const cleanup = fixture.cleanup;
+  fixture.cleanup = () => {
+    cleanup();
+    fs.rmSync(artifactRoot, { recursive: true, force: true });
+  };
+  return fixture;
+}
+
+const page = (title, body) => `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>${title}</title>\n</head>\n<body>\n${body}\n</body>\n</html>\n`;
+
+test('F-001: every manifest HTML page is served with the unofficial chrome; a failing page gets the safe failure', async () => {
+  const fixture = withExtraPages({
+    'services.html': page('Services', '<h1>Services</h1>'),
+    'about/index.html': page('About', '<h1>About</h1>'),
+    'legacy.htm': page('Legacy', '<h1>Legacy</h1>'),
+    'contact.html': page('Contact', '<form method="post" action="/x"><button>Send</button></form>'),
+  });
+  await withPreview(async (base, { refusals }) => {
+    const manifest = load(fixture).links[0].files.map((file) => file.path);
+    const htmlPaths = manifest.filter((p) => /\.html?$/i.test(p) && p !== 'contact.html');
+    assert.ok(htmlPaths.length >= 4, `the manifest carries several HTML pages: ${htmlPaths}`);
+    for (const pagePath of htmlPaths) {
+      const response = await httpFetch(base, `/p/${PREVIEW.live_token}/${pagePath}`);
+      assert.equal(response.status, 200, `${pagePath}: served`);
+      assert.match(response.headers.get('content-type') ?? '', /^text\/html\b/i, `${pagePath}: HTML`);
+      assert.ok(response.text.includes('id="unofficial-preview-banner"'), `${pagePath}: unofficial banner`);
+      assert.ok(response.text.includes('id="preview-activity-notice"'), `${pagePath}: activity notice`);
+      assert.ok(response.text.includes('<meta name="robots" content="noindex, noarchive">'), `${pagePath}: robots meta`);
+    }
+    // A page failing checkServedPage never reaches the wire.
+    const failing = await httpFetch(base, `/p/${PREVIEW.live_token}/contact.html`);
+    assertSafeFailure(failing, 'page failing the served-page checks');
+    assert.ok(refusals.some((line) => line.includes('form_method_post')), refusals.join(', '));
+    // Non-HTML assets stay byte-identical and unwrapped.
+    const css = await httpFetch(base, `/p/${PREVIEW.live_token}/css/site.css`);
+    assert.equal(css.status, 200);
+    assert.equal(css.text, fs.readFileSync(path.join(ARTIFACTS_ROOT, PREVIEW.artifact_id, 'files', 'css', 'site.css'), 'utf8'));
+  }, { fixture });
+});
+
+test('F-002: /p/{token} redirects to /p/{token}/ and every relative reference of the entry page resolves', async () => {
+  await withPreview(async (base) => {
+    // The redirect is decided before lookup: live and unknown tokens answer it identically.
+    for (const token of [PREVIEW.live_token, PREVIEW.unknown_token]) {
+      const redirect = await fetch(`${base}/p/${token}`, { redirect: 'manual' });
+      assert.equal(redirect.status, 308, `${token}: 308`);
+      assert.equal(redirect.headers.get('location'), `/p/${token}/`, `${token}: Location adds only the slash`);
+      assert.equal(redirect.headers.get('set-cookie'), null, `${token}: no cookie`);
+      for (const [name, value] of Object.entries(FULL_PREVIEW_HEADERS)) {
+        assert.equal(redirect.headers.get(name.toLowerCase()), value, `${token}: ${name}`);
+      }
+    }
+    // A path that is not token-shaped is never echoed into a Location.
+    assertSafeFailure(await httpFetch(base, '/p/%5C%5Cevil.example'), 'non-token segment');
+
+    const entry = await fetch(`${base}/p/${PREVIEW.live_token}`);
+    assert.equal(entry.status, 200);
+    assert.equal(entry.url, `${base}/p/${PREVIEW.live_token}/`, 'the entry is served under the token directory');
+    const html = await entry.text();
+    assert.ok(html.includes('id="unofficial-preview-banner"'), 'the entry keeps its chrome');
+    const refs = [...html.matchAll(/\b(?:href|src)="([^"]+)"/g)]
+      .map((match) => match[1])
+      .filter((ref) => !/^(?:[a-z]+:|#)/i.test(ref));
+    assert.ok(refs.length >= 4, `the fixture entry carries relative refs: ${refs}`);
+    for (const ref of refs) {
+      const resolved = new URL(ref, entry.url);
+      assert.ok(resolved.pathname.startsWith(`/p/${PREVIEW.live_token}/`), `${ref} resolves under the token`);
+      const asset = await fetch(resolved);
+      assert.equal(asset.status, 200, `${ref} → ${resolved.pathname}`);
+      await asset.arrayBuffer();
+    }
+  });
 });
 
 test('an over-privileged projection fails closed for every link', async () => {
