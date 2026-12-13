@@ -103,7 +103,10 @@ export function readZipEntries(zipBytes) {
       require(uncompressedSize !== ZIP64_U32_SENTINEL && compressedSize !== ZIP64_U32_SENTINEL,
         'ZIP64 sizes are not supported');
 
-      const isDirectory = name.endsWith('/') || ((externalAttrs >>> 16) & 0xf000) === 0x4000;
+      // Only the trailing slash decides: extractors such as Python zipfile write
+      // a slashless entry as a file whatever its mode, so it must face every
+      // file rule and the content comparison.
+      const isDirectory = name.endsWith('/');
       entries.push({
         name,
         isDirectory,

@@ -37,6 +37,19 @@ for (const [name, delivered] of [
   });
 }
 
+test('F-001: an extra file whose Unix mode claims "directory" is refused', async () => {
+  const extra = 'assets/zz-extra.js';
+  const zip = buildCanonicalZip([...SITE_FILES, { path: extra, bytes: Buffer.from('alert(1)') }]);
+  // Find the extra entry's central header and set external attrs to a 040755 directory mode.
+  const central = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]), zip.lastIndexOf(Buffer.from(extra)));
+  assert.equal(zip.toString('utf8', central + 46, central + 46 + extra.length), extra);
+  zip.writeUInt32LE((0o040755 << 16) >>> 0, central + 38);
+  const answer = await runQa({ archive: zip });
+  assert.notEqual(answer.result?.verdict, 'pass', JSON.stringify(answer));
+  assert.equal(answer.ok, false, JSON.stringify(answer));
+  assert.equal(answer.error, 'zip_content_mismatch', JSON.stringify(answer));
+});
+
 for (const [name, markup] of [
   ['page link', '<a href="nope.html">Gone</a>'],
   ['image', '<img src="assets/nope.png" alt="">'],
