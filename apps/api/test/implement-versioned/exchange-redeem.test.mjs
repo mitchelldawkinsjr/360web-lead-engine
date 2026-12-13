@@ -16,6 +16,7 @@ import {
   EXCHANGE_KEY_HEX,
   deliveryEnvelopeOf,
   mintPath,
+  redeem,
   redeemPath,
   sealedRequest,
   sealedToken,
@@ -25,6 +26,7 @@ import {
 import {
   ARTIFACT_ID,
   BUNDLE_SHA256,
+  CLAIM_MANIFEST,
   EXCHANGE_TOKEN_AAD,
   WORKSPACE_B,
   buildBoundZip,
@@ -35,16 +37,14 @@ import {
   sealRecord,
   sha256Hex,
 } from '../../../../tests/helpers/m4-fixture.mjs';
+import { seedArtifact, seedClaimStore } from '../m4/m4-api.mjs';
+import { bundleDigest } from '../../src/implement-versioned/zip.mjs';
 
 const REFUSED = (status) => [400, 403, 404, 409, 410, 422].includes(status);
 const isZip = (bytes) => bytes.subarray(0, 2).toString('latin1') === 'PK';
 
 async function mint(raw, request = buildMintRequest()) {
   return raw('POST', mintPath, { body: { request: sealedRequest(request) } });
-}
-
-async function redeem(raw, token) {
-  return raw('POST', redeemPath, { body: { token } });
 }
 
 function assertNoArtifact(response, label) {
@@ -75,7 +75,7 @@ test('AC-001/AC-002: the first redemption delivers the exact bound ZIP and the e
 
     const first = await redeem(raw, token);
     assert.equal(first.status, 200, JSON.stringify(first.json));
-    assert.match(first.contentType, /^application\/zip\b/i);
+    assert.match(first.contentType, /^application\/json\b/i);
     assert.ok(first.bytes.equals(buildBoundZip()), 'the served bytes equal the independent deterministic rebuild');
     assert.equal(sha256Hex(first.bytes), sha256Hex(buildBoundZip()));
     const envelope = assertEnvelope(first, true);
@@ -362,3 +362,29 @@ test('AC-002: a consumed exchange persists across a restart and retries as the i
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('F-001: a maximum-shape bundle (128 files, 240-char paths) is deliverable to a default client', () =>
+  withVersionedApi(async ({ db, raw, artifactsDir }) => {
+    const files = [{ path: 'index.html', bytes: Buffer.from('<!doctype html>') }];
+    for (let i = 0; i < 127; i += 1) {
+      const name = `${String(i).padStart(3, '0')}${'f'.repeat(112)}.txt`;
+      files.push({ path: `${'d'.repeat(120)}/${name}`, bytes: Buffer.from(`file ${i}`) });
+    }
+    assert.ok(files.slice(1).every((file) => file.path.length === 240));
+    const bundleSha = bundleDigest(files);
+    const manifest = {
+      ...CLAIM_MANIFEST,
+      files: files.map((file) => ({ path: file.path, bytes: file.bytes.byteLength, sha256: sha256Hex(file.bytes) })),
+      bundle_sha256: bundleSha,
+    };
+    seedClaimStore(db, buildExchangeClaim({ bundle_sha256: bundleSha }));
+    const artifact = seedArtifact(artifactsDir, { files, manifest });
+
+    const minted = await mint(raw, buildMintRequest({ bundle_sha256: bundleSha }));
+    const response = await redeem(raw, minted.json.token);
+    assert.equal(response.status, 200);
+    const headerBytes = [...response.headers].reduce((sum, [key, value]) => sum + key.length + value.length + 4, 0);
+    assert.ok(headerBytes < 4096, `response headers total ${headerBytes} bytes`);
+    assert.ok(response.bytes.equals(artifact.zip), 'the exact stored ZIP bytes');
+    assert.deepEqual(deliveryEnvelopeOf(response).manifest, manifest);
+  }));

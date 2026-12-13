@@ -19,24 +19,24 @@ consumption ledger, and the authenticated-server HTTP seam.
 | Method | Path | Caller | Answer |
 |---|---|---|---|
 | `POST` | `/v1/claim-exchange/mint` | sealed bridge request, no bearer | `{ token: <sealed opaque blob> }` |
-| `POST` | `/v1/claim-exchange/redeem` | sealed token, no bearer | `application/zip`, delivery envelope in `x-claim-exchange-delivery` |
+| `POST` | `/v1/claim-exchange/redeem` | sealed token, no bearer | `{ delivery, first, bundle_zip_base64 }` |
 
 Both are the contract's frozen literals. Any query string or non-POST method
 refuses `exchange_route_forbidden` before the body is read. The mint body is
 exactly `{ request }`; the redemption body is exactly `{ token }`. An artifact
 id, URL, account hint, deploy flag or other invented field refuses by shape.
 
-The delivery header is base64url JSON: the contract envelope
-(`schema_version`, `kind`, `exchange_id`, `manifest`, `bundle_zip_sha256`) plus
-the acceptance surface's retry marker `first`. The marker rides beside the
-frozen envelope; the envelope itself is checked by
-`checkDeliveryEnvelope` before the bytes are sent.
+The redemption body is JSON: `delivery` is the contract envelope
+(`schema_version`, `kind`, `exchange_id`, `manifest`, `bundle_zip_sha256`),
+checked by `checkDeliveryEnvelope` before it is sent; the retry marker `first`
+and the ZIP (`bundle_zip_base64`) sit beside it. Nothing that grows with the
+bundle rides a header, so a maximum-shape bundle reaches a default client.
 
 ## Files
 
 | File | Contents |
 |---|---|
-| `routes.mjs` | `registerVersionedClaimExchangeRoutes({ add, db, config, claims, now })` — the one wiring seam; body allowlists, method/query teeth, ZIP response |
+| `routes.mjs` | `registerVersionedClaimExchangeRoutes({ add, db, config, claims, now })` — the one wiring seam; body allowlists, method/query teeth, delivery response |
 | `exchange.mjs` | `createVersionedClaimExchange` — unseal, mint projection, counter re-read, store verification, single-use consumption, delivery |
 | `seal.mjs` | the shipped AES-256-GCM/base64url sealed-ticket mechanism, per-purpose AAD, 2048-character plaintext cap |
 | `claims.mjs` | read-only workspace-scoped claim-log access (`claim_record`, then `claims`/`claim`; injectable) |

@@ -331,7 +331,21 @@ export async function mint(raw, request = buildMintRequest(), { keyHex = EXCHANG
 }
 
 export async function redeem(raw, token) {
-  return raw('POST', ROUTES.redeem, { body: { token } });
+  return unwrapDelivery(await raw('POST', ROUTES.redeem, { body: { token } }));
+}
+
+/**
+ * A delivered redemption is JSON; expose the decoded archive as `bytes` and the
+ * envelope (plus `first`) as `envelope`. Refusals pass through unchanged.
+ */
+export function unwrapDelivery(response) {
+  const body = response.json;
+  if (response.status !== 200 || typeof body?.bundle_zip_base64 !== 'string') return response;
+  return {
+    ...response,
+    bytes: Buffer.from(body.bundle_zip_base64, 'base64'),
+    envelope: { ...body.delivery, first: body.first },
+  };
 }
 
 export async function postImport(call, attempt, token = TOKENS.admin) {
@@ -359,15 +373,9 @@ export async function readLifecycleEvents(call, claimId, token = TOKENS.admin) {
   return call('GET', ROUTES.lifecycleEvents(claimId), { token });
 }
 
-/** The JSON delivery envelope the redemption route may ride in a header. */
+/** The delivery envelope of an unwrapped redemption, or null for a refusal. */
 export function deliveryEnvelopeOf(response) {
-  const header = response.headers.get('x-claim-exchange-delivery');
-  if (!header) return null;
-  try {
-    return JSON.parse(Buffer.from(header, 'base64url').toString('utf8'));
-  } catch {
-    return null;
-  }
+  return response.envelope ?? null;
 }
 
 export const REFUSAL_STATUS = Object.freeze([400, 401, 403, 404, 409, 410, 422]);

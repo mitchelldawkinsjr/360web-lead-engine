@@ -6,9 +6,8 @@
 //   POST /v1/claim-exchange/mint     { request: <sealed bridge request> }
 //                                     -> { token: <sealed opaque token> }
 //   POST /v1/claim-exchange/redeem   { token: <sealed opaque token> }
-//                                     -> application/zip bytes, with the
-//                                        delivery envelope in
-//                                        `x-claim-exchange-delivery`
+//                                     -> { delivery: <contract envelope>,
+//                                          first, bundle_zip_base64 }
 //
 // There is no bearer authentication on these routes: the caller is the L&O
 // backend and its credential is the per-purpose seal, not an operator token.
@@ -120,25 +119,6 @@ function exactFields(value, fields) {
   return fields.every((field) => field in value) && keys.every((key) => fields.includes(key));
 }
 
-function sendDelivery(res, { delivery, first, bytes }) {
-  // The contract envelope is delivery-only and is validated by the pure gate.
-  // `first` is the wire's retry marker from the acceptance surface; it rides
-  // beside the envelope, never inside the frozen contract fields.
-  const wire = { ...delivery, first };
-  const header = Buffer.from(JSON.stringify(wire), 'utf8').toString('base64url');
-  res.writeHead(200, {
-    'content-type': 'application/zip',
-    'content-length': bytes.byteLength,
-    'content-disposition': `attachment; filename="${delivery.exchange_id}.zip"`,
-    'cache-control': 'no-store',
-    'x-claim-exchange-delivery': header,
-    'x-claim-exchange-first': first ? 'true' : 'false',
-    'x-claim-exchange-id': delivery.exchange_id,
-    'x-claim-bundle-zip-sha256': delivery.bundle_zip_sha256,
-  });
-  res.end(bytes);
-}
-
 /**
  * Build the request handler. Exported so the wiring stream can mount the same
  * behavior behind its own edge adapter without re-implementing the gate.
@@ -189,7 +169,13 @@ export function createVersionedClaimExchangeHandler({ service } = {}) {
         refuse(res, result.refusal);
         return;
       }
-      sendDelivery(res, result);
+      // The manifest grows with the bundle, so it rides the body, never a header.
+      // `first` and the ZIP sit beside the frozen envelope, not inside it.
+      sendJson(res, 200, {
+        delivery: result.delivery,
+        first: result.first,
+        bundle_zip_base64: result.bytes.toString('base64'),
+      });
       return;
     }
 

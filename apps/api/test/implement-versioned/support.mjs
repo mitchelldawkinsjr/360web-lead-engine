@@ -152,14 +152,6 @@ export function sealedToken(token, keyHex = EXCHANGE_KEY_HEX) {
   return sealRecord(token, 'lead-engine-claim-exchange-token:v1', keyHex);
 }
 
-export function deliveryEnvelopeOf(response) {
-  const header = response.headers.get('x-claim-exchange-delivery');
-  if (!header) return null;
-  try {
-    return JSON.parse(Buffer.from(header, 'base64url').toString('utf8'));
-  } catch {
-    return null;
-  }
-}
+export { deliveryEnvelopeOf, redeem } from '../m4/m4-api.mjs';
 
 export const REFUSAL_STATUS = Object.freeze([400, 401, 403, 404, 409, 410, 422]);
