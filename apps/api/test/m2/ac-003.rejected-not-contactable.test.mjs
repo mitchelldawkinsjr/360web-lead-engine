@@ -8,15 +8,16 @@
 // §4), and the retry cap and budget (§5) bind every way a new attempt can
 // start — a direct generation as well as a regenerate decision.
 //
-// The M2 tests depend on no M3 route, so the M2 approval stream enables them
-// alone. The one outreach probe at the end is a separate test, skipped on
-// the M3 outreach stream as well, that walks the real lead gates and uses
-// the M3 suite's frozen outreach request and record shapes.
+// The M2 tests depend on no M3 route. The one outreach probe at the end is a
+// separate test, skipped on the M3 outreach stream, that walks the real lead
+// gates and uses the M3 suite's frozen outreach request and record shapes.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { TOKENS, withApi } from '../helpers.mjs';
+import { TOKENS, testConfig } from '../helpers.mjs';
+import { withRendererApi } from '../implement-renderer/support.mjs';
+import { registerG3ApproveRoutes } from '../../src/g3-approve/routes.mjs';
 import {
   BUDGET_MICRO_USD_PER_LEAD,
   MAX_ATTEMPTS_PER_LEAD,
@@ -29,8 +30,6 @@ import {
   buildBriefFromIntake,
   buildDecision,
   createStubCopyAdapter,
-  createTempDir,
-  removeTempDir,
   seedIngestionBody,
   withOutboundGuard,
 } from '../../../../tests/helpers/m2-fixture.mjs';
@@ -42,19 +41,28 @@ import {
 } from '../../../../tests/helpers/m3-fixture.mjs';
 import { M3_API_CONFIG, secondLeadItem } from '../m3/m3-api.mjs';
 
-const SKIP_APPROVAL =
-  'AC-003 awaits the M2 approval stream: the generation, decision, artifact-read, preview-file and bundle.zip routes are not implemented yet. '
-  + 'Enable by removing this skip option when a rejected version is neither served, delivered nor eligible.';
 const SKIP_OUTREACH =
-  'AC-003 outreach probe awaits the M2 approval stream AND the M3 outreach stream (POST /v1/outreach/drafts bound to artifact eligibility). '
-  + 'Enable separately, after the M2 tests above, when both exist.';
+  'AC-003 outreach probe is blocked on the M3 outreach stream: apps/api has no POST /v1/outreach/drafts route '
+  + 'bound to artifact eligibility. Enable when that route lands.';
 
 const listOf = (body) => body.artifacts ?? body.results ?? body.rows ?? [];
 
-const withApprovalApi = (run, overrides = {}) => {
-  const artifactsDir = createTempDir('m2-ac-003-');
-  return withApi(run, { artifactsDir, ...overrides }).finally(() => removeTempDir(artifactsDir));
-};
+// The isolated browser worker is the QA stream's; without a verdict every
+// version is stored `qa_failed` and nothing could be approved.
+const qaWorker = async () => [
+  { id: 'responsiveness', result: 'pass' },
+  { id: 'screenshot_quality', result: 'pass' },
+];
+
+// server.mjs does not register the M2 routes yet (wiring stream), so mount the
+// real renderer and G3 slices on the real app the way that stream will.
+const withApprovalApi = (run, overrides = {}) => withRendererApi((harness) => {
+  registerG3ApproveRoutes({
+    router: harness.app.router,
+    config: testConfig({ artifactsDir: harness.artifactsDir }),
+  });
+  return run(harness);
+}, { config: { qaWorker, ...overrides } });
 
 async function ingest(call, item) {
   const response = await call('POST', '/v1/ingest/leads', { token: TOKENS.ingest, body: { schema_version: 1, items: [item] } });
@@ -137,7 +145,7 @@ async function decisionsFor(call, artifactId, token = TOKENS.admin) {
   return response.body.decisions ?? response.body.results ?? response.body.rows ?? [];
 }
 
-test('AC-003: a rejected version refuses approval, preview, ZIP and eligibility', { skip: SKIP_APPROVAL }, () => withApprovalApi(async ({ call, base }) => {
+test('AC-003: a rejected version refuses approval, preview, ZIP and eligibility',() => withApprovalApi(async ({ call, base }) => {
   await seedLead(call);
   const first = await generateOk(call, { attempt: 1 });
   const second = await generateOk(call, { attempt: 2 });
@@ -175,7 +183,7 @@ test('AC-003: a rejected version refuses approval, preview, ZIP and eligibility'
   assert.equal(await rawStatus(base, ROUTES.artifactBundle(first.artifact_id)), 200);
 }));
 
-test('AC-003: a stale or replaced approval never authorizes the old bytes', { skip: SKIP_APPROVAL }, () => withApprovalApi(async ({ call, base }) => {
+test('AC-003: a stale or replaced approval never authorizes the old bytes',() => withApprovalApi(async ({ call, base }) => {
   await seedLead(call);
   const first = await generateOk(call, { attempt: 1 });
   const second = await generateOk(call, { attempt: 2 });
@@ -215,7 +223,7 @@ test('AC-003: a stale or replaced approval never authorizes the old bytes', { sk
   assert.equal(await rawStatus(base, ROUTES.artifactBundle(second.artifact_id)), 200);
 }));
 
-test('AC-003: cross-tenant identifiers cannot decide, serve or list another workspace', { skip: SKIP_APPROVAL }, () => withApprovalApi(async ({ call, base }) => {
+test('AC-003: cross-tenant identifiers cannot decide, serve or list another workspace',() => withApprovalApi(async ({ call, base }) => {
   await seedLead(call);
   const generated = await generateOk(call, { attempt: 1 });
   await approve(call, generated.artifact_id);
@@ -236,7 +244,7 @@ test('AC-003: cross-tenant identifiers cannot decide, serve or list another work
   assert.equal(await eligibleOf(call, generated.artifact_id), true);
 }));
 
-test('AC-003: duplicate and concurrent decisions produce one durable record', { skip: SKIP_APPROVAL }, () => withApprovalApi(async ({ call, base }) => {
+test('AC-003: duplicate and concurrent decisions produce one durable record',() => withApprovalApi(async ({ call, base }) => {
   await seedLead(call);
   const generated = await generateOk(call, { attempt: 1 });
 
@@ -255,7 +263,7 @@ test('AC-003: duplicate and concurrent decisions produce one durable record', { 
   assert.equal(await rawStatus(base, ROUTES.artifactBundle(generated.artifact_id)), 409);
 }));
 
-test('AC-003: the five-attempt cap refuses a direct sixth generation and a regenerate decision, writing no version', { skip: SKIP_APPROVAL }, () => withApprovalApi(async ({ call, base }) => {
+test('AC-003: the five-attempt cap refuses a direct sixth generation and a regenerate decision, writing no version',() => withApprovalApi(async ({ call, base }) => {
   await seedLead(call);
   assert.equal(MAX_ATTEMPTS_PER_LEAD, 5, 'the frozen cap this test asserts');
   const attempts = [];
@@ -291,7 +299,7 @@ test('AC-003: the five-attempt cap refuses a direct sixth generation and a regen
   assert.equal((await generateForLead(call, { intake: other.intake })).status, 200);
 }));
 
-test('AC-003: the $5.00 lineage budget refuses a direct generation and a regenerate decision before the model is called', { skip: SKIP_APPROVAL }, async () => {
+test('AC-003: the $5.00 lineage budget refuses a direct generation and a regenerate decision before the model is called',async () => {
   assert.equal(BUDGET_MICRO_USD_PER_LEAD, 5_000_000, 'the frozen budget this test asserts');
   // $2.50 per attempt: two attempts spend exactly $5.00 (spent >= budget), well under the cap.
   const adapter = createStubCopyAdapter({ costUsd: 2.5 });
