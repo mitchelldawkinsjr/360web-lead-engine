@@ -1,8 +1,12 @@
 # API test layout
 
 Run with `npm test` in `apps/api`, or `npm --prefix apps/api test` from the
-repo root: `node --test 'test/**/*.test.mjs'`. Every test uses fictional
-fixture data, throwaway tokens and an in-memory or temporary SQLite file.
+repo root. That entry point is `tests/app-test-runner.mjs`, which lists every
+`test/**/*.test.mjs` file itself (glob patterns only expand on Node 22+) and
+re-executes the suite with a local Node matching the declared engine when the
+caller is older. The store imports `node:sqlite`, so the API suite needs
+Node >= 22.13. Every test uses fictional fixture data, throwaway tokens and
+an in-memory or temporary SQLite file.
 
 - `store/` — migration 0001 is the frozen fixture DDL; the rule seed matches
   the fixture; migrations and provisioning are idempotent; store triggers hold.

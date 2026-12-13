@@ -32,3 +32,45 @@ test('invalid input fails closed', () => {
   assert.throws(() => loadConfig({ API_TOKENS: token({ scope: 'root' }) }), /scope/);
   assert.throws(() => loadConfig({ API_TOKENS: token({ actor: '' }) }), /actor/);
 });
+test('M4 claim and L&O knobs are read from the environment', () => {
+  const key = 'a'.repeat(64);
+  const pricing = JSON.stringify({
+    schema_version: 1,
+    kind: 'claim-pricing-config',
+    workspaces: [{
+      workspace_id: WS,
+      pricing_config_version: 'pricing-test-v1',
+      guided: { price_usd: 99 },
+      done_for_you: { price_usd: 299, introductory: true, standard_price_usd: 399 },
+    }],
+  });
+  const credentials = JSON.stringify([{
+    direction: 'lead-engine-to-lo', workspace_id: WS, key,
+  }]);
+  const config = loadConfig({
+    ARTIFACTS_DIR: '/var/lib/lead-engine/artifacts',
+    CLAIM_EXCHANGE_KEY_HEX: key,
+    CLAIM_CTA_PRICING_CONFIG: pricing,
+    LAUNCH_ADAPTER_MODE: 'unavailable',
+    LIFECYCLE_CREDENTIALS: credentials,
+    OWNER_VERIFICATION_TTL_SECONDS: '600',
+    OWNER_VERIFICATION_MAX_ATTEMPTS: '3',
+    RIGHTS_NOTICE_STATEMENT: 'You own the files; LICENSES.txt documents every asset.',
+  });
+  assert.equal(config.artifactsDir, '/var/lib/lead-engine/artifacts');
+  assert.equal(config.claimExchangeKeyHex, key);
+  assert.equal(config.claimCtaPricing, pricing);
+  assert.equal(config.launchAdapterMode, 'unavailable');
+  assert.deepEqual(config.lifecycleCredentials, [{ direction: 'lead-engine-to-lo', workspace_id: WS, key }]);
+  assert.deepEqual(config.ownerVerification, { challengeTtlSeconds: 600, maxAttempts: 3 });
+  assert.match(config.rightsNoticeStatement, /LICENSES\.txt/);
+});
+
+test('M4 configuration fails closed on an invalid key, credentials or adapter mode', () => {
+  assert.throws(() => loadConfig({ CLAIM_EXCHANGE_KEY_HEX: 'short' }), /CLAIM_EXCHANGE_KEY_HEX/);
+  assert.throws(() => loadConfig({ LIFECYCLE_CREDENTIALS: 'not json' }), /LIFECYCLE_CREDENTIALS/);
+  assert.throws(() => loadConfig({ LIFECYCLE_CREDENTIALS: '{}' }), /LIFECYCLE_CREDENTIALS/);
+  assert.throws(() => loadConfig({ OWNER_VERIFICATION_TTL_SECONDS: '0' }), /OWNER_VERIFICATION_TTL_SECONDS/);
+  assert.throws(() => loadConfig({ LAUNCH_ADAPTER_MODE: 'live' }), /LAUNCH_ADAPTER_MODE/);
+  assert.throws(() => loadConfig({ ARTIFACTS_DIR: '' }), /ARTIFACTS_DIR/);
+});

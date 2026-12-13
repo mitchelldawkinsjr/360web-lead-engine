@@ -9,8 +9,8 @@
 // the exchange window is exactly [iat, exp), and a request can carry binding
 // only.
 //
-// Each test carries a `skip` option naming the M4 feature streams. They are
-// enabled with the HTTP suites, never deleted.
+// The wiring stream mounted the M4 routes, so these properties run with the
+// HTTP suites.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -39,9 +39,6 @@ import {
   buildVerification,
 } from '../../../../tests/helpers/m4-fixture.mjs';
 
-const SKIP_GATES =
-  'AC-002 awaits the M4 claim/download and exchange slices: these properties stand on the '
-  + 'rules the routes will call. Enable by removing this skip when the routes exist.';
 
 const hex64 = gen.hex({ length: 64, name: 'sha256' });
 const hex20 = gen.hex({ length: 20, name: 'id20' });
@@ -49,7 +46,7 @@ const hex20 = gen.hex({ length: 20, name: 'id20' });
 const tokenFor = (iat, exp) => buildExchangeToken({ iat, exp });
 const claimFor = (state) => buildExchangeClaim({ state });
 
-test('AC-002 (property): every ownership-ending claim state refuses every direct-download binding', { skip: SKIP_GATES }, () => {
+test('AC-002 (property): every ownership-ending claim state refuses every direct-download binding', () => {
   forAll(
     'AC-002: revoked/expired/out-of-vocabulary states fail closed; every other frozen state still downloads',
     { seed: 20261213, cases: 160 },
@@ -74,7 +71,7 @@ test('AC-002 (property): every ownership-ending claim state refuses every direct
   );
 });
 
-test('AC-002 (property): the direct-download request accepts binding only, never evidence or a destination', { skip: SKIP_GATES }, () => {
+test('AC-002 (property): the direct-download request accepts binding only, never evidence or a destination', () => {
   const extraFields = [
     ['preview_token', 'plink_1a2b3c4d5e6f7a8b9c0d'],
     ['session_id', 'sess_123'],
@@ -98,7 +95,7 @@ test('AC-002 (property): the direct-download request accepts binding only, never
   );
 });
 
-test('AC-002 (property): a revocation or expiry re-read at the counter outranks an in-window retry', { skip: SKIP_GATES }, () => {
+test('AC-002 (property): a revocation or expiry re-read at the counter outranks an in-window retry', () => {
   const stateGen = gen.pick([...DOWNLOAD_REFUSING_STATES, 'shared_with_partner'], 'refusingState');
   forAll(
     'AC-002: the counter re-read wins even when the exchange was already consumed',
@@ -127,7 +124,7 @@ test('AC-002 (property): a revocation or expiry re-read at the counter outranks 
   );
 });
 
-test('AC-002 (property): the exchange window is [iat, exp) and retries inside it return the identical delivery', { skip: SKIP_GATES }, () => {
+test('AC-002 (property): the exchange window is [iat, exp) and retries inside it return the identical delivery', () => {
   forAll(
     'AC-002: first, retry, replay-denied and token-expired are decided by the clock and the ledger',
     { seed: 20261216, cases: 200 },
@@ -167,7 +164,7 @@ test('AC-002 (property): the exchange window is [iat, exp) and retries inside it
   );
 });
 
-test('AC-002 (property): claim binding is idempotent on the workspace + claimant + immutable version triple', { skip: SKIP_GATES }, () => {
+test('AC-002 (property): claim binding is idempotent on the workspace + claimant + immutable version triple', () => {
   const verification = buildVerification();
   assert.equal(recordOwnerVerification(verification).ok, true, 'the fixture verification is valid');
 

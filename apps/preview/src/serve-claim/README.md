@@ -48,9 +48,13 @@ renders nothing. The free route is shown as verification → choice → download
 with no payment or call step. Prices are whatever the API's configured CTA
 carries; this module contains no price table.
 
-## Wiring (owned by the wiring stream)
+## Wiring (owned by the wiring stream) — not mounted yet
 
-The claim host supplies the owner-claim session and the server-to-server
+**Status: not mounted.** No server entry point imports this surface. The
+claim host process and the owner-claim session it needs do not exist yet, and
+the wiring stream will not stand in a fake session. The deferral is recorded
+in [the M4 surfaces index](../../../../docs/architecture/M4-CLAIM-AND-LO-SURFACES.md)
+and needs owner acceptance. When a claim host exists, it supplies the owner-claim session and the server-to-server
 calls to `apps/api` (apps talk over HTTP, never by import):
 
 ```js

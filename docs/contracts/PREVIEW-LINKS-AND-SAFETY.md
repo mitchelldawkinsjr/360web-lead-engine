@@ -76,6 +76,16 @@ observe; the guards above refuse every guessable spelling a generator
 could produce instead, and the implementation is reviewed at G1 like
 the human-reviewer rules of the approval contract.
 
+**Serve-time URL note (M4 wiring, pending contract review).** The issued
+link stays `/p/{token}`. The `apps/preview` serve answers a GET or HEAD of
+it with a `308` to `/p/{token}/` and serves the entry document there, so the
+page's relative references resolve under the token (`<base>` is impossible
+because the CSP sets `base-uri 'none'`). The redirect is decided before any
+lookup, so live, dead and unknown tokens answer it the same way, and the
+refusals below are unchanged at the destination. Manifest files are served
+at `/p/{token}/<path>` per [origin separation §3](ORIGIN-SEPARATION-AND-SERVE-SANDBOX.md),
+and every served HTML page carries the §5 chrome.
+
 ## 2. The link record
 
 Every issued link is a durable record, append-only like the approval

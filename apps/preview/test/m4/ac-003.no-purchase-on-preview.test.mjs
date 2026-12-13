@@ -10,7 +10,8 @@
 // §6; claim CTA §2). This test checks the negative at the public preview
 // surface so a paywall cannot hide in the concept chrome.
 //
-// Written ahead of the M3/M4 serving slices, so it lands skipped.
+// The wiring stream mounts the preview link surface, so this suite runs
+// unskipped.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,9 +25,6 @@ import {
   previewConfigEnv,
 } from '../../../../tests/helpers/m4-fixture.mjs';
 
-const SKIP_PREVIEW_FREE =
-  'AC-003 awaits the M3 preview serving slice: the preview app has no /p/{token} route yet. '
-  + 'Enable by removing this skip once the preview origin serves the frozen claim bundle.';
 
 async function withPreviewApp(run) {
   const fixture = createClaimPreviewFixtureDir();
@@ -38,7 +36,7 @@ async function withPreviewApp(run) {
   }
 }
 
-test('AC-003: the preview origin carries no purchase, checkout, call or claim control', { skip: SKIP_PREVIEW_FREE }, () =>
+test('AC-003: the preview origin carries no purchase, checkout, call or claim control', () =>
   withPreviewApp(async (base) => {
     const response = await fetch(`${base}/p/${M4_PREVIEW_TOKEN}`);
     assert.equal(response.status, 200);
@@ -56,7 +54,7 @@ test('AC-003: the preview origin carries no purchase, checkout, call or claim co
     assert.match(response.headers.get('cache-control') ?? '', /no-store/i);
   }));
 
-test('AC-003: the preview is GET/HEAD only; a POST cannot start a purchase or a claim', { skip: SKIP_PREVIEW_FREE }, () =>
+test('AC-003: the preview is GET/HEAD only; a POST cannot start a purchase or a claim', () =>
   withPreviewApp(async (base) => {
     for (const pathname of ['/p/' + M4_PREVIEW_TOKEN, '/checkout', '/claim']) {
       const response = await fetch(`${base}${pathname}`, { method: 'POST' });
