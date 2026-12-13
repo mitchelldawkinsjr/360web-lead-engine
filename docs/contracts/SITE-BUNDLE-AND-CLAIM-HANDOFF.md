@@ -1,8 +1,12 @@
 # Site bundle and claim handoff contract (Lead Engine ↔ Launch & Own)
 
-**Status:** Proposed, revision 1 (`schema_version: 1`). Awaiting Launch & Own
-and owner sign-off at **G1** — an agent may prepare this evidence but not
-approve it. Until signed off, no code may claim to implement it.
+**Status:** Signed off at **G1** on 2026-12-12, revision 1 (`schema_version:
+1`), by the owner, who also owns Launch & Own and signs for that side. The
+contract is accepted as written: §7 records how each open point is decided.
+Module code may implement this contract. Per [ADR
+0006](../adr/0006-vps-node-sqlite-stack.md), read "D1" as the live SQLite
+store and "R2" as the artifact directory on the same VPS, with the same keys
+and layout; fixtures and pinned digests are unchanged.
 
 This contract defines the three things that cross the Lead Engine → Launch &
 Own (L&O) boundary: the **site bundle** (ZIP + out-of-band manifest), the
@@ -207,7 +211,15 @@ Failure vocabulary (stable codes, mapped to plain language by each side):
   breaking changes, then a deliberate fixture re-freeze with the full diff in
   the pull request — the same policy as the V1 scoring fixture.
 
-## 7. Open points for L&O sign-off
+## 7. Sign-off decisions (2026-12-12)
+
+Each point below was open at sign-off. The owner accepted the contract as
+written on 2026-12-12, so each is decided the way the text above already
+specifies: where a point asks whether to add, extend, relax or relocate
+something the contract does not already do, the answer for this revision is
+no, and any change is a later revision under this contract's freeze policy.
+Where a point names a storage location, ADR 0006 applies (the live SQLite
+store, or the artifact directory on the VPS).
 
 1. Root-level `index.html` (no build folder) as Lead Engine's committed shape.
 2. `manifest.json` out-of-band rather than inside the ZIP (§3 rationale).

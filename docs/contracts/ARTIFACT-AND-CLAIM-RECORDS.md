@@ -1,8 +1,8 @@
 # Artifact and claim records, and the launch-provider adapter port
 
-**Status:** Proposed, revision 1 (`schema_version: 1`). Awaiting owner
-sign-off at **G1** — an agent may prepare this evidence but not approve it.
-Until it is signed off, no module code may claim to implement it.
+**Status:** Signed off at **G1** on 2026-12-12, revision 1 (`schema_version:
+1`), by the owner. The contract is accepted as written: §7 records how each
+open point is decided. Module code may implement this contract.
 
 Lead Engine owns two records that outlive any launch provider: the **artifact
 record** (a frozen site bundle) and the **claim record** (a verified owner's
@@ -168,7 +168,15 @@ An offline test double for the provider side of §4, run by
   fixture re-freeze with the full diff in the pull request. Never re-freeze to
   make an unexplained failure green.
 
-## 7. Open points for sign-off (G1)
+## 7. Sign-off decisions (2026-12-12)
+
+Each point below was open at sign-off. The owner accepted the contract as
+written on 2026-12-12, so each is decided the way the text above already
+specifies: where a point asks whether to add, extend, relax or relocate
+something the contract does not already do, the answer for this revision is
+no, and any change is a later revision under this contract's freeze policy.
+Where a point names a storage location, ADR 0006 applies (the live SQLite
+store, or the artifact directory on the VPS).
 
 1. The out-of-band manifest as the single artifact record, with the
    `bundle_sha256` formula adopted as Lead Engine's own (§2).

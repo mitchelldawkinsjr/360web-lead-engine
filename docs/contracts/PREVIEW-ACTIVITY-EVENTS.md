@@ -1,11 +1,11 @@
 # Preview activity events contract
 
-**Status:** Proposed, revision 1 (`schema_version: 1`). Awaiting owner
-sign-off at **G1**
-([lifecycle and review gates](../architecture/LIFECYCLE-AND-REVIEW-GATES.md))
-— an agent may prepare this evidence but not approve it. Until it is
-signed off, no module code may claim to implement it beyond the frozen
-rules module and offline check below.
+**Status:** Signed off at **G1** on 2026-12-12, revision 1 (`schema_version:
+1`), by the owner. The contract is accepted as written: §8 records how each
+open point is decided. Module code may implement this contract. Per [ADR
+0006](../adr/0006-vps-node-sqlite-stack.md), read "D1" as the live SQLite
+store and "R2" as the artifact directory on the same VPS, with the same keys
+and layout; fixtures and pinned digests are unchanged.
 
 This contract freezes the third M3 bullet: **what counts as prospect
 activity on a preview link, what a single activity event may contain,
@@ -276,7 +276,15 @@ notification dedupe); **visit ≠ identity** (this section).
 | The `engagement_score` additive read-model change | [lead query and operator views](LEAD-QUERY-AND-OPERATOR-VIEWS.md) (its §1 reservation; additive, its own change) |
 | Where event records persist | platform workstream; open point 6 |
 
-## 8. Open points for sign-off (G1)
+## 8. Sign-off decisions (2026-12-12)
+
+Each point below was open at sign-off. The owner accepted the contract as
+written on 2026-12-12, so each is decided the way the text above already
+specifies: where a point asks whether to add, extend, relax or relocate
+something the contract does not already do, the answer for this revision is
+no, and any change is a later revision under this contract's freeze policy.
+Where a point names a storage location, ADR 0006 applies (the live SQLite
+store, or the artifact directory on the VPS).
 
 1. **The frozen numbers** — 60s dedupe, 30-minute sessions, 5s read
    pace, 2s burst, 2-asset render. Right dials, and should any be

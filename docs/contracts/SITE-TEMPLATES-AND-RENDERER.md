@@ -1,11 +1,8 @@
 # Site templates and renderer contract (Generation module)
 
-**Status:** Proposed, revision 1 (`schema_version: 1`). Awaiting owner sign-off
-at **G1** — an agent may prepare this evidence but not approve it. The
-renderer exists in `src/render/` as the reference implementation of this
-proposed contract, exercised by `node tests/render-check.mjs` against the
-frozen fixtures only; no production pipeline may consume it, and nothing may
-present it as approved, before G1 sign-off.
+**Status:** Signed off at **G1** on 2026-12-12, revision 1 (`schema_version:
+1`), by the owner. The contract is accepted as written: §9 records how each
+open point is decided. Module code may implement this contract.
 
 This contract governs the Generation module's three inputs and one output: the
 reusable **template packs** (`templates/sites/`), the structured **business
@@ -294,7 +291,15 @@ emitted output):
   fixture re-freeze with the full diff in the pull request. Never re-freeze to
   make an unexplained failure green.
 
-## 9. Open points for sign-off (G1)
+## 9. Sign-off decisions (2026-12-12)
+
+Each point below was open at sign-off. The owner accepted the contract as
+written on 2026-12-12, so each is decided the way the text above already
+specifies: where a point asks whether to add, extend, relax or relocate
+something the contract does not already do, the answer for this revision is
+no, and any change is a later revision under this contract's freeze policy.
+Where a point names a storage location, ADR 0006 applies (the live SQLite
+store, or the artifact directory on the VPS).
 
 1. The three initial packs (`landscaping`, `cleaning`, `auto-detailing`) and
    the script-free v1 content rule (§2).

@@ -32,7 +32,7 @@ The workspace and the recorded actor come from the bearer token, never from
 the request body. Search filters, review-queue presentation rules and batch
 actions are not here yet: they belong to the
 [lead query contract](../../docs/contracts/LEAD-QUERY-AND-OPERATOR-VIEWS.md),
-which is still awaiting G1 sign-off.
+signed off 2026-12-12 and built in M3.
 
 ## Commands
 

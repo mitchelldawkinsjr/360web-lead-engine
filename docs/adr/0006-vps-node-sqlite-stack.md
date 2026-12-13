@@ -59,6 +59,9 @@ claim origins.
   if load proves it necessary ([ADR 0001](0001-modular-monolith-versioned-contracts.md)).
 - Contract text that says "D1" or "wrangler" is read as the SQLite store and
   its migrations. Fixtures and pinned digests do not change.
+- Contract text that says "R2" is read as an artifact directory on the same
+  VPS, keeping the contract's keys and layout (recorded at the M2–M5 contract
+  sign-off, 2026-12-12). It is backed up with the SQLite file.
 - Cloudflare caching must never cache authenticated responses. Preview
   responses already carry `no-store` under the
   [preview links contract](../contracts/PREVIEW-LINKS-AND-SAFETY.md).

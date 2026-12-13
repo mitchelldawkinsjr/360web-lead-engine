@@ -1,10 +1,11 @@
 # Business facts and assets contract
 
-**Status:** Proposed, revision 1 (`schema_version: 1`). Awaiting owner
-sign-off at **G1**
-([lifecycle and review gates](../architecture/LIFECYCLE-AND-REVIEW-GATES.md))
-— an agent may prepare this evidence but not approve it. Until it is signed
-off, no module code may claim to implement it.
+**Status:** Signed off at **G1** on 2026-12-12, revision 1 (`schema_version:
+1`), by the owner. The contract is accepted as written: §8 records how each
+open point is decided. Module code may implement this contract. Per [ADR
+0006](../adr/0006-vps-node-sqlite-stack.md), read "D1" as the live SQLite
+store and "R2" as the artifact directory on the same VPS, with the same keys
+and layout; fixtures and pinned digests are unchanged.
 
 This contract governs what a generated website may assert about a business:
 the verified public facts, hours, services and contact details the M2
@@ -189,7 +190,15 @@ Assets, applied in order:
   approval stays a human judgment; an agent may prepare the evidence, not
   approve it.
 
-## 8. Open points for sign-off (G1)
+## 8. Sign-off decisions (2026-12-12)
+
+Each point below was open at sign-off. The owner accepted the contract as
+written on 2026-12-12, so each is decided the way the text above already
+specifies: where a point asks whether to add, extend, relax or relocate
+something the contract does not already do, the answer for this revision is
+no, and any change is a later revision under this contract's freeze policy.
+Where a point names a storage location, ADR 0006 applies (the live SQLite
+store, or the artifact directory on the VPS).
 
 1. Should `business_phone` become a displayable fact in
    `schema_version: 2`, moving together with the ingestion contract's

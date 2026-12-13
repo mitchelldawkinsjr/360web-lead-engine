@@ -1,9 +1,11 @@
 # Portable site export contract (generator → bundle/preview)
 
-**Status:** Proposed, revision 1 (`schema_version: 1`). Awaiting owner sign-off
-at **G1** — an agent may prepare this evidence but not approve it. Until signed
-off, no code may claim to implement it beyond the frozen rules module and
-offline check below.
+**Status:** Signed off at **G1** on 2026-12-12, revision 1 (`schema_version:
+1`), by the owner. The contract is accepted as written: §8 records how each
+open point is decided. Module code may implement this contract. Per [ADR
+0006](../adr/0006-vps-node-sqlite-stack.md), read "D1" as the live SQLite
+store and "R2" as the artifact directory on the same VPS, with the same keys
+and layout; fixtures and pinned digests are unchanged.
 
 The [site bundle and claim handoff contract](SITE-BUNDLE-AND-CLAIM-HANDOFF.md)
 freezes how a site crosses the Lead Engine → Launch & Own boundary: ZIP shape,
@@ -149,7 +151,15 @@ Two layers, both frozen:
 | R2 immutability, preview hosting, chrome injection at serve time | M2 artifact/preview workstreams |
 | Human approve/reject before outreach eligibility | [Lifecycle and review gates](../architecture/LIFECYCLE-AND-REVIEW-GATES.md) (G3/G4) |
 
-## 8. Open points for sign-off
+## 8. Sign-off decisions (2026-12-12)
+
+Each point below was open at sign-off. The owner accepted the contract as
+written on 2026-12-12, so each is decided the way the text above already
+specifies: where a point asks whether to add, extend, relax or relocate
+something the contract does not already do, the answer for this revision is
+no, and any change is a later revision under this contract's freeze policy.
+Where a point names a storage location, ADR 0006 applies (the live SQLite
+store, or the artifact directory on the VPS).
 
 1. The complete-page bar: ≥ 120 characters of visible text per HTML page,
    measured outside scripts/templates/comments. Right threshold?
