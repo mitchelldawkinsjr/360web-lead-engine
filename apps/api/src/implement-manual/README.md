@@ -68,6 +68,16 @@ bearer token, never the body. The surface is `/v1/pricing/history`,
 - **One act, one track.** Each update advances exactly one track along its
   frozen table; snapshots are append-only and the triggers abort UPDATE and
   DELETE.
+- **Instants, not spellings.** Keys use epoch-millisecond columns
+  (`effective_from_ms`, `status_changed_at_ms`, `status_at_ms`), so one instant
+  spelled `Z`, `+00:00` or `-05:00` is one key. The latest snapshot is the last
+  one appended (`rowid`); nothing is ordered by raw client-spelled text. A new
+  price row is validated against the whole stored history before insert, so it
+  can never make the history ambiguous.
+- **The actor is recorded.** Every `service_*` row has a NOT NULL `actor`
+  column from the bearer token (`ctx.actor`), outside the contract's JSON
+  record. `recorded_by` remains the operator's declaration; `actor` is who
+  made the call. A write with no actor refuses `actor_required` (403).
 - **Intent is never revenue.** `GET /v1/revenue` counts paid orders whose
   frozen transaction still projects a purchase; requests and consultations
   are reported separately and never added to money.

@@ -18,6 +18,13 @@ these routes in `src/server.mjs`.
 - `orders-store.test.mjs` — idempotent provisioning, the append-only triggers,
   price-history conflict and tenancy, consultation transitions, and a restart
   of the same SQLite file reproducing the paid order and revenue.
+- `orders-review-fixes.test.mjs` — regressions for the PR #190 review:
+  F-001 a same-instant price row spelled differently refuses 409 and leaves
+  revenue unchanged; F-002 offset-spelled and mixed-precision timestamps on
+  orders and consultations read back in append order (no second paid act),
+  plus a source ban on `ORDER BY` over raw client timestamps; F-003 every
+  `service_*` row stores the bearer token's actor apart from `recorded_by`,
+  and a write with no actor is refused with nothing stored.
 - `support.mjs` — the harness: a real `createApp` instance on an ephemeral
   port, a temporary file-backed store, the fixture's frozen clock, and a
   claims reader injected the way wiring will inject the M4 store.

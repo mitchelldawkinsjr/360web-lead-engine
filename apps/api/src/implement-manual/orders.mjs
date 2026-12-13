@@ -78,6 +78,15 @@ const sameRecord = (a, b) => canonical(a) === canonical(b);
 
 const parse = (row) => JSON.parse(row.record);
 
+// A client-spelled instant as epoch milliseconds — the only form a key or a
+// comparison is ever made on. The rules have already proved it parses.
+const instantMs = (value) => Date.parse(value);
+
+// The authenticated actor comes from the bearer token at the edge, never from
+// the body. A write with no actor is refused before anything is read or stored.
+const actorOf = (ctx) => (typeof ctx?.actor === 'string' && ctx.actor.length > 0 ? ctx.actor : null);
+const ACTOR_REQUIRED = { status: 403, body: { error: 'actor_required' } };
+
 // The claim log is another module's store (the M4 verification/download
 // contract owns it). This slice resolves a claim reference through it; the
 // reader is injected at registration when the wiring stream knows the owning
@@ -107,11 +116,11 @@ export function createManualOrderStore(db, { claims } = {}) {
   const claimReader = claims ?? storeClaimReader(db);
 
   const historyFor = (workspaceId) =>
-    db.prepare('SELECT record FROM service_price_history WHERE workspace_id = ? ORDER BY effective_from ASC, rowid ASC')
+    db.prepare('SELECT record FROM service_price_history WHERE workspace_id = ? ORDER BY effective_from_ms ASC, rowid ASC')
       .all(workspaceId).map(parse);
 
   const requestsFor = (workspaceId) =>
-    db.prepare('SELECT record FROM service_request WHERE workspace_id = ? ORDER BY requested_at ASC, rowid ASC')
+    db.prepare('SELECT record FROM service_request WHERE workspace_id = ? ORDER BY rowid ASC')
       .all(workspaceId).map(parse);
 
   const claimsFor = (workspaceId) => {
@@ -130,17 +139,21 @@ export function createManualOrderStore(db, { claims } = {}) {
   const knownWorkspace = (workspaceId) =>
     Boolean(db.prepare('SELECT 1 AS one FROM workspace WHERE workspace_id = ?').get(workspaceId));
 
+  // Snapshots are read in append order. Every accepted act is strictly later
+  // than the one before it (the rules compare instants), so the last row
+  // appended is the latest; sorting the raw, client-spelled text would put
+  // `...-05:00` or `...00Z` against `...00.500Z` in the wrong place.
   const latestOrder = (workspaceId, orderId) => {
     const row = db.prepare(`SELECT record FROM service_order
       WHERE workspace_id = ? AND order_id = ?
-      ORDER BY status_changed_at DESC, rowid DESC LIMIT 1`).get(workspaceId, orderId);
+      ORDER BY rowid DESC LIMIT 1`).get(workspaceId, orderId);
     return row ? parse(row) : null;
   };
 
   const orderSnapshots = (workspaceId, orderId) =>
     db.prepare(`SELECT record FROM service_order
       WHERE workspace_id = ? AND order_id = ?
-      ORDER BY status_changed_at ASC, rowid ASC`).all(workspaceId, orderId).map(parse);
+      ORDER BY rowid ASC`).all(workspaceId, orderId).map(parse);
 
   const recordedTransaction = (workspaceId, transactionId) => {
     const row = db.prepare(`SELECT record FROM service_payment_transaction
@@ -148,36 +161,45 @@ export function createManualOrderStore(db, { claims } = {}) {
     return row ? parse(row) : null;
   };
 
-  const insertOrder = (order) => {
+  const insertOrder = (order, actor) => {
     db.prepare(`INSERT INTO service_order
-      (workspace_id, order_id, status_changed_at, payment_status, record)
-      VALUES (?, ?, ?, ?, ?)`).run(
-      order.workspace_id, order.order_id, order.status_changed_at, order.payment_status,
-      JSON.stringify(order),
+      (workspace_id, order_id, status_changed_at, status_changed_at_ms, payment_status, record, actor)
+      VALUES (?, ?, ?, ?, ?, ?, ?)`).run(
+      order.workspace_id, order.order_id, order.status_changed_at, instantMs(order.status_changed_at),
+      order.payment_status, JSON.stringify(order), actor,
     );
   };
 
   // §4 — append one pricing config row. Idempotent for the identical row,
-  // a conflict for a different row at the same service/effective instant.
+  // a conflict for a different row at the same service/effective instant —
+  // the instant, not its spelling. The candidate is validated together with
+  // the stored history before it is inserted: a row that would make the
+  // history ambiguous is refused, because once stored it could never be
+  // removed and every attribution in the workspace would refuse after it.
   function appendPriceRow(ctx, body) {
+    const actor = actorOf(ctx);
+    if (!actor) return ACTOR_REQUIRED;
     const row = body?.row;
     const checked = checkPriceHistory([row]);
     if (!checked.ok) return refusal(checked.refusal);
     if (row.workspace_id !== ctx.workspaceId) return refusal('price_history_malformed', 403);
     if (!knownWorkspace(ctx.workspaceId)) return refusal('price_history_malformed', 403);
 
+    const effectiveMs = instantMs(row.effective_from);
     const existing = db.prepare(`SELECT record FROM service_price_history
-      WHERE workspace_id = ? AND service = ? AND effective_from = ?`)
-      .get(ctx.workspaceId, row.service, row.effective_from);
+      WHERE workspace_id = ? AND service = ? AND effective_from_ms = ?`)
+      .get(ctx.workspaceId, row.service, effectiveMs);
     if (existing) {
       const stored = parse(existing);
       return sameRecord(stored, row)
         ? { status: 200, body: { row: stored, appended: false } }
         : refusal('price_history_conflict');
     }
+    const whole = checkPriceHistory([...historyFor(ctx.workspaceId), row]);
+    if (!whole.ok) return refusal(whole.refusal);
     try {
-      db.prepare(`INSERT INTO service_price_history (workspace_id, service, effective_from, record)
-        VALUES (?, ?, ?, ?)`).run(ctx.workspaceId, row.service, row.effective_from, JSON.stringify(row));
+      db.prepare(`INSERT INTO service_price_history (workspace_id, service, effective_from, effective_from_ms, record, actor)
+        VALUES (?, ?, ?, ?, ?, ?)`).run(ctx.workspaceId, row.service, row.effective_from, effectiveMs, JSON.stringify(row), actor);
     } catch (error) {
       if (/UNIQUE|PRIMARY KEY/i.test(error.message)) return refusal('price_history_conflict');
       throw error;
@@ -187,6 +209,8 @@ export function createManualOrderStore(db, { claims } = {}) {
 
   // §1 — guided/done-for-you intent, recorded and kept apart from money.
   function recordRequest(ctx, body) {
+    const actor = actorOf(ctx);
+    if (!actor) return ACTOR_REQUIRED;
     const request = body?.request;
     const checked = recordServiceRequest(request);
     if (!checked.ok) return refusal(checked.refusal);
@@ -201,9 +225,9 @@ export function createManualOrderStore(db, { claims } = {}) {
         ? { status: 200, body: { request: stored, recorded: false } }
         : refusal('service_request_malformed', 409);
     }
-    db.prepare(`INSERT INTO service_request (workspace_id, request_id, requested_at, service, record)
-      VALUES (?, ?, ?, ?, ?)`).run(
-      ctx.workspaceId, request.request_id, request.requested_at, request.service, JSON.stringify(request),
+    db.prepare(`INSERT INTO service_request (workspace_id, request_id, requested_at, service, record, actor)
+      VALUES (?, ?, ?, ?, ?, ?)`).run(
+      ctx.workspaceId, request.request_id, request.requested_at, request.service, JSON.stringify(request), actor,
     );
     return { status: 201, body: { request, recorded: true } };
   }
@@ -212,18 +236,21 @@ export function createManualOrderStore(db, { claims } = {}) {
   // with one, the frozen transition table decides, and a same-instant replay
   // is idempotent while a different record at that instant is a conflict.
   function recordConsultationSnapshot(ctx, body) {
+    const actor = actorOf(ctx);
+    if (!actor) return ACTOR_REQUIRED;
     const record = body?.consultation;
     const checked = recordConsultation(record);
     if (!checked.ok) return refusal(checked.refusal);
     if (record.workspace_id !== ctx.workspaceId) return refusal('consultation_record_malformed', 403);
     if (!knownWorkspace(ctx.workspaceId)) return refusal('consultation_record_malformed', 403);
 
+    // Latest by append order — see latestOrder.
     const before = db.prepare(`SELECT record FROM service_consultation
       WHERE workspace_id = ? AND consultation_id = ?
-      ORDER BY status_at DESC, rowid DESC LIMIT 1`).get(ctx.workspaceId, record.consultation_id);
+      ORDER BY rowid DESC LIMIT 1`).get(ctx.workspaceId, record.consultation_id);
     if (before) {
       const previous = parse(before);
-      if (previous.status_at === record.status_at) {
+      if (instantMs(previous.status_at) === instantMs(record.status_at)) {
         return sameRecord(previous, record)
           ? { status: 200, body: { consultation: previous, recorded: false } }
           : refusal('consultation_transition_malformed', 409);
@@ -231,16 +258,25 @@ export function createManualOrderStore(db, { claims } = {}) {
       const transition = checkConsultationTransition(previous, record);
       if (!transition.ok) return refusal(transition.refusal);
     }
-    db.prepare(`INSERT INTO service_consultation (workspace_id, consultation_id, status_at, status, record)
-      VALUES (?, ?, ?, ?, ?)`).run(
-      ctx.workspaceId, record.consultation_id, record.status_at, record.status, JSON.stringify(record),
-    );
+    try {
+      db.prepare(`INSERT INTO service_consultation
+        (workspace_id, consultation_id, status_at, status_at_ms, status, record, actor)
+        VALUES (?, ?, ?, ?, ?, ?, ?)`).run(
+        ctx.workspaceId, record.consultation_id, record.status_at, instantMs(record.status_at), record.status,
+        JSON.stringify(record), actor,
+      );
+    } catch (error) {
+      if (/UNIQUE|PRIMARY KEY/i.test(error.message)) return refusal('consultation_transition_malformed', 409);
+      throw error;
+    }
     return { status: 201, body: { consultation: record, recorded: true } };
   }
 
   // §3 — the acceptance gate, the only birth path. Closed over the
   // workspace's own history and its own request and claim logs.
   function acceptOrder(ctx, body) {
+    const actor = actorOf(ctx);
+    if (!actor) return ACTOR_REQUIRED;
     const order = body?.order;
     const checked = recordServiceOrder(order);
     if (!checked.ok) return refusal(checked.refusal);
@@ -255,7 +291,7 @@ export function createManualOrderStore(db, { claims } = {}) {
     if (!accepted.ok) return refusal(accepted.refusal);
 
     try {
-      insertOrder(accepted.order);
+      insertOrder(accepted.order, actor);
     } catch (error) {
       if (/UNIQUE|PRIMARY KEY/i.test(error.message)) return refusal('service_order_malformed', 409);
       throw error;
@@ -267,6 +303,8 @@ export function createManualOrderStore(db, { claims } = {}) {
   // existence is what the paid transition reads. A different body under an
   // already-recorded id is a conflict, never an overwrite.
   function recordTransaction(ctx, body) {
+    const actor = actorOf(ctx);
+    if (!actor) return ACTOR_REQUIRED;
     const record = body?.transaction;
     const checked = recordPaymentTransaction(record);
     if (!checked.ok) return refusal(checked.refusal);
@@ -281,10 +319,10 @@ export function createManualOrderStore(db, { claims } = {}) {
     }
     try {
       db.prepare(`INSERT INTO service_payment_transaction
-        (workspace_id, transaction_id, order_id, paid_at, recorded_at, record)
-        VALUES (?, ?, ?, ?, ?, ?)`).run(
+        (workspace_id, transaction_id, order_id, paid_at, recorded_at, record, actor)
+        VALUES (?, ?, ?, ?, ?, ?, ?)`).run(
         ctx.workspaceId, record.transaction_id, record.order_id, record.paid_at, record.recorded_at,
-        JSON.stringify(record),
+        JSON.stringify(record), actor,
       );
     } catch (error) {
       if (/UNIQUE|PRIMARY KEY/i.test(error.message)) return refusal('payment_transaction_mismatch');
@@ -297,6 +335,8 @@ export function createManualOrderStore(db, { claims } = {}) {
   // resolved from this module's own log by id; the body's copy is only used
   // to prove it is the recorded one.
   function transitionOrder(ctx, body) {
+    const actor = actorOf(ctx);
+    if (!actor) return ACTOR_REQUIRED;
     const next = body?.order;
     const checked = recordServiceOrder(next);
     if (!checked.ok) return refusal(checked.refusal);
@@ -329,7 +369,7 @@ export function createManualOrderStore(db, { claims } = {}) {
     if (!updated.ok) return refusal(updated.refusal);
 
     try {
-      transaction(db, () => insertOrder(updated.order));
+      transaction(db, () => insertOrder(updated.order, actor));
     } catch (error) {
       if (/UNIQUE|PRIMARY KEY/i.test(error.message)) return refusal('order_transition_unknown');
       throw error;
