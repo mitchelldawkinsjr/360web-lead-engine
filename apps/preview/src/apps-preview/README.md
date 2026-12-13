@@ -8,10 +8,13 @@ and the serve half of
 read-only projection that carries only token **hashes**, reads expiry,
 revocation, suppression and the pinned version's eligibility at request
 time, re-verifies the served file's SHA-256 against the manifest, injects
-the unofficial-concept banner and the activity notice, and answers **one
-indistinguishable safe failure** for every refusal. It serves
-`/robots.txt` (disallow-all) and nothing else: no directory, listing,
-search, form, payment or session route exists.
+the unofficial-concept banner and the activity notice on every served HTML
+page, and answers **one indistinguishable safe failure** for every refusal.
+`/p/{token}` answers a `308` to `/p/{token}/`, where the entry page is served,
+so its relative references resolve under the token. It serves
+`/robots.txt` (disallow-all), the entry link, and exactly the pinned version's
+manifest-gated asset paths: no directory, listing, search, form, payment or
+session route exists.
 
 The verdicts are not re-implemented here. `src/preview/preview-link-rules.mjs`
 owns resolution, issuance, revocation, the chrome bytes, the headers and the
@@ -30,51 +33,31 @@ serve-time composition.
 
 ## Wiring (owned by the wiring stream)
 
-`src/server.mjs` and `src/config.mjs` are scaffold-owned and are not edited
-by this slice. Two small changes mount it; neither weakens the scaffold's
-existing checks.
+The wiring stream mounted the slice:
 
-1. `src/config.mjs` — read the three knobs from the environment, and only
-   add the block when one is present so the existing
-   `loadConfig({})` deep-equal stays exact:
+1. `src/config.mjs` reads `PREVIEW_PROJECTION_FILE`,
+   `PREVIEW_ARTIFACT_ROOT` and `PREVIEW_NOW`, and only adds the `preview`
+   block when one is present so `loadConfig({})` still starts a bare
+   `/healthz` process.
+2. `src/server.mjs` calls `registerPreviewRoutes({ router, config })` when
+   the block exists.
 
-   ```js
-   const preview = {
-     projectionFile: env.PREVIEW_PROJECTION_FILE ?? null,
-     artifactRoot: env.PREVIEW_ARTIFACT_ROOT ?? null,
-     now: env.PREVIEW_NOW ?? null,
-   };
-   const hasPreview = Object.values(preview).some((value) => value !== null);
-   return { host, port, ...(hasPreview ? { preview } : {}) };
-   ```
-
-2. `src/server.mjs` — register the surface once, after the router exists:
-
-   ```js
-   import { registerPreviewRoutes } from './apps-preview/preview-routes.mjs';
-
-   const previewHost = registerPreviewRoutes({ router, config });
-   ```
-
-Registration throws when `config.preview.projectionFile` or
-`config.preview.artifactRoot` is absent (fail loud on misconfiguration); a
-missing or unreadable projection afterwards fails closed at request time —
-every link answers the one safe failure.
+Registration throws when the block is present but a required knob is absent
+(fail loud on misconfiguration); a missing or unreadable projection afterwards
+fails closed at request time — every link answers the one safe failure.
 
 What registration installs:
 
 - exact `GET`/`HEAD /robots.txt` (the frozen disallow-all file), and
-- a lookup fallback for the `/p` family (`/p`, `/p/{token}`, and any deeper
-  `/p/...` shape, which is refused) because the scaffold router matches
-  exact paths only. No other path is affected.
+- a lookup fallback for the `/p` family (`/p`, `/p/{token}`, and
+  `/p/{token}/<manifest path>`), because the scaffold router matches exact
+  paths only. Deeper paths are checked against the manifest allowlist and
+  answer the one safe failure when unlisted. No other path is affected.
 
 The preview contract §1's full inventory also answers the *same* safe
 failure for every other path. That last step is the server edge's
-(existing unmatched branch), not a route this slice can claim: the wiring
-stream can replace the scaffold's `sendJson(res, 404, { error: 'not_found' })`
-with `previewHost.safeFailure(req, res)`, and update the scaffold test that
-pins the placeholder JSON 404. The acceptance tests below only exercise the
-`/p` family and `/robots.txt`.
+(existing unmatched branch), not a route this slice claims. The acceptance
+tests below exercise the `/p` family and `/robots.txt`.
 
 The `apps/preview/test/m3` acceptance suite (workstream G) turns its
 `skip` options on once this seam is wired; the tests in
