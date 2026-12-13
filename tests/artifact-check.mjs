@@ -343,7 +343,9 @@ const checkVersion = (name, dir) => {
   if (!isoInstant(qa.finished_at)) fail(label + ' generation.json qa.finished_at is not an instant');
   if (!approvalStates.has(generation.approval_state))
     fail(label + ' generation.json approval_state must be one of ' + [...approvalStates].join(' | '));
-  if (!isoInstant(generation.approval_at)) fail(label + ' generation.json approval_at is not an instant');
+  // §3.3: approval_at is when the human gate decided, so an undecided version has none.
+  const undecided = generation.approval_at === null && ['draft', 'qa_failed'].includes(generation.approval_state);
+  if (!undecided && !isoInstant(generation.approval_at)) fail(label + ' generation.json approval_at is not an instant');
   if (generation.approval_state === 'approved' && qa.result !== 'pass')
     fail(label + ' an approved version must have qa.result pass');
   if (qa.result === 'fail' && !['qa_failed', 'rejected'].includes(generation.approval_state))
@@ -424,7 +426,8 @@ const checkVersion = (name, dir) => {
 
 // 8. Lineage integrity across the frozen versions of one lead.
 const main = () => {
-  const versions = readVersionDirectories().map(({ name, dir }) => checkVersion(name, dir));
+  const explicit = process.argv.slice(2).map((dir) => ({ name: path.basename(dir), dir: path.resolve(dir) }));
+  const versions = (explicit.length ? explicit : readVersionDirectories()).map(({ name, dir }) => checkVersion(name, dir));
   const lineages = new Map();
   for (const version of versions) {
     const key = version.workspaceId + '|' + version.leadRef;
