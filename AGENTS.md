@@ -65,9 +65,12 @@ repository — not a rewrite and not a second product in this checkout.
    `node tests/lo-import-check.mjs`, and
    `node tests/lifecycle-events-check.mjs`, and
    `node tests/orders-check.mjs`, and
-   `node tests/m3-acceptance-check.mjs`.
-   Report exact commands and results. Never claim a live system or external
-   account was validated from an offline test.
+   `node tests/m3-acceptance-check.mjs`, and
+   `node tests/m4-acceptance-check.mjs`.
+   Run `npm --prefix apps/api test`, `npm --prefix apps/preview test` and
+   `npm --prefix apps/dashboard test` for the app suites. Report exact
+   commands and results. Never claim a live system or external account was
+   validated from an offline test.
 5. **Request the right review.** Human gates in
    [LIFECYCLE-AND-REVIEW-GATES](docs/architecture/LIFECYCLE-AND-REVIEW-GATES.md)
    cannot be self-approved by an agent.
@@ -83,8 +86,10 @@ and required evidence are in
 
 ```bash
 node tests/check.mjs             # V1 workflow graphs, Code syntax, scoring, offline demo
-npm --prefix apps/api test       # M1 API: SQLite lead store, ingestion fixture replay over HTTP, operator routes
-npm --prefix apps/dashboard test # M1 dashboard: sign-in, queues, lead page, forwarded actions
+npm --prefix apps/api test       # API: SQLite store, ingestion, operator routes and the M4 claim/L&O surfaces
+npm --prefix apps/preview test   # preview origin: opaque links, safe assets, M3/M4 acceptance
+npm --prefix apps/dashboard test # dashboard: sign-in, queues, lead page, forwarded actions
+node tests/m4-acceptance-check.mjs # M4 acceptance wiring; preview M4 suite through the milestone gate
 node tests/discovery-check.mjs   # 01-discovery Places nodes; 30/day and 900/month cap, rotation, place-id dedupe, discovery priority, no keys
 node tests/docs-check.mjs        # required V2 docs, ADR format, relative links
 node tests/fixtures-check.mjs    # frozen scoring fixture; embedded rule copies in sync

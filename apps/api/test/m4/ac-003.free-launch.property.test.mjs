@@ -8,8 +8,8 @@
 // import/publication shapes have no purchase field, the exchange door
 // preserves the delivered bytes, and a free tier is never a purchase.
 //
-// Each test carries a `skip` option naming the M4 feature streams. They are
-// enabled with the HTTP suites, never deleted.
+// The wiring stream mounted the M4 routes, so these properties run with the
+// HTTP suites.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,9 +37,6 @@ import {
   buildStagedImport,
 } from '../../../../tests/helpers/m4-fixture.mjs';
 
-const SKIP_FREE_LAUNCH =
-  'AC-003 awaits the M4 CTA and L&O adapter slices: these properties stand on the rules '
-  + 'the routes will call. Enable by removing this skip when the routes exist.';
 
 const PURCHASE_FIELDS = [
   ['purchase', true],
@@ -55,7 +52,7 @@ const PURCHASE_FIELDS = [
   ['provider_credentials', { token: 'fictional' }],
 ];
 
-test('AC-003 (property): no purchase, price, checkout or credential field can ride the import or publication shape', { skip: SKIP_FREE_LAUNCH }, () => {
+test('AC-003 (property): no purchase, price, checkout or credential field can ride the import or publication shape', () => {
   forAll(
     'AC-003: an invented purchase/provider field refuses overprivileged on both L&O shapes',
     { seed: 20261218, cases: 220 },
@@ -74,7 +71,7 @@ test('AC-003 (property): no purchase, price, checkout or credential field can ri
   );
 });
 
-test('AC-003 (property): every payment, call or invented step on the free route refuses before the ZIP', { skip: SKIP_FREE_LAUNCH }, () => {
+test('AC-003 (property): every payment, call or invented step on the free route refuses before the ZIP', () => {
   const inserted = [
     ['payment', 'paywall_on_free_route'],
     ['call_scheduling', 'call_required_on_free_route'],
@@ -108,7 +105,7 @@ test('AC-003 (property): every payment, call or invented step on the free route 
   assert.equal(required.refusal, 'free_route_gated');
 });
 
-test('AC-003 (property): the exchange door preserves the delivered file set exactly; one changed byte stages nothing', { skip: SKIP_FREE_LAUNCH }, () => {
+test('AC-003 (property): the exchange door preserves the delivered file set exactly; one changed byte stages nothing', () => {
   const canonical = buildExchangeImportAttempt();
   assert.equal(authorizeImport(canonical).ok, true, 'the canonical exchange delivery stages');
 
@@ -138,7 +135,7 @@ test('AC-003 (property): the exchange door preserves the delivered file set exac
   );
 });
 
-test('AC-003 (property): the G6 approval binds the previewed bytes; a changed snapshot refuses', { skip: SKIP_FREE_LAUNCH }, () => {
+test('AC-003 (property): the G6 approval binds the previewed bytes; a changed snapshot refuses', () => {
   const base = buildPublicationAttempt();
   assert.equal(authorizePublication(base).ok, true, 'the canonical journey publishes');
 
@@ -164,7 +161,7 @@ test('AC-003 (property): the G6 approval binds the previewed bytes; a changed sn
   );
 });
 
-test('AC-003 (property): a free tier is never a purchase, and the CTA always carries the configured prices', { skip: SKIP_FREE_LAUNCH }, () => {
+test('AC-003 (property): a free tier is never a purchase, and the CTA always carries the configured prices', () => {
   // The events contract's own root: a free-riding order is not a purchase.
   const freeOrder = {
     kind: 'paid-service-order-record',

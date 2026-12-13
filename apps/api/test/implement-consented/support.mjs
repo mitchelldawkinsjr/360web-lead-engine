@@ -112,7 +112,12 @@ export async function withConsentedApi(run, {
 } = {}) {
   const dir = databasePath ? null : fs.mkdtempSync(path.join(os.tmpdir(), 'm4-consented-events-'));
   const file = databasePath ?? path.join(dir, 'store.sqlite');
-  const config = testConfig({ databasePath: file, launchAdapterMode: 'mock' });
+  const config = testConfig({
+    databasePath: file,
+    launchAdapterMode: 'mock',
+    lifecycleCredentials: credentials,
+    ...(adapter ? { lifecycleAdapter: adapter } : {}),
+  });
   const app = createApp(config, { now: clock.now, rules: frozenRules });
   const { scoped } = mirrorEdge(config);
   const service = registerConsentedLifecycleRoutes({

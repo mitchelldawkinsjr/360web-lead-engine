@@ -33,9 +33,13 @@ import {
   EXCHANGE_KEY_HEX,
   EXCHANGE_NOW_MS,
   EXCHANGE_REQUEST_AAD,
+  OFFER_SET,
+  PRICING_CONFIG_VERSION,
   ROUTES,
   buildClaimAttempt,
+  buildClaimRecord,
   buildDownloadRequest,
+  buildExchangeToken,
   buildLeadItem,
   buildMintRequest,
   buildVerification,
@@ -49,6 +53,32 @@ export { TOKENS };
 export { ROUTES, EXCHANGE_KEY_HEX, EXCHANGE_REQUEST_AAD } from '../../../../tests/helpers/m4-fixture.mjs';
 
 const okStatus = (status) => status === 200 || status === 201;
+
+/**
+ * The acceptance harness's configured prices. They are the frozen claim-CTA
+ * fixture's own offer values (ADR 0003's example pricing configuration), so
+ * the suite proves the route reads configuration rather than a hardcoded
+ * price. A deployment supplies the same record through
+ * `CLAIM_CTA_PRICING_CONFIG` / `CLAIM_CTA_PRICING_FILE`.
+ */
+export const M4_PRICING_CONFIG = Object.freeze({
+  schema_version: 1,
+  kind: 'claim-pricing-config',
+  workspaces: [{
+    workspace_id: CLAIM_MANIFEST.workspace_id,
+    pricing_config_version: PRICING_CONFIG_VERSION,
+    guided: {
+      price_usd: OFFER_SET.offers.find((offer) => offer.tier === 'guided').price_usd,
+      statement: OFFER_SET.offers.find((offer) => offer.tier === 'guided').statement,
+    },
+    done_for_you: {
+      price_usd: OFFER_SET.offers.find((offer) => offer.tier === 'done_for_you').price_usd,
+      introductory: OFFER_SET.offers.find((offer) => offer.tier === 'done_for_you').introductory,
+      standard_price_usd: OFFER_SET.offers.find((offer) => offer.tier === 'done_for_you').standard_price_usd,
+      statement: OFFER_SET.offers.find((offer) => offer.tier === 'done_for_you').statement,
+    },
+  }],
+});
 
 /** A controllable clock for expiry-between-awaits and replay-window cases. */
 export function createClock(nowMs = EXCHANGE_NOW_MS) {
@@ -81,7 +111,9 @@ export async function withM4Api(run, { nowMs = EXCHANGE_NOW_MS, config = {}, kee
   const app = createApp(testConfig({
     databasePath,
     artifactsDir,
+    claimCtaPricing: M4_PRICING_CONFIG,
     claimExchangeKeyHex: EXCHANGE_KEY_HEX,
+    launchAdapterMode: 'mock',
     ...config,
   }), { now: clock.now, rules: frozenRules });
   const address = await app.listen();
@@ -325,13 +357,69 @@ export async function downloadZip(raw, claimId, request = buildDownloadRequest()
  * request AAD; the API unseals and answers an opaque token. The test never
  * chooses the token, exit for foreign-purpose cases which seal it directly.
  */
+/**
+ * The mint request for the claim the public verification/binding routes just
+ * created. The frozen exchange fixture's canonical request names its own
+ * frozen claim id; the live story's claim id is deterministic on the
+ * workspace + generated claimant + version, so the suite projects the world's
+ * own identity while keeping the fixture's window and audience.
+ */
+export function worldMintRequest(world, overrides = {}) {
+  return buildMintRequest({
+    claim_id: world.claimId,
+    workspace_id: CLAIM_MANIFEST.workspace_id,
+    owner_ref: world.ownerRef,
+    artifact_id: ARTIFACT_ID,
+    bundle_sha256: BUNDLE_SHA256,
+    ...overrides,
+  });
+}
+
+/** The exchange token for the live story's claim, for adversarial cases. */
+export function worldExchangeToken(world, overrides = {}) {
+  return buildExchangeToken({
+    claim_id: world.claimId,
+    workspace_id: CLAIM_MANIFEST.workspace_id,
+    artifact_id: ARTIFACT_ID,
+    bundle_sha256: BUNDLE_SHA256,
+    ...overrides,
+  });
+}
+
+/** A claim record bound to the live story's generated claimant and lead. */
+export function worldClaimRecord(world, overrides = {}) {
+  return buildClaimRecord({
+    claim_id: world.claimId,
+    workspace_id: CLAIM_MANIFEST.workspace_id,
+    lead_ref: world.leadId,
+    owner_ref: world.ownerRef,
+    artifact_id: ARTIFACT_ID,
+    bundle_sha256: BUNDLE_SHA256,
+    ...overrides,
+  });
+}
+
 export async function mint(raw, request = buildMintRequest(), { keyHex = EXCHANGE_KEY_HEX } = {}) {
   const sealed = sealRecord(request, EXCHANGE_REQUEST_AAD, keyHex);
   return raw('POST', ROUTES.mint, { body: { request: sealed } });
 }
 
 export async function redeem(raw, token) {
-  return raw('POST', ROUTES.redeem, { body: { token } });
+  return unwrapDelivery(await raw('POST', ROUTES.redeem, { body: { token } }));
+}
+
+/**
+ * A delivered redemption is JSON; expose the decoded archive as `bytes` and the
+ * envelope (plus `first`) as `envelope`. Refusals pass through unchanged.
+ */
+export function unwrapDelivery(response) {
+  const body = response.json;
+  if (response.status !== 200 || typeof body?.bundle_zip_base64 !== 'string') return response;
+  return {
+    ...response,
+    bytes: Buffer.from(body.bundle_zip_base64, 'base64'),
+    envelope: { ...body.delivery, first: body.first },
+  };
 }
 
 export async function postImport(call, attempt, token = TOKENS.admin) {
@@ -359,15 +447,9 @@ export async function readLifecycleEvents(call, claimId, token = TOKENS.admin) {
   return call('GET', ROUTES.lifecycleEvents(claimId), { token });
 }
 
-/** The JSON delivery envelope the redemption route may ride in a header. */
+/** The delivery envelope of an unwrapped redemption, or null for a refusal. */
 export function deliveryEnvelopeOf(response) {
-  const header = response.headers.get('x-claim-exchange-delivery');
-  if (!header) return null;
-  try {
-    return JSON.parse(Buffer.from(header, 'base64url').toString('utf8'));
-  } catch {
-    return null;
-  }
+  return response.envelope ?? null;
 }
 
 export const REFUSAL_STATUS = Object.freeze([400, 401, 403, 404, 409, 410, 422]);

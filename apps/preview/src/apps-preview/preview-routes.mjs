@@ -1,8 +1,9 @@
 // The preview origin's link surface (M3 workstream A).
 //
 // docs/contracts/PREVIEW-LINKS-AND-SAFETY.md §1/§4/§5: exactly `/robots.txt`
-// (disallow-all), `GET|HEAD /p/{token}` (the pinned version's entry document
-// wrapped in the serve-time chrome) and **one indistinguishable safe
+// (disallow-all), `GET|HEAD /p/{token}` (a 308 to `/p/{token}/`, which serves
+// the pinned version's entry document wrapped in the serve-time chrome; every
+// manifest HTML page under it is wrapped the same way) and **one indistinguishable safe
 // failure** for every other request in that family. No directory, listing,
 // search, feed, form, checkout, payment or session route is registered here,
 // and serving performs no outbound call.
@@ -34,6 +35,7 @@ import {
 import {
   FULL_PREVIEW_HEADERS,
   checkUntrustedResponse,
+  servableAssetPath,
 } from '../../../../src/origin/origin-separation-rules.mjs';
 import {
   checkActivityNotice,
@@ -56,13 +58,44 @@ export const PREVIEW_ENTRY_PATH = 'index.html';
 // still present.
 const NEUTRAL_PREVIEW_SUBJECT = 'this business';
 const SINGLE_SEGMENT = /^[A-Za-z0-9._-]+$/;
+// Preview §1's URL-safe token charset; length and entropy stay resolveLink's.
+const TOKEN_CHARSET = /^[A-Za-z0-9_-]+$/;
+
+const CONTENT_TYPES = Object.freeze({
+  '.html': 'text/html; charset=utf-8',
+  '.htm': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+});
+
+function contentTypeFor(filePath) {
+  const dot = filePath.lastIndexOf('.');
+  return (dot >= 0 ? CONTENT_TYPES[filePath.slice(dot).toLowerCase()] : undefined)
+    ?? 'application/octet-stream';
+}
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 function sendHtml(res, status, html) {
-  const body = Buffer.from(html, 'utf8');
+  sendBytes(res, status, 'text/html; charset=utf-8', Buffer.from(html, 'utf8'));
+}
+
+function sendBytes(res, status, contentType, body) {
   res.writeHead(status, {
-    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Type': contentType,
     'Content-Length': body.length,
     ...FULL_PREVIEW_HEADERS,
   });
@@ -80,6 +113,17 @@ function sendHtml(res, status, html) {
 export function sendSafeFailure(_req, res) {
   const failure = safeFailureResponse();
   sendHtml(res, failure.status, failure.html);
+}
+
+// The caller has checked the token against the URL-safe charset, so the
+// Location is origin-relative and adds only the trailing slash.
+function sendEntryRedirect(res, token) {
+  res.writeHead(308, {
+    Location: `${PREVIEW_LINK_PREFIX}${token}/`,
+    'Content-Length': 0,
+    ...FULL_PREVIEW_HEADERS,
+  });
+  res.end();
 }
 
 function sendRobots(_req, res) {
@@ -109,15 +153,17 @@ function composeServedPage(bytes) {
   return { ok: true, html: noticed.html };
 }
 
-// Read the entry document from the artifact store, one read and one hash: the
-// path never leaves `<artifact_root>/<artifact_id>/files/index.html`, and the
-// artifact id is a single safe segment before it is resolved at all.
-async function readEntryDocument(root, artifactId) {
+// Read one manifest-gated file from the artifact store, one read and one
+// hash: the path never leaves `<artifact_root>/<artifact_id>/files/<path>`,
+// and the artifact id is a single safe segment before it is resolved at all.
+// The caller has already checked the path byte-equal against the manifest.
+async function readArtifactFile(root, artifactId, filePath) {
   if (typeof root !== 'string' || root === '') return { ok: false };
   if (typeof artifactId !== 'string' || !SINGLE_SEGMENT.test(artifactId)
     || artifactId === '.' || artifactId === '..') return { ok: false };
+  if (typeof filePath !== 'string' || filePath === '' || filePath.includes('\0')) return { ok: false };
   const resolvedRoot = path.resolve(root);
-  const target = path.resolve(resolvedRoot, artifactId, 'files', PREVIEW_ENTRY_PATH);
+  const target = path.resolve(resolvedRoot, artifactId, 'files', filePath);
   if (!target.startsWith(`${resolvedRoot}${path.sep}`)) return { ok: false };
   try {
     const bytes = await fs.promises.readFile(target);
@@ -169,7 +215,7 @@ export function createPreviewHost({ config, log = console.error, now } = {}) {
     sendSafeFailure(null, res);
   };
 
-  async function serveLink(req, res, token) {
+  async function serveLink(req, res, token, assetPath = null) {
     // 1. The origin serves static pages only: no form handler, no checkout,
     //    no payment path, no claim control exists to probe.
     if (req.method !== 'GET' && req.method !== 'HEAD') return refuse(res, 'method_not_handled');
@@ -180,10 +226,19 @@ export function createPreviewHost({ config, log = console.error, now } = {}) {
     if (!projection.ok) return refuse(res, projection.refusal);
 
     const entry = projection.links.get(tokenSha256(token)) ?? null;
-    const manifestFile = Array.isArray(entry?.files)
-      ? entry.files.find((file) => file.path === PREVIEW_ENTRY_PATH) ?? null
-      : null;
-    const document = await readEntryDocument(settings.artifactRoot, entry?.link?.artifact_id);
+    const manifestPaths = Array.isArray(entry?.files) ? entry.files.map((file) => file.path) : [];
+    // The entry document is the default; an explicit path must be one of the
+    // pinned version's manifest entries (origin separation §3). An unlisted
+    // path is the same safe failure as a dead token, never a directory probe.
+    const requested = assetPath === null
+      ? (manifestPaths.includes(PREVIEW_ENTRY_PATH)
+        ? { ok: true, path: PREVIEW_ENTRY_PATH }
+        : { ok: false, refusal: 'path_not_in_manifest' })
+      : servableAssetPath(assetPath, manifestPaths);
+    if (!requested.ok) return refuse(res, requested.refusal);
+
+    const manifestFile = entry?.files.find((file) => file.path === requested.path) ?? null;
+    const document = await readArtifactFile(settings.artifactRoot, entry?.link?.artifact_id, requested.path);
 
     // 3. The rules module owns every resolution guard and its order:
     //    method, token shape, lookup, revocation, expiry, eligibility,
@@ -199,33 +254,52 @@ export function createPreviewHost({ config, log = console.error, now } = {}) {
     }, settings.clock());
     if (!verdict.ok) return refuse(res, verdict.refusal);
 
-    const composed = composeServedPage(document.bytes);
-    if (!composed.ok) return refuse(res, composed.refusal);
+    // 4. Every served HTML document (preview §5, "every served HTML page")
+    //    gets the serve-time chrome and the page checks; only non-HTML
+    //    assets are delivered unchanged with their own content type.
+    const isHtml = /\.html?$/i.test(requested.path);
+    const composed = isHtml ? composeServedPage(document.bytes) : null;
+    if (isHtml && !composed.ok) return refuse(res, composed.refusal);
 
-    // 4. The origin-separation contract's response policy over the exact
+    // 5. The origin-separation contract's response policy over the exact
     //    headers and bytes about to be sent: no cookie, no active control,
     //    the byte-frozen CSP, no tracking token.
+    const content = isHtml ? composed.html : document.bytes.toString('utf8');
     const policy = checkUntrustedResponse({
       method: req.method,
       headers: FULL_PREVIEW_HEADERS,
       set_cookies: [],
-      content: composed.html,
+      content,
     });
     if (!policy.ok) return refuse(res, policy.refusal);
 
-    sendHtml(res, 200, composed.html);
+    if (isHtml) return sendHtml(res, 200, composed.html);
+    return sendBytes(res, 200, contentTypeFor(requested.path), document.bytes);
   }
 
   async function handleLink(req, res, url) {
-    // §1's URL shape is `/p/{token}` — nothing else in the path and no
-    // query string. A token never contains `/`, so any other shape is a
-    // refused link, answered exactly like a dead token.
+    // §1's entry shape is `/p/{token}`; origin separation §3 adds exactly the
+    // manifest-gated `/p/{token}/<path>` asset paths. No query string, and a
+    // token never contains `/`, so any other shape is the one safe failure.
     if (url.search !== '') return refuse(res, 'query_string');
-    const token = url.pathname.startsWith(PREVIEW_LINK_PREFIX)
+    const rest = url.pathname.startsWith(PREVIEW_LINK_PREFIX)
       ? url.pathname.slice(PREVIEW_LINK_PREFIX.length)
       : '';
+    const slash = rest.indexOf('/');
+    const token = slash === -1 ? rest : rest.slice(0, slash);
+    const assetPath = slash === -1 ? null : rest.slice(slash + 1);
     if (token === '' || token.includes('/')) return refuse(res, 'malformed_path');
-    return serveLink(req, res, token);
+    // The issued `/p/{token}` redirects to `/p/{token}/`, where the entry is
+    // served, so the page's relative css/js/img/page references resolve under
+    // the token (a <base> is impossible: the CSP sets base-uri 'none'). The
+    // redirect is decided before any lookup, so live, dead and unknown tokens
+    // answer it identically; only GET/HEAD redirect (308 keeps the method).
+    if (assetPath === null) {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return refuse(res, 'method_not_handled');
+      if (!TOKEN_CHARSET.test(token)) return refuse(res, 'malformed_token');
+      return sendEntryRedirect(res, token);
+    }
+    return serveLink(req, res, token, assetPath === '' ? null : assetPath);
   }
 
   return {

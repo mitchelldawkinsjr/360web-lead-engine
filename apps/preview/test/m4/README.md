@@ -28,16 +28,16 @@ rest of the preview suite.
 
 | AC line | File | Status today |
 |---|---|---|
-| AC-001 — a served preview asset is byte-identical to its ZIP entry and frozen manifest hash | `ac-001.preview-zip-bytes.test.mjs` | awaiting the M3 preview serving slice and the M4 claim-bundle wiring |
-| AC-001 — the entry page adds only the serve-time chrome; the delivered site bytes survive | `ac-001.preview-zip-bytes.test.mjs` | awaiting the M3 preview serving slice |
-| AC-001 — preview and claim download resolve the same content identity | `ac-001.preview-zip-bytes.test.mjs` | awaiting the M3/M4 serving slices |
-| AC-003 — the preview carries no purchase, checkout, call or claim control | `ac-003.no-purchase-on-preview.test.mjs` | awaiting the M3 preview serving slice |
-| AC-003 — the preview is GET/HEAD only; a POST starts no purchase or claim | `ac-003.no-purchase-on-preview.test.mjs` | awaiting the M3 preview serving slice |
+| AC-001 — a served preview asset is byte-identical to its ZIP entry and frozen manifest hash | `ac-001.preview-zip-bytes.test.mjs` | Wired; run by the app suite |
+| AC-001 — the entry page adds only the serve-time chrome; the delivered site bytes survive | `ac-001.preview-zip-bytes.test.mjs` | Wired; run by the app suite |
+| AC-001 — preview and claim download resolve the same content identity | `ac-001.preview-zip-bytes.test.mjs` | Wired; run by the app suite |
+| AC-003 — the preview carries no purchase, checkout, call or claim control | `ac-003.no-purchase-on-preview.test.mjs` | Wired; run by the app suite |
+| AC-003 — the preview is GET/HEAD only; a POST starts no purchase or claim | `ac-003.no-purchase-on-preview.test.mjs` | Wired; run by the app suite |
 
-Each test carries a Node `skip` option naming the stream that turns it on.
-The implementing stream removes the option when the surface lands. If the
-landed surface differs, adjust the declared expectations below and this table
-first; the contract behavior asserted by the tests is not adjustable here.
+The wiring stream (I) mounted the preview link surface and the M4 routes in
+the shipped apps, so these tests run unskipped. If the landed surface differs,
+adjust the declared expectations below and this table first; the contract
+behavior asserted by the tests is not adjustable here.
 
 ## Declared expectations
 
@@ -58,10 +58,10 @@ uses:
 
 Routes exercised:
 
-- `GET /p/{token}` — the entry page, wrapped in the preview chrome and the
-  activity notice at serve time.
-- `GET /p/{token}/<manifest path>` — one manifest-gated asset, byte-verified
-  before serving.
+- `GET /p/{token}` — a 308 to `/p/{token}/`, which serves the entry page
+  wrapped in the preview chrome and the activity notice at serve time.
+- `GET /p/{token}/<manifest path>` — one manifest-gated file, byte-verified
+  before serving; every HTML page is wrapped in the same chrome.
 - A `POST` to the preview origin or to `/checkout`/`/claim` — no handler; the
   origin never starts a purchase or a claim.
 

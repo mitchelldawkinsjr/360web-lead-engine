@@ -2,6 +2,7 @@ import http from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { loadConfig } from './config.mjs';
 import { createRouter } from './router.mjs';
+import { registerPreviewRoutes } from './apps-preview/preview-routes.mjs';
 
 // Entry point of the preview app (ADR 0006: a plain Node process on the VPS,
 // on its own public subdomain apart from the admin dashboard). Feature slices
@@ -35,6 +36,12 @@ export function createApp(config = loadConfig()) {
   router.add('GET', '/healthz', (_req, res) => {
     sendJson(res, 200, { ok: true, service: SERVICE });
   });
+
+  // The preview link surface is mounted only when its two knobs are present,
+  // so a bare process still answers /healthz for the process supervisor. With
+  // the knobs present, registration fails loud rather than serving unverified
+  // bytes.
+  if (config.preview) registerPreviewRoutes({ router, config, now: config.preview.now ?? undefined });
 
   const server = http.createServer((req, res) => {
     // Match the raw path: new URL() throws on '//' and reads '//host/x' as '/x'.

@@ -3,10 +3,8 @@
 // Acceptance line (milestone M4): "verified owner obtains exact ZIP; imported
 // bytes match approved preview."
 //
-// These tests are written ahead of the claim, download and L&O adapter
-// features. Every test carries a `skip` option naming what it waits for; the
-// implementing stream removes the option when the routes exist. The behavior
-// under test is contract data:
+// The wiring stream mounts these routes in the shipped app, so the suite runs
+// unskipped. The behavior under test is contract data:
 //
 //   - docs/contracts/OWNER-VERIFICATION-AND-CLAIM-BINDING.md §3–§4
 //   - docs/contracts/DIRECT-ZIP-DOWNLOAD-AND-RIGHTS.md §1–§5
@@ -53,16 +51,7 @@ import {
 } from '../../../../tests/helpers/m4-fixture.mjs';
 import { postImport, postPublication } from './m4-api.mjs';
 
-const SKIP_CLAIM_DOWNLOAD =
-  'AC-001 awaits the M4 claim/download feature: the verification, claim-binding, '
-  + 'rights-notice and claim-gated ZIP routes do not exist yet. Enable by removing this '
-  + 'skip once the surface in apps/api/test/m4/README.md exists; adjust the declared '
-  + 'surface there first if it differs.';
 
-const SKIP_LO_IMPORT =
-  'AC-001 awaits the M4 L&O adapter/import feature: the mock adapter import and '
-  + 'publication routes do not exist yet. Enable with the download suite once the '
-  + 'manual-upload door in apps/api/test/m4/README.md exists.';
 
 const ok = (status) => status === 200 || status === 201;
 
@@ -73,7 +62,7 @@ function assertRightsNotice(notice, label) {
   assert.equal(notice.schema_version, 1, `${label}: schema_version`);
   assert.equal(notice.kind, 'download-rights-notice', `${label}: kind`);
   assert.equal(notice.workspace_id, CLAIM_MANIFEST.workspace_id, `${label}: workspace scoped`);
-  for (const marker of ['you own', 'modify', 'host anywhere', 'LICENSES.txt', 'no account', 'no provider']) {
+  for (const marker of ['you own', 'modify', 'host anywhere', 'licenses.txt', 'no account', 'no provider']) {
     assert.ok(String(notice.statement).toLowerCase().includes(marker), `${label}: statement names "${marker}"`);
   }
   const text = JSON.stringify(notice).toLowerCase();
@@ -82,7 +71,7 @@ function assertRightsNotice(notice, label) {
   }
 }
 
-test('AC-001: a verified owner downloads the exact bound ZIP, byte-identically and repeatably', { skip: SKIP_CLAIM_DOWNLOAD }, () =>
+test('AC-001: a verified owner downloads the exact bound ZIP, byte-identically and repeatably', () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
 
@@ -122,7 +111,7 @@ test('AC-001: a verified owner downloads the exact bound ZIP, byte-identically a
     assert.deepEqual(purchaseShapedKeys(noticeResponse.body), [], 'no purchase-shaped field rides the rights notice');
   }));
 
-test('AC-001: a tampered or replaced stored version is refused; no bytes are served', { skip: SKIP_CLAIM_DOWNLOAD }, () =>
+test('AC-001: a tampered or replaced stored version is refused; no bytes are served', () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
 
@@ -139,7 +128,7 @@ test('AC-001: a tampered or replaced stored version is refused; no bytes are ser
     assert.ok(!(refused.bytes.subarray(0, 2).toString('latin1') === 'PK'), 'the refusal is not a partial archive');
   }));
 
-test('AC-001: the claim is idempotent and bound to the verified owner and one immutable artifact version', { skip: SKIP_CLAIM_DOWNLOAD }, () =>
+test('AC-001: the claim is idempotent and bound to the verified owner and one immutable artifact version', () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
     // The bound versions exist in the artifact store before any claim names
     // them: the binding resolves them there, never from the attempt.
@@ -185,7 +174,7 @@ test('AC-001: the claim is idempotent and bound to the verified owner and one im
     assert.equal(describeZip(download.bytes).bundleSha256, BUNDLE_SHA256);
   }));
 
-test('AC-001: no link, visit or another workspace verifies an owner; only a passing verification record does', { skip: SKIP_CLAIM_DOWNLOAD }, () =>
+test('AC-001: no link, visit or another workspace verifies an owner; only a passing verification record does', () =>
   withM4Api(async ({ call, db, artifactsDir }) => {
     const leadId = await seedLead(call);
     seedArtifact(artifactsDir);
@@ -237,7 +226,7 @@ test('AC-001: no link, visit or another workspace verifies an owner; only a pass
     assert.ok(ok(authorized.status), JSON.stringify(authorized.body));
   }));
 
-test('AC-001: the optional Launch & Own offer never gates the download, and its degraded mode keeps the manual path', { skip: SKIP_CLAIM_DOWNLOAD }, () =>
+test('AC-001: the optional Launch & Own offer never gates the download, and its degraded mode keeps the manual path', () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
 
@@ -261,7 +250,7 @@ test('AC-001: the optional Launch & Own offer never gates the download, and its 
     assert.deepEqual(purchaseShapedKeys(offer), [], 'no price, tier or contact field rides the handoff offer');
   }));
 
-test('AC-001: imported bytes and the approved private preview are the downloaded ZIP bytes', { skip: SKIP_LO_IMPORT }, () =>
+test('AC-001: imported bytes and the approved private preview are the downloaded ZIP bytes', () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
     const downloaded = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
@@ -301,7 +290,7 @@ test('AC-001: imported bytes and the approved private preview are the downloaded
     assert.deepEqual(purchaseShapedKeys(launched.body), [], 'a free launch carries no purchase');
   }));
 
-test('AC-001: the download and import preserve the owner’s file set through a restart', { skip: SKIP_LO_IMPORT }, () =>
+test('AC-001: the download and import preserve the owner’s file set through a restart', () =>
   withM4Api(async ({ call, raw, artifactsDir, databasePath }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
     const first = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));

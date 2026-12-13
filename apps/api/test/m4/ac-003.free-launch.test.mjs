@@ -4,10 +4,8 @@
 // Acceptance line (milestone M4): "independent customer can complete free
 // launch with no purchase once L&O gate is satisfied."
 //
-// These tests are written ahead of the claim CTA, download and L&O adapter
-// features. Every test carries a `skip` option naming what it waits for; the
-// implementing stream removes the option when the routes exist. The behavior
-// under test is contract data:
+// The wiring stream mounts these routes in the shipped app, so the suite runs
+// unskipped. The behavior under test is contract data:
 //
 //   - docs/contracts/CLAIM-CTA-AND-TIER-OFFERS.md §1–§3
 //   - docs/contracts/LO-IMPORT-PREVIEW-AND-PUBLICATION-GATES.md §1–§5
@@ -52,15 +50,7 @@ import {
   purchaseShapedKeys,
 } from '../../../../tests/helpers/m4-fixture.mjs';
 
-const SKIP_CTA =
-  'AC-003 awaits the M4 claim CTA feature: the claim-origin CTA, tier-choice and '
-  + 'assistance routes do not exist yet. Enable by removing this skip once the surface '
-  + 'in apps/api/test/m4/README.md exists.';
 
-const SKIP_FREE_LAUNCH =
-  'AC-003 awaits the M4 L&O adapter/import feature: the mock adapter import and '
-  + 'publication routes do not exist yet. Enable with the CTA suite once the surface in '
-  + 'apps/api/test/m4/README.md exists.';
 
 const ok = (status) => status === 200 || status === 201;
 const refused = (status) => [400, 401, 403, 404, 409, 410, 422].includes(status);
@@ -70,7 +60,7 @@ function assertRefusal(response, code, label) {
   assert.match(JSON.stringify(response.body ?? {}), new RegExp(code), `${label}: ${code}`);
 }
 
-test('AC-003: the free CTA offers the $0 ZIP claim and the paid tiers at configured prices, with no paywall or required call', { skip: SKIP_CTA }, () =>
+test('AC-003: the free CTA offers the $0 ZIP claim and the paid tiers at configured prices, with no paywall or required call', () =>
   withM4Api(async ({ call, artifactsDir }) => {
     // The CTA is served for a real lead over a frozen artifact version, not
     // for a body-shaped fixture: seed both through their public entries.
@@ -111,7 +101,7 @@ test('AC-003: the free CTA offers the $0 ZIP claim and the paid tiers at configu
       'the CTA names the pricing config version it rendered');
   }));
 
-test('AC-003: the free tier choice and the assistance request are separate acts', { skip: SKIP_CTA }, () =>
+test('AC-003: the free tier choice and the assistance request are separate acts', () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
 
@@ -155,7 +145,7 @@ test('AC-003: the free tier choice and the assistance request are separate acts'
     assert.ok(download.bytes.subarray(0, 2).toString('latin1') === 'PK', 'the free ZIP is still served');
   }));
 
-test('AC-003: an independent customer completes the free launch from the manual ZIP with no purchase', { skip: SKIP_FREE_LAUNCH }, () =>
+test('AC-003: an independent customer completes the free launch from the manual ZIP with no purchase', () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
     const downloaded = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
@@ -199,7 +189,7 @@ test('AC-003: an independent customer completes the free launch from the manual 
     }
   }));
 
-test('AC-003: publication refuses until the import, preview, owner OAuth and explicit approval all exist', { skip: SKIP_FREE_LAUNCH }, () =>
+test('AC-003: publication refuses until the import, preview, owner OAuth and explicit approval all exist', () =>
   withM4Api(async ({ call, artifactsDir }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
     const staged = buildStagedImport({
@@ -268,7 +258,7 @@ test('AC-003: publication refuses until the import, preview, owner OAuth and exp
     assert.ok(ok(launched.status), JSON.stringify(launched.body));
   }));
 
-test('AC-003: a third import door, a bypassed validator or tampered imported bytes never stage', { skip: SKIP_FREE_LAUNCH }, () =>
+test('AC-003: a third import door, a bypassed validator or tampered imported bytes never stage', () =>
   withM4Api(async ({ call, artifactsDir }) => {
     await seedClaimWorld({ call, artifactsDir });
     const canonical = buildManualImportAttempt();

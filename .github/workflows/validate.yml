@@ -35,3 +35,4 @@ jobs:
       - run: node tests/lo-import-check.mjs
       - run: node tests/lifecycle-events-check.mjs
       - run: node tests/orders-check.mjs
+      - run: node tests/m4-acceptance-check.mjs

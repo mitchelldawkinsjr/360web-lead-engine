@@ -1,8 +1,10 @@
 # Dashboard test layout
 
 Run with `npm test` in `apps/dashboard`, or
-`npm --prefix apps/dashboard test` from the repo root:
-`node --test 'test/**/*.test.mjs'`.
+`npm --prefix apps/dashboard test` from the repo root. The entry point is
+`tests/app-test-runner.mjs`, which lists the `test/**/*.test.mjs` files itself
+and re-executes them with a local Node matching the declared engine when the
+caller is older.
 
 - `leads/` — queue and lead pages against a stub API (the dashboard never
   imports API code): escaping, allowed transitions only, forwarded actions,

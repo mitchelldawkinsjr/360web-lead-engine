@@ -4,10 +4,8 @@
 // Acceptance line (milestone M4): "unauthorized/expired/replayed claims cannot
 // access artifacts."
 //
-// These tests are written ahead of the claim, download and exchange features.
-// Every test carries a `skip` option naming what it waits for; the
-// implementing stream removes the option when the routes exist. The behavior
-// under test is contract data:
+// The wiring stream mounts these routes in the shipped app, so the suite runs
+// unskipped. The behavior under test is contract data:
 //
 //   - docs/contracts/DIRECT-ZIP-DOWNLOAD-AND-RIGHTS.md §1
 //   - docs/contracts/VERSIONED-CLAIM-EXCHANGE.md §2–§7
@@ -33,6 +31,9 @@ import {
   seedClaimStore,
   seedClaimWorld,
   withM4Api,
+  worldClaimRecord,
+  worldExchangeToken,
+  worldMintRequest,
 } from './m4-api.mjs';
 import {
   ARTIFACT_ID,
@@ -52,15 +53,7 @@ import {
   sha256Hex,
 } from '../../../../tests/helpers/m4-fixture.mjs';
 
-const SKIP_DOWNLOAD_GATE =
-  'AC-002 awaits the M4 claim/download feature: the claim-gated ZIP route and its '
-  + 'expired/revoked claim states do not exist yet. Enable by removing this skip once '
-  + 'the surface in apps/api/test/m4/README.md exists.';
 
-const SKIP_EXCHANGE =
-  'AC-002 awaits the M4 claim-exchange feature: the mint/redemption routes, the '
-  + 'consumption ledger and the store re-verification do not exist yet. Enable with the '
-  + 'download suite once the surface in apps/api/test/m4/README.md exists.';
 
 const REFUSED = (status) => [400, 401, 403, 404, 409, 410, 422].includes(status);
 const isZip = (bytes) => bytes.subarray(0, 2).toString('latin1') === 'PK';
@@ -82,7 +75,7 @@ function assertFirst(response, expectedFirst, label) {
   return envelope;
 }
 
-test('AC-002: unauthenticated, ingest-scoped, cross-tenant and unbound callers never receive the ZIP', { skip: SKIP_DOWNLOAD_GATE }, () =>
+test('AC-002: unauthenticated, ingest-scoped, cross-tenant and unbound callers never receive the ZIP', () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
     const request = buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef });
@@ -133,54 +126,38 @@ test('AC-002: unauthenticated, ingest-scoped, cross-tenant and unbound callers n
     assertNoArtifact(post, 'POST');
   }));
 
-test('AC-002: expired and revoked claims cannot download, and an invented state fails closed', { skip: SKIP_DOWNLOAD_GATE }, () =>
+test('AC-002: expired and revoked claims cannot download, and an invented state fails closed', () =>
   withM4Api(async ({ call, raw, db, artifactsDir }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
     seedArtifact(artifactsDir);
 
-    const expired = buildClaimRecord({
-      claim_id: world.claimId,
-      workspace_id: CLAIM_MANIFEST.workspace_id,
-      state: 'expired',
-    });
+    const expired = worldClaimRecord(world, { state: 'expired' });
     seedClaimStore(db, expired);
     const expiredResponse = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
     assertNoArtifact(expiredResponse, 'expired');
     assertRefused(expiredResponse, 'claim_expired', 'expired');
 
-    const revoked = buildClaimRecord({
-      claim_id: world.claimId,
-      workspace_id: CLAIM_MANIFEST.workspace_id,
-      state: 'revoked',
-    });
+    const revoked = worldClaimRecord(world, { state: 'revoked' });
     seedClaimStore(db, revoked);
     const revokedResponse = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
     assertNoArtifact(revokedResponse, 'revoked');
     assertRefused(revokedResponse, 'claim_revoked', 'revoked');
 
-    const invented = buildClaimRecord({
-      claim_id: world.claimId,
-      workspace_id: CLAIM_MANIFEST.workspace_id,
-      state: 'shared_with_partner',
-    });
+    const invented = worldClaimRecord(world, { state: 'shared_with_partner' });
     seedClaimStore(db, invented);
     const inventedResponse = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
     assertNoArtifact(inventedResponse, 'invented state');
     assertRefused(inventedResponse, 'claim_unauthorized', 'invented state');
   }));
 
-test('AC-002: a revocation after a successful download refuses the next request without clawing back the bytes already received', { skip: SKIP_DOWNLOAD_GATE }, () =>
+test('AC-002: a revocation after a successful download refuses the next request without clawing back the bytes already received', () =>
   withM4Api(async ({ call, raw, db, artifactsDir }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
     const first = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
     assert.equal(first.status, 200);
     const received = Buffer.from(first.bytes);
 
-    seedClaimStore(db, buildClaimRecord({
-      claim_id: world.claimId,
-      workspace_id: CLAIM_MANIFEST.workspace_id,
-      state: 'revoked',
-    }));
+    seedClaimStore(db, worldClaimRecord(world, { state: 'revoked' }));
 
     const after = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
     assertNoArtifact(after, 'after revocation');
@@ -191,29 +168,29 @@ test('AC-002: a revocation after a successful download refuses the next request 
     assert.ok(received.equals(buildBoundZip()), 'the previously received bytes are the bound version');
   }));
 
-test('AC-002: the mint refuses stale, future, overlong, wrong-audience, query-string and cross-tenant requests', { skip: SKIP_EXCHANGE }, () =>
+test('AC-002: the mint refuses stale, future, overlong, wrong-audience, query-string and cross-tenant requests', () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
-    await seedClaimWorld({ call, artifactsDir });
+    const world = await seedClaimWorld({ call, artifactsDir });
     const now = Math.floor(EXCHANGE_NOW_MS / 1000);
 
     // The canonical bridge request mints one opaque token.
-    const good = await mint(raw, buildMintRequest());
+    const good = await mint(raw, worldMintRequest(world));
     assert.equal(good.status, 200, `canonical mint failed: ${JSON.stringify(good.json)}`);
     assert.ok(typeof good.json?.token === 'string' && good.json.token.length > 0, 'the mint answers an opaque token');
 
-    const stale = await mint(raw, buildMintRequest({ iat: now - 300, exp: now - 240 }));
+    const stale = await mint(raw, worldMintRequest(world, { iat: now - 300, exp: now - 240 }));
     assertRefused(stale, 'exchange_request_invalid', 'stale request');
 
-    const future = await mint(raw, buildMintRequest({ iat: now + 60, exp: now + 120 }));
+    const future = await mint(raw, worldMintRequest(world, { iat: now + 60, exp: now + 120 }));
     assertRefused(future, 'exchange_request_invalid', 'request before its own window');
 
-    const overlong = await mint(raw, buildMintRequest({ iat: now, exp: now + 3600 }));
+    const overlong = await mint(raw, worldMintRequest(world, { iat: now, exp: now + 3600 }));
     assertRefused(overlong, 'exchange_request_invalid', 'overlong window');
 
-    const wrongAudience = await mint(raw, buildMintRequest({ aud: 'another-provider' }));
+    const wrongAudience = await mint(raw, worldMintRequest(world, { aud: 'another-provider' }));
     assertRefused(wrongAudience, 'exchange_audience_mismatch', 'wrong audience');
 
-    const query = await raw('POST', `${ROUTES.mint}?claim_id=${encodeURIComponent(buildMintRequest().claim_id)}`,
+    const query = await raw('POST', `${ROUTES.mint}?claim_id=${encodeURIComponent(world.claimId)}`,
       { body: { request: 'sealed' } });
     assertRefused(query, 'exchange_route_forbidden', 'query string on mint');
 
@@ -222,30 +199,30 @@ test('AC-002: the mint refuses stale, future, overlong, wrong-audience, query-st
 
     // A client-supplied artifact id/digest is cross-checked against the
     // workspace's own record; it cannot address another version.
-    const wrongVersion = await mint(raw, buildMintRequest({
+    const wrongVersion = await mint(raw, worldMintRequest(world, {
       artifact_id: 'c9e8d1f0-5a6b-4c7d-9e0f-1a2b3c4d5e6f',
     }));
     assertRefused(wrongVersion, 'artifact_version_mismatch', 'wrong artifact version');
 
-    const wrongDigest = await mint(raw, buildMintRequest({ bundle_sha256: '0'.repeat(64) }));
+    const wrongDigest = await mint(raw, worldMintRequest(world, { bundle_sha256: '0'.repeat(64) }));
     assertRefused(wrongDigest, 'artifact_version_mismatch', 'tampered digest');
 
     // The tenant binding: a request for another workspace's claim is not a
     // match at all, whatever its seal says.
-    const crossTenant = await mint(raw, buildMintRequest({ workspace_id: WORKSPACE_B }));
+    const crossTenant = await mint(raw, worldMintRequest(world, { workspace_id: WORKSPACE_B }));
     assertRefused(crossTenant, 'claim_unauthorized', 'cross-tenant mint');
 
     // The mint is repeatable by design: a lost response retries to a fresh
     // token bound to the same record, never a shortcut around a refusal.
-    const retried = await mint(raw, buildMintRequest());
+    const retried = await mint(raw, worldMintRequest(world));
     assert.equal(retried.status, 200, 'a lost mint response retries');
     assert.notEqual(retried.json.token, good.json.token, 'the retry is a fresh mint');
   }));
 
-test('AC-002: a redeemed token retries to the identical delivery inside its window and is a replay after it', { skip: SKIP_EXCHANGE }, () =>
+test('AC-002: a redeemed token retries to the identical delivery inside its window and is a replay after it', () =>
   withM4Api(async ({ call, raw, clock, artifactsDir }) => {
-    await seedClaimWorld({ call, artifactsDir });
-    const token = (await mint(raw, buildMintRequest())).json.token;
+    const world = await seedClaimWorld({ call, artifactsDir });
+    const token = (await mint(raw, worldMintRequest(world))).json.token;
 
     const first = await redeem(raw, token);
     assert.equal(first.status, 200, `first redemption failed: ${JSON.stringify(first.json)}`);
@@ -270,41 +247,46 @@ test('AC-002: a redeemed token retries to the identical delivery inside its wind
     assertNoArtifact(replay, 'replay after window');
     assertRefused(replay, 'exchange_replay_denied', 'replay after window');
 
-    // A token never consumed and past its window simply died unused.
-    const unused = (await mint(raw, buildMintRequest())).json.token;
+    // A token never consumed and past its window simply died unused. Mint it
+    // in the live window (the clock already moved past the fixture's own
+    // mint window above), then let its 60-second life pass.
+    const unused = (await mint(raw, worldMintRequest(world, {
+      iat: Math.floor(clock.nowMs() / 1000),
+      exp: Math.floor(clock.nowMs() / 1000) + 60,
+    }))).json.token;
     clock.advanceSeconds(61);
     const expired = await redeem(raw, unused);
     assertNoArtifact(expired, 'unused expired token');
     assertRefused(expired, 'exchange_token_expired', 'unused expired token');
   }));
 
-test('AC-002: a token presented before its own iat, for another audience or with an extra identity field refuses', { skip: SKIP_EXCHANGE }, () =>
+test('AC-002: a token presented before its own iat, for another audience or with an extra identity field refuses', () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
-    await seedClaimWorld({ call, artifactsDir });
-    const base = buildExchangeToken();
+    const world = await seedClaimWorld({ call, artifactsDir });
+    const base = worldExchangeToken(world);
     const now = Math.floor(EXCHANGE_NOW_MS / 1000);
 
-    const future = sealRecord(buildExchangeToken({ iat: now + 30, exp: now + 60 }), EXCHANGE_TOKEN_AAD);
+    const future = sealRecord(worldExchangeToken(world, { iat: now + 30, exp: now + 60 }), EXCHANGE_TOKEN_AAD);
     const beforeIat = await redeem(raw, future);
     assertNoArtifact(beforeIat, 'before iat');
     assertRefused(beforeIat, 'exchange_token_invalid', 'before iat');
 
-    const foreign = sealRecord(buildExchangeToken({ aud: 'another-provider' }), EXCHANGE_TOKEN_AAD);
+    const foreign = sealRecord(worldExchangeToken(world, { aud: 'another-provider' }), EXCHANGE_TOKEN_AAD);
     const wrongAudience = await redeem(raw, foreign);
     assertNoArtifact(wrongAudience, 'wrong audience');
     assertRefused(wrongAudience, 'exchange_audience_mismatch', 'wrong audience');
 
-    const withOwner = sealRecord({ ...buildExchangeToken(), owner_ref: base.claim_id }, EXCHANGE_TOKEN_AAD);
+    const withOwner = sealRecord({ ...base, owner_ref: base.claim_id }, EXCHANGE_TOKEN_AAD);
     const identity = await redeem(raw, withOwner);
     assertNoArtifact(identity, 'identity on token');
     assertRefused(identity, 'exchange_token_malformed', 'identity on token');
 
-    const longLife = sealRecord(buildExchangeToken({ iat: now, exp: now + 3600 }), EXCHANGE_TOKEN_AAD);
+    const longLife = sealRecord(worldExchangeToken(world, { iat: now, exp: now + 3600 }), EXCHANGE_TOKEN_AAD);
     const overlong = await redeem(raw, longLife);
     assertNoArtifact(overlong, 'overlong token');
     assertRefused(overlong, 'exchange_token_invalid', 'overlong token');
 
-    const wrongPurpose = sealRecord(buildExchangeToken(), 'lead-engine-claim-ticket:v1');
+    const wrongPurpose = sealRecord(base, 'lead-engine-claim-ticket:v1');
     const purpose = await redeem(raw, wrongPurpose);
     assertNoArtifact(purpose, 'wrong purpose');
     assertRefused(purpose, 'exchange_token_invalid', 'wrong purpose');
@@ -322,38 +304,32 @@ test('AC-002: a token presented before its own iat, for another audience or with
     }
   }));
 
-test('AC-002: expiry or revocation between the mint and the counter refuses at the counter', { skip: SKIP_EXCHANGE }, () =>
+test('AC-002: expiry or revocation between the mint and the counter refuses at the counter', () =>
   withM4Api(async ({ call, raw, db, clock, artifactsDir }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
 
     // Revocation after a successful mint still lands at the counter: the
     // record is re-read, never cached from the mint (exchange §4 row 7/9).
-    const token = (await mint(raw, buildMintRequest())).json.token;
-    seedClaimStore(db, buildClaimRecord({
-      claim_id: world.claimId,
-      workspace_id: CLAIM_MANIFEST.workspace_id,
-      state: 'revoked',
-    }));
+    const token = (await mint(raw, worldMintRequest(world))).json.token;
+    seedClaimStore(db, worldClaimRecord(world, { state: 'revoked' }));
     const revoked = await redeem(raw, token);
     assertNoArtifact(revoked, 'revoked between mint and redeem');
     assertRefused(revoked, 'claim_revoked', 'revoked between mint and redeem');
 
     // The claim's own owner-facing lifetime passing between mint and
     // redemption is expiry, whatever the state row still says.
-    seedClaimStore(db, buildClaimRecord({
-      claim_id: world.claimId,
-      workspace_id: CLAIM_MANIFEST.workspace_id,
+    seedClaimStore(db, worldClaimRecord(world, {
       state: 'presented',
       iat: Math.floor(clock.nowMs() / 1000) - 120,
       exp: Math.floor(clock.nowMs() / 1000) - 60,
     }));
-    const freshToken = (await mint(raw, buildMintRequest({
+    const freshToken = (await mint(raw, worldMintRequest(world, {
       iat: Math.floor(clock.nowMs() / 1000),
       exp: Math.floor(clock.nowMs() / 1000) + 60,
     }))).json?.token;
     // The mint above must itself refuse on the expired record; if it did, a
     // token sealed directly shows the counter reaches the same rule.
-    const sealed = freshToken ?? sealRecord(buildExchangeToken({
+    const sealed = freshToken ?? sealRecord(worldExchangeToken(world, {
       iat: Math.floor(clock.nowMs() / 1000),
       exp: Math.floor(clock.nowMs() / 1000) + 60,
     }), EXCHANGE_TOKEN_AAD);
@@ -362,10 +338,10 @@ test('AC-002: expiry or revocation between the mint and the counter refuses at t
     assertRefused(expired, 'claim_expired|exchange_token_expired', 'claim expired between mint and redeem');
   }));
 
-test('AC-002: a failed store verification consumes nothing; restoring the bytes lets the same token deliver first', { skip: SKIP_EXCHANGE }, () =>
+test('AC-002: a failed store verification consumes nothing; restoring the bytes lets the same token deliver first', () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
-    await seedClaimWorld({ call, artifactsDir });
-    const token = (await mint(raw, buildMintRequest())).json.token;
+    const world = await seedClaimWorld({ call, artifactsDir });
+    const token = (await mint(raw, worldMintRequest(world))).json.token;
     const stored = `${artifactsDir}/${ARTIFACT_ID}/files/index.html`;
     const original = fs.readFileSync(stored);
 
@@ -384,10 +360,10 @@ test('AC-002: a failed store verification consumes nothing; restoring the bytes 
     assert.ok(afterRestore.bytes.equals(buildBoundZip()), 'the restored archive is the exact bound version');
   }));
 
-test('AC-002: duplicate and concurrent redemptions produce exactly one first delivery of identical bytes', { skip: SKIP_EXCHANGE }, () =>
+test('AC-002: duplicate and concurrent redemptions produce exactly one first delivery of identical bytes', () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
-    await seedClaimWorld({ call, artifactsDir });
-    const token = (await mint(raw, buildMintRequest())).json.token;
+    const world = await seedClaimWorld({ call, artifactsDir });
+    const token = (await mint(raw, worldMintRequest(world))).json.token;
 
     const [a, b] = await Promise.all([redeem(raw, token), redeem(raw, token)]);
     assert.equal(a.status, 200, `concurrent redemption A: ${JSON.stringify(a.json)}`);
@@ -410,11 +386,11 @@ test('AC-002: duplicate and concurrent redemptions produce exactly one first del
     assert.ok(retry.bytes.equals(a.bytes));
   }));
 
-test('AC-002: a cross-tenant exchange token never resolves another workspace’s claim', { skip: SKIP_EXCHANGE }, () =>
+test('AC-002: a cross-tenant exchange token never resolves another workspace’s claim', () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
-    await seedClaimWorld({ call, artifactsDir });
+    const world = await seedClaimWorld({ call, artifactsDir });
     const now = Math.floor(EXCHANGE_NOW_MS / 1000);
-    const foreign = sealRecord(buildExchangeToken({
+    const foreign = sealRecord(worldExchangeToken(world, {
       workspace_id: WORKSPACE_B,
       iat: now,
       exp: now + 60,

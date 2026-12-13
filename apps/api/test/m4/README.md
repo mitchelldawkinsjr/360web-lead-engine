@@ -23,36 +23,35 @@ AC-003 (the gate does not call `apps/preview` directly).
 
 | AC line | File | Status today |
 |---|---|---|
-| AC-001 — verified owner downloads the exact bound ZIP, byte-identically and repeatably | `ac-001.verified-owner.test.mjs` | awaiting the M4 claim/download slices |
-| AC-001 — a tampered or replaced stored version refuses and serves no bytes | `ac-001.verified-owner.test.mjs` | awaiting the M4 claim/download slices |
-| AC-001 — the claim is idempotent and bound to workspace, claimant and one immutable version | `ac-001.verified-owner.test.mjs` | awaiting the M4 claim-binding slice |
-| AC-001 — no link, visit or other workspace verifies an owner | `ac-001.verified-owner.test.mjs` | awaiting the M4 verification/binding slices |
-| AC-001 — the optional L&O offer never gates the download; unavailable mode keeps manual upload | `ac-001.verified-owner.test.mjs` | awaiting the M4 download/adapter slices |
-| AC-001 — imported bytes and the approved private preview are the downloaded ZIP bytes | `ac-001.verified-owner.test.mjs` | awaiting the M4 L&O import slice |
-| AC-001 — the binding and bytes survive a restart over the same store | `ac-001.verified-owner.test.mjs` | awaiting the M4 claim/download slices |
-| AC-002 — anonymous, ingest-scoped, cross-tenant and unbound callers never receive the ZIP | `ac-002.unauthorized-artifacts.test.mjs` | awaiting the M4 download slice |
-| AC-002 — expired, revoked and invented claim states fail closed | `ac-002.unauthorized-artifacts.test.mjs` | awaiting the M4 download slice |
-| AC-002 — revocation after a successful download refuses the next request; received bytes stay owned | `ac-002.unauthorized-artifacts.test.mjs` | awaiting the M4 download slice |
-| AC-002 — the mint refuses stale/future/overlong/wrong-audience/query/cross-tenant requests | `ac-002.unauthorized-artifacts.test.mjs` | awaiting the M4 exchange slice |
-| AC-002 — an in-window retry is the identical delivery; after the window it is a replay denial | `ac-002.unauthorized-artifacts.test.mjs` | awaiting the M4 exchange slice |
-| AC-002 — a token before its `iat`, for another audience, or with an extra identity field refuses | `ac-002.unauthorized-artifacts.test.mjs` | awaiting the M4 exchange slice |
-| AC-002 — expiry or revocation between mint and counter refuses at the counter | `ac-002.unauthorized-artifacts.test.mjs` | awaiting the M4 exchange slice |
-| AC-002 — a failed store verification consumes nothing; restored bytes deliver first | `ac-002.unauthorized-artifacts.test.mjs` | awaiting the M4 exchange slice |
-| AC-002 — duplicate/concurrent redemptions produce exactly one first delivery | `ac-002.unauthorized-artifacts.test.mjs` | awaiting the M4 exchange slice |
-| AC-002 — a cross-tenant exchange token resolves nothing | `ac-002.unauthorized-artifacts.test.mjs` | awaiting the M4 exchange slice |
-| AC-002 — pure gate properties: states, request shape, counter re-read, window, idempotent binding | `ac-002.claim-gates.property.test.mjs` | awaiting the M4 slices (rules already exist) |
-| AC-003 — the CTA offers $0/guided/done-for-you at configured prices, with no paywall or required call | `ac-003.free-launch.test.mjs` | awaiting the M4 CTA slice |
-| AC-003 — the free tier choice and the assistance request are separate acts | `ac-003.free-launch.test.mjs` | awaiting the M4 CTA slice |
-| AC-003 — an independent customer completes the free launch from the manual ZIP with no purchase | `ac-003.free-launch.test.mjs` | awaiting the M4 adapter/import slice |
-| AC-003 — publication refuses until import, preview, owner OAuth and explicit approval all exist | `ac-003.free-launch.test.mjs` | awaiting the M4 adapter/import slice |
-| AC-003 — a third import door, a bypassed validator or tampered bytes never stage | `ac-003.free-launch.test.mjs` | awaiting the M4 adapter/import slice |
-| AC-003 — pure gate properties: no purchase/credential field, free-route gates, content preservation, G6 snapshot, free tier | `ac-003.free-launch.property.test.mjs` | awaiting the M4 slices (rules already exist) |
+| AC-001 — verified owner downloads the exact bound ZIP, byte-identically and repeatably | `ac-001.verified-owner.test.mjs` | Wired; run by the app suite |
+| AC-001 — a tampered or replaced stored version refuses and serves no bytes | `ac-001.verified-owner.test.mjs` | Wired; run by the app suite |
+| AC-001 — the claim is idempotent and bound to workspace, claimant and one immutable version | `ac-001.verified-owner.test.mjs` | Wired; run by the app suite |
+| AC-001 — no link, visit or other workspace verifies an owner | `ac-001.verified-owner.test.mjs` | Wired; run by the app suite |
+| AC-001 — the optional L&O offer never gates the download; unavailable mode keeps manual upload | `ac-001.verified-owner.test.mjs` | Wired; run by the app suite |
+| AC-001 — imported bytes and the approved private preview are the downloaded ZIP bytes | `ac-001.verified-owner.test.mjs` | Wired; run by the app suite |
+| AC-001 — the binding and bytes survive a restart over the same store | `ac-001.verified-owner.test.mjs` | Wired; run by the app suite |
+| AC-002 — anonymous, ingest-scoped, cross-tenant and unbound callers never receive the ZIP | `ac-002.unauthorized-artifacts.test.mjs` | Wired; run by the app suite |
+| AC-002 — expired, revoked and invented claim states fail closed | `ac-002.unauthorized-artifacts.test.mjs` | Wired; run by the app suite |
+| AC-002 — revocation after a successful download refuses the next request; received bytes stay owned | `ac-002.unauthorized-artifacts.test.mjs` | Wired; run by the app suite |
+| AC-002 — the mint refuses stale/future/overlong/wrong-audience/query/cross-tenant requests | `ac-002.unauthorized-artifacts.test.mjs` | Wired; run by the app suite |
+| AC-002 — an in-window retry is the identical delivery; after the window it is a replay denial | `ac-002.unauthorized-artifacts.test.mjs` | Wired; run by the app suite |
+| AC-002 — a token before its `iat`, for another audience, or with an extra identity field refuses | `ac-002.unauthorized-artifacts.test.mjs` | Wired; run by the app suite |
+| AC-002 — expiry or revocation between mint and counter refuses at the counter | `ac-002.unauthorized-artifacts.test.mjs` | Wired; run by the app suite |
+| AC-002 — a failed store verification consumes nothing; restored bytes deliver first | `ac-002.unauthorized-artifacts.test.mjs` | Wired; run by the app suite |
+| AC-002 — duplicate/concurrent redemptions produce exactly one first delivery | `ac-002.unauthorized-artifacts.test.mjs` | Wired; run by the app suite |
+| AC-002 — a cross-tenant exchange token resolves nothing | `ac-002.unauthorized-artifacts.test.mjs` | Wired; run by the app suite |
+| AC-002 — pure gate properties: states, request shape, counter re-read, window, idempotent binding | `ac-002.claim-gates.property.test.mjs` | Wired; run by the app suite |
+| AC-003 — the CTA offers $0/guided/done-for-you at configured prices, with no paywall or required call | `ac-003.free-launch.test.mjs` | Wired; run by the app suite |
+| AC-003 — the free tier choice and the assistance request are separate acts | `ac-003.free-launch.test.mjs` | Wired; run by the app suite |
+| AC-003 — an independent customer completes the free launch from the manual ZIP with no purchase | `ac-003.free-launch.test.mjs` | Wired; run by the app suite |
+| AC-003 — publication refuses until import, preview, owner OAuth and explicit approval all exist | `ac-003.free-launch.test.mjs` | Wired; run by the app suite |
+| AC-003 — a third import door, a bypassed validator or tampered bytes never stage | `ac-003.free-launch.test.mjs` | Wired; run by the app suite |
+| AC-003 — pure gate properties: no purchase/credential field, free-route gates, content preservation, G6 snapshot, free tier | `ac-003.free-launch.property.test.mjs` | Wired; run by the app suite |
 
-Each test carries a Node `skip` option naming the stream that turns it on.
-The implementing stream removes the option when its surface lands. If the
-landed shape differs, adjust the declared surface in `m4-api.mjs` and this
-README **first**; the contract behavior asserted by the tests is not
-adjustable here.
+The wiring stream (I) mounted the M4 routes in the shipped apps, so these
+tests run unskipped. If the landed shape differs, adjust the declared surface
+in `m4-api.mjs` and this README **first**; the contract behavior asserted by
+the tests is not adjustable here.
 
 ## Declared surface
 
@@ -71,6 +70,10 @@ workspace and actor come from the bearer token, never a body.
   (`tests/helpers/m4-fixture.mjs` `seedArtifact` writes this layout).
 - `claimExchangeKeyHex` — the rehearsal-only 64-hex AES-256-GCM key. Never an
   environment key.
+- `claimCtaPricing` — the frozen claim-CTA fixture's offer values projected
+  into a `claim-pricing-config` record, so the CTA proves configured prices
+  rather than a hardcoded table. A deployment supplies the same record through
+  `CLAIM_CTA_PRICING_CONFIG` / `CLAIM_CTA_PRICING_FILE`.
 - `launchAdapterMode: 'mock'` — the L&O adapter port runs against the mock.
 - The harness clock is passed as `createApp`'s `now` option; the exchange
   windows are proved by advancing it (no sleeping).
@@ -89,7 +92,7 @@ workspace and actor come from the bearer token, never a body.
 | `POST /v1/claim-cta/tier-choice` | admin bearer | `{ choice }` | the recorded tier choice |
 | `POST /v1/claim-cta/assistance` | admin bearer | `{ assistance }` | the recorded assistance request |
 | `POST /v1/claim-exchange/mint` | sealed request (no bearer) | `{ request: <sealed blob> }` | `{ token: <sealed opaque blob> }` |
-| `POST /v1/claim-exchange/redeem` | sealed token (no bearer) | `{ token }` | the ZIP bytes; the delivery envelope rides `x-claim-exchange-delivery` as base64url JSON |
+| `POST /v1/claim-exchange/redeem` | sealed token (no bearer) | `{ token }` | `{ delivery, first, bundle_zip_base64 }` |
 | `POST /v1/launch-and-own/imports` | admin bearer | `{ attempt }` | the staged import (`staged` or the bare record) |
 | `POST /v1/launch-and-own/publications` | admin bearer | `{ attempt }` | the launch authorization (`launch` or the bare record) |
 | `GET /v1/lifecycle-events` | admin bearer | `claim_id` | the claim's events under `events`, `results` or `rows` |
@@ -108,18 +111,25 @@ per-purpose AAD (`lead-engine-claim-exchange-request:v1`,
 
 ### Exchange delivery envelope
 
-`x-claim-exchange-delivery` is base64url-encoded JSON:
+A successful redemption answers `application/json`:
 
 ```json
 {
-  "schema_version": 1,
-  "kind": "claim-exchange-delivery",
-  "exchange_id": "xch_<20 lowercase hex>",
-  "manifest": { "...": "the frozen out-of-band manifest" },
-  "bundle_zip_sha256": "<64 hex of the bytes in this response>",
-  "first": true
+  "delivery": {
+    "schema_version": 1,
+    "kind": "claim-exchange-delivery",
+    "exchange_id": "xch_<20 lowercase hex>",
+    "manifest": { "...": "the frozen out-of-band manifest" },
+    "bundle_zip_sha256": "<64 hex of the decoded ZIP bytes>"
+  },
+  "first": true,
+  "bundle_zip_base64": "<the stored bundle.zip>"
 }
 ```
+
+The manifest never rides a header: at the handoff limits (128 files, 240-char
+paths) it overflows default client and proxy header buffers. `redeem` in
+`m4-api.mjs` decodes the archive into `bytes` for the suites.
 
 An in-window retry returns the identical bytes and envelope with
 `first: false`; an at/after-`exp` replay returns no bytes and refuses

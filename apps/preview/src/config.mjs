@@ -19,5 +19,13 @@ export function loadConfig(env = process.env) {
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
     throw new Error(`PORT must be an integer between 0 and 65535, got: ${env.PORT}`);
   }
-  return { host, port };
+  // The preview link/serve knobs. They stay absent until configured so the
+  // scaffold still starts for /healthz without inventing an artifact root.
+  const preview = {
+    projectionFile: env.PREVIEW_PROJECTION_FILE ?? null,
+    artifactRoot: env.PREVIEW_ARTIFACT_ROOT ?? null,
+    now: env.PREVIEW_NOW ?? null,
+  };
+  const hasPreview = Object.values(preview).some((value) => value !== null);
+  return { host, port, ...(hasPreview ? { preview } : {}) };
 }
