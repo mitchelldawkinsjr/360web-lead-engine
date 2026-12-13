@@ -8,7 +8,9 @@
 // bearer token; the query string can name a lead, never a workspace.
 //
 //   GET  /v1/notifications?lead_id=       one lead's notification records
-//   POST /v1/notifications/handoffs       claim the next paced n8n handoff
+//   POST /v1/notifications/handoffs       lease the next paced n8n handoff
+//   POST /v1/notifications/handoffs/ack?notification_id=
+//                                         workflow confirms the operator channel succeeded
 //
 // The handoff is a pull: n8n calls it with a Header Auth credential (never a
 // token in workflow JSON) and dedupes by notification_id. Nothing here sends
@@ -16,6 +18,7 @@
 
 import {
   NOTIFICATION_RECORD_TABLE,
+  ackHandoff,
   claimDueHandoffs,
   ensureNotificationSchema,
   listNotifications,
@@ -25,12 +28,14 @@ import {
 export const NOTIFICATION_PATHS = Object.freeze({
   notifications: '/v1/notifications',
   handoffs: '/v1/notifications/handoffs',
+  ack: '/v1/notifications/handoffs/ack',
 });
 
 /** The declared surface, for the wiring stream and the scope probe. */
 export const NOTIFICATION_ROUTES = Object.freeze([
   { method: 'GET', path: NOTIFICATION_PATHS.notifications, body: false },
   { method: 'POST', path: NOTIFICATION_PATHS.handoffs, body: false },
+  { method: 'POST', path: NOTIFICATION_PATHS.ack, body: false },
 ]);
 
 /**
@@ -67,6 +72,16 @@ export function registerNotificationRoutes({ add, scoped, db, config = {} } = {}
       return { status, body: { error: result.refusal } };
     }
     return { status: 200, body: { handoffs: result.handoffs } };
+  }));
+
+  add('POST', NOTIFICATION_PATHS.ack, admin((ctx, _req, url) => {
+    const at = typeof ctx.now === 'function' ? ctx.now() : new Date().toISOString();
+    const id = (url.searchParams.get('notification_id') ?? '').trim();
+    const result = ackHandoff(db, ctx.workspaceId, id, { now: at });
+    if (!result.ok) {
+      return { status: result.refusal === 'handoff_not_offered' ? 404 : 422, body: { error: result.refusal } };
+    }
+    return { status: 200, body: { acknowledged: true } };
   }));
 
   return { table: NOTIFICATION_RECORD_TABLE };

@@ -26,7 +26,16 @@ link. Any recipient-shaped field or preview-origin link refuses
 | Method | Path | Scope | Purpose |
 |---|---|---|---|
 | `GET` | `/v1/notifications?lead_id=` | admin | one lead's notification records (the contract allowlist) |
-| `POST` | `/v1/notifications/handoffs` | admin | claim the next paced n8n handoff (one per six-minute slot, at most ten per rolling hour) |
+| `POST` | `/v1/notifications/handoffs` | admin | lease the next paced n8n handoff (one per six-minute slot, at most ten offers per rolling hour, re-offers included) |
+| `POST` | `/v1/notifications/handoffs/ack?notification_id=` | admin | the workflow confirms the operator channel succeeded; only an offered notification of the token's workspace can be acknowledged; idempotent |
+
+A handoff is a lease, not a delivery. Offers are recorded in
+`engagement_notification_offer`; acknowledgements in
+`engagement_notification_handoff`. An unacknowledged offer is offered again
+after the lease (10 minutes, `notifications.handoffLeaseMs`), still inside the
+spacing and the ten-per-hour cap, so a lost response or a failed operator
+webhook never drops a notification. Delivery is at-least-once: an ack that
+fails after a successful ping can ping the operator twice.
 
 The workspace always comes from the bearer token; `lead_id` is the only query
 input.

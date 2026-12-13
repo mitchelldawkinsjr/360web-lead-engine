@@ -50,7 +50,7 @@
       "position": [480, 300],
       "id": "36000000-0000-4000-8000-050000000004",
       "parameters": {
-        "jsCode": "// One ping per notification_id, and never a payload that could address a\n// prospect or point at the untrusted preview origin. A retrying queue or a\n// repeated poll redelivers the same id; this node drops it.\nconst seen = $getWorkflowStaticData('global');\nif (!Array.isArray(seen.notificationIds)) seen.notificationIds = [];\nconst seenSet = new Set(seen.notificationIds);\nconst forbidden = ['to', 'cc', 'bcc', 'contact_email', 'phone', 'recipient_email', 'preview_url', 'preview_token', 'token', 'body'];\nconst unsafe = (payload) => {\n  if (!payload || typeof payload !== 'object') return true;\n  if (forbidden.some((field) => field in payload)) return true;\n  if (typeof payload.dashboard_url !== 'string') return true;\n  if (/preview|token/i.test(payload.dashboard_url)) return true;\n  return !/^https:\\/\\/[a-z0-9][a-z0-9.-]*\\/w\\/[^/]+\\/leads\\/[^/]+\\/follow-up$/i.test(payload.dashboard_url);\n};\nconst out = [];\nfor (const item of $input.all()) {\n  const handoffs = Array.isArray(item.json.handoffs) ? item.json.handoffs : [];\n  for (const payload of handoffs) {\n    if (typeof payload.notification_id !== 'string' || seenSet.has(payload.notification_id)) continue;\n    if (unsafe(payload)) continue;\n    seenSet.add(payload.notification_id);\n    out.push({ json: payload });\n  }\n}\nseen.notificationIds = [...seenSet].slice(-5000);\nreturn out;"
+        "jsCode": "// Drop any payload that could address a prospect or point at the untrusted\n// preview origin, and any duplicate id inside one execution. Cross-run\n// redelivery is the API's job: a handoff stays pending until the acknowledge\n// node succeeds, so a failed operator ping is offered again after its lease.\nconst seenSet = new Set();\nconst forbidden = ['to', 'cc', 'bcc', 'contact_email', 'phone', 'recipient_email', 'preview_url', 'preview_token', 'token', 'body'];\nconst unsafe = (payload) => {\n  if (!payload || typeof payload !== 'object') return true;\n  if (forbidden.some((field) => field in payload)) return true;\n  if (typeof payload.dashboard_url !== 'string') return true;\n  if (/preview|token/i.test(payload.dashboard_url)) return true;\n  return !/^https:\\/\\/[a-z0-9][a-z0-9.-]*\\/w\\/[^/]+\\/leads\\/[^/]+\\/follow-up$/i.test(payload.dashboard_url);\n};\nconst out = [];\nfor (const item of $input.all()) {\n  const handoffs = Array.isArray(item.json.handoffs) ? item.json.handoffs : [];\n  for (const payload of handoffs) {\n    if (typeof payload.notification_id !== 'string' || seenSet.has(payload.notification_id)) continue;\n    if (unsafe(payload)) continue;\n    seenSet.add(payload.notification_id);\n    out.push({ json: payload });\n  }\n}\nreturn out;"
       },
       "notes": "Informs a human. It never resolves, guesses or stores a prospect recipient."
     },
@@ -73,6 +73,23 @@
         "genericAuthType": "httpHeaderAuth"
       },
       "notes": "The workspace's own operator channel (chat, push or email relay), configured in n8n. No prospect address exists in the payload. A human still sends every outreach draft manually."
+    },
+    {
+      "name": "Acknowledge handoff",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 300],
+      "id": "36000000-0000-4000-8000-050000000006",
+      "parameters": {
+        "method": "POST",
+        "url": "=REPLACE_WITH_API_ORIGIN/v1/notifications/handoffs/ack?notification_id={{ encodeURIComponent($('Dedupe notifications').item.json.notification_id) }}",
+        "options": {
+          "timeout": 15000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "notes": "Runs only after the operator channel succeeded. Without this call the API offers the notification again once its lease expires, so a failed ping is never silently lost."
     }
   ],
   "connections": {
@@ -114,6 +131,17 @@
         [
           {
             "node": "Notify operator channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify operator channel": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge handoff",
             "type": "main",
             "index": 0
           }

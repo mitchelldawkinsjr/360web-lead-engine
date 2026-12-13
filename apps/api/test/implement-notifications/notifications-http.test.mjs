@@ -16,7 +16,9 @@ import { buildEventRecord } from '../../../../tests/helpers/m3-fixture.mjs';
 import { TOKENS, WORKSPACE, OTHER_WORKSPACE } from '../helpers.mjs';
 import {
   NOTIFICATION_HANDOFF_TABLE,
+  NOTIFICATION_OFFER_TABLE,
   NOTIFICATION_RECORD_TABLE,
+  ackHandoff,
   claimDueHandoffs,
   listNotifications,
   recordNotifications,
@@ -147,7 +149,9 @@ test('the n8n handoff is composed from the allowlist, paced, and refuses a prosp
     assert.ok(payload.dashboard_url.includes(encodeURIComponent(WORKSPACE)));
     assert.ok(payload.dashboard_url.includes(encodeURIComponent(leadId)));
     assert.ok(!/preview|token/i.test(payload.dashboard_url));
-    assert.equal(db.prepare(`SELECT count(*) AS n FROM ${NOTIFICATION_HANDOFF_TABLE}`).get().n, 1);
+    assert.equal(db.prepare(`SELECT count(*) AS n FROM ${NOTIFICATION_OFFER_TABLE}`).get().n, 1);
+    assert.equal(db.prepare(`SELECT count(*) AS n FROM ${NOTIFICATION_HANDOFF_TABLE}`).get().n, 0,
+      'an offer is not a delivery: nothing is acknowledged until the workflow says so');
 
     const immediate = await claim(call);
     assert.deepEqual(immediate.body.handoffs, [], 'the next handoff waits out the six-minute spacing');
@@ -157,8 +161,8 @@ test('the n8n handoff is composed from the allowlist, paced, and refuses a prosp
       config: { notifications: { dashboardUrlTemplate: 'https://previews.example.invalid/w/{workspace_id}/leads/{lead_id}/follow-up' } },
     });
     assert.deepEqual(wrongOrigin, { ok: false, refusal: 'handoff_wrong_origin' });
-    assert.equal(db.prepare(`SELECT count(*) AS n FROM ${NOTIFICATION_HANDOFF_TABLE}`).get().n, 1,
-      'a refused template hands nothing off');
+    assert.equal(db.prepare(`SELECT count(*) AS n FROM ${NOTIFICATION_OFFER_TABLE}`).get().n, 1,
+      'a refused template offers nothing');
   }));
 
 test('workspace pacing hands off in order, at least six minutes apart and at most ten per rolling hour', () =>
@@ -179,6 +183,7 @@ test('workspace pacing hands off in order, at least six minutes apart and at mos
       assert.equal(result.ok, true, JSON.stringify(result));
       assert.equal(result.handoffs.length, 1, `slot ${slot} hands off exactly one`);
       claimed.push({ at: Date.parse(now), id: result.handoffs[0].notification_id });
+      assert.equal(ackHandoff(db, WORKSPACE, result.handoffs[0].notification_id, { now }).ok, true);
     }
     assert.equal(new Set(claimed.map((row) => row.id)).size, 10, 'pacing never re-hands one notification');
     for (let index = 1; index < claimed.length; index += 1) {
@@ -200,6 +205,89 @@ test('workspace pacing hands off in order, at least six minutes apart and at mos
 
     const stored = listNotifications(db, WORKSPACE, leadId);
     assert.equal(stored.length, 25, 'overflow waits in the record, never dropped or edited');
+  }));
+
+const ISO = (ms) => new Date(ms).toISOString();
+const CONFIG = { notifications: { dashboardUrlTemplate: DASHBOARD_TEMPLATE } };
+
+test('F-001: an unacknowledged handoff is re-offered after its lease, under the same hourly cap', () =>
+  withNotificationsApi(async ({ call, db }) => {
+    const leadId = await seedLead(call, TOKENS.ingest);
+    const base = Date.parse('2026-12-12T00:00:00.000Z');
+    recordNotifications(db, {
+      workspace_id: WORKSPACE,
+      lead_ref: leadId,
+      events: [
+        event('assistance_request', { leadId, at: ISO(base) }),
+        event('consultation_request', { leadId, at: ISO(base + 1000), channelKind: 'phone', recordedBy: 'operator:fixture' }),
+      ],
+    });
+
+    const first = claimDueHandoffs(db, WORKSPACE, { now: ISO(base), config: CONFIG });
+    assert.equal(first.handoffs.length, 1);
+    const lostId = first.handoffs[0].notification_id;
+
+    // The response is lost / the operator webhook fails: nothing acknowledges.
+    const insideSpacing = claimDueHandoffs(db, WORKSPACE, { now: ISO(base + 5 * 60 * 1000), config: CONFIG });
+    assert.deepEqual(insideSpacing.handoffs, [], 'inside the spacing window nothing is offered');
+    const insideLease = claimDueHandoffs(db, WORKSPACE, { now: ISO(base + 7 * 60 * 1000), config: CONFIG });
+    assert.deepEqual(insideLease.handoffs, [], 'inside the lease the head is held, and FIFO keeps the next one waiting');
+
+    const again = claimDueHandoffs(db, WORKSPACE, { now: ISO(base + 11 * 60 * 1000), config: CONFIG });
+    assert.equal(again.handoffs.length, 1);
+    assert.equal(again.handoffs[0].notification_id, lostId, 'the same notification is offered again');
+    assert.equal(db.prepare(`SELECT count(*) AS n FROM ${NOTIFICATION_OFFER_TABLE}`).get().n, 2, 'the re-offer is counted');
+
+    // Acknowledged: never offered again, the next record follows.
+    const ackCall = await call('POST', `/v1/notifications/handoffs/ack?notification_id=${lostId}`, { token: TOKENS.admin });
+    assert.equal(ackCall.status, 200, JSON.stringify(ackCall.body));
+    const next = claimDueHandoffs(db, WORKSPACE, { now: ISO(base + 20 * 60 * 1000), config: CONFIG });
+    assert.equal(next.handoffs.length, 1);
+    assert.notEqual(next.handoffs[0].notification_id, lostId);
+    const repeatAck = await call('POST', `/v1/notifications/handoffs/ack?notification_id=${lostId}`, { token: TOKENS.admin });
+    assert.equal(repeatAck.status, 200, 'the ack is idempotent');
+  }));
+
+test('F-001: re-offers spend the ten-per-hour cap and never exceed it', () =>
+  withNotificationsApi(async ({ call, db }) => {
+    const leadId = await seedLead(call, TOKENS.ingest);
+    const base = Date.parse('2026-12-12T00:00:00.000Z');
+    recordNotifications(db, {
+      workspace_id: WORKSPACE,
+      lead_ref: leadId,
+      events: [event('assistance_request', { leadId, at: ISO(base) })],
+    });
+    const offers = [];
+    for (let slot = 0; slot < 20; slot += 1) {
+      const now = ISO(base + slot * 6 * 60 * 1000);
+      const result = claimDueHandoffs(db, WORKSPACE, { now, config: { notifications: { dashboardUrlTemplate: DASHBOARD_TEMPLATE, handoffLeaseMs: 1000 } } });
+      if (result.handoffs.length) offers.push(Date.parse(now));
+    }
+    assert.ok(offers.length >= 10, 'a never-acknowledged handoff keeps being retried');
+    for (const at of offers) {
+      assert.ok(offers.filter((other) => other > at - 60 * 60 * 1000 && other <= at).length <= 10, 'never more than ten in any rolling hour');
+    }
+  }));
+
+test('F-001: the ack refuses a notification that was never offered, a foreign workspace and a missing id, and writes nothing', () =>
+  withNotificationsApi(async ({ call, db }) => {
+    const leadId = await seedLead(call, TOKENS.ingest);
+    const [stored] = recordNotifications(db, {
+      workspace_id: WORKSPACE,
+      lead_ref: leadId,
+      events: [event('assistance_request', { leadId, at: '2026-12-12T00:00:00.000Z' })],
+    }).records;
+
+    const unoffered = await call('POST', `/v1/notifications/handoffs/ack?notification_id=${stored.notification_id}`, { token: TOKENS.admin });
+    assert.equal(unoffered.status, 404);
+    assert.equal((await call('POST', '/v1/notifications/handoffs/ack', { token: TOKENS.admin })).status, 422);
+    assert.equal((await call('POST', `/v1/notifications/handoffs/ack?notification_id=${stored.notification_id}`)).status, 401);
+    assert.equal((await call('POST', `/v1/notifications/handoffs/ack?notification_id=${stored.notification_id}`, { token: TOKENS.ingest })).status, 403);
+
+    claimDueHandoffs(db, WORKSPACE, { now: '2026-12-12T00:00:00.000Z', config: CONFIG });
+    const foreign = await call('POST', `/v1/notifications/handoffs/ack?notification_id=${stored.notification_id}`, { token: TOKENS.otherAdmin });
+    assert.equal(foreign.status, 404, 'another workspace cannot acknowledge this workspace\'s offer');
+    assert.equal(db.prepare(`SELECT count(*) AS n FROM ${NOTIFICATION_HANDOFF_TABLE}`).get().n, 0, 'no refused ack wrote a row');
   }));
 
 test('an unauthenticated or foreign-scope caller reaches no notification route', () =>

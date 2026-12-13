@@ -57,10 +57,22 @@ test('the dedupe node pings once per notification_id and drops unsafe payloads',
   const input = [{ json: { handoffs: [safe, duplicate, withRecipient, withPreviewLink] } }];
   const first = run({ all: () => input }, () => staticData);
   assert.deepEqual(first.map((item) => item.json.notification_id), [safe.notification_id]);
-  assert.deepEqual(staticData.notificationIds, [safe.notification_id], 'the id is remembered for later polls');
+  assert.deepEqual(staticData, {}, 'no id is remembered across runs: redelivery after a failed ping is the API lease\'s job');
 
   const second = run({ all: () => input }, () => staticData);
-  assert.deepEqual(second, [], 'a repeated poll or retried handoff redelivers nothing');
+  assert.deepEqual(second.map((item) => item.json.notification_id), [safe.notification_id],
+    'a re-offered handoff is pinged again; only the acknowledge call retires it');
+});
+
+test('the operator ping is acknowledged only after it succeeds', () => {
+  const ack = byName('Acknowledge handoff');
+  assert.match(ack.parameters.url, /\/v1\/notifications\/handoffs\/ack\?notification_id=/);
+  assert.equal(ack.parameters.authentication, 'genericCredentialType');
+  assert.deepEqual(workflow.connections['Notify operator channel'].main[0].map((edge) => edge.node), ['Acknowledge handoff']);
+  const upstream = Object.entries(workflow.connections)
+    .filter(([, edges]) => edges.main.some((group) => group.some((edge) => edge.node === 'Acknowledge handoff')))
+    .map(([from]) => from);
+  assert.deepEqual(upstream, ['Notify operator channel'], 'nothing but a successful ping reaches the ack');
 });
 
 test('the operator channel receives the allowlisted payload, not a prospect address', () => {

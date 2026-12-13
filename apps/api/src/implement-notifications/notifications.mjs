@@ -30,7 +30,14 @@ import {
 } from '../../../../src/notifications/notification-rules.mjs';
 
 export const NOTIFICATION_RECORD_TABLE = 'engagement_notification';
+// Acknowledged handoffs only: a row means the operator channel confirmed delivery.
 export const NOTIFICATION_HANDOFF_TABLE = 'engagement_notification_handoff';
+// Every offer made to n8n, including re-offers. Pacing counts these, so a
+// re-offer spends the same ten-per-hour budget as a first offer.
+export const NOTIFICATION_OFFER_TABLE = 'engagement_notification_offer';
+
+/** An unacknowledged offer is re-offered once this lease has run out. */
+export const DEFAULT_HANDOFF_LEASE_MS = 10 * 60 * 1000;
 
 // The contract's example origin. A deploy overrides it with the workspace's
 // recorded admin origin; the `.invalid` host can never resolve.
@@ -69,6 +76,14 @@ export function ensureNotificationSchema(db) {
     );
     CREATE INDEX IF NOT EXISTS ${NOTIFICATION_HANDOFF_TABLE}_window
       ON ${NOTIFICATION_HANDOFF_TABLE} (workspace_id, handed_off_at);
+    CREATE TABLE IF NOT EXISTS ${NOTIFICATION_OFFER_TABLE} (
+      workspace_id TEXT NOT NULL,
+      notification_id TEXT NOT NULL,
+      offered_at TEXT NOT NULL,
+      PRIMARY KEY (workspace_id, notification_id, offered_at)
+    );
+    CREATE INDEX IF NOT EXISTS ${NOTIFICATION_OFFER_TABLE}_window
+      ON ${NOTIFICATION_OFFER_TABLE} (workspace_id, offered_at);
   `);
   return db;
 }
@@ -153,11 +168,16 @@ const handoffTemplate = (config = {}) => {
 };
 
 /**
- * Claim at most one due n8n handoff for the workspace. The paced schedule is
+ * Offer at most one due n8n handoff for the workspace. The paced schedule is
  * the frozen rule's: FIFO by decided_at, spaced at least six minutes, at most
- * ten per rolling hour. The append-only ledger records what was handed off,
- * so a poll can never deliver more than the cap however many records waited;
- * the workflow additionally dedupes by notification_id for a lost response.
+ * ten offers per rolling hour. An offer is a lease, not a delivery: it is
+ * recorded in the offer table and the notification stays pending until the
+ * workflow acknowledges it (`ackHandoff`) after the operator channel
+ * succeeded. An unacknowledged offer is offered again once the lease runs out
+ * (spacing and cap permitting), so a lost response or a failed operator
+ * webhook never silently drops a qualifying engagement. Re-offers count
+ * against the same hourly cap. FIFO holds: a pending head blocks the records
+ * behind it until it is acknowledged or its lease expires.
  */
 export function claimDueHandoffs(db, workspaceId, { now, config = {} } = {}) {
   if (typeof workspaceId !== 'string' || !workspaceId) throw new Error('claimDueHandoffs needs a workspace_id');
@@ -165,6 +185,8 @@ export function claimDueHandoffs(db, workspaceId, { now, config = {} } = {}) {
   ensureNotificationSchema(db);
   const template = handoffTemplate(config);
   if (!template.ok) return template;
+  const configuredLease = config.notifications?.handoffLeaseMs;
+  const leaseMs = Number.isFinite(configuredLease) && configuredLease > 0 ? configuredLease : DEFAULT_HANDOFF_LEASE_MS;
 
   const base = db.prepare(`
     SELECT ${SELECT_COLUMNS} FROM ${NOTIFICATION_RECORD_TABLE}
@@ -175,25 +197,28 @@ export function claimDueHandoffs(db, workspaceId, { now, config = {} } = {}) {
 
   const plan = paceDeliveries(base);
   if (!plan.ok) return plan;
-  const handedOff = new Set(db.prepare(
+  const acked = new Set(db.prepare(
     `SELECT notification_id FROM ${NOTIFICATION_HANDOFF_TABLE} WHERE workspace_id = ?`,
   ).all(workspaceId).map((row) => row.notification_id));
 
   const nowMs = Date.parse(now);
   const recent = db.prepare(
-    `SELECT handed_off_at FROM ${NOTIFICATION_HANDOFF_TABLE}
-     WHERE workspace_id = ? AND handed_off_at > ?
-     ORDER BY handed_off_at DESC`,
+    `SELECT offered_at FROM ${NOTIFICATION_OFFER_TABLE}
+     WHERE workspace_id = ? AND offered_at > ?
+     ORDER BY offered_at DESC`,
   ).all(workspaceId, new Date(nowMs - 60 * 60 * 1000).toISOString());
   if (recent.length >= WORKSPACE_DELIVERY_CAP) return { ok: true, handoffs: [] };
-  const lastHandoff = recent[0]?.handed_off_at;
-  if (lastHandoff && nowMs - Date.parse(lastHandoff) < WORKSPACE_DELIVERY_SPACING_MS) {
+  const lastOffer = recent[0]?.offered_at;
+  if (lastOffer && nowMs - Date.parse(lastOffer) < WORKSPACE_DELIVERY_SPACING_MS) {
     return { ok: true, handoffs: [] };
   }
 
-  const due = plan.deliveries.find((delivery) => !handedOff.has(delivery.notification_id)
-    && Date.parse(delivery.deliver_at) <= nowMs);
-  if (!due) return { ok: true, handoffs: [] };
+  const due = plan.deliveries.find((delivery) => !acked.has(delivery.notification_id));
+  if (!due || Date.parse(due.deliver_at) > nowMs) return { ok: true, handoffs: [] };
+  const lastForDue = db.prepare(
+    `SELECT max(offered_at) AS at FROM ${NOTIFICATION_OFFER_TABLE} WHERE workspace_id = ? AND notification_id = ?`,
+  ).get(workspaceId, due.notification_id)?.at;
+  if (lastForDue && nowMs - Date.parse(lastForDue) < leaseMs) return { ok: true, handoffs: [] };
 
   const record = base.find((candidate) => candidate.notification_id === due.notification_id);
   const lead = getLead(db, workspaceId, record.lead_ref);
@@ -206,11 +231,30 @@ export function claimDueHandoffs(db, workspaceId, { now, config = {} } = {}) {
   if (!composed.ok) return composed;
 
   transaction(db, () => {
-    db.prepare(`INSERT OR IGNORE INTO ${NOTIFICATION_HANDOFF_TABLE}
-      (workspace_id, notification_id, handed_off_at) VALUES (?, ?, ?)`)
+    db.prepare(`INSERT OR IGNORE INTO ${NOTIFICATION_OFFER_TABLE}
+      (workspace_id, notification_id, offered_at) VALUES (?, ?, ?)`)
       .run(workspaceId, record.notification_id, now);
   });
   return { ok: true, handoffs: [composed.payload] };
+}
+
+/**
+ * Acknowledge a handoff after the operator channel confirmed delivery. Only a
+ * notification of this workspace that was actually offered can be
+ * acknowledged; repeating the ack is a no-op. Refusals write nothing.
+ */
+export function ackHandoff(db, workspaceId, notificationId, { now } = {}) {
+  if (typeof workspaceId !== 'string' || !workspaceId) throw new Error('ackHandoff needs a workspace_id');
+  if (!isInstant(now)) throw new Error('ackHandoff needs an ISO instant');
+  ensureNotificationSchema(db);
+  if (typeof notificationId !== 'string' || !notificationId) return { ok: false, refusal: 'notification_id_required' };
+  const offered = db.prepare(
+    `SELECT 1 FROM ${NOTIFICATION_OFFER_TABLE} WHERE workspace_id = ? AND notification_id = ? LIMIT 1`,
+  ).get(workspaceId, notificationId);
+  if (!offered) return { ok: false, refusal: 'handoff_not_offered' };
+  const { changes } = db.prepare(`INSERT OR IGNORE INTO ${NOTIFICATION_HANDOFF_TABLE}
+    (workspace_id, notification_id, handed_off_at) VALUES (?, ?, ?)`).run(workspaceId, notificationId, now);
+  return { ok: true, acknowledged: changes === 1 };
 }
 
 /**
