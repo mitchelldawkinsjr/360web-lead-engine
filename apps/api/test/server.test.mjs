@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { createApp } from '../src/server.mjs';
 
 async function withApp(run) {
@@ -37,4 +38,24 @@ test('with no tokens configured every business route fails closed', () =>
   withApp(async (base) => {
     assert.equal((await fetch(`${base}/v1/leads`)).status, 401);
     assert.equal((await fetch(`${base}/v1/ingest/leads`, { method: 'POST', body: '{}' })).status, 401);
+  }));
+
+// fetch cannot send these request targets as written, so use node:http.
+function rawGet(base, path) {
+  const { hostname, port } = new URL(base);
+  return new Promise((resolve, reject) => {
+    http.get({ hostname, port, path }, (res) => {
+      let data = '';
+      res.on('data', (chunk) => (data += chunk));
+      res.on('end', () => resolve({ status: res.statusCode, body: JSON.parse(data) }));
+    }).on('error', reject);
+  });
+}
+
+test('a malformed request target gets the uniform 404 and the server keeps serving', () =>
+  withApp(async (base) => {
+    for (const path of ['//', '//host/healthz']) {
+      assert.deepEqual(await rawGet(base, path), { status: 404, body: { error: 'not_found' } }, path);
+    }
+    assert.equal((await fetch(`${base}/healthz`)).status, 200);
   }));
