@@ -73,7 +73,9 @@ export function registerOwnerClaimRoutes({ add, scoped, withJson, db, config = {
     ttlSeconds: positiveInteger(settings.challengeTtlSeconds, CHALLENGE_TTL_SECONDS, 'challengeTtlSeconds'),
     maxAttempts: positiveInteger(settings.maxAttempts, CHALLENGE_MAX_ATTEMPTS, 'maxAttempts'),
   };
-  const hooks = { tierChoice };
+  // The claim binding resolves the artifact version from the same private
+  // artifact root the CTA and download slices read (config.artifactsDir).
+  const hooks = { tierChoice, artifactsDir: config.artifactsDir ?? null };
 
   const adminJson = (handler) => scoped('admin', withJson((ctx, body) => handler(ctx, body)));
   const reply = (result) => {

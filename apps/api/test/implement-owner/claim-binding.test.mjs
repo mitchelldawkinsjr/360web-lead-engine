@@ -10,16 +10,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  ADMIN_ACTOR,
   TOKENS,
   authorizeClaim,
   buildClaimAttempt,
   buildLinkVisitVerification,
   buildManualReview,
   buildNextArtifactVersion,
-  buildVerification,
   countRows,
   recordVerification,
+  seedArtifactManifest,
   seedLead,
+  verifyByChallenge,
   withOwnerApi,
 } from './support.mjs';
 import {
@@ -37,18 +39,18 @@ import { getClaimRecord, listClaimRecords } from '../../src/implement-owner/owne
 const claimIdOf = (body) => body?.claim_id ?? body?.claim?.claim_id ?? body?.binding?.claim_id;
 const idempotentOf = (body) => body?.idempotent ?? body?.binding?.idempotent ?? body?.claim?.idempotent;
 
+// The email path is the challenge flow only (F-001): the owner_ref is the one
+// the challenge generated, never the fixture's.
 async function verifiedLead(call) {
   const leadId = await seedLead(call);
-  const verification = buildVerification({ lead_ref: leadId });
-  const stored = await recordVerification(call, verification);
-  assert.equal(stored.status, 201, JSON.stringify(stored.body));
-  return { leadId, verification };
+  const verification = await verifyByChallenge(call, leadId);
+  return { leadId, ownerRef: verification.owner_ref, verification };
 }
 
 test('a verified owner authorizes one claim bound to workspace, claimant and immutable version', () =>
   withOwnerApi(async ({ call, db, clock }) => {
-    const { leadId } = await verifiedLead(call);
-    const attempt = buildClaimAttempt({ lead_ref: leadId, workspace_id: WORKSPACE_A });
+    const { leadId, ownerRef } = await verifiedLead(call);
+    const attempt = buildClaimAttempt({ lead_ref: leadId, owner_ref: ownerRef, workspace_id: WORKSPACE_A });
 
     const response = await authorizeClaim(call, attempt);
     assert.equal(response.status, 201, JSON.stringify(response.body));
@@ -60,7 +62,8 @@ test('a verified owner authorizes one claim bound to workspace, claimant and imm
     assert.equal(claim.v, 1);
     assert.equal(claim.workspace_id, WORKSPACE_A);
     assert.equal(claim.lead_ref, leadId);
-    assert.equal(claim.owner_ref, OWNER_REF);
+    assert.equal(claim.owner_ref, ownerRef);
+    assert.notEqual(ownerRef, OWNER_REF, 'the claimant is the one the challenge generated, not a typed-in id');
     assert.equal(claim.tier, 'free', 'the default is the free claim; prices never ride the record');
     assert.equal(claim.artifact_id, ARTIFACT_ID);
     assert.equal(claim.bundle_sha256, BUNDLE_SHA256);
@@ -71,13 +74,13 @@ test('a verified owner authorizes one claim bound to workspace, claimant and imm
 
     const row = db.prepare(`SELECT * FROM ${CLAIM_TABLE} WHERE workspace_id = ? AND claim_id = ?`).get(WORKSPACE_A, claimId);
     assert.equal(row.state, 'minted');
-    assert.equal(row.owner_ref, OWNER_REF);
+    assert.equal(row.owner_ref, ownerRef);
   }));
 
 test('the same workspace, claimant and immutable version replay to the same claim, never a second one', () =>
   withOwnerApi(async ({ call, db }) => {
-    const { leadId } = await verifiedLead(call);
-    const attempt = buildClaimAttempt({ lead_ref: leadId });
+    const { leadId, ownerRef } = await verifiedLead(call);
+    const attempt = buildClaimAttempt({ lead_ref: leadId, owner_ref: ownerRef });
 
     const first = await authorizeClaim(call, attempt);
     const firstId = claimIdOf(first.body);
@@ -97,13 +100,16 @@ test('the same workspace, claimant and immutable version replay to the same clai
   }));
 
 test('a different immutable version is a different claim and the older claim stays addressable', () =>
-  withOwnerApi(async ({ call, db }) => {
-    const { leadId } = await verifiedLead(call);
-    const first = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId }));
+  withOwnerApi(async ({ call, db, artifactsDir }) => {
+    const { leadId, ownerRef } = await verifiedLead(call);
+    const first = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId, owner_ref: ownerRef }));
     const firstId = claimIdOf(first.body);
 
+    // The newer version exists in the store for the same lead (F-002).
     const next = buildNextArtifactVersion();
+    seedArtifactManifest(artifactsDir, next);
     const newer = await authorizeClaim(call, buildClaimAttempt({
+      owner_ref: ownerRef,
       lead_ref: leadId,
       artifact_id: next.artifact_id,
       bundle_sha256: next.bundle_sha256,
@@ -120,12 +126,13 @@ test('a different immutable version is a different claim and the older claim sta
 
 test('a changed digest under the same artifact id is tampering, not a version, and refuses', () =>
   withOwnerApi(async ({ call, db }) => {
-    const { leadId } = await verifiedLead(call);
-    const first = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId }));
+    const { leadId, ownerRef } = await verifiedLead(call);
+    const first = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId, owner_ref: ownerRef }));
     assert.equal(first.status, 201);
 
     const tampered = await authorizeClaim(call, buildClaimAttempt({
       lead_ref: leadId,
+      owner_ref: ownerRef,
       artifact_id: ARTIFACT_ID,
       bundle_sha256: 'f'.repeat(64),
     }));
@@ -136,8 +143,8 @@ test('a changed digest under the same artifact id is tampering, not a version, a
 
 test('the artifact version is immutable across claimants, not only for the first one', () =>
   withOwnerApi(async ({ call, db }) => {
-    const { leadId } = await verifiedLead(call);
-    const first = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId }));
+    const { leadId, ownerRef } = await verifiedLead(call);
+    const first = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId, owner_ref: ownerRef }));
     assert.equal(first.status, 201, JSON.stringify(first.body));
 
     // A second verified claimant for the same lead (the contract's open point
@@ -146,7 +153,7 @@ test('the artifact version is immutable across claimants, not only for the first
     // another digest under the same artifact id is tampering whoever presents
     // it.
     const secondOwner = 'ovr_99999999999999999999';
-    const review = buildManualReview({ lead_ref: leadId, owner_ref: secondOwner });
+    const review = buildManualReview({ lead_ref: leadId, owner_ref: secondOwner, reviewed_by: ADMIN_ACTOR });
     assert.equal((await recordVerification(call, review)).status, 201);
 
     const tampered = await authorizeClaim(call, buildClaimAttempt({
@@ -225,8 +232,8 @@ test('a foreign workspace or a foreign lead never verifies this claim', () =>
 
 test('the workspace in an attempt is checked against the bearer token before any lookup', () =>
   withOwnerApi(async ({ call, db }) => {
-    const { leadId } = await verifiedLead(call);
-    const attempt = buildClaimAttempt({ lead_ref: leadId });
+    const { leadId, ownerRef } = await verifiedLead(call);
+    const attempt = buildClaimAttempt({ lead_ref: leadId, owner_ref: ownerRef });
 
     const crossTenant = await authorizeClaim(call, attempt, TOKENS.otherAdmin);
     assert.equal(crossTenant.status, 403);
@@ -249,8 +256,8 @@ test('the workspace in an attempt is checked against the bearer token before any
 
 test('the attempt carries binding only: invented fields, bad shapes and link evidence refuse by shape', () =>
   withOwnerApi(async ({ call, db }) => {
-    const { leadId } = await verifiedLead(call);
-    const base = buildClaimAttempt({ lead_ref: leadId });
+    const { leadId, ownerRef } = await verifiedLead(call);
+    const base = buildClaimAttempt({ lead_ref: leadId, owner_ref: ownerRef });
 
     const cases = [
       { ...base, preview_token: 'plink_1a2b3c4d5e6f7a8b9c0d' },
@@ -278,7 +285,7 @@ test('the attempt carries binding only: invented fields, bad shapes and link evi
 test('a named manual review for an ambiguous case authorizes the same binding', () =>
   withOwnerApi(async ({ call }) => {
     const leadId = await seedLead(call);
-    const review = buildManualReview({ lead_ref: leadId });
+    const review = buildManualReview({ lead_ref: leadId, reviewed_by: ADMIN_ACTOR });
     const stored = await recordVerification(call, review);
     assert.equal(stored.status, 201, JSON.stringify(stored.body));
 
@@ -290,12 +297,12 @@ test('a named manual review for an ambiguous case authorizes the same binding', 
 
 test('the claim binding and its verification survive a restart over the same store', () =>
   withOwnerApi(async ({ call, databasePath }) => {
-    const { leadId } = await verifiedLead(call);
-    const first = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId }));
+    const { leadId, ownerRef } = await verifiedLead(call);
+    const first = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId, owner_ref: ownerRef }));
     const claimId = claimIdOf(first.body);
 
     await withOwnerApi(async ({ call: call2, db }) => {
-      const replay = await authorizeClaim(call2, buildClaimAttempt({ lead_ref: leadId }));
+      const replay = await authorizeClaim(call2, buildClaimAttempt({ lead_ref: leadId, owner_ref: ownerRef }));
       assert.equal(replay.status, 200, 'the restarted process replays the same binding');
       assert.equal(claimIdOf(replay.body), claimId);
       assert.equal(idempotentOf(replay.body), true);
@@ -305,8 +312,8 @@ test('the claim binding and its verification survive a restart over the same sto
 
 test('the claim projection carries the contract fields only, never internal or evidence fields', () =>
   withOwnerApi(async ({ call, db }) => {
-    const { leadId } = await verifiedLead(call);
-    const response = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId }));
+    const { leadId, ownerRef } = await verifiedLead(call);
+    const response = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId, owner_ref: ownerRef }));
     const claim = response.body.claim;
     assert.deepEqual(Object.keys(claim).sort(), [
       'artifact_id', 'bundle_sha256', 'claim_id', 'exp', 'iat', 'lead_ref',
@@ -318,21 +325,21 @@ test('the claim projection carries the contract fields only, never internal or e
 
 test('the optional CTA tier reader supplies the claim tier; omitted is the free claim', async () => {
   await withOwnerApi(async ({ call }) => {
-    const { leadId } = await verifiedLead(call);
-    const response = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId }));
+    const { leadId, ownerRef } = await verifiedLead(call);
+    const response = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId, owner_ref: ownerRef }));
     assert.equal(response.body.claim.tier, 'free');
   });
   await withOwnerApi(async ({ call }) => {
-    const { leadId } = await verifiedLead(call);
-    const response = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId }));
+    const { leadId, ownerRef } = await verifiedLead(call);
+    const response = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId, owner_ref: ownerRef }));
     assert.equal(response.body.claim.tier, 'guided', 'the CTA slice\'s recorded choice rides the claim');
   }, { tierChoice: ({ leadRef }) => (leadRef ? 'guided' : 'free') });
 });
 
 test('a CTA tier reader returning an out-of-vocabulary tier fails loudly, never silently', () =>
   withOwnerApi(async ({ call, db }) => {
-    const { leadId } = await verifiedLead(call);
-    const response = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId }));
+    const { leadId, ownerRef } = await verifiedLead(call);
+    const response = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId, owner_ref: ownerRef }));
     assert.equal(response.status, 500, 'an integration bug refuses the claim instead of storing a guess');
     assert.equal(response.body.error, 'internal_error');
     assert.equal(countRows(db, CLAIM_TABLE, 'workspace_id = ?', WORKSPACE_A), 0);

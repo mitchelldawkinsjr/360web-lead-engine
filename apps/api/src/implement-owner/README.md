@@ -56,7 +56,7 @@ Every route is `scoped('admin', ...)`. The declared surface is in
 
 | Method and path | Caller | Body | Answer |
 |---|---|---|---|
-| `POST /v1/claims/verifications` | admin bearer | `{ verification }` | the stored verification record |
+| `POST /v1/claims/verifications` | admin bearer | `{ verification }` — a `manual_review` only, `reviewed_by` = the token's actor | the stored manual-review record |
 | `POST /v1/claims/authorize` | admin bearer | `{ attempt }` | `claim_id`, `idempotent`, the claim record and binding |
 | `POST /v1/claims/challenges` | admin bearer | `{ challenge: { lead_ref } }` | the challenge plus the prepared manual-send message |
 | `POST /v1/claims/challenges/complete` | admin bearer | `{ completion: { challenge_id, code } }` | the stored `email_challenge` verification |
@@ -89,6 +89,23 @@ frozen exchange-facing shape; the verification record's internal `actor`
 - **The two methods are the whole list.** `email_challenge` names no reviewer;
   `manual_review` must name its human (`manual_review_without_reviewer`).
   Ambiguity routes to review, never around verification.
+- **Each method has exactly one writer.** An `email_challenge` record is
+  written only by `POST /v1/claims/challenges/complete`, after the code,
+  expiry and attempt cap pass. The direct `POST /v1/claims/verifications`
+  route takes a `manual_review` only: an `email_challenge` body refuses
+  `verification_requires_challenge` (403) and writes nothing, and a review
+  whose `reviewed_by` is not the bearer token's actor refuses
+  `reviewer_not_actor` (403). There is no attested or out-of-band email path.
+- **The artifact version is the store's, not the caller's.** Before any write,
+  `authorizeOwnerClaim` reads `<config.artifactsDir>/<artifact_id>/manifest.json`
+  and requires its `workspace_id`, `lead_ref` and `bundle_sha256` to equal the
+  token's workspace and the attempt's lead and digest. An unknown artifact, a
+  non-segment id, another tenant's manifest or no configured root refuses
+  `artifact_not_found` (404); this workspace's manifest for another lead or
+  digest refuses `claim_binding_mismatch` (409). Either way no claim row is
+  written, so a mistyped digest can never pin an artifact. The root is the
+  same `config.artifactsDir` the CTA and download slices read; production
+  config must supply it (wiring stream), and without it every claim refuses.
 - **The email challenge is single-use and hashed at rest.** Fifteen minutes,
   six decimal digits, five attempts (configuration may override the first two
   with positive integers). At rest only a per-challenge SHA-256 of the code;
@@ -120,8 +137,10 @@ The contract leaves challenge mechanics to the platform workstream (open point
 1), so these are documented implementation codes, not a contract vocabulary:
 `challenge_malformed` (400), `challenge_not_found` (404), `challenge_expired`
 (410), `challenge_already_used` (409), `challenge_locked` (409),
-`challenge_code_invalid` (403) and `challenge_clock_invalid` (500). Record and
-binding refusals stay exactly the pure rules' frozen codes.
+`challenge_code_invalid` (403) and `challenge_clock_invalid` (500). The route
+guards add `verification_requires_challenge` (403), `reviewer_not_actor` (403)
+and `artifact_not_found` (404). Record and binding verdicts otherwise stay
+exactly the pure rules' frozen codes.
 
 A green test run says nothing about a sent challenge email, a live claim origin,
 a real claimant or a publication; those remain human-gated.

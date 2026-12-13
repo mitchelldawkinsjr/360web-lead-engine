@@ -85,7 +85,7 @@ function assertFirst(response, expectedFirst, label) {
 test('AC-002: unauthenticated, ingest-scoped, cross-tenant and unbound callers never receive the ZIP', { skip: SKIP_DOWNLOAD_GATE }, () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
-    const request = buildDownloadRequest({ claim_id: world.claimId });
+    const request = buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef });
 
     const anonymous = await raw('GET', ROUTES.claimZip(world.claimId, request));
     assert.equal(anonymous.status, 401, 'the download requires an authenticated claim session');
@@ -107,12 +107,12 @@ test('AC-002: unauthenticated, ingest-scoped, cross-tenant and unbound callers n
     // A client-supplied artifact id/digest is a claim to verify, never an
     // address to resolve (exchange §7's rule, imported by the download gate).
     const wrongVersion = await downloadZip(raw, world.claimId,
-      buildDownloadRequest({ claim_id: world.claimId, artifact_id: 'c9e8d1f0-5a6b-4c7d-9e0f-1a2b3c4d5e6f' }));
+      buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef, artifact_id: 'c9e8d1f0-5a6b-4c7d-9e0f-1a2b3c4d5e6f' }));
     assertNoArtifact(wrongVersion, 'wrong artifact');
     assertRefused(wrongVersion, 'artifact_version_mismatch', 'wrong artifact');
 
     const wrongDigest = await downloadZip(raw, world.claimId,
-      buildDownloadRequest({ claim_id: world.claimId, bundle_sha256: '0'.repeat(64) }));
+      buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef, bundle_sha256: '0'.repeat(64) }));
     assertNoArtifact(wrongDigest, 'wrong digest');
     assertRefused(wrongDigest, 'artifact_version_mismatch', 'wrong digest');
 
@@ -144,7 +144,7 @@ test('AC-002: expired and revoked claims cannot download, and an invented state 
       state: 'expired',
     });
     seedClaimStore(db, expired);
-    const expiredResponse = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId }));
+    const expiredResponse = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
     assertNoArtifact(expiredResponse, 'expired');
     assertRefused(expiredResponse, 'claim_expired', 'expired');
 
@@ -154,7 +154,7 @@ test('AC-002: expired and revoked claims cannot download, and an invented state 
       state: 'revoked',
     });
     seedClaimStore(db, revoked);
-    const revokedResponse = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId }));
+    const revokedResponse = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
     assertNoArtifact(revokedResponse, 'revoked');
     assertRefused(revokedResponse, 'claim_revoked', 'revoked');
 
@@ -164,7 +164,7 @@ test('AC-002: expired and revoked claims cannot download, and an invented state 
       state: 'shared_with_partner',
     });
     seedClaimStore(db, invented);
-    const inventedResponse = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId }));
+    const inventedResponse = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
     assertNoArtifact(inventedResponse, 'invented state');
     assertRefused(inventedResponse, 'claim_unauthorized', 'invented state');
   }));
@@ -172,7 +172,7 @@ test('AC-002: expired and revoked claims cannot download, and an invented state 
 test('AC-002: a revocation after a successful download refuses the next request without clawing back the bytes already received', { skip: SKIP_DOWNLOAD_GATE }, () =>
   withM4Api(async ({ call, raw, db, artifactsDir }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
-    const first = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId }));
+    const first = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
     assert.equal(first.status, 200);
     const received = Buffer.from(first.bytes);
 
@@ -182,7 +182,7 @@ test('AC-002: a revocation after a successful download refuses the next request 
       state: 'revoked',
     }));
 
-    const after = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId }));
+    const after = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
     assertNoArtifact(after, 'after revocation');
     assertRefused(after, 'claim_revoked', 'after revocation');
 

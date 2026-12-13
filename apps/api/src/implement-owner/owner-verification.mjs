@@ -27,6 +27,8 @@ import {
   randomInt,
   timingSafeEqual,
 } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import {
   OWNER_REF_PATTERN,
@@ -375,12 +377,17 @@ export function completeOwnerChallenge(db, ctx, body) {
 // --- the verification record ----------------------------------------------
 
 /**
- * Record a completed owner verification. Both frozen methods enter here:
- * `manual_review` is an operator's named judgment for the ambiguous cases, and
- * `email_challenge` is the mechanized path's completion (the challenge route
- * above writes the same record) or an operator-attested completion recorded
- * out of band. The record is append-only and workspace-scoped; a replay of the
- * same (workspace, owner_ref, lead_ref) returns the stored record unchanged.
+ * Record a named manual review — the ambiguous-case path. This is the only
+ * method the direct route accepts. An `email_challenge` record is written
+ * solely by `completeOwnerChallenge`, after the code, expiry and attempt cap
+ * have been checked; a body claiming that method is refused here and writes
+ * nothing, so the append-only G5 log can never say the owner proved control
+ * of the email when no challenge ran. The review names its human, and that
+ * human is the authenticated operator (`reviewed_by === ctx.actor`), never a
+ * name typed in on someone else's behalf.
+ *
+ * The record is append-only and workspace-scoped; a replay of the same
+ * (workspace, owner_ref, lead_ref) returns the stored record unchanged.
  *
  * Body: `{ verification }` — exactly the contract record, never the address,
  * code, link, session or message body.
@@ -392,6 +399,10 @@ export function recordOwnerVerificationRecord(db, ctx, body) {
   if (!verdict.ok) return refused(VERIFICATION_STATUS[verdict.refusal] ?? 422, verdict.refusal);
   const record = verdict.record;
   if (record.workspace_id !== ctx.workspaceId) return refused(403, 'workspace_mismatch');
+  if (record.method !== 'manual_review') return refused(403, 'verification_requires_challenge');
+  if (!isNonEmptyString(ctx.actor) || record.reviewed_by !== ctx.actor) {
+    return refused(403, 'reviewer_not_actor');
+  }
 
   // The durable record replays unchanged; a later withdrawal is a claim
   // lifecycle act (open point 2), not a reason to fail an idempotent record
@@ -433,6 +444,50 @@ function deterministicClaimId(attempt) {
   return `claim_${sha256Hex(seed).slice(0, 20)}`;
 }
 
+// The artifact store's own address shape (one path segment, never a path).
+export const ARTIFACT_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+
+/**
+ * Resolve the immutable artifact version server-side from the private
+ * artifact root (`<artifactsDir>/<artifact_id>/manifest.json`). The client's
+ * artifact id is only a lookup key: the version binds only when the stored
+ * manifest names this workspace, this lead and exactly this digest.
+ *
+ * Refusals: `artifact_not_found` (404) when no root is configured, the id is
+ * not a single segment, the manifest is absent or unreadable, or it belongs
+ * to another workspace — another tenant's artifact is not disclosed; and
+ * `claim_binding_mismatch` (409) when this workspace's manifest names another
+ * lead or another digest.
+ */
+export function resolveArtifactVersion(artifactsDir, workspaceId, attempt) {
+  const artifactId = attempt.artifact_id;
+  if (!isNonEmptyString(artifactsDir) || typeof artifactId !== 'string' || !ARTIFACT_ID_PATTERN.test(artifactId)) {
+    return refused(404, 'artifact_not_found');
+  }
+  const root = path.resolve(artifactsDir);
+  const manifestPath = path.resolve(root, artifactId, 'manifest.json');
+  if (!manifestPath.startsWith(`${root}${path.sep}`)) return refused(404, 'artifact_not_found');
+
+  let manifest;
+  try {
+    manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  } catch {
+    return refused(404, 'artifact_not_found');
+  }
+  if (!isPlainObject(manifest)
+    || manifest.schema_version !== 1
+    || manifest.kind !== 'site-bundle-manifest'
+    || manifest.artifact_id !== artifactId
+    || !BUNDLE_SHA256_PATTERN.test(manifest.bundle_sha256 ?? '')) {
+    return refused(404, 'artifact_not_found');
+  }
+  if (manifest.workspace_id !== workspaceId) return refused(404, 'artifact_not_found');
+  if (manifest.lead_ref !== attempt.lead_ref || manifest.bundle_sha256 !== attempt.bundle_sha256) {
+    return refused(409, 'claim_binding_mismatch');
+  }
+  return { ok: true, manifest };
+}
+
 function resolveTier(attempt, hooks) {
   if (typeof hooks?.tierChoice !== 'function') return CLAIM_DEFAULT_TIER;
   const value = hooks.tierChoice({
@@ -471,6 +526,8 @@ function resolveTier(attempt, hooks) {
  *
  * `hooks.tierChoice({...})` optionally supplies the recorded claim tier from
  * the CTA slice; omitted, the free claim (`free`) is the default.
+ * `hooks.artifactsDir` is the private artifact root (`config.artifactsDir`);
+ * absent, every attempt refuses `artifact_not_found` — fail closed.
  */
 export function authorizeOwnerClaim(db, ctx, body, hooks = {}) {
   const top = exactlyOne(body, 'attempt', 'claim_attempt_malformed', 400);
@@ -500,6 +557,12 @@ export function authorizeOwnerClaim(db, ctx, body, hooks = {}) {
   if (!verdict.ok) {
     return refused(CLAIM_STATUS[verdict.refusal] ?? 422, verdict.refusal);
   }
+  // The version is the store's, not the caller's: an unknown artifact,
+  // another lead's or tenant's artifact, or a digest the stored manifest does
+  // not carry refuses here, before any write. A mistyped digest therefore
+  // never reaches the claim log and can never pin the artifact.
+  const version = resolveArtifactVersion(hooks?.artifactsDir, ctx.workspaceId, attempt);
+  if (!version.ok) return version;
   // §4 step 4 across claimants: the artifact version is immutable for the
   // whole workspace, not only for the caller. The pure rules see the claims
   // they are handed per claimant; a second verified claimant presenting a

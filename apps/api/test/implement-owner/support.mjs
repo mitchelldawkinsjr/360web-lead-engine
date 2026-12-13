@@ -28,6 +28,7 @@ import {
   buildManualReview,
   buildNextArtifactVersion,
   buildVerification,
+  CLAIM_MANIFEST,
 } from '../../../../tests/helpers/m4-fixture.mjs';
 
 export { TOKENS };
@@ -107,11 +108,19 @@ export function createClock(nowMs = FROZEN_AT) {
  * Start the API on an ephemeral port with the owner-claim routes mounted and a
  * JSON client. Pass `{ databasePath }` to reopen the same file (restart proof).
  */
-export async function withOwnerApi(run, { nowMs = FROZEN_AT, databasePath, config: overrides = {}, tierChoice } = {}) {
-  const dir = databasePath ? null : fs.mkdtempSync(path.join(os.tmpdir(), 'owner-claim-'));
+export async function withOwnerApi(run, {
+  nowMs = FROZEN_AT, databasePath, artifactsDir, seedManifest = true, config: overrides = {}, tierChoice,
+} = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'owner-claim-'));
   const file = databasePath ?? path.join(dir, 'store.sqlite');
+  // The private artifact root the claim binding resolves versions from
+  // (config.artifactsDir, `<artifact_id>/manifest.json`). By default it holds
+  // the frozen claim-bundle version; `seedManifest: false` starts it empty.
+  const artifacts = artifactsDir ?? path.join(dir, 'artifacts');
+  fs.mkdirSync(artifacts, { recursive: true });
+  if (seedManifest) seedArtifactManifest(artifacts);
   const clock = createClock(nowMs);
-  const config = testConfig({ databasePath: file, ...overrides });
+  const config = testConfig({ databasePath: file, artifactsDir: artifacts, ...overrides });
   const app = createApp(config, { now: clock.now, rules: frozenRules });
   const { scoped, withJson } = mirrorEdge(config, clock);
   registerOwnerClaimRoutes({
@@ -147,12 +156,44 @@ export async function withOwnerApi(run, { nowMs = FROZEN_AT, databasePath, confi
   };
 
   try {
-    await run({ app, base, call, db: app.db, clock, config, dir, databasePath: file });
+    await run({ app, base, call, db: app.db, clock, config, dir, databasePath: file, artifactsDir: artifacts });
   } finally {
     await app.close();
-    if (dir) fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 }
+
+/**
+ * Write one immutable artifact version's out-of-band manifest into the
+ * artifact root. Defaults to the frozen claim-bundle manifest; overrides name
+ * another version, lead or workspace.
+ */
+export function seedArtifactManifest(artifactsDir, overrides = {}) {
+  const manifest = { ...CLAIM_MANIFEST, ...overrides };
+  const versionDir = path.join(artifactsDir, manifest.artifact_id);
+  fs.mkdirSync(versionDir, { recursive: true });
+  fs.writeFileSync(path.join(versionDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  return manifest;
+}
+
+/**
+ * The only email_challenge path: issue the challenge, complete it with the
+ * prepared code. Returns the stored verification; its generated owner_ref is
+ * the claimant every later attempt must name.
+ */
+export async function verifyByChallenge(call, leadRef, token = TOKENS.admin) {
+  const issued = await issueChallenge(call, leadRef, token);
+  assert.equal(issued.status, 201, `challenge issued: ${JSON.stringify(issued.body)}`);
+  const completed = await completeChallenge(call, {
+    challenge_id: issued.body.challenge.challenge_id,
+    code: codeOf(issued.body.prepared_message),
+  }, token);
+  assert.equal(completed.status, 201, `challenge completed: ${JSON.stringify(completed.body)}`);
+  return completed.body.verification;
+}
+
+/** The authenticated operator the fixture admin token names: the reviewer. */
+export const ADMIN_ACTOR = 'operator:fixture';
 
 export async function seedLead(call, item = buildLeadItem(), token = TOKENS.ingest) {
   const response = await call('POST', '/v1/ingest/leads', {

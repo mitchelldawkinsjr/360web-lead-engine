@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  ADMIN_ACTOR,
   TOKENS,
   buildLinkVisitVerification,
   buildManualReview,
@@ -171,11 +172,11 @@ test('manual review names its human; the strict method pairing is enforced by th
   withOwnerApi(async ({ call, db }) => {
     const leadId = await seedLead(call);
 
-    const review = buildManualReview({ lead_ref: leadId });
+    const review = buildManualReview({ lead_ref: leadId, reviewed_by: ADMIN_ACTOR });
     const stored = await recordVerification(call, review);
     assert.equal(stored.status, 201, JSON.stringify(stored.body));
     assert.equal(stored.body.verification.method, 'manual_review');
-    assert.equal(stored.body.verification.reviewed_by, review.reviewed_by);
+    assert.equal(stored.body.verification.reviewed_by, ADMIN_ACTOR, 'the named human is the authenticated operator');
     assert.equal(stored.body.verification.workspace_id, WORKSPACE_A);
 
     const anonymous = await recordVerification(call, buildManualReview({ lead_ref: leadId, reviewed_by: undefined, owner_ref: 'ovr_aaaaaaaaaaaaaaaaaaaa' }));
@@ -227,14 +228,16 @@ test('a body workspace is never trusted and a lead without a verified public ema
   withOwnerApi(async ({ call, db }) => {
     const leadId = await seedLead(call);
 
-    const foreign = await recordVerification(call, buildVerification({
+    const review = (overrides) => buildManualReview({ reviewed_by: ADMIN_ACTOR, ...overrides });
+    const foreign = await recordVerification(call, review({
       workspace_id: WORKSPACE_B,
       lead_ref: leadId,
     }));
     assert.equal(foreign.status, 403, 'the workspace comes from the bearer token, never the body');
     assert.equal(foreign.body.error, 'workspace_mismatch');
+    assert.equal(countRows(db, VERIFICATION_TABLE), 0);
 
-    const durable = buildVerification({ lead_ref: leadId, owner_ref: 'ovr_eeeeeeeeeeeeeeeeeeee' });
+    const durable = review({ lead_ref: leadId, owner_ref: 'ovr_eeeeeeeeeeeeeeeeeeee' });
     assert.equal((await recordVerification(call, durable)).status, 201);
 
     // The public contact contract makes public_email usable only when
@@ -242,7 +245,7 @@ test('a body workspace is never trusted and a lead without a verified public ema
     // has no authorized channel, while the durable record still replays.
     db.prepare('UPDATE lead SET public_email = ?, contact_verified = ? WHERE workspace_id = ? AND lead_id = ?')
       .run('hello@cedarridge.example.invalid', 'no', WORKSPACE_A, leadId);
-    const refused = await recordVerification(call, buildVerification({
+    const refused = await recordVerification(call, review({
       lead_ref: leadId,
       owner_ref: 'ovr_cccccccccccccccccccc',
     }));
@@ -253,7 +256,7 @@ test('a body workspace is never trusted and a lead without a verified public ema
     assert.equal(replay.status, 200, 'the append-only record is durable across a withdrawal');
     assert.equal(replay.body.idempotent, true);
 
-    const unknownLead = await recordVerification(call, buildVerification({
+    const unknownLead = await recordVerification(call, review({
       lead_ref: 'mi:missing business:nowhere',
       owner_ref: 'ovr_dddddddddddddddddddd',
     }));
