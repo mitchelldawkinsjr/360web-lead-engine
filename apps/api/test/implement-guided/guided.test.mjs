@@ -44,21 +44,26 @@ test('the migration stores intent only — no price, payment, checkout, contact 
   withGuidedApi(async ({ db }) => {
     assert.equal(db.prepare('PRAGMA user_version').get().user_version, 2);
     const moneyOrCopy = /price|amount|payment|revenue|refund|checkout|provider|card|secret|token|contact|email|phone|note|message|url|body/i;
-    for (const table of ['service_request', 'consultation']) {
+    for (const table of ['service_request', 'service_consultation']) {
       const columns = db.prepare(`PRAGMA table_info(${table})`).all().map((column) => column.name);
       assert.ok(columns.length > 0, `${table} exists`);
       assert.deepEqual(columns.filter((name) => moneyOrCopy.test(name)), [],
         `${table} carries no field money or a conversation could ride`);
     }
+    // The shared intent log is the one the manual-order slice reads: the
+    // contract record plus the authenticated actor, never a second column set.
+    const requestColumns = db.prepare('PRAGMA table_info(service_request)').all().map((column) => column.name);
+    assert.deepEqual(requestColumns, ['workspace_id', 'request_id', 'requested_at', 'service', 'record', 'actor']);
     // The closed vocabularies are enforced at the store as well as by the
     // contract validator.
     assert.throws(() => db.exec(`INSERT INTO service_request
-      (workspace_id, request_id, lead_ref, service, requested_at, claim_ref)
-      VALUES ('${WORKSPACE}', 'srq_${'1'.repeat(20)}', 'mi:x:y', 'free', '2026-12-02T17:30:00.000Z', NULL)`),
+      (workspace_id, request_id, requested_at, service, record, actor)
+      VALUES ('${WORKSPACE}', 'srq_${'1'.repeat(20)}', '2026-12-02T17:30:00.000Z', 'free', '{}', 'operator:fixture')`),
     /service_request_service_domain/);
-    assert.throws(() => db.exec(`INSERT INTO consultation
-      (workspace_id, consultation_id, lead_ref, claim_ref, assistance_ref, status, scheduled_for, status_at)
-      VALUES ('${WORKSPACE}', 'con_${'2'.repeat(20)}', 'mi:x:y', NULL, NULL, 'booked', NULL, '2026-12-02T17:30:00.000Z')`),
+    assert.throws(() => db.exec(`INSERT INTO service_consultation
+      (workspace_id, consultation_id, status_at, status_at_ms, status, record, actor)
+      VALUES ('${WORKSPACE}', 'con_${'2'.repeat(20)}', '2026-12-02T17:30:00.000Z',
+        ${Date.parse('2026-12-02T17:30:00.000Z')}, 'booked', '{}', 'operator:fixture')`),
     /consultation_status_domain/);
   }));
 
@@ -71,8 +76,8 @@ test('migration 0002 applies once, and reopening the same store never re-applies
       assert.equal(db.prepare('PRAGMA user_version').get().user_version, 2);
       assert.deepEqual(
         db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'
-          AND name IN ('service_request','consultation') ORDER BY name`).all().map((row) => row.name),
-        ['consultation', 'service_request'],
+          AND name IN ('service_request','service_consultation') ORDER BY name`).all().map((row) => row.name),
+        ['service_consultation', 'service_request'],
       );
       db.close();
     }
@@ -253,15 +258,23 @@ test('the store is append-only and the declared surface is the wiring contract',
     assert.equal((await postRequest(call, buildServiceRequest())).status, 201);
     assert.equal((await postConsultation(call, REQUESTED)).status, 201);
     assert.throws(() => db.exec(`UPDATE service_request SET service = 'done_for_you'`), /append-only/);
-    assert.throws(() => db.exec('DELETE FROM service_request'), /append-only/);
-    assert.throws(() => db.exec('DELETE FROM consultation'), /append-only/);
+    assert.throws(() => db.exec('DELETE FROM service_request'), /never deleted/);
+    assert.throws(() => db.exec('UPDATE service_consultation SET status = status'), /append-only/);
+    assert.throws(() => db.exec('DELETE FROM service_consultation'), /never deleted/);
 
     // The store trigger holds the frozen table even when the API validator is
     // bypassed: requested -> held never inserts.
     const id = `con_${'c'.repeat(20)}`;
-    const insert = (status, at) => db.exec(`INSERT INTO consultation
-      (workspace_id, consultation_id, lead_ref, claim_ref, assistance_ref, status, scheduled_for, status_at)
-      VALUES ('${WORKSPACE}', '${id}', 'mi:x:y', NULL, NULL, '${status}', NULL, '${at}')`);
+    const insert = (status, at) => {
+      const record = JSON.stringify({
+        schema_version: 1, kind: 'consultation-record', consultation_id: id, workspace_id: WORKSPACE,
+        lead_ref: 'mi:x:y', claim_ref: null, assistance_ref: null,
+        status, scheduled_for: null, status_at: at,
+      });
+      db.exec(`INSERT INTO service_consultation
+        (workspace_id, consultation_id, status_at, status_at_ms, status, record, actor)
+        VALUES ('${WORKSPACE}', '${id}', '${at}', ${Date.parse(at)}, '${status}', '${record}', 'operator:fixture')`);
+    };
     insert('requested', '2026-12-02T15:45:00.000Z');
     assert.throws(() => insert('held', '2026-12-02T17:05:00.000Z'), /frozen table/);
 

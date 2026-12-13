@@ -1,6 +1,4 @@
 import {
-  CONSULTATION_FIELDS,
-  SERVICE_REQUEST_FIELDS,
   checkConsultationTransition,
   recordConsultation,
   recordServiceRequest,
@@ -18,11 +16,18 @@ import {
 // It has no revenue, order, price or payment surface at all, so an intent here
 // cannot be counted as a sale.
 //
+// The tables are the shared M5 intent log (migrations/0002): the manual-order
+// slice reads the same `service_request` and `service_consultation` rows to
+// resolve an accepted order's references and to count intent apart from
+// revenue. This module writes the contract record verbatim into `record`,
+// beside the authenticated `actor` and the normalized instant the manual-order
+// slice keys on — never a second, parallel log.
+//
 // The workspace and actor always come from the bearer token: a record whose
 // workspace_id disagrees with the token's refuses 403 workspace_mismatch, and
 // every query is scoped by workspace_id. The frozen status table is enforced
 // twice — by checkConsultationTransition before the insert and by the
-// consultation_follows_frozen_table trigger in migration 0002.
+// service_consultation_follows_frozen_table trigger in migration 0002.
 
 export const GUIDED_SCOPE = 'admin';
 
@@ -48,102 +53,115 @@ const REFUSAL_STATUS = Object.freeze({
   consultation_transition_unknown: 409,
 });
 
+const ACTOR_REQUIRED = { status: 403, body: { error: 'actor_required' } };
+
 const fail = (status, error) => ({ status, body: { error } });
 const refuse = (refusal) => fail(REFUSAL_STATUS[refusal] ?? 422, refusal);
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isNonEmpty = (value) => typeof value === 'string' && value.length > 0;
-const sameFields = (fields, left, right) => fields.every((field) => left[field] === right[field]);
 
-const REQUEST_COLUMNS = 'workspace_id, request_id, lead_ref, service, requested_at, claim_ref';
-const CONSULTATION_COLUMNS =
-  'workspace_id, consultation_id, lead_ref, claim_ref, assistance_ref, status, scheduled_for, status_at';
+// A record is the same record only if every contract field agrees, whatever
+// order the caller spelled the keys in.
+const canonical = (value) => {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`;
+  }
+  return JSON.stringify(value);
+};
+const sameRecord = (a, b) => canonical(a) === canonical(b);
 
-// Store rows carry the contract's own fields plus the fixed kind/schema, so a
-// read reproduces the record the validator accepted byte for byte.
-const asRequest = (row) => ({
-  schema_version: 1,
-  kind: 'service-request-record',
-  request_id: row.request_id,
-  workspace_id: row.workspace_id,
-  lead_ref: row.lead_ref,
-  service: row.service,
-  requested_at: row.requested_at,
-  claim_ref: row.claim_ref,
-});
+// The authenticated actor comes from the bearer token at the edge, never from
+// the body. A write with no actor is refused before anything is read or stored
+// (the same rule every append-only M5 table follows).
+const actorOf = (ctx) => (typeof ctx?.actor === 'string' && ctx.actor.length > 0 ? ctx.actor : null);
 
-const asConsultation = (row) => ({
-  schema_version: 1,
-  kind: 'consultation-record',
-  consultation_id: row.consultation_id,
-  workspace_id: row.workspace_id,
-  lead_ref: row.lead_ref,
-  claim_ref: row.claim_ref,
-  assistance_ref: row.assistance_ref,
-  status: row.status,
-  scheduled_for: row.scheduled_for,
-  status_at: row.status_at,
-});
+// The record the validator accepted is stored verbatim, so a read reproduces
+// it byte for byte.
+const asRequest = (row) => JSON.parse(row.record);
+const asConsultation = (row) => JSON.parse(row.record);
+
+// A record can only belong to a provisioned workspace; a token that names no
+// workspace row owns nothing here (the FK the schema declares, surfaced as a
+// refusal rather than a driver error).
+const knownWorkspace = (db, workspaceId) =>
+  Boolean(db.prepare('SELECT 1 AS one FROM workspace WHERE workspace_id = ?').get(workspaceId));
 
 // §1 POST /v1/orders/requests — record a guided/done-for-you intent. The
 // request is immutable and trackable, never a quote: the allowlist refuses a
 // price, a checkout url or any other extra field before the store is touched.
-export function recordServiceRequestIntent(db, { workspaceId }, body = {}) {
+export function recordServiceRequestIntent(db, ctx, body = {}) {
+  const actor = actorOf(ctx);
+  if (!actor) return ACTOR_REQUIRED;
   const request = isRecord(body) ? body.request : undefined;
   if (!isRecord(request)) return fail(422, 'service_request_malformed');
   if (!isNonEmpty(request.workspace_id)) return fail(422, 'service_request_malformed');
-  if (request.workspace_id !== workspaceId) return fail(403, 'workspace_mismatch');
+  if (request.workspace_id !== ctx.workspaceId) return fail(403, 'workspace_mismatch');
   const verdict = recordServiceRequest(request);
   if (!verdict.ok) return refuse(verdict.refusal);
-  const record = { ...verdict.record, workspace_id: workspaceId };
+  const record = { ...verdict.record, workspace_id: ctx.workspaceId };
+  if (!knownWorkspace(db, ctx.workspaceId)) return fail(403, 'service_request_malformed');
   const existing = db
-    .prepare(`SELECT ${REQUEST_COLUMNS} FROM service_request WHERE workspace_id = ? AND request_id = ?`)
-    .get(workspaceId, record.request_id);
+    .prepare('SELECT record FROM service_request WHERE workspace_id = ? AND request_id = ?')
+    .get(ctx.workspaceId, record.request_id);
   if (existing) {
     // A replay of the same intent is idempotent; a different body under a
     // recorded id is a conflict, never an edit (the record is append-only).
-    return sameFields(SERVICE_REQUEST_FIELDS, asRequest(existing), record)
-      ? { status: 200, body: { request: asRequest(existing), recorded: 'already_present' } }
+    const stored = asRequest(existing);
+    return sameRecord(stored, record)
+      ? { status: 200, body: { request: stored, recorded: 'already_present' } }
       : fail(409, 'record_conflict');
   }
-  db.prepare(`INSERT INTO service_request (${REQUEST_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?)`)
-    .run(record.workspace_id, record.request_id, record.lead_ref, record.service,
-      record.requested_at, record.claim_ref);
+  db.prepare(`INSERT INTO service_request
+    (workspace_id, request_id, requested_at, service, record, actor) VALUES (?, ?, ?, ?, ?, ?)`)
+    .run(record.workspace_id, record.request_id, record.requested_at, record.service,
+      JSON.stringify(record), actor);
   return { status: 201, body: { request: record } };
 }
 
 // §2 POST /v1/orders/consultations — record the talk. A new snapshot with the
-// same consultation_id must walk the frozen table from the latest one, with a
-// strictly later status_at and immutable link fields (checked here and by the
-// store trigger). An exact replay is idempotent.
-export function recordConsultationSnapshot(db, { workspaceId }, body = {}) {
+// same consultation_id must walk the frozen table from the latest one (last
+// appended, never the textually greatest instant), with a strictly later
+// status_at and immutable link fields (checked here and by the store trigger).
+// An exact replay is idempotent.
+export function recordConsultationSnapshot(db, ctx, body = {}) {
+  const actor = actorOf(ctx);
+  if (!actor) return ACTOR_REQUIRED;
   const consultation = isRecord(body) ? body.consultation : undefined;
   if (!isRecord(consultation)) return fail(422, 'consultation_record_malformed');
   if (!isNonEmpty(consultation.workspace_id)) return fail(422, 'consultation_record_malformed');
-  if (consultation.workspace_id !== workspaceId) return fail(403, 'workspace_mismatch');
+  if (consultation.workspace_id !== ctx.workspaceId) return fail(403, 'workspace_mismatch');
   const verdict = recordConsultation(consultation);
   if (!verdict.ok) return refuse(verdict.refusal);
-  const record = { ...verdict.record, workspace_id: workspaceId };
+  const record = { ...verdict.record, workspace_id: ctx.workspaceId };
+  if (!knownWorkspace(db, ctx.workspaceId)) return fail(403, 'consultation_record_malformed');
+
+  const statusAtMs = Date.parse(record.status_at);
   const sameMoment = db.prepare(
-    `SELECT ${CONSULTATION_COLUMNS} FROM consultation
-     WHERE workspace_id = ? AND consultation_id = ? AND status_at = ?`,
-  ).get(workspaceId, record.consultation_id, record.status_at);
+    `SELECT record FROM service_consultation
+     WHERE workspace_id = ? AND consultation_id = ? AND status_at_ms = ?`,
+  ).get(ctx.workspaceId, record.consultation_id, statusAtMs);
   if (sameMoment) {
-    return sameFields(CONSULTATION_FIELDS, asConsultation(sameMoment), record)
-      ? { status: 200, body: { consultation: asConsultation(sameMoment), recorded: 'already_present' } }
+    const stored = asConsultation(sameMoment);
+    return sameRecord(stored, record)
+      ? { status: 200, body: { consultation: stored, recorded: 'already_present' } }
       : fail(409, 'record_conflict');
   }
+
   const latest = db.prepare(
-    `SELECT ${CONSULTATION_COLUMNS} FROM consultation
+    `SELECT record FROM service_consultation
      WHERE workspace_id = ? AND consultation_id = ?
-     ORDER BY status_at DESC LIMIT 1`,
-  ).get(workspaceId, record.consultation_id);
+     ORDER BY rowid DESC LIMIT 1`,
+  ).get(ctx.workspaceId, record.consultation_id);
   if (latest) {
     const transition = checkConsultationTransition(asConsultation(latest), record);
     if (!transition.ok) return refuse(transition.refusal);
   }
-  db.prepare(`INSERT INTO consultation (${CONSULTATION_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run(record.workspace_id, record.consultation_id, record.lead_ref, record.claim_ref,
-      record.assistance_ref, record.status, record.scheduled_for, record.status_at);
+  db.prepare(`INSERT INTO service_consultation
+    (workspace_id, consultation_id, status_at, status_at_ms, status, record, actor)
+    VALUES (?, ?, ?, ?, ?, ?, ?)`)
+    .run(record.workspace_id, record.consultation_id, record.status_at, statusAtMs, record.status,
+      JSON.stringify(record), actor);
   return { status: 201, body: { consultation: record } };
 }
 
@@ -151,26 +169,25 @@ export function recordConsultationSnapshot(db, { workspaceId }, body = {}) {
 export function listServiceRequests(db, workspaceId, params) {
   const requestId = params.get('request_id');
   if (requestId) {
-    const row = db.prepare(`SELECT ${REQUEST_COLUMNS} FROM service_request WHERE workspace_id = ? AND request_id = ?`)
+    const row = db.prepare('SELECT record FROM service_request WHERE workspace_id = ? AND request_id = ?')
       .get(workspaceId, requestId);
     return row ? { status: 200, body: { request: asRequest(row) } } : fail(404, 'not_found');
   }
-  const rows = db.prepare(`SELECT ${REQUEST_COLUMNS} FROM service_request
-    WHERE workspace_id = ? ORDER BY requested_at ASC, request_id ASC`).all(workspaceId);
+  const rows = db.prepare(`SELECT record FROM service_request
+    WHERE workspace_id = ? ORDER BY rowid ASC`).all(workspaceId);
   return { status: 200, body: { requests: rows.map(asRequest) } };
 }
 
 // §2 GET /v1/orders/consultations[?consultation_id=] — one consultation's
-// append-only snapshots in status_at order, or every tracked consultation
-// with its current snapshot.
+// append-only snapshots in append order, or every tracked consultation with
+// its current snapshot.
 export function listConsultations(db, workspaceId, params) {
   const consultationId = params.get('consultation_id');
   const rows = consultationId
-    ? db.prepare(`SELECT ${CONSULTATION_COLUMNS} FROM consultation
-        WHERE workspace_id = ? AND consultation_id = ? ORDER BY status_at ASC`)
-      .all(workspaceId, consultationId)
-    : db.prepare(`SELECT ${CONSULTATION_COLUMNS} FROM consultation
-        WHERE workspace_id = ? ORDER BY consultation_id ASC, status_at ASC`).all(workspaceId);
+    ? db.prepare(`SELECT record FROM service_consultation
+        WHERE workspace_id = ? AND consultation_id = ? ORDER BY rowid ASC`).all(workspaceId, consultationId)
+    : db.prepare(`SELECT record FROM service_consultation
+        WHERE workspace_id = ? ORDER BY consultation_id ASC, rowid ASC`).all(workspaceId);
   if (consultationId && rows.length === 0) return fail(404, 'not_found');
   const snapshots = rows.map(asConsultation);
   if (consultationId) return { status: 200, body: { consultation: snapshots.at(-1), snapshots } };

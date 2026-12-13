@@ -5,6 +5,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { createApp } from '../../src/server.mjs';
 import { testConfig } from '../helpers.mjs';
 import { registerGuidedRoutes } from '../../src/implement-guided/guided.mjs';
+import { registerManualOrderRoutes } from '../../src/implement-manual/routes.mjs';
 
 // HTTP harness for the guided-service slice. The app, router, SQLite store,
 // migrations and request handlers are the real ones (src/server.mjs,
@@ -49,7 +50,10 @@ function sendJson(res, status, body) {
   res.end(payload);
 }
 
-export function mountGuided(app, config) {
+// The scaffold's private `scoped`/`withJson` closures, mirrored exactly: token
+// -> workspace + actor, scope check, JSON body. The wiring stream passes the
+// real closures from src/server.mjs.
+function edge(config) {
   const scoped = (scope, handler) => async (req, res, url) => {
     const token = authenticate(config.tokens, req);
     if (!token) return sendJson(res, 401, { error: 'unauthorized' });
@@ -63,17 +67,39 @@ export function mountGuided(app, config) {
     if (error) return { status: 400, body: { error } };
     return fn(ctx, value ?? {});
   };
+  return { scoped, withJson };
+}
+
+export function mountGuided(app, config) {
+  const { scoped, withJson } = edge(config);
   return registerGuidedRoutes(app.router, { scoped, withJson, db: app.db });
+}
+
+// Register the manual-order routes on the same router, the way the wiring
+// stream will. The intent tables are shared, so this proves the seam rather
+// than a second log.
+export function mountManual(app, config, claims) {
+  const { scoped, withJson } = edge(config);
+  return registerManualOrderRoutes({
+    add: (method, path, handler) => app.router.add(method, path, handler),
+    scoped,
+    withJson,
+    db: app.db,
+    claims,
+  });
 }
 
 // Starts the real API on an ephemeral port over a real file-backed SQLite
 // database, with this slice's routes registered on the app's own router.
-export async function withGuidedApi(run, overrides = {}) {
+// `manual: true` additionally mounts the manual-order slice against the same
+// store, for the integration seam.
+export async function withGuidedApi(run, overrides = {}, { manual = false, claims } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'm5-guided-'));
   const databasePath = path.join(dir, 'store.sqlite');
   const config = testConfig({ databasePath, ...overrides });
   const app = createApp(config);
   mountGuided(app, config);
+  if (manual) mountManual(app, config, claims);
   const client = {
     async call(method, route, { token, body } = {}) {
       const address = app.server.address();

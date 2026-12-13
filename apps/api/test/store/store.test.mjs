@@ -8,6 +8,10 @@ import { openStore, provisionWorkspace, LIFECYCLE_RULES } from '../../src/store/
 const read = (rel) => fs.readFileSync(new URL(rel, import.meta.url), 'utf8');
 const fixture = read('../../../../tests/fixtures/lead-store/schema.sql');
 const migration = read('../../../../migrations/0001_lead_store.sql');
+// PRAGMA user_version counts the applied migration files, so a new forward
+// migration never requires editing this assertion.
+const MIGRATION_COUNT = fs.readdirSync(new URL('../../../../migrations/', import.meta.url))
+  .filter((name) => /^\d{4}_.+\.sql$/.test(name)).length;
 const WORKSPACE = '5f1c2b34-9a7d-4e58-8b21-3c0d6e9f2a41'; // fictional fixture workspace
 
 test('migration 0001 is the frozen fixture DDL, without the fictional seed', () => {
@@ -29,7 +33,7 @@ test('migrations and provisioning are idempotent on a real file', () => {
     for (let run = 0; run < 2; run += 1) {
       const db = openStore(file);
       provisionWorkspace(db, { workspaceId: WORKSPACE, slug: 'fixture-workspace' });
-      assert.equal(db.prepare('PRAGMA user_version').get().user_version, 1);
+      assert.equal(db.prepare('PRAGMA user_version').get().user_version, MIGRATION_COUNT);
       assert.equal(db.prepare('SELECT count(*) AS n FROM workspace').get().n, 1);
       assert.equal(db.prepare('SELECT count(*) AS n FROM lead_lifecycle_rule').get().n, LIFECYCLE_RULES.length);
       db.close();
