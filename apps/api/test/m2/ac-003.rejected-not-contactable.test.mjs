@@ -8,9 +8,10 @@
 // §4), and the retry cap and budget (§5) bind every way a new attempt can
 // start — a direct generation as well as a regenerate decision.
 //
-// The M2 tests depend on no M3 route. The one outreach probe at the end is a
-// separate test, skipped on the M3 outreach stream, that walks the real lead
-// gates and uses the M3 suite's frozen outreach request and record shapes.
+// The M2 tests depend on no M3 route except the one outreach probe at the end:
+// a separate, enabled test that walks the real lead gates to the mounted
+// POST /v1/outreach/drafts and uses the M3 suite's frozen request and record
+// shapes.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -39,12 +40,7 @@ import {
   buildOutreachDraftBody,
   buildOutreachRuleRequest,
 } from '../../../../tests/helpers/m3-fixture.mjs';
-import { M3_API_CONFIG, secondLeadItem } from '../m3/m3-api.mjs';
-
-const SKIP_OUTREACH =
-  'AC-003 outreach probe is a cross-milestone M2 check. The M3 wiring stream mounted POST /v1/outreach/drafts '
-  + 'and the M3 acceptance suite proves the opt-out refusal there; the M2 acceptance wiring stream owns '
-  + 'enabling this probe in the M2 suite.';
+import { M3_API_CONFIG, approveDraft, secondLeadItem } from '../m3/m3-api.mjs';
 
 const listOf = (body) => body.artifacts ?? body.results ?? body.rows ?? [];
 
@@ -359,7 +355,7 @@ test('AC-003: the outreach probe uses the frozen request and record shapes', () 
   );
 });
 
-test('AC-003: a lead whose only version was rejected cannot reach an outreach draft; an approved one can', { skip: SKIP_OUTREACH }, () => withApprovalApi(async ({ call, base }) => {
+test('AC-003: a lead whose only version was rejected cannot reach an outreach draft; an approved one can', () => withApprovalApi(async ({ call, base }) => {
   // Lead A: its only version is approved. Lead B: its only version is rejected.
   const { leadId: approvedLead } = await seedLead(call);
   const rejectedItem = secondLeadItem();
@@ -407,4 +403,57 @@ test('AC-003: a lead whose only version was rejected cannot reach an outreach dr
     assert.equal(checkOutreachDraftRecord(ok.body.draft ?? ok.body).ok, true, 'the record passes the frozen allowlist');
   });
   assert.deepEqual(guarded.attempts, [], 'preparation never reaches an outbound transport');
+}, M3_API_CONFIG));
+
+// G4 re-reads G3: a draft prepared while its version was approved cannot be
+// approved for sending once that version is revoked. The refusal stores no
+// approved snapshot and reaches no outbound transport.
+test('AC-003: a version revoked after preparation closes G4; no approved snapshot is stored', () => withApprovalApi(async ({ call, base }) => {
+  const { leadId } = await seedLead(call);
+  const good = await generateOk(call, { attempt: 1 });
+  await approve(call, good.artifact_id);
+  for (const toState of ['site_approved', 'outreach_ready']) {
+    const step = await transition(call, leadId, toState);
+    assert.equal(step.status, 200, `${toState}: ${JSON.stringify(step.body)}`);
+  }
+
+  const guarded = await withOutboundGuard({ allow: [base] }, async () => {
+    const prepared = await call('POST', OUTREACH_DRAFTS_PATH, { token: TOKENS.admin, body: buildOutreachDraftBody({ leadId }) });
+    assert.equal(prepared.status, 200, `the approved lead prepares: ${JSON.stringify(prepared.body)}`);
+    const draftId = (prepared.body.draft ?? prepared.body).draft_id;
+
+    const revoked = await decide(call, good.artifact_id, buildDecision({
+      artifactId: good.artifact_id,
+      decision: 'revoke',
+      reason: 'Owner asked us to pull the concept.',
+    }));
+    assert.equal(revoked.status, 200, `revoke: ${JSON.stringify(revoked.body)}`);
+    assert.equal(await eligibleOf(call, good.artifact_id), false, 'a revoked version is not outreach-eligible');
+
+    const g4 = await approveDraft(call, draftId);
+    assert.ok([409, 422].includes(g4.status), `G4 must refuse revoked output, got ${g4.status}`);
+    assert.equal(g4.body.draft, undefined);
+    assert.equal(g4.body.reason, 'no_outreach_eligible_artifact', JSON.stringify(g4.body));
+
+    const stored = await call('GET', `${OUTREACH_DRAFTS_PATH}?lead_id=${encodeURIComponent(leadId)}`, { token: TOKENS.admin });
+    assert.equal(stored.status, 200);
+    const drafts = stored.body.drafts ?? listOf(stored.body);
+    assert.equal(drafts.length, 1);
+    assert.equal(drafts[0].status, 'prepared', 'the refused G4 wrote no approved snapshot');
+    assert.ok(!('approved_at' in drafts[0]) && !('approved_by' in drafts[0]));
+    const g4Again = await approveDraft(call, draftId);
+    assert.equal(g4Again.body.reason, 'no_outreach_eligible_artifact', 'G4 keeps refusing on every retry');
+
+    // With the live draft superseded (so the one-draft guard is out of the
+    // way), a fresh preparation for the same lead refuses on G3 too.
+    const superseded = await call('POST', `${OUTREACH_DRAFTS_PATH}/${encodeURIComponent(draftId)}/supersede`, { token: TOKENS.admin, body: {} });
+    assert.equal(superseded.status, 200, `supersede: ${JSON.stringify(superseded.body)}`);
+    const again = await call('POST', OUTREACH_DRAFTS_PATH, {
+      token: TOKENS.admin,
+      body: buildOutreachDraftBody({ leadId, draftId: 'draft_m2_acceptance_after_revoke' }),
+    });
+    assert.ok([409, 422].includes(again.status), `revoked output must not be drafted, got ${again.status}`);
+    assert.equal(again.body.reason, 'no_outreach_eligible_artifact', JSON.stringify(again.body));
+  });
+  assert.deepEqual(guarded.attempts, [], 'neither preparation nor G4 reaches an outbound transport');
 }, M3_API_CONFIG));

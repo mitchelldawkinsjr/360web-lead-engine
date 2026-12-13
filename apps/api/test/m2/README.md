@@ -29,7 +29,8 @@ property tests exercise the frozen pure rules directly.
 | AC-002 — preview file bytes equal ZIP entry bytes equal manifest hashes | `ac-002.preview-zip-hashes.test.mjs` | **live** |
 | AC-002 foundation — deterministic ZIP round-trip and per-file hash equality | `ac-002.preview-zip.property.test.mjs` | **live** |
 | AC-003 — rejected output cannot be approved, previewed, downloaded or made eligible; cap and budget bind direct generation and regeneration | `ac-003.rejected-not-contactable.test.mjs` | **live** through the shipped server |
-| AC-003 outreach probe — a rejected-only lead gets no draft through the real lead gates | same file, separate test | blocked on the M3 outreach route |
+| AC-003 outreach probe — a rejected-only lead gets no draft through the real lead gates | same file, separate test | **live** through the shipped server |
+| AC-003 G4 re-read — a version revoked after preparation closes G4 and re-preparation; no approved snapshot is stored | same file, separate test | **live** through the shipped server |
 | AC-003 outreach shapes — the probe's request and record match the frozen outreach rules | same file | **live** |
 | AC-003 foundation — eligibility, human-only decisions, rejection, retry cap and budget | `ac-003.rejected-not-contactable.property.test.mjs` | **live** |
 
@@ -132,8 +133,8 @@ contracts named in each row are the frozen behavior.
   Same workspace rules. The ZIP hash equals
   `bundle_zip_sha256`, its entries are exactly the manifest file set, and its
   entry bytes equal the preview bytes per file.
-- **Outreach probe (separately skipped; M2 wiring owns enabling it)** — the
-  route now exists and the M3 acceptance suite proves the opt-out refusal.
+- **Outreach probe (enabled by the M2 wiring stream)** — the route exists
+  and the M3 acceptance suite proves the opt-out refusal.
   The probe uses the M3 suite's declared
   `POST /v1/outreach/drafts` body unchanged (`buildOutreachDraftBody`:
   `lead_id`, `draft_id`, `subject`, `body`; the API supplies workspace,
@@ -142,8 +143,12 @@ contracts named in each row are the frozen behavior.
   walk the real gates `review → site_approved → outreach_ready`. A lead
   whose only version is rejected gets a `409`/`422` (at a gate or at
   preparation) and no stored draft; the approved lead prepares a record that
-  passes `checkOutreachDraftRecord`. The refusal code is the outreach
-  stream's to assign.
+  passes `checkOutreachDraftRecord`. The lead gates let the rejected lead
+  through, so preparation is what refuses: `409 suppressed_no_draft` with
+  `reason: "no_outreach_eligible_artifact"` (see
+  `src/implement-outreach/README.md`). A second test revokes an approved
+  version after preparation and proves that G4 and a fresh preparation both
+  refuse, and that no approved snapshot is stored or sent.
 
 ## Adversarial cases
 

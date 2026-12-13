@@ -99,8 +99,29 @@ const INELIGIBLE = { status: 409, body: { error: 'suppressed_no_draft', reason: 
 // 404 for an unknown path: the workflow may keep drafting from a verified
 // sheet row, but a missing route must never read as a missing lead.
 const NOT_IN_STORE = { status: 404, body: { error: 'lead_not_in_store' } };
+// G3 keeps rejected output un-contactable (generation approval §4; this
+// contract's §1: "a draft presupposes a G3-approved artifact"). A lead the
+// generation pipeline has produced versions for may be drafted only while one
+// of them is outreach-eligible; a lead with no version keeps the V1 path.
+const NO_ELIGIBLE_ARTIFACT = { status: 409, body: { error: 'suppressed_no_draft', reason: 'no_outreach_eligible_artifact' } };
 
-export function createOutreachStore(db, { config = {} } = {}) {
+// `artifactEligibility(workspaceId, leadRef)` is the G3 service's derived
+// view: `{ versions, eligible }` counts. It is injected by the server; with
+// none (a store without the generation pipeline) no lead has versions.
+// A gate that throws or answers malformed refuses — fail closed.
+const artifactGateRefuses = (gate, workspaceId, leadRef) => {
+  if (typeof gate !== 'function') return false;
+  let view;
+  try {
+    view = gate(workspaceId, leadRef);
+  } catch {
+    return true;
+  }
+  if (!view || !Number.isInteger(view.versions) || !Number.isInteger(view.eligible)) return true;
+  return view.versions > 0 && view.eligible < 1;
+};
+
+export function createOutreachStore(db, { config = {}, artifactEligibility } = {}) {
   ensureOutreachSchema(db);
 
   const sender = config?.sender && typeof config.sender === 'object' ? config.sender : {};
@@ -191,6 +212,9 @@ export function createOutreachStore(db, { config = {} } = {}) {
 
     // A state the store holds is a lifecycle judgment and never bridged.
     if (lead && !stateEligible(lead)) return INELIGIBLE;
+    // Rejected (or otherwise ineligible) output refuses before any verdict
+    // or write, dry run included.
+    if (artifactGateRefuses(artifactEligibility, workspaceId, leadId)) return NO_ELIGIBLE_ARTIFACT;
 
     // The facts the draft is judged on. The store's own record decides while
     // it holds a verified lead; otherwise a dry run may use the sheet's, and
@@ -287,6 +311,8 @@ export function createOutreachStore(db, { config = {} } = {}) {
     if (!verdict.ok) return refusal(verdict.refusal);
     const lead = leadInWorkspace(workspaceId, draft.lead_ref);
     if (!lead || !eligible(lead)) return INELIGIBLE;
+    // A version rejected or revoked after preparation closes G4 as well.
+    if (artifactGateRefuses(artifactEligibility, workspaceId, draft.lead_ref)) return NO_ELIGIBLE_ARTIFACT;
     if (lead.contact_verified !== 'yes' || lead.public_email !== draft.recipient_email) {
       return refusal('recipient_channel_unverified');
     }

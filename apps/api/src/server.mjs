@@ -11,6 +11,7 @@ import { registerVerifiedFactsRoutes } from './implement-verified/routes.mjs';
 import { registerRendererRoutes } from './implement-renderer/routes.mjs';
 import { registerPortableExportRoutes } from './implement-portable/routes.mjs';
 import { registerG3ApproveRoutes } from './g3-approve/routes.mjs';
+import { createApprovalService } from './g3-approve/service.mjs';
 import { registerClaimCtaRoutes } from './serve-claim/routes.mjs';
 import { registerOwnerClaimRoutes } from './implement-owner/routes.mjs';
 import { registerDirectDownloadRoutes } from './implement-direct/routes.mjs';
@@ -143,7 +144,21 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
   registerPreviewLinkRoutes({ add, scoped, withJson, db, config });
   registerPreviewActivityRoutes({ add, scoped, withJson, db, store: previewActivity });
   registerNotificationRoutes({ add, scoped, db, config });
-  registerOutreachRoutes({ add, scoped, withJson, db, config });
+  // One G3 approval service, shared: the G3 routes decide on it and outreach
+  // reads its derived eligibility, so a lead whose versions are all rejected
+  // (or otherwise ineligible) is never drafted (M2 AC-003). Without an
+  // artifacts directory nothing can be generated, so no lead has versions.
+  const approval = createApprovalService({ artifactsDir: config.artifactsDir ?? config.artifactRoot });
+  const artifactEligibility = (workspaceId, leadRef) => {
+    const listed = approval.listArtifacts(workspaceId);
+    if (!listed.ok) {
+      if (listed.refusal === 'artifacts_unconfigured') return { versions: 0, eligible: 0 };
+      throw new Error(listed.refusal);
+    }
+    const own = listed.artifacts.filter((record) => record.lead_ref === leadRef);
+    return { versions: own.length, eligible: own.filter((record) => record.outreach_eligible === true).length };
+  };
+  registerOutreachRoutes({ add, scoped, withJson, db, config, artifactEligibility });
   // M2 website generation and artifact pipeline. The verified-facts store
   // owns migration 0004 and its routes. Generation writes the private
   // write-once version layout and the portable export stage reuses
@@ -157,7 +172,7 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
   const rendererConfig = config.qaWorker === undefined ? { ...config, qaWorker: createDefaultQaWorker() } : config;
   registerRendererRoutes({ add, scoped, withJson, db, config: rendererConfig, now });
   registerPortableExportRoutes({ add, scoped, withJson, config });
-  registerG3ApproveRoutes({ router, add, config, now });
+  registerG3ApproveRoutes({ router, add, config, now, service: approval });
 
   registerClaimCtaRoutes({ add, scoped, withJson, db, config });
 

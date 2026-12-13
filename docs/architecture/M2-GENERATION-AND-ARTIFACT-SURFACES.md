@@ -85,9 +85,13 @@ The three acceptance lines map to:
 - **AC-003 — rejected output cannot be contacted**:
   `apps/api/test/m2/ac-003.rejected-not-contactable.test.mjs`,
   `apps/dashboard/test/m2/ac-003.approval-flow.test.mjs`, the G3 suites and
-  `tests/approval-check.mjs`. The one outreach probe remains skipped until the
-  M3 outreach route exists; the M2 proof is the request/record shape test and
-  the G3 refusal path.
+  `tests/approval-check.mjs`. With the M3 outreach route mounted, the outreach
+  probe is enabled. `apps/api/src/server.mjs` shares one G3 approval service
+  between the G3 routes and
+  [`apps/api/src/implement-outreach/`](../../apps/api/src/implement-outreach/README.md),
+  which refuses preparation and G4 for a lead whose versions are all
+  ineligible (rejected, revoked, draft or QA-failed). A second probe proves
+  that revoking a version after preparation closes G4.
 
 ## Surfaces that do not apply
 

@@ -5,8 +5,8 @@
 //
 //   1. every M2 acceptance test is named with its AC id and enabled, so a
 //      renamed or re-skipped test cannot quietly drop the trace from a
-//      milestone line to running code (the one M3-blocked outreach probe is
-//      the named exception);
+//      milestone line to running code (no exception: the outreach probe is
+//      enabled, and the API must wire G3 eligibility into outreach);
 //   2. the M2 surfaces index exists, its relative links resolve, and it names
 //      each stream's router, config, migration and test paths;
 //   3. the shipped servers import and register exactly the slices the index
@@ -56,23 +56,34 @@ for (const { file, text } of sources) {
     }
   }
 
-  const skippedNames = [...text.matchAll(/test\(\s*['"]([^'"]+)[\s\S]{0,160}?\bskip\s*:/g)]
-    .map((match) => match[1]);
-  for (const name of skippedNames) {
-    if (!name.includes('outreach draft')) {
-      failures.push(`${file}: M2 acceptance test is still skipped: ${JSON.stringify(name)}`);
-    }
-  }
+  // No exception remains: the M3 outreach route is mounted, so the outreach
+  // probe is enabled like every other M2 acceptance test.
+  const skips = (text.match(/\bskip\s*:|\btest\.(skip|todo)\s*\(|\btodo\s*:/g) ?? []).length;
+  if (skips !== 0) failures.push(`${file}: M2 acceptance tests must all be enabled, found ${skips} skip/todo marker(s)`);
 }
 
-// The one allowed skip must be the M3-blocked outreach probe, and it must stay
-// visibly tied to that stream rather than becoming a general escape hatch.
+// The outreach probe and its G4 re-read stay named, and the shipped API keeps
+// G3's derived eligibility wired into outreach preparation and G4 — the
+// composition that makes "rejected output cannot be contacted" hold end to end.
 const outreachFile = 'apps/api/test/m2/ac-003.rejected-not-contactable.test.mjs';
 if (exists(outreachFile)) {
   const text = read(outreachFile);
-  const skips = (text.match(/\bskip\s*:/g) ?? []).length;
-  if (skips !== 1) failures.push(`${outreachFile}: expected exactly the one M3 outreach skip, found ${skips}`);
-  if (!text.includes('SKIP_OUTREACH')) failures.push(`${outreachFile}: the outreach skip lost its named reason`);
+  for (const name of [
+    'AC-003: a lead whose only version was rejected cannot reach an outreach draft; an approved one can',
+    'AC-003: a version revoked after preparation closes G4; no approved snapshot is stored',
+  ]) {
+    if (!text.includes(`test('${name}'`)) failures.push(`${outreachFile}: missing outreach probe ${JSON.stringify(name)}`);
+  }
+}
+const apiServer = 'apps/api/src/server.mjs';
+if (exists(apiServer)) {
+  const text = read(apiServer);
+  if (!/registerOutreachRoutes\(\{[^}]*\bartifactEligibility\b[^}]*\}\)/.test(text)) {
+    failures.push(`${apiServer}: outreach routes are not given G3's artifactEligibility gate`);
+  }
+  if (!/registerG3ApproveRoutes\(\{[^}]*\bservice:\s*approval\b[^}]*\}\)/.test(text)) {
+    failures.push(`${apiServer}: G3 routes and outreach do not share one approval service`);
+  }
 }
 
 // 2. The surfaces index exists, links resolve, and names each stream's paths.
