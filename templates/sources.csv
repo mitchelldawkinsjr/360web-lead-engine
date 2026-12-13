@@ -1,1 +1,1 @@
-source_id,title,url,snippet,query,discovered_at
+source_id,title,url,snippet,query,discovered_at,place_id,address,types,phone,review_count,has_website,website_uri,website_kind,discovery_score

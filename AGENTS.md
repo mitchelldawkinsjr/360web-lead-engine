@@ -45,7 +45,8 @@ repository — not a rewrite and not a second product in this checkout.
    contract first. Prefer a small fixture over speculative implementation.
 3. **Make the smallest change that satisfies the workstream.** Do not build
    adjacent V2 modules "while here".
-4. **Run the checks.** `node tests/check.mjs`, `node tests/docs-check.mjs`,
+4. **Run the checks.** `node tests/check.mjs`, `node tests/discovery-check.mjs`,
+   `node tests/docs-check.mjs`,
    `node tests/fixtures-check.mjs`, `node tests/handoff-check.mjs`,
    `node tests/mock-adapter-check.mjs`, `node tests/lead-store-check.mjs`,
    `node tests/public-contact-check.mjs`,
@@ -81,6 +82,7 @@ and required evidence are in
 
 ```bash
 node tests/check.mjs             # V1 workflow graphs, Code syntax, scoring, offline demo
+node tests/discovery-check.mjs   # 01-discovery Places nodes; 30/day and 900/month cap, rotation, place-id dedupe, discovery priority, no keys
 node tests/docs-check.mjs        # required V2 docs, ADR format, relative links
 node tests/fixtures-check.mjs    # frozen scoring fixture; embedded rule copies in sync
 node tests/handoff-check.mjs     # frozen claim-bundle fixture; ZIP shape/limits, manifest digest, ticket
