@@ -41,6 +41,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { transaction } from '../store/db.mjs';
+import { createDecisionLog } from '../g3-approve/decision-log.mjs';
+import { deriveApproval } from '../g3-approve/service.mjs';
 import {
   MANIFEST_KIND,
   LICENSES_KIND,
@@ -353,8 +355,17 @@ export function validateGenerationRecord(generation, {
   if (!APPROVAL_STATES.includes(generation.approval_state)) {
     throw invalid('generation.approval_state is outside the stored set');
   }
-  if (generation.approval_state === 'approved' && qa.result !== 'pass') {
-    throw invalid('an approved version must have a passing QA result');
+  // Approval is never a write-time input: only a recorded human G3 decision
+  // can approve, reject or revoke, so a version is born `draft` (or
+  // `qa_failed`) and nothing else.
+  if (!INITIAL_APPROVAL_STATES.includes(generation.approval_state)) {
+    throw invalid('generation.approval_state must be draft or qa_failed at commit; approved, rejected and revoked come only from the G3 decision log');
+  }
+  if (generation.approval_state === 'qa_failed' && qa.result !== 'fail') {
+    throw invalid('a qa_failed version must carry a failing QA result');
+  }
+  if (generation.approval_state === 'draft' && qa.result !== 'pass') {
+    throw invalid('a draft version must have a passing QA result');
   }
   if (generation.approval_at !== null && generation.approval_at !== undefined
     && !isInstant(generation.approval_at)) {
@@ -376,6 +387,8 @@ export function validateGenerationRecord(generation, {
   return generation;
 }
 
+const INITIAL_APPROVAL_STATES = Object.freeze(['draft', 'qa_failed']);
+
 /**
  * Open the store. Returns `null` when no private artifact directory is
  * configured: callers must fail closed rather than write somewhere they do
@@ -385,6 +398,16 @@ export function createImmutableArtifactStore({ db, artifactsDir, now = () => new
   if (!db || typeof db.prepare !== 'function') throw new Error('createImmutableArtifactStore needs the live SQLite store');
   if (typeof artifactsDir !== 'string' || artifactsDir.trim() === '') return null;
   const root = path.resolve(artifactsDir);
+  const decisionLog = createDecisionLog({ artifactsDir: root });
+
+  // Current approval state: the stored initial state replayed through the
+  // append-only G3 decision log. A log that does not replay resolves to
+  // `null`, so every serving path refuses.
+  const currentState = (version) => {
+    const log = decisionLog.read(version.generation.workspace_id, version.artifact_id);
+    const derived = deriveApproval(version, log);
+    return derived.replay_valid ? derived.approval_state : null;
+  };
 
   const workspaceDir = (workspaceId) => {
     if (typeof workspaceId !== 'string' || !UUID.test(workspaceId)) return null;
@@ -689,7 +712,7 @@ export function createImmutableArtifactStore({ db, artifactsDir, now = () => new
   function readPreviewFile(workspaceId, artifactId, requestedPath) {
     const version = readVersion(workspaceId, artifactId);
     if (!version) return { ok: false, refusal: 'artifact_not_found' };
-    const state = version.generation.approval_state;
+    const state = currentState(version);
     if (state !== 'draft' && state !== 'approved') return { ok: false, refusal: 'version_not_previewable' };
     const wanted = typeof requestedPath === 'string' ? requestedPath : '';
     const file = version.files.find((candidate) => candidate.path === wanted);
@@ -711,7 +734,7 @@ export function createImmutableArtifactStore({ db, artifactsDir, now = () => new
   function readBundleZip(workspaceId, artifactId) {
     const version = readVersion(workspaceId, artifactId);
     if (!version) return { ok: false, refusal: 'artifact_not_found' };
-    if (version.generation.approval_state !== 'approved' || version.generation.qa.result !== 'pass') {
+    if (currentState(version) !== 'approved' || version.generation.qa.result !== 'pass') {
       return { ok: false, refusal: 'version_not_eligible' };
     }
     return {

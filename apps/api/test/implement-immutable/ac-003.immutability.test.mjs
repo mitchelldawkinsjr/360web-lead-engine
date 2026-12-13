@@ -15,17 +15,22 @@ import path from 'node:path';
 import {
   OTHER_WORKSPACE,
   WORKSPACE,
+  recordDecision,
   renderTemplate,
   versionFor,
   withStore,
   writeVersion,
 } from './support.mjs';
 
-test('AC-003: a rejected or QA-failed version refuses preview and ZIP', () => withStore(async ({ store }) => {
+test('AC-003: a rejected or QA-failed version refuses preview and ZIP', () => withStore(async ({ store, root }) => {
   const files = renderTemplate('landscaping');
 
-  const rejected = versionFor({ templateId: 'landscaping', files, approvalState: 'rejected' });
+  // F-001: a draft is previewable and not downloadable until a human decides.
+  const rejected = versionFor({ templateId: 'landscaping', files, approvalState: 'draft' });
   writeVersion(store, rejected);
+  assert.equal(store.readPreviewFile(WORKSPACE, rejected.artifactId, 'index.html').ok, true);
+  assert.deepEqual(store.readBundleZip(WORKSPACE, rejected.artifactId), { ok: false, refusal: 'version_not_eligible' });
+  recordDecision(root, rejected, 'reject');
   assert.ok(store.readVersion(WORKSPACE, rejected.artifactId), 'the version remains addressable for audit');
   assert.deepEqual(
     store.readPreviewFile(WORKSPACE, rejected.artifactId, 'index.html'),
@@ -49,12 +54,65 @@ test('AC-003: a rejected or QA-failed version refuses preview and ZIP', () => wi
     { ok: false, refusal: 'version_not_eligible' },
   );
 
-  // The storage invariant: an approved version must have a passing QA result.
-  const impossible = versionFor({ templateId: 'auto-detailing', files: renderTemplate('auto-detailing'), approvalState: 'approved', qaResult: 'fail' });
-  assert.throws(
-    () => writeVersion(store, impossible),
-    (error) => error.code === 'artifact_invalid' && /passing QA/.test(error.message),
-  );
+  // F-001: approval is never a write-time input. approved/rejected/revoked
+  // are refused at commit and leave no version, directory or row behind.
+  for (const state of ['approved', 'rejected', 'revoked']) {
+    const forged = versionFor({ templateId: 'auto-detailing', files: renderTemplate('auto-detailing'), approvalState: state });
+    assert.throws(
+      () => writeVersion(store, forged),
+      (error) => error.code === 'artifact_invalid' && /decision log/.test(error.message),
+      `${state} cannot be stored`,
+    );
+    assert.equal(fs.existsSync(path.join(root, WORKSPACE, forged.artifactId)), false);
+    assert.equal(store.readVersion(WORKSPACE, forged.artifactId), null);
+  }
+  assert.equal(store.listVersions(WORKSPACE).length, 2, 'refused commits wrote nothing');
+}));
+
+test('AC-003: serving follows the decision log: approve unlocks the ZIP, reject/revoke close it', () => withStore(async ({ store, root }) => {
+  const approved = versionFor({ templateId: 'landscaping', files: renderTemplate('landscaping') });
+  writeVersion(store, approved);
+  assert.equal(store.readBundleZip(WORKSPACE, approved.artifactId).ok, false, 'a draft ZIP is not delivered');
+
+  // No human, no approval: an agent reviewer is refused and nothing unlocks.
+  recordDecision(root, approved, 'approve', { reviewer: 'agent' });
+  assert.equal(store.readBundleZip(WORKSPACE, approved.artifactId).ok, false, 'an agent decision never approves');
+
+  // A decision pinned to different bytes does not approve this version.
+  const other = versionFor({ templateId: 'cleaning', files: renderTemplate('cleaning') });
+  writeVersion(store, other);
+  recordDecision(root, other, 'approve', { bundle_zip_sha256: '0'.repeat(64) });
+  assert.equal(store.readBundleZip(WORKSPACE, other.artifactId).ok, false, 'a mismatched approval fails closed');
+
+  // A genuine human approval of a clean version unlocks exactly its bytes.
+  const clean = versionFor({ templateId: 'auto-detailing', files: renderTemplate('auto-detailing') });
+  writeVersion(store, clean);
+  recordDecision(root, clean, 'approve');
+  const zip = store.readBundleZip(WORKSPACE, clean.artifactId);
+  assert.equal(zip.ok, true);
+  assert.equal(zip.sha256, clean.generation.bundle_zip_sha256);
+}));
+
+test('AC-003: an approved version closes again after a recorded revoke', () => withStore(async ({ store, root }) => {
+  const version = versionFor({ templateId: 'cleaning', files: renderTemplate('cleaning') });
+  writeVersion(store, version);
+  recordDecision(root, version, 'approve');
+  assert.equal(store.readBundleZip(WORKSPACE, version.artifactId).ok, true);
+  recordDecision(root, version, 'revoke');
+  assert.deepEqual(store.readBundleZip(WORKSPACE, version.artifactId), { ok: false, refusal: 'version_not_eligible' });
+  assert.deepEqual(store.readPreviewFile(WORKSPACE, version.artifactId, 'index.html'), { ok: false, refusal: 'version_not_previewable' });
+}));
+
+test('AC-003: a corrupt decision log fails closed and another workspace sees nothing', () => withStore(async ({ store, root }) => {
+  const version = versionFor({ templateId: 'landscaping', files: renderTemplate('landscaping') });
+  writeVersion(store, version);
+  recordDecision(root, version, 'approve');
+  const dir = path.join(root, '.approval', WORKSPACE, version.artifactId);
+  const [name] = fs.readdirSync(dir);
+  fs.writeFileSync(path.join(dir, name), '{not json');
+  assert.equal(store.readBundleZip(WORKSPACE, version.artifactId).ok, false);
+  assert.equal(store.readPreviewFile(WORKSPACE, version.artifactId, 'index.html').ok, false);
+  assert.equal(store.readBundleZip(OTHER_WORKSPACE, version.artifactId).ok, false);
 }));
 
 test('AC-003: committed versions and their file/license rows are append-only', () => withStore(async ({ db, store }) => {
@@ -98,7 +156,7 @@ test('AC-003: lineage is contiguous and the retry ledger reads stored attempts a
       ordinal,
       supersedes: previous?.artifactId ?? null,
       costMicroUsd: 1_000_000,
-      approvalState: ordinal === 1 ? 'rejected' : 'draft',
+      approvalState: 'draft',
     });
     writeVersion(store, version);
     written.push(version);

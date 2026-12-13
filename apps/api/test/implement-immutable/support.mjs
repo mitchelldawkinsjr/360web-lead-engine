@@ -26,6 +26,8 @@ import {
   withLicenses,
 } from '../../src/implement-immutable/records.mjs';
 import { createImmutableArtifactStore } from '../../src/implement-immutable/store.mjs';
+import { createDecisionLog } from '../../src/g3-approve/decision-log.mjs';
+import { buildDecisionRecord } from '../../src/g3-approve/service.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(HERE, '../../../..');
@@ -125,7 +127,7 @@ export function versionFor({
     costMicroUsd,
     qa: { result: qaResult, checks },
     approvalState,
-    approvalAt: approvalState === 'approved' ? '2026-12-02T15:00:00.000Z' : null,
+    approvalAt: null,
     bundleZipSha256: sha256Hex(zip),
     finishedAt,
   });
@@ -143,6 +145,27 @@ export function writeVersion(store, version) {
     generation: version.generation,
     zip: version.zip,
   });
+}
+
+/**
+ * Record one human G3 decision in the append-only decision log under `root`,
+ * exactly as the approval route does. Approval state only ever comes from here.
+ */
+export function recordDecision(root, version, decision, extra = {}) {
+  const record = buildDecisionRecord({
+    workspaceId: WORKSPACE,
+    artifactId: version.artifactId,
+    leadRef: version.manifest.lead_ref,
+    body: {
+      decision,
+      reviewer: 'Pat Reviewer',
+      decided_at: '2026-12-02T15:00:00.000Z',
+      reason: decision === 'approve' ? undefined : 'fixture reason',
+      ...(decision === 'approve' ? { bundle_zip_sha256: version.generation.bundle_zip_sha256 } : {}),
+      ...extra,
+    },
+  });
+  return createDecisionLog({ artifactsDir: root }).append(WORKSPACE, version.artifactId, record);
 }
 
 /**

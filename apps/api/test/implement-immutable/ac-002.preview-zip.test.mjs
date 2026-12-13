@@ -16,6 +16,7 @@ import { parseDeterministicZip } from '../../../../tests/artifact-check.mjs';
 import {
   TEMPLATE_IDS,
   WORKSPACE,
+  recordDecision,
   renderTemplate,
   replaceFile,
   sha256Hex,
@@ -24,11 +25,12 @@ import {
   writeVersion,
 } from './support.mjs';
 
-test('AC-002: every template serves preview bytes that hash-match the ZIP entries and manifest', () => withStore(async ({ store }) => {
+test('AC-002: every template serves preview bytes that hash-match the ZIP entries and manifest', () => withStore(async ({ store, root }) => {
   for (const templateId of TEMPLATE_IDS) {
     const files = renderTemplate(templateId);
-    const version = versionFor({ templateId, files, approvalState: 'approved' });
+    const version = versionFor({ templateId, files, approvalState: 'draft' });
     writeVersion(store, version);
+    recordDecision(root, version, 'approve');
 
     const stored = store.readVersion(WORKSPACE, version.artifactId);
     assert.ok(stored, `${templateId} reads back`);
@@ -84,8 +86,9 @@ test('AC-002: a draft preview is reviewable but its ZIP is not delivered', () =>
 
 test('AC-002: a changed stored byte or ZIP can never keep the old validated version', () => withStore(async ({ store, root }) => {
   const files = renderTemplate('landscaping');
-  const version = versionFor({ templateId: 'landscaping', files, approvalState: 'approved' });
+  const version = versionFor({ templateId: 'landscaping', files, approvalState: 'draft' });
   writeVersion(store, version);
+  recordDecision(root, version, 'approve');
   const prefix = path.join(root, WORKSPACE, version.artifactId);
 
   // Tamper with a delivered file: the manifest no longer matches the bytes.
