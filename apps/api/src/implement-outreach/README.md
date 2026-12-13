@@ -23,6 +23,32 @@ Nothing here sends, calls Gmail or touches a prospect channel. The workflow
 stays draft-create-only; a human reviews and sends every draft manually
 (ADR 0004).
 
+## Eligibility
+
+Preparation and G4 re-read the lead. It must be operating-verified, have no
+website, and be in `needs_review` (the ingestion entry state), `review`,
+`site_approved`, `outreach_ready`, `approved`, `sent` or `engaged`. Anything
+else, including `hold`, `suppressed` and `opted_out`, answers 409
+`suppressed_no_draft` with `reason: "lead_not_eligible"` (the frozen
+vocabulary has no code of its own for this).
+
+## The draft workflow
+
+1. `POST /v1/outreach/drafts` with `dry_run: true` runs every verdict and stores
+   nothing. A refusal or an unreachable API stops the run before Gmail.
+2. Gmail creates one draft from the words and recipient the API cleared.
+3. The Leads row is marked drafted, then the draft id, subject and body are
+   posted to the API. A refusal here says not to send and to delete the draft.
+   The row stays marked, so a rerun cannot create a duplicate.
+
+Before using it: set `SENDER_BUSINESS_NAME` and `SENDER_POSTAL_ADDRESS` on the
+API, replace `REPLACE_WITH_API_ORIGIN`, and attach an admin-token Header Auth
+credential to both HTTP nodes. Until the routes are wired, the workflow creates
+no drafts.
+
+An operator can still edit a draft inside Gmail; the API holds the words the
+workflow created and cannot see later edits.
+
 ## HTTP surface
 
 | Method | Path | Scope | Purpose |
@@ -48,7 +74,7 @@ Everything else is supplied by the API:
 - `workspace_id` and the actor from the bearer token;
 - `recipient_email` from the lead's stored verified public channel;
 - `sender_business` and `postal_address` from `config.sender`
-  (`M3_API_CONFIG` in the acceptance harness);
+  (`SENDER_BUSINESS_NAME` and `SENDER_POSTAL_ADDRESS`);
 - suppression rows and live drafts from the store;
 - `prepared_at` from the API clock.
 

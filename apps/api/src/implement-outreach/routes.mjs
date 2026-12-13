@@ -81,7 +81,7 @@ export function registerOutreachRoutes({ add, scoped, withJson, db, config = {} 
 
   addOnce('POST', OUTREACH_PATHS.drafts, adminJson((ctx, body) => {
     const result = store.prepare(ctx, body);
-    if (result.status === 200 && result.body?.draft) ensureDraftRoutes(result.body.draft.draft_id);
+    if (result.status === 200 && result.body?.draft?.draft_id) ensureDraftRoutes(result.body.draft.draft_id);
     return result;
   }));
   addOnce('GET', OUTREACH_PATHS.drafts, admin((ctx, _req, url) => store.readDrafts(ctx, url.searchParams)));

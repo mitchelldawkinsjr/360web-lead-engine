@@ -59,6 +59,17 @@ const ACTOR_REQUIRED = { status: 403, body: { error: 'actor_required' } };
 
 const parse = (row) => JSON.parse(row.record);
 
+// V1 drafts only operating-verified, no-website leads that are not on hold or
+// finished. needs_review is the store's ingestion entry state.
+const ELIGIBLE_STATES = new Set(['needs_review', 'review', 'site_approved', 'outreach_ready', 'approved', 'sent', 'engaged']);
+const eligible = (lead) => ELIGIBLE_STATES.has(lead.state)
+  && lead.website_status === 'not_found_after_review'
+  && !str(lead.website_url)
+  && lead.operating_verified === 'yes';
+// The contract's refusal vocabulary is frozen, so ineligibility reuses its
+// "no draft for this lead" code and says why in `reason`.
+const INELIGIBLE = { status: 409, body: { error: 'suppressed_no_draft', reason: 'lead_not_eligible' } };
+
 export function createOutreachStore(db, { config = {} } = {}) {
   ensureOutreachSchema(db);
 
@@ -116,7 +127,8 @@ export function createOutreachStore(db, { config = {} } = {}) {
   /**
    * Prepare at most one draft. The body may carry only the lead and the
    * draft's own content; everything else is read here, from the store and the
-   * workspace's recorded sender.
+   * workspace's recorded sender. `dry_run: true` runs every verdict without a
+   * Gmail draft id and stores nothing: the workflow's check before Gmail.
    */
   function prepare(ctx, body = {}) {
     const actor = actorOf(ctx);
@@ -152,7 +164,7 @@ export function createOutreachStore(db, { config = {} } = {}) {
       workspace_id: workspaceId,
       lead_ref: leadId,
       business_name: lead.business_name,
-      draft_id: body.draft_id,
+      draft_id: body.dry_run === true ? 'preflight' : body.draft_id,
       recipient_email: contactVerified ? lead.public_email : '',
       subject: body.subject,
       body: body.body,
@@ -164,6 +176,11 @@ export function createOutreachStore(db, { config = {} } = {}) {
       prepared_at: ctx.now(),
     });
     if (!verdict.ok) return refusal(verdict.refusal);
+    if (!eligible(lead)) return INELIGIBLE;
+    if (body.dry_run === true) {
+      const { draft_id: _placeholder, ...draft } = verdict.draft;
+      return { status: 200, body: { dry_run: true, draft } };
+    }
 
     // The external draft id is the preservation anchor: it is recorded once
     // per workspace and never reused for another draft.
@@ -201,6 +218,11 @@ export function createOutreachStore(db, { config = {} } = {}) {
       approved_by: str(body.approved_by) || actor,
     });
     if (!verdict.ok) return refusal(verdict.refusal);
+    const lead = leadInWorkspace(workspaceId, draft.lead_ref);
+    if (!lead || !eligible(lead)) return INELIGIBLE;
+    if (lead.contact_verified !== 'yes' || lead.public_email !== draft.recipient_email) {
+      return refusal('recipient_channel_unverified');
+    }
 
     transaction(db, () => {
       insertSnapshot(workspaceId, actor, verdict.draft, verdict.draft.approved_at);

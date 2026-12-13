@@ -45,5 +45,11 @@ export function loadConfig(env = process.env) {
       if (!UUID.test(t.workspace_id ?? '')) throw new Error('API_TOKENS: workspace_id must be a lowercase UUID');
     }
   }
-  return { host, port, databasePath, workspace, tokens };
+  // The sender every outreach draft is checked against. Blank refuses drafts.
+  const sender = {
+    business_name: env.SENDER_BUSINESS_NAME ?? '',
+    postal_address: env.SENDER_POSTAL_ADDRESS ?? '',
+  };
+  const configured = env.SENDER_BUSINESS_NAME || env.SENDER_POSTAL_ADDRESS;
+  return { host, port, databasePath, workspace, tokens, ...(configured && { sender }) };
 }

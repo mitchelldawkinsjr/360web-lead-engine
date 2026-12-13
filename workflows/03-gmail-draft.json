@@ -78,6 +78,48 @@
       ]
     },
     {
+      "name": "Check draft with API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "REPLACE_WITH_API_ORIGIN/v1/outreach/drafts",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({lead_id: $json.lead_id, subject: $json.draft_subject, body: $json.draft_body, dry_run: true}) }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "36000000-0000-4000-8000-030000000007",
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "name": "Require API clearance",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const row = $('Select one approved lead').first().json;\nconst { statusCode, body } = $input.first().json;\nif (statusCode !== 200 || body?.dry_run !== true || !body.draft) {\n  throw new Error('No Gmail draft created: the API refused this lead (' + [body?.error || statusCode, body?.reason].filter(Boolean).join(', ') + ')');\n}\nconst d = body.draft;\nif (d.recipient_email !== row.public_email) throw new Error(\"No Gmail draft created: the Leads recipient differs from the store's verified channel\");\nreturn [{ json: { lead_id: d.lead_ref, public_email: d.recipient_email, draft_subject: d.subject, draft_body: d.body } }];"
+      },
+      "id": "36000000-0000-4000-8000-030000000008",
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
       "name": "Create Gmail draft",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
@@ -93,7 +135,7 @@
       },
       "id": "36000000-0000-4000-8000-030000000004",
       "position": [
-        960,
+        1440,
         0
       ]
     },
@@ -107,7 +149,7 @@
       },
       "id": "36000000-0000-4000-8000-030000000005",
       "position": [
-        1200,
+        1680,
         0
       ]
     },
@@ -174,7 +216,49 @@
       "alwaysOutputData": false,
       "id": "36000000-0000-4000-8000-030000000006",
       "position": [
-        1440,
+        1920,
+        0
+      ]
+    },
+    {
+      "name": "Record draft in API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "REPLACE_WITH_API_ORIGIN/v1/outreach/drafts",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({lead_id: $('Require API clearance').first().json.lead_id, subject: $('Require API clearance').first().json.draft_subject, body: $('Require API clearance').first().json.draft_body, draft_id: $('Record draft ID').first().json.draft_id}) }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "36000000-0000-4000-8000-030000000009",
+      "position": [
+        2160,
+        0
+      ]
+    },
+    {
+      "name": "Require API record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const id = $('Record draft ID').first().json.draft_id;\nconst { statusCode, body } = $input.first().json;\nif (statusCode !== 200 || !body?.draft) {\n  throw new Error('Do NOT send Gmail draft ' + id + ': the API did not record it (' + [body?.error || statusCode, body?.reason].filter(Boolean).join(', ') + '). Delete it in Gmail.');\n}\nreturn [{ json: body.draft }];"
+      },
+      "id": "36000000-0000-4000-8000-030000000010",
+      "position": [
+        2400,
         0
       ]
     }
@@ -217,7 +301,7 @@
       "main": [
         [
           {
-            "node": "Create Gmail draft",
+            "node": "Check draft with API",
             "type": "main",
             "index": 0
           }
@@ -240,6 +324,50 @@
         [
           {
             "node": "Mark drafted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check draft with API": {
+      "main": [
+        [
+          {
+            "node": "Require API clearance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Require API clearance": {
+      "main": [
+        [
+          {
+            "node": "Create Gmail draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark drafted": {
+      "main": [
+        [
+          {
+            "node": "Record draft in API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record draft in API": {
+      "main": [
+        [
+          {
+            "node": "Require API record",
             "type": "main",
             "index": 0
           }
