@@ -1,8 +1,10 @@
 # Preview test layout
 
 Run with `npm test` in `apps/preview`, or
-`npm --prefix apps/preview test` from the repo root:
-`node --test 'test/**/*.test.mjs'`.
+`npm --prefix apps/preview test` from the repo root. The entry point is
+`tests/app-test-runner.mjs`, which lists the `test/**/*.test.mjs` files itself
+and re-executes them with a local Node matching the declared engine when the
+caller is older.
 
 Feature slices add one directory per area — `test/<area>/` — beside the
 scaffold checks:

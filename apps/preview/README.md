@@ -48,7 +48,7 @@ search or external call exists here, and the origin holds no secret.
 
 ```bash
 npm --prefix apps/preview start  # listens on 127.0.0.1:8789 by default
-npm --prefix apps/preview test   # node --test 'test/**/*.test.mjs'
+npm --prefix apps/preview test   # tests/app-test-runner.mjs, Node >=22.13
 ```
 
 ## Configuration (`src/config.mjs`)

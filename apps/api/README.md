@@ -74,7 +74,7 @@ publishes a site or authorizes a deployment.
 ```bash
 npm --prefix apps/api start    # node --env-file=.env works too (Node 22)
 curl http://127.0.0.1:8787/healthz
-npm --prefix apps/api test     # node --test 'test/**/*.test.mjs'
+npm --prefix apps/api test     # tests/app-test-runner.mjs, Node >=22.13 (node:sqlite)
 ```
 
 ## Configuration (`src/config.mjs`, template in [`.env.example`](../../.env.example))
