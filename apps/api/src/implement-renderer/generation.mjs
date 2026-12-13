@@ -19,8 +19,8 @@
 // 3. **Fail closed on the render.** A brief, pack or adapter refusal throws
 //    out of `src/render/render.mjs` and nothing is written — never a partial
 //    site.
-// 4. **QA before storage.** Export, ZIP-safety and the site smoke rules run on
-//    the exact bytes that will be stored; a failed check stores the version as
+// 4. **QA before storage.** All seven gate checks (offline rules plus the
+//    injected browser worker) judge the exact bytes to be stored; a failed check stores the version as
 //    `qa_failed`, which G3 can never approve and outreach can never resolve.
 // 5. **Write once.** The store renames a staging directory into place; an
 //    artifact id is committed exactly once, and a version's bytes never change.
@@ -38,7 +38,7 @@ import { BUDGET_MICRO_USD_PER_LEAD, MAX_ATTEMPTS_PER_LEAD } from '../../../../sr
 import { adapterBudget, resolveCopyAdapter } from './adapter.mjs';
 import { normalizeBrief } from './intake.mjs';
 import { createPackRegistry } from './packs.mjs';
-import { runOfflineQa } from './qa.mjs';
+import { runQa } from './qa.mjs';
 import {
   GENERATOR,
   buildGenerationRecord,
@@ -175,7 +175,7 @@ async function resolveModelCopy({ pack, brief, adapter, maxAdapterCostUsd }) {
  * @param {object} options
  * @param {object} [options.packs]       Map template_id → loaded pack (defaults to the repo's three)
  * @param {object} [options.store]       artifact store; `null` ⇒ route fails closed
- * @param {object} [options.config]      API config (`copyAdapter`, `renderer`, `artifactsDir`)
+ * @param {object} [options.config]      API config (`copyAdapter`, `renderer`, `artifactsDir`, `qaWorker`)
  * @param {() => string} [options.now]    clock; injected by createApp so tests freeze time
  * @param {object} [options.env]         validated renderer env (defaults to process.env)
  * @param {Function} [options.packRegistry] alternate pack registry (tests)
@@ -271,7 +271,7 @@ export function createGenerationService({
       : rendered.provenance;
 
     const delivered = withLicenses(rendered.files);
-    const qa = runOfflineQa(delivered);
+    const qa = await runQa(delivered, config.qaWorker);
     const artifactId = randomUUID();
     const generatedAt = now();
     const bundleZipSha256 = sha256Hex(qa.zip);
@@ -297,7 +297,7 @@ export function createGenerationService({
       seed: seedFor(brief, lineage.next_ordinal),
       costMicroUsd,
       qa,
-      approvalState: qa.result === 'fail' ? 'qa_failed' : 'draft', // 'pending' stays draft but is not approvable
+      approvalState: qa.result === 'pass' ? 'draft' : 'qa_failed',
       bundleZipSha256,
       finishedAt: now(),
     });

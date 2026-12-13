@@ -14,6 +14,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 import { TOKENS, WORKSPACE, OTHER_WORKSPACE } from '../helpers.mjs';
 import {
@@ -37,7 +39,12 @@ import { readStoredJson, storedVersions, withRendererApi } from './support.mjs';
 // deterministic path here so the surface suite never reaches a model; the
 // adapter suite proves the Ollama transport separately.
 const withDeterministicApi = (run, options = {}) =>
-  withRendererApi(run, { ...options, config: { copyAdapter: null, ...(options.config ?? {}) } });
+  withRendererApi(run, { ...options, config: { copyAdapter: null, qaWorker: passingWorker, ...(options.config ?? {}) } });
+
+// Stand-in for the isolated browser worker (the QA stream's).
+const BROWSER_CHECKS = ['responsiveness', 'screenshot_quality'];
+const passing = () => BROWSER_CHECKS.map((id) => ({ id, result: 'pass' }));
+const passingWorker = async () => passing();
 
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 
@@ -61,17 +68,10 @@ test('M2 renderer: all three industry briefs render, pass export/QA and the L&O 
     assert.equal(response.body.template_id, templateId);
     assert.equal(response.body.template_version, '1.0.0');
     assert.equal(response.body.approval_state, 'draft', 'a clean render starts at draft');
-    assert.equal(response.body.qa.result, 'pending', `${templateId}: only offline checks ran, so QA is pending, not pass`);
-    assert.notEqual(response.body.qa.checks.length, CHECK_CODES.length);
-    assert.ok(response.body.qa.checks.every((check) => check.result === 'pass'));
-    // G3 cannot approve it until the browser checks upgrade the result.
+    assert.equal(response.body.qa.result, 'pass');
+    assert.equal(response.body.qa.checks.length, CHECK_CODES.length);
     const stored = { approval_state: response.body.approval_state, qa_result: response.body.qa.result, bundle_zip_sha256: response.body.bundle_zip_sha256 };
-    const gate = decide(stored, {
-      decision: 'approve', reviewer: 'operator-1', decided_at: '2026-01-01T00:00:00Z', bundle_zip_sha256: response.body.bundle_zip_sha256,
-    });
-    assert.equal(gate.ok, false);
-    assert.equal(gate.refusal, 'approve_requires_qa_pass');
-    assert.equal(outreachEligible(stored), false);
+    assert.equal(outreachEligible(stored), false, 'QA pass alone is not approval');
     assert.equal(response.body.outreach_eligible, false, 'a fresh draft is never outreach-eligible');
 
     const files = response.body.files;
@@ -92,11 +92,9 @@ test('M2 renderer: all three industry briefs render, pass export/QA and the L&O 
     const storedLicenses = readStoredJson(artifactsDir, WORKSPACE, response.body.artifact_id, 'asset-licenses.json');
     assert.equal(storedManifest.bundle_sha256, response.body.manifest.bundle_sha256);
     assert.equal(storedGeneration.template_id, templateId);
-    assert.equal(storedGeneration.qa.result, 'pending');
-    // Regression: a stored `pass` must carry exactly the frozen gate set.
-    if (storedGeneration.qa.result === 'pass') {
-      assert.deepEqual(storedGeneration.qa.checks.map((c) => c.id).sort(), [...CHECK_CODES].sort());
-    }
+    assert.equal(storedGeneration.qa.result, 'pass');
+    // Regression (F-001): a stored `pass` must carry exactly the frozen gate set.
+    assert.deepEqual(storedGeneration.qa.checks.map((c) => c.id).sort(), [...CHECK_CODES].sort());
     assert.equal(storedGeneration.bundle_zip_sha256, response.body.bundle_zip_sha256);
     assert.equal(storedLicenses.assets.length, 3);
     assert.ok(fs.existsSync(`${artifactsDir}/${WORKSPACE}/${response.body.artifact_id}/bundle.zip`), 'the deterministic ZIP is stored');
@@ -208,7 +206,8 @@ test('M2 renderer: with only an artifact directory configured, the three frozen 
   for (const templateId of TEMPLATE_IDS) {
     const response = await call('POST', ROUTES.generation, { token: TOKENS.admin, body: buildBrief(templateId) });
     assert.equal(response.status, 200, `${templateId}: ${JSON.stringify(response.body)}`);
-    assert.equal(response.body.qa.result, 'pending');
+    assert.equal(response.body.qa.result, 'fail', 'no QA worker configured fails closed');
+    assert.equal(response.body.approval_state, 'qa_failed');
     assert.equal(response.body.copy_source, expected[templateId], `${templateId} copy provenance`);
   }
 }));
@@ -247,3 +246,47 @@ test('M2 renderer: a version path is write-once — the same artifact id is neve
   );
   assert.equal(store.readVersion(workspaceId, '11111111-2222-4333-8444-555555555555'), null);
 }));
+
+// F-002: the record this route writes is immutable, so it must satisfy the
+// storage contract at write time and still have a path to approval.
+const ARTIFACT_CHECK = fileURLToPath(new URL('../../../../tests/artifact-check.mjs', import.meta.url));
+const storageCheck = (artifactsDir, artifactId) =>
+  execFileSync(process.execPath, [ARTIFACT_CHECK, `${artifactsDir}/${WORKSPACE}/${artifactId}`], { stdio: 'pipe' });
+
+const QA_CASES = [
+  ['a passing worker', passingWorker, 'pass'],
+  ['no worker', undefined, 'fail'],
+  ['a throwing worker', async () => { throw new Error('browser crashed'); }, 'fail'],
+  ['a worker missing one verdict', async () => passing().slice(1), 'fail'],
+  ['a failing verdict', async () => [passing()[0], { id: 'screenshot_quality', result: 'fail' }], 'fail'],
+  ['a pending verdict', async () => BROWSER_CHECKS.map((id) => ({ id, result: 'pending' })), 'fail'],
+];
+
+for (const [name, qaWorker, expected] of QA_CASES) {
+  test(`F-002: with ${name}, the stored version meets the storage contract with qa ${expected}`, () => withDeterministicApi(async ({ call, artifactsDir }) => {
+    const { status, body } = await call('POST', ROUTES.generation, { token: TOKENS.admin, body: buildBrief('landscaping') });
+    assert.equal(status, 200, JSON.stringify(body));
+
+    storageCheck(artifactsDir, body.artifact_id);
+    const stored = readStoredJson(artifactsDir, WORKSPACE, body.artifact_id, 'generation.json');
+    assert.equal(stored.qa.result, expected);
+    assert.deepEqual(stored.qa.checks.map((check) => check.id).sort(), [...CHECK_CODES].sort());
+    assert.equal(stored.approval_state, expected === 'pass' ? 'draft' : 'qa_failed');
+
+    const gate = decide(
+      { approval_state: stored.approval_state, qa_result: stored.qa.result, bundle_zip_sha256: stored.bundle_zip_sha256 },
+      { decision: 'approve', reviewer: 'operator-1', decided_at: '2026-01-01T00:00:00Z', bundle_zip_sha256: stored.bundle_zip_sha256 },
+    );
+    assert.equal(gate.ok, expected === 'pass', JSON.stringify(gate));
+  }, { config: { qaWorker } }));
+}
+
+test('F-002: the QA worker cannot alter the stored bytes or the offline verdicts', () => withDeterministicApi(async ({ call, artifactsDir }) => {
+  const { body } = await call('POST', ROUTES.generation, { token: TOKENS.admin, body: buildBrief('landscaping') });
+  storageCheck(artifactsDir, body.artifact_id);
+  assert.equal(body.qa.result, 'pass');
+  assert.equal(body.qa.checks.length, CHECK_CODES.length);
+}, { config: { qaWorker: async (files) => {
+  for (const file of files) file.bytes.fill(0);
+  return [...passing(), { id: 'zip_safety', result: 'fail' }];
+} } }));

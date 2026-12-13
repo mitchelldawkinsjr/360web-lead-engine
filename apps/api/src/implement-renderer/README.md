@@ -137,14 +137,23 @@ exactly once, and a refused or failed render leaves no visible version.
 
 ## QA before storage
 
-`qa.mjs` runs the offline gate on the exact bytes that will be stored:
-`zip_safety`, `lo_compatibility` (portable export/import rules), `navigation`,
-`accessibility`, `broken_links`. A failed check stores the version as
-`qa_failed`, which G3 can never approve and outreach can never resolve.
-Responsive screenshots and visual quality are the isolated QA worker's
-verdicts, never invented here: until they are recorded, a clean render stores
-`qa.result: "pending"` (state `draft`), and G3 refuses to approve it
-(`approve_requires_qa_pass`). `pass` requires all seven frozen checks.
+`qa.mjs` obtains all seven frozen gate checks on the exact bytes before the
+write-once record is committed, so `qa.result` is only ever `pass` or `fail`.
+`zip_safety`, `lo_compatibility`, `navigation`, `accessibility` and
+`broken_links` run offline. `responsiveness` and `screenshot_quality` come from
+the isolated browser worker through `config.qaWorker`:
+
+```js
+qaWorker(files: [{ path, bytes }]) => Promise<[{ id, result: 'pass' | 'fail' }]>
+```
+
+No worker, a worker that throws, or anything but an explicit `pass` records the
+check as `fail`. A failed check stores the version as `qa_failed`, which G3 can
+never approve and outreach can never resolve.
+
+**Until the QA workstream wires `config.qaWorker`, every render is
+`qa_failed`**, and each one counts toward the lead's 5-attempt cap. Wire the
+worker before generating for real leads.
 
 ## Tests
 
