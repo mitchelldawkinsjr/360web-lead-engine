@@ -1,0 +1,4 @@
+{
+  "paths": ["apps/api/test/store/store.test.mjs"],
+  "reason": "Adding the required migrations/0002_guided_service_intent.sql makes PRAGMA user_version 2 on a fresh store. apps/api/test/store/store.test.mjs:32 hard-codes `assert.equal(... user_version, 1)`, so `npm --prefix apps/api test` (CI apps.yml) fails on that stale literal alone. The test is outside this workstream's scope globs (apps/api/src/implement-guided/**, apps/api/test/implement-guided/**, migrations/**); the owning/wiring stream should bump it to 2 or assert against the number of applied migrations. No production behavior or other test is affected: every implement-guided test passes and all root tests/*-check.mjs pass."
+}
