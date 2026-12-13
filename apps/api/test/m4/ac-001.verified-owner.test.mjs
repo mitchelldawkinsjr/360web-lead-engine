@@ -30,6 +30,7 @@ import {
   seedClaimWorld,
   seedLead,
   seedVerificationStore,
+  verifyOwner,
   withM4Api,
 } from './m4-api.mjs';
 import {
@@ -85,7 +86,7 @@ test('AC-001: a verified owner downloads the exact bound ZIP, byte-identically a
   withM4Api(async ({ call, raw, artifactsDir }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
 
-    const request = buildDownloadRequest({ claim_id: world.claimId });
+    const request = buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef });
     const first = await downloadZip(raw, world.claimId, request);
     assert.equal(first.status, 200, `the verified owner receives the ZIP: ${first.bytes.toString('utf8').slice(0, 300)}`);
     assert.match(first.contentType, /^application\/zip\b/i, 'the delivery is the plain ZIP, not a wrapper');
@@ -131,7 +132,7 @@ test('AC-001: a tampered or replaced stored version is refused; no bytes are ser
     const stored = `${artifactsDir}/${ARTIFACT_ID}/files/index.html`;
     fs.writeFileSync(stored, Buffer.concat([fs.readFileSync(stored), Buffer.from('tampered')]));
 
-    const refused = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId }));
+    const refused = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
     assert.ok([400, 403, 409, 422].includes(refused.status), `tampered bytes refuse, got ${refused.status}`);
     assert.match(JSON.stringify(refused.json ?? {}), /bundle_mismatch|bundle_unavailable/);
     assert.equal(refused.bytes.byteLength === 0 || refused.json !== null, true, 'no ZIP body is served');
@@ -140,11 +141,15 @@ test('AC-001: a tampered or replaced stored version is refused; no bytes are ser
 
 test('AC-001: the claim is idempotent and bound to the verified owner and one immutable artifact version', { skip: SKIP_CLAIM_DOWNLOAD }, () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
+    // The bound versions exist in the artifact store before any claim names
+    // them: the binding resolves them there, never from the attempt.
+    seedArtifact(artifactsDir);
+    const next = buildNextArtifactVersion();
+    seedArtifact(artifactsDir, { manifest: { ...CLAIM_MANIFEST, ...next } });
     const leadId = await seedLead(call);
-    const verification = buildVerification();
-    assert.ok(ok((await recordVerification(call, verification)).status));
+    const { owner_ref: ownerRef } = await verifyOwner(call, leadId);
 
-    const attempt = buildClaimAttempt({ lead_ref: leadId });
+    const attempt = buildClaimAttempt({ lead_ref: leadId, owner_ref: ownerRef });
     const first = await authorizeClaim(call, attempt);
     assert.ok(ok(first.status), `first claim failed: ${JSON.stringify(first.body)}`);
     const claimId = first.body.claim_id ?? first.body.claim?.claim_id;
@@ -163,9 +168,9 @@ test('AC-001: the claim is idempotent and bound to the verified owner and one im
 
     // A different immutable version is a different claim; the older one stays
     // addressable for audit (verification §4, records §2).
-    const next = buildNextArtifactVersion();
     const other = await authorizeClaim(call, buildClaimAttempt({
       lead_ref: leadId,
+      owner_ref: ownerRef,
       artifact_id: next.artifact_id,
       bundle_sha256: next.bundle_sha256,
     }));
@@ -175,8 +180,7 @@ test('AC-001: the claim is idempotent and bound to the verified owner and one im
 
     // The original version is still downloadable after the newer claim; the
     // binding never silently re-points.
-    seedArtifact(artifactsDir);
-    const download = await downloadZip(raw, claimId, buildDownloadRequest({ claim_id: claimId }));
+    const download = await downloadZip(raw, claimId, buildDownloadRequest({ claim_id: claimId, owner_ref: ownerRef }));
     assert.equal(download.status, 200, 'the older claim still addresses its own version');
     assert.equal(describeZip(download.bytes).bundleSha256, BUNDLE_SHA256);
   }));
@@ -199,7 +203,7 @@ test('AC-001: no link, visit or another workspace verifies an owner; only a pass
     // record's key below).
     const linkOwner = 'ovr_11111111111111111111';
     seedVerificationStore(db, buildLinkVisitVerification({
-      workspace_id: CLAIM.workspace_id,
+      workspace_id: CLAIM_MANIFEST.workspace_id,
       lead_ref: leadId,
       owner_ref: linkOwner,
     }));
@@ -218,10 +222,18 @@ test('AC-001: no link, visit or another workspace verifies an owner; only a pass
     assert.ok([400, 403, 409, 422].includes(crossTenant.status), `a foreign verification refuses, got ${crossTenant.status}`);
     assert.match(JSON.stringify(crossTenant.body), /owner_unverified/);
 
-    // The passing record is still the only path, and it works.
-    const verification = buildVerification();
-    assert.ok(ok((await recordVerification(call, verification)).status));
-    const authorized = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId }));
+    // Posting an email_challenge record is not a challenge: it is refused and
+    // verifies nobody (no code, expiry or attempt cap was ever checked).
+    const forged = buildVerification({ lead_ref: leadId });
+    const posted = await recordVerification(call, forged);
+    assert.ok([403, 422].includes(posted.status), `a posted email_challenge refuses, got ${posted.status}`);
+    assert.match(JSON.stringify(posted.body), /verification_requires_challenge/);
+    const forgedClaim = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId, owner_ref: forged.owner_ref }));
+    assert.match(JSON.stringify(forgedClaim.body), /owner_unverified/);
+
+    // A completed challenge is the passing record, and it works.
+    const { owner_ref: ownerRef } = await verifyOwner(call, leadId);
+    const authorized = await authorizeClaim(call, buildClaimAttempt({ lead_ref: leadId, owner_ref: ownerRef }));
     assert.ok(ok(authorized.status), JSON.stringify(authorized.body));
   }));
 
@@ -243,7 +255,7 @@ test('AC-001: the optional Launch & Own offer never gates the download, and its 
 
     // The download completes before and independently of the handoff. Even an
     // unavailable adapter cannot touch the owner's file.
-    const downloaded = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId }));
+    const downloaded = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
     assert.equal(downloaded.status, 200, 'the ZIP completes without the handoff');
     assert.ok(downloaded.bytes.equals(buildBoundZip()));
     assert.deepEqual(purchaseShapedKeys(offer), [], 'no price, tier or contact field rides the handoff offer');
@@ -252,7 +264,7 @@ test('AC-001: the optional Launch & Own offer never gates the download, and its 
 test('AC-001: imported bytes and the approved private preview are the downloaded ZIP bytes', { skip: SKIP_LO_IMPORT }, () =>
   withM4Api(async ({ call, raw, artifactsDir }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
-    const downloaded = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId }));
+    const downloaded = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
     assert.equal(downloaded.status, 200, JSON.stringify(downloaded.json ?? {}));
 
     // The manual-upload fallback enters L&O's same security path (import §1).
@@ -292,14 +304,14 @@ test('AC-001: imported bytes and the approved private preview are the downloaded
 test('AC-001: the download and import preserve the owner’s file set through a restart', { skip: SKIP_LO_IMPORT }, () =>
   withM4Api(async ({ call, raw, artifactsDir, databasePath }) => {
     const world = await seedClaimWorld({ call, artifactsDir });
-    const first = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId }));
+    const first = await downloadZip(raw, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
     assert.equal(first.status, 200);
 
     // A restart over the same SQLite file and artifact directory must serve
     // the same claim binding and the same bytes. This is the live-store
     // rehearsal the acceptance line needs; nothing is regenerated.
     await withM4Api(async ({ call: call2, raw: raw2 }) => {
-      const second = await downloadZip(raw2, world.claimId, buildDownloadRequest({ claim_id: world.claimId }));
+      const second = await downloadZip(raw2, world.claimId, buildDownloadRequest({ claim_id: world.claimId, owner_ref: world.ownerRef }));
       assert.equal(second.status, 200, 'the claim survives a restart');
       assert.ok(second.bytes.equals(first.bytes), 'the restarted process serves the identical ZIP');
       assert.equal(sha256Hex(second.bytes), sha256Hex(first.bytes));

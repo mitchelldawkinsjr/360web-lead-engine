@@ -249,8 +249,39 @@ export async function seedLead(call, item = buildLeadItem(), token = TOKENS.inge
   return response.body.results[0].lead_id;
 }
 
+/**
+ * The direct verification route takes a named `manual_review` only (its
+ * `reviewed_by` is the token's actor). An `email_challenge` record is written
+ * solely by completing a challenge, so posting one here is a refusal case.
+ */
 export async function recordVerification(call, verification = buildVerification(), token = TOKENS.admin) {
   return call('POST', ROUTES.verifications, { token, body: { verification } });
+}
+
+// The email challenge surface of the verification slice (not in the shared
+// fixture's ROUTES, which predates it).
+export const CHALLENGE_ROUTES = Object.freeze({
+  challenges: '/v1/claims/challenges',
+  completeChallenge: '/v1/claims/challenges/complete',
+});
+
+/**
+ * Verify the lead's owner the only way the email method exists: issue the
+ * challenge, read the single-use code from the prepared manual-send message,
+ * complete it. Returns the stored verification; its generated `owner_ref` is
+ * the claimant every attempt must name.
+ */
+export async function verifyOwner(call, leadRef, token = TOKENS.admin) {
+  const issued = await call('POST', CHALLENGE_ROUTES.challenges, { token, body: { challenge: { lead_ref: leadRef } } });
+  assert.equal(issued.status, 201, `challenge issued: ${JSON.stringify(issued.body)}`);
+  const code = /verification code is (\d{6})/.exec(String(issued.body?.prepared_message?.body ?? ''))?.[1];
+  assert.ok(code, 'the prepared message carries the single-use code');
+  const completed = await call('POST', CHALLENGE_ROUTES.completeChallenge, {
+    token,
+    body: { completion: { challenge_id: issued.body.challenge.challenge_id, code } },
+  });
+  assert.ok(okStatus(completed.status), `challenge completed: ${JSON.stringify(completed.body)}`);
+  return completed.body.verification;
 }
 
 export async function authorizeClaim(call, attempt = buildClaimAttempt(), token = TOKENS.admin) {
@@ -263,22 +294,22 @@ export async function seedClaimWorld({
   call,
   artifactsDir,
   lead = buildLeadItem(),
-  verification = buildVerification(),
   attempt,
   token = TOKENS.admin,
 } = {}) {
+  // The binding resolves the version from the artifact store, so the stored
+  // version exists before the claim names it.
+  const artifact = seedArtifact(artifactsDir);
   const leadId = await seedLead(call, lead);
-  const verificationResponse = await recordVerification(call, verification, token);
-  assert.ok(okStatus(verificationResponse.status), `verification record failed: ${JSON.stringify(verificationResponse.body)}`);
+  const verification = await verifyOwner(call, leadId, token);
 
-  const attemptRecord = attempt ?? buildClaimAttempt({ lead_ref: leadId });
+  const attemptRecord = attempt ?? buildClaimAttempt({ lead_ref: leadId, owner_ref: verification.owner_ref });
   const claimResponse = await authorizeClaim(call, attemptRecord, token);
   assert.ok(okStatus(claimResponse.status), `claim authorization failed: ${JSON.stringify(claimResponse.body)}`);
   const claimId = claimIdOf(claimResponse.body);
   assert.ok(claimId, `claim authorization returns a claim id: ${JSON.stringify(claimResponse.body)}`);
 
-  const artifact = seedArtifact(artifactsDir);
-  return { leadId, claimId, attempt: attemptRecord, verification, artifact, claimResponse, verificationResponse };
+  return { leadId, ownerRef: verification.owner_ref, claimId, attempt: attemptRecord, verification, artifact, claimResponse };
 }
 
 export async function readNotice(call, claimId, token = TOKENS.admin) {
