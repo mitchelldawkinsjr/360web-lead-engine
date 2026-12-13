@@ -38,9 +38,12 @@ import {
 } from '../../../../src/events/preview-activity-rules.mjs';
 import { followUpPriority } from '../../../../src/notifications/notification-rules.mjs';
 import { TOKEN_PATTERN, tokenSha256 } from '../../../../src/preview/preview-link-rules.mjs';
+import { recordNotifications } from '../implement-notifications/notifications.mjs';
 import { transaction } from '../store/db.mjs';
 import {
   PREVIEW_EVENT_TABLE,
+  PREVIEW_LINK_RECORD_TABLE,
+  PREVIEW_LINK_REVOCATION_TABLE,
   PREVIEW_LINK_TABLE,
   PREVIEW_REQUEST_TABLE,
   ensurePreviewActivitySchema,
@@ -84,6 +87,7 @@ const EVENT_COLUMNS = [
 ];
 
 const str = (value) => String(value ?? '').trim();
+const HEX64 = /^[0-9a-f]{64}$/;
 const isoInstant = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value));
 const fail = (status, error, extra = {}) => ({ status, body: { error, ...extra } });
 
@@ -244,6 +248,89 @@ export function createPreviewActivityStore(db, { now = () => new Date().toISOStr
       return row ?? null;
     },
 
+    /**
+     * The prospect's live link at one instant: an issued record that has not
+     * been revoked and has not expired. One live link per prospect is the
+     * contract rule; a supersession revokes the prior record in the same
+     * append-only act.
+     */
+    liveLink({ workspaceId, leadId, at = now() } = {}) {
+      if (typeof workspaceId !== 'string' || typeof leadId !== 'string' || !isoInstant(at)) return null;
+      return db.prepare(`
+        SELECT r.workspace_id, r.token_sha256, r.lead_ref, r.artifact_id,
+               r.issued_at, r.expires_at, r.supersedes
+        FROM ${PREVIEW_LINK_RECORD_TABLE} r
+        LEFT JOIN ${PREVIEW_LINK_REVOCATION_TABLE} v
+          ON v.workspace_id = r.workspace_id AND v.token_sha256 = r.token_sha256
+        WHERE r.workspace_id = ? AND r.lead_ref = ?
+          AND v.token_sha256 IS NULL AND r.expires_at > ?
+        ORDER BY r.issued_at DESC, r.rowid DESC
+        LIMIT 1
+      `).get(workspaceId, leadId, at) ?? null;
+    },
+
+    /** Persist one issued link record (append-only; the token is already hashed). */
+    insertLinkRecord(record) {
+      if (!record || typeof record !== 'object') return fail(422, 'malformed_token');
+      db.prepare(`
+        INSERT INTO ${PREVIEW_LINK_RECORD_TABLE}
+          (workspace_id, token_sha256, lead_ref, artifact_id, issued_at, expires_at, supersedes)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        record.workspace_id,
+        record.token_sha256,
+        record.lead_ref,
+        record.artifact_id,
+        record.issued_at,
+        record.expires_at,
+        record.supersedes ?? null,
+      );
+      return { status: 200, body: { recorded: true } };
+    },
+
+    /** Append a revocation. The record itself is never edited. */
+    revokeLinkRecord({ workspaceId, tokenSha256, revokedAt, revokedBy, revokeReason } = {}) {
+      if (typeof workspaceId !== 'string' || !HEX64.test(String(tokenSha256 ?? ''))) {
+        return fail(422, 'unknown_token');
+      }
+      if (!isoInstant(revokedAt) || typeof revokedBy !== 'string' || revokedBy.trim() === ''
+        || typeof revokeReason !== 'string' || revokeReason.trim() === '') {
+        return fail(422, 'unknown_token');
+      }
+      db.prepare(`
+        INSERT OR IGNORE INTO ${PREVIEW_LINK_REVOCATION_TABLE}
+          (workspace_id, token_sha256, revoked_at, revoked_by, revoke_reason)
+        VALUES (?, ?, ?, ?, ?)
+      `).run(workspaceId, tokenSha256, revokedAt, revokedBy.trim(), revokeReason.trim());
+      return { status: 200, body: { revoked: true } };
+    },
+
+    /**
+     * Decide and persist notifications for newly classified events. The
+     * frozen rules own the qualifying set, dedupe and cooldown; this method
+     * only groups the batch by the lead its stored link names and calls the
+     * notification slice once per lead. A notification failure never changes
+     * the event record (the event is evidence; the notification is derived).
+     */
+    notifyEvents(workspaceId, events = []) {
+      const byLead = new Map();
+      for (const event of events) {
+        if (!event || typeof event !== 'object' || typeof event.lead_ref !== 'string') continue;
+        const group = byLead.get(event.lead_ref) ?? [];
+        group.push(event);
+        byLead.set(event.lead_ref, group);
+      }
+      const results = [];
+      for (const [leadRef, leadEvents] of byLead) {
+        results.push(recordNotifications(db, {
+          workspace_id: workspaceId,
+          lead_ref: leadRef,
+          events: leadEvents,
+        }));
+      }
+      return results;
+    },
+
     /** The lead an event belongs to, when the lead is in this workspace. */
     leadInWorkspace,
 
@@ -308,6 +395,7 @@ export function createPreviewActivityStore(db, { now = () => new Date().toISOStr
       const verdict = checkEventRecord(record);
       if (!verdict.ok) return fail(422, verdict.refusal);
       const created = writeEvents(ctx.workspaceId, [record]);
+      recordNotifications(db, { workspace_id: ctx.workspaceId, lead_ref: leadId, events: [record] });
       return { status: 200, body: { event: record, summary: { created } } };
     },
 
@@ -332,6 +420,7 @@ export function createPreviewActivityStore(db, { now = () => new Date().toISOStr
       const verdict = checkEventRecord(record);
       if (!verdict.ok) return fail(422, verdict.refusal);
       const created = writeEvents(workspaceId, [record]);
+      recordNotifications(db, { workspace_id: workspaceId, lead_ref: leadId, events: [record] });
       return { status: 200, body: { event: record, summary: { created } } };
     },
   };

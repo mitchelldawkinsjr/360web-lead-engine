@@ -16,19 +16,19 @@ lead and recomputes no score.
   suppression flag the API returned.
 - An empty answer renders `No leads in this queue.` exactly.
 
-## Wiring (stream G)
+## Wiring (stream H)
 
 In `apps/dashboard/src/server.mjs`, next to the existing queue route:
 
 ```js
-import { registerFollowUpQueueRoutes } from './implement-notifications/follow-up-queue.mjs';
+import { followUpQueueView, registerFollowUpQueueRoutes } from './implement-notifications/follow-up-queue.mjs';
 registerFollowUpQueueRoutes({ add: (m, p, h) => router.add(m, p, h), api });
 ```
 
 `api(method, path)` is the dashboard's existing HTTP client over the configured
-`API_ORIGIN`. To make the milestone's declared `/?queue=follow_up` URL work as
-well, add `follow_up` to the shared `QUEUES` list and render `follow_up` through
-`followUpQueueView`; that shared change belongs to the wiring/acceptance stream.
+`API_ORIGIN`. The shared `QUEUES` list also carries `follow_up`, so the
+milestone's declared `/?queue=follow_up` URL renders through
+`followUpQueueView` as well as the `/follow-up` deep link.
 
 ## Tests
 

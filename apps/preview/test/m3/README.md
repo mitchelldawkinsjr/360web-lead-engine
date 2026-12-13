@@ -20,17 +20,17 @@ failing test.
 
 | AC clause | File | Status today |
 |---|---|---|
-| AC-001 — live link serves the concept page on phone and desktop | `ac-001.preview-link.test.mjs` | awaiting the preview serving slice |
-| AC-001 — every refused link answers one indistinguishable safe failure | `ac-001.preview-link.test.mjs` | awaiting the preview serving slice |
-| AC-001 — the failure page carries no banner, business name or token | `ac-001.preview-link.test.mjs` | awaiting the preview serving slice |
-| AC-001 — resolution, issuance and served-page properties | `ac-001.link-safety.property.test.mjs` | awaiting the preview serving slice |
+| AC-001 — live link serves the concept page on phone and desktop | `ac-001.preview-link.test.mjs` | Wired; run by the preview app suite |
+| AC-001 — every refused link answers one indistinguishable safe failure | `ac-001.preview-link.test.mjs` | Wired; run by the preview app suite |
+| AC-001 — the failure page carries no banner, business name or token | `ac-001.preview-link.test.mjs` | Wired; run by the preview app suite |
+| AC-001 — resolution, issuance and served-page properties | `ac-001.link-safety.property.test.mjs` | Wired; run by the preview app suite |
 
-Each test carries a `skip` option naming the stream that turns it on. The
-implementing stream removes the option when the surface lands. If the landed
-surface differs, adjust the declared expectations below and this table first;
-the contract behavior asserted by the tests is not adjustable here.
+The wiring stream (H) mounted the preview serving slice and removed the skip
+options. If the landed surface differs, adjust the declared expectations below
+and this table first; the contract behavior asserted by the tests is not
+adjustable here.
 
-## Declared expectations (pending the preview serving slice)
+## Declared expectations (wired)
 
 The HTTP suite starts the app through `createApp(loadConfig(env))` on an
 ephemeral port. It declares these configuration knobs and reads:

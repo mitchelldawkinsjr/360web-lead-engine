@@ -7,8 +7,8 @@
 // properties generalize the acceptance behavior the API and dashboard must
 // expose.
 //
-// Each test carries a `skip` option naming the M3 notification and outreach
-// streams. The implementing streams turn them on with the HTTP suite.
+// The wiring stream (H) mounted the notification and outreach routes; these
+// properties run unskipped beside the HTTP suite.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -38,9 +38,6 @@ import {
   buildSuppressionRow,
 } from '../../../../tests/helpers/m3-fixture.mjs';
 
-const SKIP_NOTIFICATION_RULES =
-  'AC-003 awaits the M3 notification and outreach streams: the API routes and dashboard queue are not implemented yet. '
-  + 'Enable by removing this skip option when they land.';
 
 const WORKSPACE_ID = ACTIVITY.workspace_id;
 const LEAD_REF = ACTIVITY.lead_ref;
@@ -51,7 +48,7 @@ const qualifyingType = gen.pick(QUALIFYING_TYPES, 'qualifyingType');
 
 const atOffset = (milliseconds) => new Date(Date.parse(ACTIVITY.human_at) + milliseconds).toISOString();
 
-test('AC-003 (property): raw_visit never notifies and orders no follow-up', { skip: SKIP_NOTIFICATION_RULES }, () => {
+test('AC-003 (property): raw_visit never notifies and orders no follow-up', () => {
   forAll(
     'AC-003: raw_visit is dropped before the cooldown',
     { seed: 20261222, cases: 80 },
@@ -71,7 +68,7 @@ test('AC-003 (property): raw_visit never notifies and orders no follow-up', { sk
   );
 });
 
-test('AC-003 (property): every qualifying type yields one valid notification record', { skip: SKIP_NOTIFICATION_RULES }, () => {
+test('AC-003 (property): every qualifying type yields one valid notification record', () => {
   forAll(
     'AC-003: a qualifying event notifies the operator',
     { seed: 20261223, cases: 120 },
@@ -88,7 +85,7 @@ test('AC-003 (property): every qualifying type yields one valid notification rec
   );
 });
 
-test('AC-003 (property): the cooldown absorbs machine-paced repetition but never human-paced intent', { skip: SKIP_NOTIFICATION_RULES }, () => {
+test('AC-003 (property): the cooldown absorbs machine-paced repetition but never human-paced intent', () => {
   forAll(
     'AC-003: a second machine event inside the hour is absorbed',
     { seed: 20261224, cases: 120 },
@@ -114,7 +111,7 @@ test('AC-003 (property): the cooldown absorbs machine-paced repetition but never
   );
 });
 
-test('AC-003 (property): replaying a stream over its own records dedupes every trigger', { skip: SKIP_NOTIFICATION_RULES }, () => {
+test('AC-003 (property): replaying a stream over its own records dedupes every trigger', () => {
   forAll(
     'AC-003: a duplicate event id decides nothing twice',
     { seed: 20261226, cases: 100 },
@@ -135,7 +132,7 @@ test('AC-003 (property): replaying a stream over its own records dedupes every t
   );
 });
 
-test('AC-003 (property): a mixed-workspace stream refuses instead of notifying across tenants', { skip: SKIP_NOTIFICATION_RULES }, () => {
+test('AC-003 (property): a mixed-workspace stream refuses instead of notifying across tenants', () => {
   const otherWorkspace = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
   const local = buildEventRecord('likely_human_interaction');
   const foreign = buildEventRecord('likely_human_interaction', {
@@ -146,7 +143,7 @@ test('AC-003 (property): a mixed-workspace stream refuses instead of notifying a
   assert.deepEqual(result, { ok: false, refusal: 'notification_record_malformed' });
 });
 
-test('AC-003 (property): a suppression row refuses follow-up before any engagement judgment', { skip: SKIP_NOTIFICATION_RULES }, () => {
+test('AC-003 (property): a suppression row refuses follow-up before any engagement judgment', () => {
   forAll(
     'AC-003: opt-out blocks follow-up whatever the activity showed',
     { seed: 20261227, cases: 120 },
@@ -173,7 +170,7 @@ test('AC-003 (property): a suppression row refuses follow-up before any engageme
   );
 });
 
-test('AC-003 (property): the operator handoff can never address the prospect', { skip: SKIP_NOTIFICATION_RULES }, () => {
+test('AC-003 (property): the operator handoff can never address the prospect', () => {
   const event = buildEventRecord('likely_human_interaction');
   const [notification] = replayNotifications([event], { workspace_id: WORKSPACE_ID, lead_ref: LEAD_REF }).records;
   const display = buildHandoffDisplay();
@@ -197,7 +194,7 @@ test('AC-003 (property): the operator handoff can never address the prospect', {
   );
 });
 
-test('AC-003 (property): opt-out re-read at G4 refuses a draft prepared before the opt-out', { skip: SKIP_NOTIFICATION_RULES }, () => {
+test('AC-003 (property): opt-out re-read at G4 refuses a draft prepared before the opt-out', () => {
   forAll(
     'AC-003: suppression added after preparation blocks approval',
     { seed: 20261228, cases: 80 },
@@ -222,7 +219,7 @@ test('AC-003 (property): opt-out re-read at G4 refuses a draft prepared before t
   );
 });
 
-test('AC-003 (property): an approved draft is immutable, so a changed resource cannot ride G4', { skip: SKIP_NOTIFICATION_RULES }, () => {
+test('AC-003 (property): an approved draft is immutable, so a changed resource cannot ride G4', () => {
   const prepared = prepareOutreachDraft(buildOutreachRuleRequest());
   assert.equal(prepared.ok, true);
   const approved = approveOutreachDraft(prepared.draft, {

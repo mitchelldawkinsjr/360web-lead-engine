@@ -25,6 +25,7 @@ export function loadConfig(env = process.env) {
     projectionFile: env.PREVIEW_PROJECTION_FILE ?? null,
     artifactRoot: env.PREVIEW_ARTIFACT_ROOT ?? null,
     now: env.PREVIEW_NOW ?? null,
+    ...(env.PREVIEW_ACTIVITY_LOG_DIR ? { activityLogDir: env.PREVIEW_ACTIVITY_LOG_DIR } : {}),
   };
   const hasPreview = Object.values(preview).some((value) => value !== null);
   return { host, port, ...(hasPreview ? { preview } : {}) };

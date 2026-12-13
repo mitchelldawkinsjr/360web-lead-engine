@@ -14,6 +14,11 @@ import { registerVersionedClaimExchangeRoutes } from './implement-versioned/rout
 import { registerLaunchAndOwnRoutes } from './implement-l/routes.mjs';
 import { registerConsentedLifecycleRoutes } from './implement-consented/routes.mjs';
 import { registerOutreachRoutes } from './implement-outreach/routes.mjs';
+import { registerPreviewActivityRoutes } from './implement-preview/routes.mjs';
+import { registerPreviewLinkRoutes } from './implement-preview/link-routes.mjs';
+import { createPreviewActivityStore, engagementScore } from './implement-preview/store.mjs';
+import { registerNotificationRoutes } from './implement-notifications/routes.mjs';
+import { followUpPriority } from '../../../src/notifications/notification-rules.mjs';
 
 // Entry point of the API (ADR 0006: a plain Node process on the VPS with a
 // SQLite store). Routes are path-versioned; authentication and workspace
@@ -67,6 +72,15 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
   const db = openStore(config.databasePath);
   if (config.workspace) provisionWorkspace(db, config.workspace);
   const router = createRouter();
+  // The preview activity store is also the read seam the lead query exposes:
+  // engagement_score and follow_up_tier are derived from the same stored,
+  // deduped events, never a second event path.
+  const previewActivity = createPreviewActivityStore(db);
+  const engagement = {
+    storedEvents: previewActivity.storedEvents,
+    score: engagementScore,
+    tier: followUpPriority,
+  };
 
   router.add('GET', '/healthz', (_req, res) => {
     sendJson(res, 200, { ok: true, service: SERVICE });
@@ -90,8 +104,8 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
 
   router.add('POST', '/v1/ingest/leads', scoped('ingest', withJson((ctx, body) =>
     ingestRequest(db, { ...ctx, rules }, body))));
-  router.add('GET', '/v1/leads', scoped('admin', (ctx, _req, url) => listLeads(db, ctx.workspaceId, url.searchParams)));
-  router.add('GET', '/v1/lead', scoped('admin', (ctx, _req, url) => getLead(db, ctx.workspaceId, url.searchParams.get('lead_id') ?? '')));
+  router.add('GET', '/v1/leads', scoped('admin', (ctx, _req, url) => listLeads(db, ctx.workspaceId, url.searchParams, engagement)));
+  router.add('GET', '/v1/lead', scoped('admin', (ctx, _req, url) => getLead(db, ctx.workspaceId, url.searchParams.get('lead_id') ?? '', engagement)));
   router.add('POST', '/v1/lead/transitions', scoped('admin', withJson((ctx, body) => transitionLead(db, ctx, body))));
   router.add('POST', '/v1/suppression', scoped('admin', withJson((ctx, body) => addSuppression(db, ctx, body))));
 
@@ -102,6 +116,16 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
   // schedule/lifecycle slices read the same claim log the verification slice
   // writes.
   const add = (method, path, handler) => router.add(method, path, handler);
+
+  // M3 preview, engagement and outreach surfaces. The issuance and activity
+  // routes share the store created above (and the lead read model reads it);
+  // notifications are decided from the activity batch, and the dashboard
+  // follow-up queue reaches them over the same admin edge.
+  registerPreviewLinkRoutes({ add, scoped, withJson, db, config });
+  registerPreviewActivityRoutes({ add, scoped, withJson, db, store: previewActivity });
+  registerNotificationRoutes({ add, scoped, db, config });
+  registerOutreachRoutes({ add, scoped, withJson, db, config });
+
   registerClaimCtaRoutes({ add, scoped, withJson, db, config });
 
   const recordedTier = ({ workspaceId, leadRef } = {}) => {
@@ -130,12 +154,6 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
     adapter: config.lifecycleAdapter,
     now,
   });
-
-  // Outreach and follow-up drafts (M3 workstream E). The draft-only Gmail
-  // workflow 03 prepares a draft here, then records the Gmail id it created;
-  // G4 approval and supersession are operator acts on the same records. Admin
-  // scope only: the workspace and actor come from the bearer token.
-  registerOutreachRoutes({ add, scoped, withJson, db, config });
 
   const server = http.createServer((req, res) => {
     // Match the raw path: new URL() throws on '//' and reads '//host/x' as '/x'.

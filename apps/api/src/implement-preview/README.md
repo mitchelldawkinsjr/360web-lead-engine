@@ -16,7 +16,8 @@ transport's control-plane half.
 
 | Method | Path | Scope | What it does |
 |---|---|---|---|
-| `POST` | `/v1/events/preview-activity` | `ingest` | one `preview-activity-batch` of origin-log entries → classified, attributed, stored |
+| `POST` | `/v1/preview-links` | `admin` | issues one opaque per-prospect link for an eligible version, recording only its SHA-256 (`link-routes.mjs`) |
+| `POST` | `/v1/events/preview-activity` | `ingest` | one `preview-activity-batch` of origin-log entries → classified, attributed, stored, and notifications decided |
 | `GET` | `/v1/events?lead_id=` | `admin` | the lead's stored events, `engagement_score` and `follow_up_tier` |
 | `POST` | `/v1/events` | `admin` | a named operator logs explicit intent (`assistance_request`, `consultation_request`) |
 
@@ -99,24 +100,30 @@ route with the `ingest` token. Shipping is retry-safe — re-shipping an
 overlapping window creates nothing new — and a line carrying an ip, referrer or
 cookie is refused before it leaves the control plane.
 
-The preview-links stream's `apps/preview/src/links` serves the link; this
-slice's origin-side writer and notice composition live in
-`apps/preview/src/implement-preview/activity.mjs`.
+This slice's origin-side writer and notice composition live in
+`apps/preview/src/implement-preview/activity.mjs`; the shipped preview serve
+path writes the local window and composes the notice.
 
-## Wiring (stream G)
+## Wiring (stream H)
 
-Inside `apps/api/src/server.mjs`'s `createApp`, after `db` and the `scoped` /
-`withJson` closures exist:
+The shipped entry points mount the slice once:
 
 ```js
 import { registerPreviewActivityRoutes } from './implement-preview/routes.mjs';
-// ...
-registerPreviewActivityRoutes({ add: router.add.bind(router), scoped, withJson, db });
+import { registerPreviewLinkRoutes } from './implement-preview/link-routes.mjs';
+// inside createApp, after db and the scoped/withJson closures exist:
+const previewActivity = createPreviewActivityStore(db);
+registerPreviewLinkRoutes({ add, scoped, withJson, db, config });
+registerPreviewActivityRoutes({ add, scoped, withJson, db, store: previewActivity });
 ```
 
-And the preview origin's serve path calls
-`appendActivityLog(entry, { dir })` with its configured log directory and
-`composeServedPage(html, { business_name })` before sending bytes.
+The server also passes `{ storedEvents, score, tier }` from that store to the
+lead read routes, so `engagement_score` and `follow_up_tier` are the same
+derived read the events route answers. The preview origin's serve path calls
+`appendActivityLog(entry, { dir: config.preview.activityLogDir })` on response
+finish when `PREVIEW_ACTIVITY_LOG_DIR` is configured, and composes the notice
+before sending bytes. The collector remains an out-of-band control-plane timer,
+never an origin route.
 
 ## Tests
 

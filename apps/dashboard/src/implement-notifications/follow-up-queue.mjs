@@ -6,7 +6,7 @@
 // never imports API code (.seos/bans.json: apps-talk-over-http) and never
 // invents a lead: an empty answer stays empty.
 //
-// Wiring: stream G registers this route with
+// Wiring: stream H registers this route with
 // `registerFollowUpQueueRoutes({ add, api })` inside apps/dashboard/src/server.mjs,
 // next to the existing queue route, and links it from the queue navigation.
 

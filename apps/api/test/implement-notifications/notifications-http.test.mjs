@@ -1,9 +1,9 @@
 // M3 workstream D regression — engagement notifications over HTTP.
 //
-// The acceptance suite in test/m3 stays skipped until every M3 stream and the
-// wiring stream land (the AC-003 API test also needs the activity, preview-link
-// and outreach routes). This suite proves this slice's own behavior over the
-// real SQLite store and the mounted routes: qualifying engagement notifies,
+// The milestone acceptance suite in test/m3 now runs unskipped (the wiring
+// stream mounted the activity, preview-link and outreach routes). This suite
+// proves this slice's own behavior over the real SQLite store and the mounted
+// routes: qualifying engagement notifies,
 // raw visits never do, repeats dedupe, the cooldown absorbs only machine-paced
 // repetition, workspace scoping holds, and the n8n handoff is paced,
 // deduplicated and prospect-blind.
