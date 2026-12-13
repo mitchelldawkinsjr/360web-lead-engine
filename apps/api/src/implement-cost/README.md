@@ -1,46 +1,49 @@
 # implement-cost — cost and revenue reporting (M5 workstream D)
 
-The reporting bullet's measures, over the reporting workstream's own
-append-only ledger: generation and outreach costs, support time, revenue,
-refunds, recurring attachment and contribution margin — every amount
-labelled **observed** or **estimate**.
+The reporting bullet's measures over the unit-economics contract
+([`docs/contracts/UNIT-ECONOMICS.md`](../../../../docs/contracts/UNIT-ECONOMICS.md)):
+generation and outreach costs, support time, revenue, refunds, recurring
+attachment and contribution margin — every amount labelled **observed** or
+**estimate**.
 
-## Why this ledger
+## Why this shape
 
-The funnel contract (docs/contracts/FUNNEL-METRICS.md §4) assigns the cost
-ledger to the cost-reporting workstream and refuses an estimate at the
-division. The orders contract
-(docs/contracts/SERVICE-ORDERS-AND-PAID-TRACKING.md §5) keeps actual money on
-the payment-transaction record alone: intent is never revenue. This module
-implements those two frozen facts and leaves the seven-measure rollup's
-disputed arithmetic to the reporting contract (#70 / PR #89), which is not in
-this checkout. Where the two frozen contracts already decide a measure, the
-code follows them:
+The reporting contract is now the governing contract. Its pure rules live in
+[`src/economics/unit-economics-rules.mjs`](../../../../src/economics/unit-economics-rules.mjs)
+and are rehearsed offline by `node tests/economics-check.mjs`. This module
+does not restate that arithmetic:
 
-- costs carry `basis: observed | estimated`; the report keeps the two blocks
-  apart and computes contribution margin from observed facts only;
-- revenue is an observed fact that must name the paying `transaction_ref`
-  (`txn_<20 hex>`) and the named operator; a service request or consultation
-  is refused with `revenue_requires_paid_transaction`;
-- refunds reduce an existing revenue fact, never exceed it and never cross a
-  workspace;
-- recurring attachment is observed monthly revenue on a paid order.
+- `generation`, `outreach`, `support`, `revenue` and `recurring_attachment`
+  are **observed** lines summed from records;
+- `estimates` holds exactly the declared support and outreach rates applied to
+  observed minutes and messages;
+- `contribution_margin` is **mixed** in v1 and names
+  `support_cost_micro_usd` as its estimated component. A margin line never
+  claims to be all-observed.
 
-The ledger never mutates an order, a payment status, a claim or a site, and
-nothing here charges money, sends email or publishes anything.
+Intent is never revenue. There is no revenue write route: settlements are
+projected from the orders module's own paid snapshots (`service_order`), and
+an unpaid or pending order projects nothing. The orders module remains the
+only place a named-operator payment transaction can mark an order paid.
 
 ## Surface
 
-| Method | Path | Record |
-|---|---|---|
-| `POST` | `/v1/reports/cost-observations` | `{ observation }` |
-| `POST` | `/v1/reports/revenue` | `{ revenue }` |
-| `POST` | `/v1/reports/refunds` | `{ refund }` |
-| `POST` | `/v1/reports/recurring-attachments` | `{ attachment }` |
-| `GET` | `/v1/reports/economics?period_from=&period_to=` | the labelled report |
+| Method | Path | Body | Record |
+|---|---|---|---|
+| `POST` | `/v1/reports/generation-costs` | `{ generation }` | `generation-cost-record` |
+| `POST` | `/v1/reports/outreach-costs` | `{ outreach }` | `outreach-cost-record` |
+| `POST` | `/v1/reports/support-time` | `{ support }` | `support-time-record` |
+| `POST` | `/v1/reports/refunds` | `{ refund }` | `order-refund-record` |
+| `POST` | `/v1/reports/recurring-attachments` | `{ attachment }` | `recurring-attachment-record` |
+| `POST` | `/v1/reports/assumption-sets` | `{ assumption_set }` | `cost-assumption-set` |
+| `GET` | `/v1/reports/economics?period_from=&period_to=&assumptions_version=` | — | the labelled rollup |
 
 Authentication is the API edge's own bearer token, admin scope only; the
-workspace and actor come from the token, never the body.
+workspace and actor come from the token, never the body. Every write is
+validated by the frozen rules before it is stored, so a malformed,
+overprivileged, cross-workspace or replaying record is refused by the
+contract's own name. `assumptions_version` is optional; omitted, the newest
+assumption set declared at or before `period_to` is used.
 
 ## Wiring
 
@@ -59,12 +62,18 @@ shared entry point.
 
 `schema.sql` is applied idempotently by `ensureReportingSchema()`. It lives
 beside the module because the shared `migrations/` directory belongs to the
-platform stream; the four tables are append-only and workspace-scoped.
+platform stream; the six tables are append-only and workspace-scoped.
+Settlements are not stored here: the report reads the orders module's own
+`service_order` snapshots, so there is exactly one paid-order truth.
 
-## Open gap
+## Evidence
 
-The reporting contract (#70 / PR #89) has not merged, so this slice does not
-claim its full rollup. Refund capture on the order snapshot is a
-`schema_version` bump owned by the orders contract and is not performed here;
-this ledger records the observed refund fact for reporting only. Per-lead cost
-divisions remain the funnel contract's projection, not this module's.
+The report is served over a real file-backed SQLite store and the real HTTP
+edge. `apps/api/test/implement-cost/reporting.test.mjs` posts the frozen
+fixture's canonical records, projects the orders fixture's paid order through
+`service_order`, and compares the whole rollup field for field with
+`tests/fixtures/economics/unit-economics.json`'s `canonical.expected_rollup`.
+It also exercises the refusals: intent never counts as revenue, an estimate
+never enters an observed line, a refund cannot cross its order, and a
+cross-workspace token sees nothing. This is a rehearsal; it charges nothing,
+contacts nobody and publishes nothing.

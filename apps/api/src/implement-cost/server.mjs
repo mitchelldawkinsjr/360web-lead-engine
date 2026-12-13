@@ -26,6 +26,7 @@ export function main() {
   app.listen().then(
     (address) => {
       console.log(`cost reporting api listening on http://${address.address}:${address.port}`);
+      console.log('records: POST /v1/reports/{generation-costs,outreach-costs,support-time,refunds,recurring-attachments,assumption-sets}');
       console.log('report: GET /v1/reports/economics?period_from=<instant>&period_to=<instant>');
     },
     (error) => {

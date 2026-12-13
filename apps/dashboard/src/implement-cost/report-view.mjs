@@ -1,16 +1,18 @@
 // Cost and revenue report view (M5 reporting workstream D).
 //
 // The dashboard reads the API over HTTP (`.seos/bans.json`:
-// apps-talk-over-http) and renders the API's own report. It never imports API
-// code, never recomputes a ratio and never turns a part-per-million into a
-// percentage: every number below is printed exactly as the API sent it.
+// apps-talk-over-http) and renders the API's own unit-economics rollup. It
+// never imports API code, never recomputes a ratio and never turns a
+// part-per-million or permyriad into an invented percentage: every number
+// below is printed exactly as the API sent it.
 //
-// Every amount is labelled observed or estimate. Contribution margin is shown
-// with its own "observed" label because the API computes it from observed
-// facts only; the estimate block stays beside it, never inside it.
+// Every observed line says "observed"; the estimates block says "estimate";
+// contribution margin says "mixed" and names the estimated component the API
+// disclosed. Intent is never money, and this view offers no payment control.
 
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
-const int = (value) => (Number.isInteger(value) ? value.toLocaleString('en-US') : esc(value));
+const int = (value) => (Number.isInteger(value) ? value.toLocaleString('en-US') : (value === null ? '—' : esc(value)));
+const money = (value) => `${int(value)} µUSD`;
 
 const SECURITY_HEADERS = {
   'cache-control': 'no-store',
@@ -45,75 +47,104 @@ ${body}
 </html>`;
 }
 
-function costRow(label, observed, estimate, suffix = '') {
-  return `<tr><th scope="row">${esc(label)}</th><td>${int(observed)}${suffix}</td><td>${int(estimate)}${suffix}</td></tr>`;
+function row(label, value) {
+  return `<tr><th scope="row">${esc(label)}</th><td>${value}</td></tr>`;
 }
 
 export function economicsView(report) {
   if (!report || typeof report !== 'object') {
     return page('Cost and revenue report', '<h1>Cost and revenue report</h1><p class="flag">The API sent no report.</p>');
   }
-  const observed = report.costs?.observed ?? {};
-  const estimated = report.costs?.estimated ?? {};
-  const margin = report.contribution_margin ?? {};
   const period = report.period ?? {};
-  const window = period.from || period.to
-    ? `${esc(period.from ?? 'start')} to ${esc(period.to ?? 'end')}`
-    : 'all recorded instants';
+  const window = `${esc(period.from ?? 'start')} to ${esc(period.to ?? 'end')}`;
+  const generation = report.generation ?? {};
+  const outreach = report.outreach ?? {};
+  const support = report.support ?? {};
+  const revenue = report.revenue ?? {};
+  const recurring = report.recurring_attachment ?? {};
+  const estimates = report.estimates ?? {};
+  const supportEstimate = estimates.support_cost_micro_usd ?? {};
+  const outreachEstimate = estimates.outreach_cost_micro_usd ?? {};
+  const margin = report.contribution_margin ?? {};
 
   return page('Cost and revenue report', `
 <h1>Cost and revenue report</h1>
-<p class="note">Workspace <code>${esc(report.workspace_id)}</code> · ${window}. Costs are whole micro-USD; revenue and refunds are whole USD.</p>
+<p class="note">Workspace <code>${esc(report.workspace_id)}</code> · ${window}. Money is integer micro-USD (µUSD). Every line below carries the basis the API computed it from.</p>
 
-<h2>Costs</h2>
+<h2>Observed costs</h2>
 <table>
-<caption>Observed spend beside the separately labelled estimate</caption>
-<thead><tr><th scope="col">Measure</th><th scope="col">Observed</th><th scope="col">Estimate</th></tr></thead>
+<caption><span class="basis">Observed</span> spend, summed from records</caption>
 <tbody>
-${costRow('Generation', observed.generation_micro_usd, estimated.generation_micro_usd, ' µUSD')}
-${costRow('Outreach', observed.outreach_micro_usd, estimated.outreach_micro_usd, ' µUSD')}
-${costRow('Support time', observed.support_minutes, estimated.support_minutes, ' min')}
-${costRow('Support cost', observed.support_micro_usd, estimated.support_micro_usd, ' µUSD')}
-${costRow('Total', observed.total_micro_usd, estimated.total_micro_usd, ' µUSD')}
+${row('Generation attempts', int(generation.attempts))}
+${row('Generation cost', money(generation.cost_micro_usd))}
+${row('Outreach entries', int(outreach.entries))}
+${row('Outreach corrections', int(outreach.corrections))}
+${row('Outreach messages', int(outreach.messages))}
+${row('Outreach cost', money(outreach.cost_micro_usd))}
+${row('Support entries', int(support.entries))}
+${row('Support corrections', int(support.corrections))}
+${row('Support minutes', int(support.minutes))}
 </tbody>
 </table>
-<p class="note">Estimates are reported separately and never enter contribution margin.</p>
 
 <h2>Revenue</h2>
 <table>
-<caption><span class="basis">Observed</span> money only — a paid transaction is the only source</caption>
+<caption><span class="basis">Observed</span> money only — a settled paid order is the only source</caption>
 <tbody>
-<tr><th scope="row">Gross revenue</th><td>${int(report.revenue?.gross_usd)} USD</td></tr>
-<tr><th scope="row">Paid orders</th><td>${int(report.revenue?.paid_orders)}</td></tr>
-<tr><th scope="row">Refunds</th><td>${int(report.revenue?.refunds_usd)} USD</td></tr>
-<tr><th scope="row">Net revenue</th><td>${int(report.revenue?.net_usd)} USD</td></tr>
+${row('Paid orders', int(revenue.paid_orders))}
+${row('Gross revenue', money(revenue.gross_micro_usd))}
+${row('Refund count', int(revenue.refund_count))}
+${row('Refunds', money(revenue.refunds_micro_usd))}
+${row('Net revenue', money(revenue.net_micro_usd))}
 </tbody>
 </table>
 
 <h2>Recurring attachment</h2>
 <table>
-<caption><span class="basis">Observed</span> recurring revenue on paid orders</caption>
+<caption><span class="basis">Observed</span> agreements attached to paid orders</caption>
 <tbody>
-<tr><th scope="row">Attached orders</th><td>${int(report.recurring?.attached_orders)}</td></tr>
-<tr><th scope="row">Active monthly amount</th><td>${int(report.recurring?.active_monthly_usd)} USD</td></tr>
+${row('Attached agreements', int(recurring.attached))}
+${row('Attached orders', int(recurring.attached_orders))}
+${row('Attached prior orders', int(recurring.attached_prior_orders))}
+${row('Paid orders', int(recurring.paid_orders))}
+${row('Attachment rate (per 10,000)', int(recurring.attachment_rate_permyriad))}
 </tbody>
 </table>
 
+<h2>Estimates</h2>
+<table>
+<caption><span class="basis">Estimate</span> — the declared assumption set applied to observed quantities</caption>
+<tbody>
+${row('Assumption set', esc(estimates.assumptions_version))}
+${row('Declared at', esc(estimates.declared_at))}
+${row('Support minutes priced', int(supportEstimate.minutes))}
+${row('Support rate (µUSD per minute)', int(supportEstimate.rate_micro_usd_per_minute))}
+${row('Support cost estimate', money(supportEstimate.amount_micro_usd))}
+${row('Outreach messages priced', int(outreachEstimate.messages))}
+${row('Outreach rate (µUSD per message)', int(outreachEstimate.rate_micro_usd_per_message))}
+${row('Outreach cost estimate', money(outreachEstimate.amount_micro_usd))}
+</tbody>
+</table>
+<p class="note">Estimates are reported separately and never enter an observed line. The support-cost estimate is disclosed inside the margin, not hidden.</p>
+
 <h2>Contribution margin</h2>
 <table>
-<caption><span class="basis">Observed</span> only — net revenue less observed variable cost</caption>
+<caption><span class="basis">Mixed</span> — net observed revenue less observed costs and the disclosed support-cost estimate</caption>
 <tbody>
-<tr><th scope="row">Gross revenue</th><td>${int(margin.gross_revenue_usd)} USD</td></tr>
-<tr><th scope="row">Refunds</th><td>${int(margin.refunds_usd)} USD</td></tr>
-<tr><th scope="row">Net revenue</th><td>${int(margin.net_revenue_usd)} USD</td></tr>
-<tr><th scope="row">Variable cost</th><td>${int(margin.variable_costs_micro_usd)} µUSD</td></tr>
-<tr><th scope="row">Margin</th><td>${int(margin.margin_micro_usd)} µUSD</td></tr>
-<tr><th scope="row">Margin parts per million of gross revenue</th><td>${int(margin.margin_per_gross_revenue_ppm)}</td></tr>
+${row('Net revenue', money(margin.net_revenue_micro_usd))}
+${row('Generation cost', money(margin.generation_cost_micro_usd))}
+${row('Outreach cost', money(margin.outreach_cost_micro_usd))}
+${row('Support cost', money(margin.support_cost_micro_usd))}
+${row('Direct costs', money(margin.direct_costs_micro_usd))}
+${row('Margin', money(margin.margin_micro_usd))}
+${row('Margin share (%)', int(margin.margin_share_pct))}
+${row('Basis', esc(margin.basis))}
+${row('Estimated components', esc((margin.estimated_components ?? []).join(', ')))}
 </tbody>
 </table>
 
 <h2>Intent</h2>
-<p class="note">A service request or a consultation is intent, not money: intent is never counted as revenue (counted here: ${int(report.intent?.counted_usd)} USD).</p>
+<p class="note">A service request or a consultation is intent, not money. This report has no intent line because intent is never counted as revenue; only a paid order settlement reaches the revenue totals above.</p>
 `);
 }
 
@@ -125,7 +156,7 @@ ${costRow('Total', observed.total_micro_usd, estimated.total_micro_usd, ' µUSD'
 export function createEconomicsRoute(api) {
   return async (_req, res, url) => {
     const query = new URLSearchParams();
-    for (const key of ['period_from', 'period_to']) {
+    for (const key of ['period_from', 'period_to', 'assumptions_version']) {
       const value = url.searchParams.get(key);
       if (value !== null) query.set(key, value);
     }

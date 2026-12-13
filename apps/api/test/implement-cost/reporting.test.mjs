@@ -1,9 +1,15 @@
-// Reporting ledger tests (M5 workstream D): cost and revenue reporting over
-// the live SQLite store and the real HTTP edge.
+// Cost and revenue reporting tests (M5 workstream D).
 //
-// The report must label every amount observed vs estimate, keep intent out of
-// revenue entirely, count only paid transactions as revenue, and compute
-// contribution margin from observed facts only.
+// The report is served over the real HTTP edge and a real file-backed SQLite
+// store the app opens (ADR 0006). The expected values are the
+// unit-economics contract's own frozen fixture, never re-typed:
+// `tests/fixtures/economics/unit-economics.json`'s
+// `canonical.expected_rollup`.
+//
+// The settlement half is the orders fixture's own canonical paid order,
+// inserted through the orders module's real `service_order` table. Reporting
+// has no revenue write route at all: an unpaid/pending order projects
+// nothing, so intent can never become money.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,65 +18,41 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { createApp } from '../../src/server.mjs';
-import { testConfig, TOKENS, OTHER_WORKSPACE } from '../helpers.mjs';
-import { registerCostReportingRoutes, ROUTES } from '../../src/implement-cost/routes.mjs';
+import { provisionWorkspace } from '../../src/store/db.mjs';
+import { ensureManualOrderSchema } from '../../src/implement-manual/schema.mjs';
+import { registerCostReportingRoutes, ROUTES, ROUTES_SURFACE } from '../../src/implement-cost/routes.mjs';
+import { testConfig, TOKENS, WORKSPACE, OTHER_WORKSPACE } from '../helpers.mjs';
+import { CANONICAL_ORDER_OPEN, CANONICAL_ORDER_PAID } from '../../../../tests/helpers/m5-fixture.mjs';
 
-const NOW = '2026-12-20T12:00:00.000Z';
-const FROM = '2026-12-01T00:00:00.000Z';
-const TO = '2026-12-31T00:00:00.000Z';
+const FIXTURE = JSON.parse(fs.readFileSync(
+  new URL('../../../../tests/fixtures/economics/unit-economics.json', import.meta.url),
+  'utf8',
+));
+const CANONICAL = FIXTURE.canonical;
+const EXPECTED = CANONICAL.expected_rollup;
+const FROM = EXPECTED.period.from;
+const TO = EXPECTED.period.to;
+const NOW = '2027-02-01T00:00:00.000Z';
 
-const id = (prefix, digit) => `${prefix}_${digit.repeat(20)}`;
+const clone = (value) => structuredClone(value);
 
-const cost = (overrides = {}) => ({
-  schema_version: 1,
-  kind: 'cost-observation',
-  observation_id: id('cob', '1'),
-  scope: 'generation',
-  basis: 'observed',
-  amount_micro_usd: 400000,
-  observed_at: '2026-12-05T09:00:00.000Z',
-  source_ref: 'artifact_generation_0001',
-  lead_ref: 'mi:harbor light repair:hastings',
-  ...overrides,
-});
+function seedOrder(db, record) {
+  ensureManualOrderSchema(db);
+  db.prepare(`INSERT INTO service_order
+      (workspace_id, order_id, status_changed_at, status_changed_at_ms,
+       payment_status, record, actor)
+    VALUES (?, ?, ?, ?, ?, ?, ?)`).run(
+    record.workspace_id, record.order_id, record.status_changed_at,
+    Date.parse(record.status_changed_at), record.payment_status,
+    JSON.stringify(record), 'operator:fixture',
+  );
+}
 
-const revenue = (overrides = {}) => ({
-  schema_version: 1,
-  kind: 'revenue-fact',
-  revenue_id: id('rev', '2'),
-  order_ref: 'ord_5e7a2c9b4d1f8a3e6b0c',
-  transaction_ref: id('txn', '3'),
-  service: 'guided',
-  amount_usd: 99,
-  paid_at: '2026-12-02T18:20:00.000Z',
-  ...overrides,
-});
-
-const refund = (overrides = {}) => ({
-  schema_version: 1,
-  kind: 'refund-fact',
-  refund_id: id('rfd', '4'),
-  revenue_id: id('rev', '2'),
-  amount_usd: 20,
-  refunded_at: '2026-12-10T10:00:00.000Z',
-  ...overrides,
-});
-
-const attachment = (overrides = {}) => ({
-  schema_version: 1,
-  kind: 'recurring-attachment-fact',
-  attachment_id: id('rca', '5'),
-  order_ref: 'ord_5e7a2c9b4d1f8a3e6b0c',
-  service: 'guided',
-  monthly_amount_usd: 49,
-  effective_from: '2026-12-12T00:00:00.000Z',
-  ...overrides,
-});
-
-async function withReportingApi(run, overrides = {}) {
-  const config = testConfig(overrides);
+async function withReportingApi(run, { databasePath } = {}) {
+  const config = testConfig(databasePath ? { databasePath } : {});
   const now = () => NOW;
   const app = createApp(config, { now });
+  provisionWorkspace(app.db, { workspaceId: OTHER_WORKSPACE, slug: 'other-workspace', now: NOW });
   registerCostReportingRoutes(app.router, { db: app.db, config, now });
   const address = await app.listen();
   const base = `http://${address.address}:${address.port}`;
@@ -86,232 +68,285 @@ async function withReportingApi(run, overrides = {}) {
     return { status: res.status, body: await res.json() };
   };
   try {
-    await run({ app, call, db: app.db, base, config });
+    await run({ app, call, db: app.db, base });
   } finally {
     await app.close();
   }
 }
 
-const postCost = (call, observation, token = TOKENS.admin) =>
-  call('POST', ROUTES.costObservations, { token, body: { observation } });
-const postRevenue = (call, record, token = TOKENS.admin) =>
-  call('POST', ROUTES.revenue, { token, body: { revenue: record } });
-const postRefund = (call, record, token = TOKENS.admin) =>
-  call('POST', ROUTES.refunds, { token, body: { refund: record } });
-const postAttachment = (call, record, token = TOKENS.admin) =>
-  call('POST', ROUTES.recurringAttachments, { token, body: { attachment: record } });
-const report = (call, query = `?period_from=${encodeURIComponent(FROM)}&period_to=${encodeURIComponent(TO)}`, token = TOKENS.admin) =>
+const post = (call, route, key, record, token = TOKENS.admin) =>
+  call('POST', route, { token, body: { [key]: record } });
+
+const report = (call, token = TOKENS.admin, query = `?period_from=${encodeURIComponent(FROM)}&period_to=${encodeURIComponent(TO)}`) =>
   call('GET', `${ROUTES.economics}${query}`, { token });
 
-test('cost and revenue report keeps observed and estimated totals in labelled blocks', () =>
-  withReportingApi(async ({ call }) => {
-    assert.equal((await postCost(call, cost())).status, 201);
-    assert.equal((await postCost(call, cost({
-      observation_id: id('cob', '6'), scope: 'outreach', amount_micro_usd: 250000,
-      source_ref: 'outreach_draft_0001',
-    }))).status, 201);
-    assert.equal((await postCost(call, cost({
-      observation_id: id('cob', '7'), scope: 'support', amount_micro_usd: 150000,
-      support_minutes: 30, source_ref: 'support_ticket_0001',
-    }))).status, 201);
-    assert.equal((await postCost(call, cost({
-      observation_id: id('cob', '8'), basis: 'estimated', amount_micro_usd: 999999,
-      source_ref: 'generation_estimate_0001',
-    }))).status, 201);
+async function postCanonical({ call }) {
+  for (const record of CANONICAL.generation_records) {
+    assert.equal((await post(call, ROUTES.generationCosts, 'generation', record)).status, 201);
+  }
+  for (const record of CANONICAL.outreach_cost_records) {
+    assert.equal((await post(call, ROUTES.outreachCosts, 'outreach', record)).status, 201);
+  }
+  for (const record of CANONICAL.support_time_records) {
+    assert.equal((await post(call, ROUTES.supportTime, 'support', record)).status, 201);
+  }
+  assert.equal((await post(call, ROUTES.refunds, 'refund', CANONICAL.refunds[0])).status, 201);
+  assert.equal((await post(call, ROUTES.recurringAttachments, 'attachment',
+    CANONICAL.recurring_attachments[0])).status, 201);
+  assert.equal((await post(call, ROUTES.assumptionSets, 'assumption_set',
+    CANONICAL.assumption_set)).status, 201);
+}
 
-    assert.equal((await postRevenue(call, revenue())).status, 201);
-    assert.equal((await postRevenue(call, revenue({
-      revenue_id: id('rev', '9'), transaction_ref: id('txn', 'a'), service: 'done_for_you', amount_usd: 299,
-      order_ref: id('ord', 'b'), paid_at: '2026-12-03T18:20:00.000Z',
-    }))).status, 201);
-    assert.equal((await postRefund(call, refund())).status, 201);
-    assert.equal((await postAttachment(call, attachment())).status, 201);
+test('the canonical month reproduces the frozen unit-economics rollup field for field', () =>
+  withReportingApi(async ({ call, db }) => {
+    seedOrder(db, CANONICAL_ORDER_PAID);
+    await postCanonical({ call });
 
     const response = await report(call);
     assert.equal(response.status, 200, JSON.stringify(response.body));
+    assert.deepEqual(response.body.report, EXPECTED);
+
+    // The separation is load-bearing: every observed line says so, the
+    // estimates are their own block, and the margin is mixed with the
+    // support-cost estimate named rather than buried.
     const r = response.body.report;
-
-    assert.deepEqual(r.labels, {
-      observed: 'observed',
-      estimated: 'estimate',
-      margin_basis: 'observed only; estimates are reported separately and never enter the margin',
-    });
-    assert.deepEqual(r.costs.observed, {
-      generation_micro_usd: 400000,
-      outreach_micro_usd: 250000,
-      support_micro_usd: 150000,
-      support_minutes: 30,
-      total_micro_usd: 800000,
-    });
-    assert.deepEqual(r.costs.estimated, {
-      generation_micro_usd: 999999,
-      outreach_micro_usd: 0,
-      support_micro_usd: 0,
-      support_minutes: 0,
-      total_micro_usd: 999999,
-    });
-    assert.equal(r.costs.estimate_excluded_from_margin, true);
-
-    assert.equal(r.revenue.basis, 'observed');
-    assert.equal(r.revenue.gross_usd, 398);
-    assert.equal(r.revenue.paid_orders, 2);
-    assert.equal(r.revenue.refunds_usd, 20);
-    assert.equal(r.revenue.net_usd, 378);
-    assert.equal(r.refunds.count, 1);
-    assert.equal(r.recurring.attached_orders, 1);
-    assert.equal(r.recurring.active_monthly_usd, 49);
-
-    assert.equal(r.contribution_margin.basis, 'observed');
-    assert.equal(r.contribution_margin.variable_costs_micro_usd, 800000, 'the estimate never enters the margin');
-    assert.equal(r.contribution_margin.margin_micro_usd, 378 * 1_000_000 - 800000);
-    assert.equal(r.contribution_margin.margin_per_gross_revenue_ppm,
-      Math.floor((378 * 1_000_000 - 800000) / 398));
-    assert.equal(r.contribution_margin.estimate_excluded, true);
-    assert.deepEqual(r.intent, { counted_as_revenue: false, counted_usd: 0 });
+    for (const line of ['generation', 'outreach', 'support', 'revenue', 'recurring_attachment']) {
+      assert.equal(r[line].basis, 'observed', `${line} is an observed line`);
+    }
+    assert.equal(r.estimates.support_cost_micro_usd.basis, 'estimate');
+    assert.equal(r.estimates.outreach_cost_micro_usd.basis, 'estimate');
+    assert.equal(r.contribution_margin.basis, 'mixed');
+    assert.deepEqual(r.contribution_margin.estimated_components, ['support_cost_micro_usd']);
+    assert.equal(r.generation.cost_micro_usd, 2500, 'the estimate never enters the observed generation cost');
   }));
 
-test('intent never counts as revenue: a request or consultation cannot enter the money totals', () =>
-  withReportingApi(async ({ call }) => {
-    const intentShaped = await postRevenue(call, { ...revenue(), kind: 'service-request-record' });
-    assert.equal(intentShaped.status, 422);
-    assert.equal(intentShaped.body.error, 'revenue_requires_paid_transaction');
-
-    const intentField = await postRevenue(call, { ...revenue(), request_ref: 'srq_5e7a2c9b4d1f8a3e6b0c' });
-    assert.equal(intentField.status, 422);
-    assert.equal(intentField.body.error, 'revenue_requires_paid_transaction');
-
-    const consultationField = await postRevenue(call, { ...revenue(), consultation_ref: 'con_5e7a2c9b4d1f8a3e6b0c' });
-    assert.equal(consultationField.status, 422);
-    assert.equal(consultationField.body.error, 'revenue_requires_paid_transaction');
-
-    const withoutTransaction = await postRevenue(call, { ...revenue(), transaction_ref: 'invoice-0001' });
-    assert.equal(withoutTransaction.status, 422);
-    assert.equal(withoutTransaction.body.error, 'revenue_requires_paid_transaction');
+test('an unpaid order is not revenue: a pending intent projects nothing', () =>
+  withReportingApi(async ({ call, db }) => {
+    seedOrder(db, CANONICAL_ORDER_OPEN);
+    assert.equal((await post(call, ROUTES.assumptionSets, 'assumption_set',
+      CANONICAL.assumption_set)).status, 201);
 
     const r = (await report(call)).body.report;
-    assert.equal(r.revenue.gross_usd, 0);
     assert.equal(r.revenue.paid_orders, 0);
-    assert.equal(r.contribution_margin.margin_micro_usd, 0);
+    assert.equal(r.revenue.gross_micro_usd, 0);
+    assert.equal(r.revenue.net_micro_usd, 0);
+    assert.equal(r.recurring_attachment.attached, 0);
+    assert.equal(r.recurring_attachment.paid_orders, 0);
+    assert.equal(r.recurring_attachment.attachment_rate_permyriad, null);
   }));
 
-test('an estimated revenue, a checkout-shaped field or an unnamed operator is refused', () =>
+test('the reporting surface is admin-only and refuses an unauthenticated caller', () =>
   withReportingApi(async ({ call }) => {
-    const estimated = await postRevenue(call, { ...revenue(), basis: 'estimated' });
-    assert.equal(estimated.status, 422);
-    assert.equal(estimated.body.error, 'revenue_basis_estimated');
+    const unauth = await call('POST', ROUTES.generationCosts, { body: { generation: CANONICAL.generation_records[0] } });
+    assert.equal(unauth.status, 401);
 
-    const checkout = await postRevenue(call, { ...revenue(), checkout_url: 'https://checkout.example.invalid/1' });
-    assert.equal(checkout.status, 422);
-    assert.equal(checkout.body.error, 'revenue_overprivileged');
+    const ingest = await post(call, ROUTES.generationCosts, 'generation',
+      CANONICAL.generation_records[0], TOKENS.ingest);
+    assert.equal(ingest.status, 403);
 
-    const provider = await postRevenue(call, { ...revenue(), provider: 'stripe' });
-    assert.equal(provider.status, 422);
-    assert.equal(provider.body.error, 'revenue_overprivileged');
+    const noReport = await report(call, TOKENS.ingest);
+    assert.equal(noReport.status, 403);
 
-    const impostor = await postRevenue(call, { ...revenue(), recorded_by: 'Eve Impostor' });
-    assert.equal(impostor.status, 422);
-    assert.equal(impostor.body.error, 'recorded_by_mismatch');
-
-    assert.equal((await report(call)).body.report.revenue.gross_usd, 0);
+    // The declared surface is exactly the seven admin routes; no hidden
+    // revenue/settlement write exists here.
+    assert.deepEqual(ROUTES_SURFACE.map((route) => `${route.method} ${route.path}`), [
+      `POST ${ROUTES.generationCosts}`,
+      `POST ${ROUTES.outreachCosts}`,
+      `POST ${ROUTES.supportTime}`,
+      `POST ${ROUTES.refunds}`,
+      `POST ${ROUTES.recurringAttachments}`,
+      `POST ${ROUTES.assumptionSets}`,
+      `GET ${ROUTES.economics}`,
+    ]);
   }));
 
-test('a refund never exceeds its revenue and never crosses a workspace', () =>
+test('a record from another workspace is refused before it is stored', () =>
   withReportingApi(async ({ call }) => {
-    assert.equal((await postRevenue(call, revenue())).status, 201);
+    const foreign = { ...clone(CANONICAL.generation_records[0]), workspace_id: OTHER_WORKSPACE };
+    const response = await post(call, ROUTES.generationCosts, 'generation', foreign);
+    assert.equal(response.status, 403);
+    assert.equal(response.body.error, 'record_workspace_mismatch');
+  }));
 
-    const tooMuch = await postRefund(call, refund({ amount_usd: 100 }));
+test('the frozen rules refuse overprivileged, misclaimed and replaying records by name', () =>
+  withReportingApi(async ({ call }) => {
+    assert.equal((await post(call, ROUTES.outreachCosts, 'outreach',
+      CANONICAL.outreach_cost_records[0])).status, 201);
+
+    const replay = await post(call, ROUTES.outreachCosts, 'outreach', CANONICAL.outreach_cost_records[0]);
+    assert.equal(replay.status, 409);
+    assert.equal(replay.body.error, 'record_duplicate');
+
+    const rateRidesSend = await post(call, ROUTES.outreachCosts, 'outreach', {
+      ...clone(CANONICAL.outreach_cost_records[0]),
+      revision_id: 'rev_aaaaaaaaaaaaaaaaaaaa',
+      rate_micro_usd: 300000,
+    });
+    assert.equal(rateRidesSend.status, 422);
+    assert.equal(rateRidesSend.body.error, 'record_overprivileged');
+
+    const costRidesMinutes = await post(call, ROUTES.supportTime, 'support', {
+      ...clone(CANONICAL.support_time_records[0]),
+      cost_micro_usd: 100,
+    });
+    assert.equal(costRidesMinutes.status, 422);
+    assert.equal(costRidesMinutes.body.error, 'record_overprivileged');
+
+    const misclaimed = await post(call, ROUTES.assumptionSets, 'assumption_set', {
+      ...clone(CANONICAL.assumption_set),
+      assumptions_version: 'bad-basis',
+      entries: CANONICAL.assumption_set.entries.map((entry) => ({ ...entry, basis: 'observed' })),
+    });
+    assert.equal(misclaimed.status, 422);
+    assert.equal(misclaimed.body.error, 'assumption_basis_misclaimed');
+
+    const assumedOutcome = await post(call, ROUTES.assumptionSets, 'assumption_set', {
+      ...clone(CANONICAL.assumption_set),
+      assumptions_version: 'forbidden-rate',
+      entries: [
+        ...CANONICAL.assumption_set.entries,
+        { name: 'expected_conversion_rate', value: 50, basis: 'estimate', note: 'invented' },
+      ],
+    });
+    assert.equal(assumedOutcome.status, 422);
+    assert.equal(assumedOutcome.body.error, 'assumption_forbidden');
+  }));
+
+test('a correction supersedes by revision and only the effective measurement counts', () =>
+  withReportingApi(async ({ call }) => {
+    assert.equal((await post(call, ROUTES.assumptionSets, 'assumption_set',
+      CANONICAL.assumption_set)).status, 201);
+
+    const base = CANONICAL.support_time_records[0];
+    const original = {
+      ...clone(base),
+      minutes: 10,
+      revision_id: 'rev_aaaaaaaaaaaaaaaaaaaa',
+      supersedes: null,
+    };
+    assert.equal((await post(call, ROUTES.supportTime, 'support', original)).status, 201);
+
+    const correction = {
+      ...clone(original),
+      minutes: 20,
+      revision_id: 'rev_bbbbbbbbbbbbbbbbbbbb',
+      supersedes: original.revision_id,
+    };
+    assert.equal((await post(call, ROUTES.supportTime, 'support', correction)).status, 201);
+
+    const r = (await report(call)).body.report;
+    assert.equal(r.support.entries, 1, 'one corrected session is one entry');
+    assert.equal(r.support.corrections, 1, 'the correction is counted, not hidden');
+    assert.equal(r.support.minutes, 20, 'only the effective revision aggregates');
+
+    const replay = await post(call, ROUTES.supportTime, 'support', original);
+    assert.equal(replay.status, 409, 'a stale superseded spelling never restores the original');
+    assert.equal(replay.body.error, 'record_duplicate');
+
+    const brokenBinding = await post(call, ROUTES.supportTime, 'support', {
+      ...clone(correction),
+      revision_id: 'rev_cccccccccccccccccccc',
+      supersedes: 'rev_dddddddddddddddddddd',
+    });
+    assert.equal(brokenBinding.status, 409);
+    assert.equal(brokenBinding.body.error, 'revision_unmatched');
+  }));
+
+test('a refund cannot cross its order and an attachment cannot predate payment', () =>
+  withReportingApi(async ({ call, db }) => {
+    seedOrder(db, CANONICAL_ORDER_PAID);
+
+    const tooMuch = await post(call, ROUTES.refunds, 'refund', {
+      ...clone(CANONICAL.refunds[0]),
+      amount_micro_usd: 99000001,
+    });
     assert.equal(tooMuch.status, 409);
     assert.equal(tooMuch.body.error, 'refund_exceeds_revenue');
 
-    const unresolved = await postRefund(call, refund({ revenue_id: id('rev', 'b'), refund_id: id('rfd', 'c') }));
-    assert.equal(unresolved.status, 422);
-    assert.equal(unresolved.body.error, 'refund_revenue_unresolved');
+    const unmatched = await post(call, ROUTES.refunds, 'refund', {
+      ...clone(CANONICAL.refunds[0]),
+      refund_id: 'rfd_aaaaaaaaaaaaaaaaaaaa',
+      order_id: 'ord_aaaaaaaaaaaaaaaaaaaa',
+    });
+    assert.equal(unmatched.status, 422);
+    assert.equal(unmatched.body.error, 'refund_unmatched');
 
-    const crossTenant = await postRefund(call, refund({ refund_id: id('rfd', 'd') }), TOKENS.otherAdmin);
-    assert.equal(crossTenant.status, 422);
-    assert.equal(crossTenant.body.error, 'refund_revenue_unresolved');
-
-    assert.equal((await postRefund(call, refund())).status, 201);
-    const replay = await postRefund(call, refund());
-    assert.equal(replay.status, 200, 'an identical replay is idempotent');
-    assert.equal(replay.body.action, 'already_recorded');
-
-    assert.equal((await report(call)).body.report.revenue.refunds_usd, 20);
+    const beforePayment = await post(call, ROUTES.recurringAttachments, 'attachment', {
+      ...clone(CANONICAL.recurring_attachments[0]),
+      attached_at: '2026-12-02T18:19:59.000Z',
+    });
+    assert.equal(beforePayment.status, 409);
+    assert.equal(beforePayment.body.error, 'attachment_unpaid');
   }));
 
-test('one paid transaction yields exactly one revenue fact; a duplicate transaction id is a conflict', () =>
+test('a malformed period and a missing assumption set are refused, never widened', () =>
   withReportingApi(async ({ call }) => {
-    assert.equal((await postRevenue(call, revenue())).status, 201);
-    const replay = await postRevenue(call, revenue());
-    assert.equal(replay.status, 200);
-    assert.equal(replay.body.action, 'already_recorded');
+    const noAssumptions = await report(call);
+    assert.equal(noAssumptions.status, 422);
+    assert.equal(noAssumptions.body.error, 'assumption_missing');
 
-    const duplicateTransaction = await postRevenue(call, revenue({ revenue_id: id('rev', 'e') }));
-    assert.equal(duplicateTransaction.status, 409);
-    assert.equal(duplicateTransaction.body.error, 'revenue_conflict');
+    assert.equal((await post(call, ROUTES.assumptionSets, 'assumption_set',
+      CANONICAL.assumption_set)).status, 201);
 
-    const doctored = await postRevenue(call, revenue({ amount_usd: 1 }));
-    assert.equal(doctored.status, 409, 'a different body under a recorded id conflicts');
-    assert.equal((await report(call)).body.report.revenue.gross_usd, 99);
+    const backwards = await report(call, TOKENS.admin,
+      `?period_from=${encodeURIComponent(TO)}&period_to=${encodeURIComponent(FROM)}`);
+    assert.equal(backwards.status, 422);
+    assert.equal(backwards.body.error, 'rollup_malformed');
+
+    const zoneless = await report(call, TOKENS.admin, '?period_from=2026-12-01T00:00:00&period_to=2026-12-31T00:00:00');
+    assert.equal(zoneless.status, 422);
+    assert.equal(zoneless.body.error, 'rollup_malformed');
+
+    const missing = await report(call, TOKENS.admin, `?period_from=${encodeURIComponent(FROM)}`);
+    assert.equal(missing.status, 422);
+    assert.equal(missing.body.error, 'rollup_malformed');
   }));
 
-test('the reporting surface is admin-only and workspace-scoped', () =>
-  withReportingApi(async ({ call }) => {
-    assert.equal((await call('POST', ROUTES.costObservations, { body: { observation: cost() } })).status, 401);
-    assert.equal((await postCost(call, cost(), TOKENS.ingest)).status, 403);
-    assert.equal((await report(call, undefined, TOKENS.ingest)).status, 403);
+test('a workspace token can never read another workspace’s report', () =>
+  withReportingApi(async ({ call, db }) => {
+    assert.equal((await post(call, ROUTES.assumptionSets, 'assumption_set',
+      clone(CANONICAL.assumption_set))).status, 201);
+    const otherSet = {
+      ...clone(CANONICAL.assumption_set),
+      workspace_id: OTHER_WORKSPACE,
+      assumptions_version: 'other-workspace-rates',
+    };
+    assert.equal((await post(call, ROUTES.assumptionSets, 'assumption_set',
+      otherSet, TOKENS.otherAdmin)).status, 201);
 
-    assert.equal((await postCost(call, cost(), TOKENS.otherAdmin)).status, 201);
-    assert.equal((await postRevenue(call, revenue(), TOKENS.otherAdmin)).status, 201);
+    assert.equal((await post(call, ROUTES.generationCosts, 'generation',
+      clone(CANONICAL.generation_records[0]))).status, 201);
+    const otherCost = {
+      ...clone(CANONICAL.generation_records[0]),
+      workspace_id: OTHER_WORKSPACE,
+      artifact_id: 'other-artifact',
+      cost_micro_usd: 777,
+    };
+    assert.equal((await post(call, ROUTES.generationCosts, 'generation',
+      otherCost, TOKENS.otherAdmin)).status, 201);
 
     const mine = (await report(call)).body.report;
-    assert.equal(mine.costs.observed.total_micro_usd, 0, 'workspace A never sees workspace B costs');
-    assert.equal(mine.revenue.gross_usd, 0, 'workspace A never sees workspace B revenue');
+    assert.equal(mine.workspace_id, WORKSPACE);
+    assert.equal(mine.generation.cost_micro_usd, CANONICAL.generation_records[0].cost_micro_usd);
 
-    const theirs = (await report(call, `?period_from=${encodeURIComponent(FROM)}&period_to=${encodeURIComponent(TO)}`, TOKENS.otherAdmin)).body.report;
+    const theirs = (await report(call, TOKENS.otherAdmin)).body.report;
     assert.equal(theirs.workspace_id, OTHER_WORKSPACE);
-    assert.equal(theirs.costs.observed.total_micro_usd, 400000);
-    assert.equal(theirs.revenue.gross_usd, 99);
-  }));
-
-test('the window bounds the report and a malformed window is refused', () =>
-  withReportingApi(async ({ call }) => {
-    assert.equal((await postCost(call, cost())).status, 201);
-    assert.equal((await postRevenue(call, revenue())).status, 201);
-
-    const december = (await report(call)).body.report;
-    assert.equal(december.revenue.gross_usd, 99);
-
-    const november = (await report(call, `?period_from=${encodeURIComponent('2026-11-01T00:00:00.000Z')}&period_to=${encodeURIComponent('2026-12-01T00:00:00.000Z')}`)).body.report;
-    assert.equal(november.revenue.gross_usd, 0);
-    assert.equal(november.costs.observed.total_micro_usd, 0);
-
-    const backwards = await report(call, `?period_from=${encodeURIComponent(TO)}&period_to=${encodeURIComponent(FROM)}`);
-    assert.equal(backwards.status, 422);
-    assert.equal(backwards.body.error, 'report_window_malformed');
-
-    const malformed = await report(call, '?period_from=december');
-    assert.equal(malformed.status, 422);
-    assert.equal(malformed.body.error, 'report_window_malformed');
+    assert.equal(theirs.generation.cost_micro_usd, 777);
+    assert.equal(theirs.workspace_id === mine.workspace_id, false);
   }));
 
 test('the ledger replays across a restart of the same SQLite file', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'm5-reporting-'));
   const databasePath = path.join(dir, 'store.sqlite');
   try {
-    await withReportingApi(async ({ call }) => {
-      assert.equal((await postCost(call, cost())).status, 201);
-      assert.equal((await postRevenue(call, revenue())).status, 201);
-      assert.equal((await postRefund(call, refund())).status, 201);
-      assert.equal((await postAttachment(call, attachment())).status, 201);
+    await withReportingApi(async ({ call, db }) => {
+      seedOrder(db, CANONICAL_ORDER_PAID);
+      await postCanonical({ call });
     }, { databasePath });
 
     await withReportingApi(async ({ call }) => {
       const r = (await report(call)).body.report;
-      assert.equal(r.costs.observed.generation_micro_usd, 400000);
-      assert.equal(r.revenue.gross_usd, 99);
-      assert.equal(r.revenue.refunds_usd, 20);
-      assert.equal(r.recurring.active_monthly_usd, 49);
+      assert.deepEqual(r, EXPECTED);
     }, { databasePath });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

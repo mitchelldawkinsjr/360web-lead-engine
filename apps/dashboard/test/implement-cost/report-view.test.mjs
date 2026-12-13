@@ -2,8 +2,9 @@
 //
 // The dashboard never imports API code, so these tests stand a recording stub
 // API in for the real one and assert both what the dashboard sends and what
-// it renders: the API's own numbers, labelled observed vs estimate, with no
-// recomputed ratio and no invented conversion.
+// it renders: the API's own unit-economics rollup, with every observed and
+// estimate line labelled, the mixed margin's estimated component named, and
+// no recomputed ratio or invented conversion.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,45 +19,56 @@ const TO = '2026-12-31T00:00:00.000Z';
 const ROUTE = `/reports/economics?period_from=${encodeURIComponent(FROM)}&period_to=${encodeURIComponent(TO)}`;
 
 const REPORT = {
-  rules_version: 1,
+  schema_version: 1,
+  kind: 'unit-economics-rollup',
   workspace_id: WORKSPACE_A,
   period: { from: FROM, to: TO },
-  labels: {
-    observed: 'observed',
-    estimated: 'estimate',
-    margin_basis: 'observed only; estimates are reported separately and never enter the margin',
-  },
-  costs: {
-    observed: {
-      generation_micro_usd: 1234567,
-      outreach_micro_usd: 234567,
-      support_micro_usd: 34567,
-      support_minutes: 42,
-      total_micro_usd: 1503701,
-    },
-    estimated: {
-      generation_micro_usd: 999999,
-      outreach_micro_usd: 0,
-      support_micro_usd: 0,
-      support_minutes: 5,
-      total_micro_usd: 999999,
-    },
-    estimate_excluded_from_margin: true,
-  },
-  revenue: { basis: 'observed', gross_usd: 398, paid_orders: 2, refunds_usd: 20, net_usd: 378 },
-  refunds: { basis: 'observed', count: 1, total_usd: 20 },
-  recurring: { basis: 'observed', attached_orders: 1, active_monthly_usd: 49 },
-  contribution_margin: {
+  generation: { attempts: 3, cost_micro_usd: 1234567, basis: 'observed' },
+  outreach: { entries: 5, corrections: 2, messages: 9, cost_micro_usd: 234567, basis: 'observed' },
+  support: { entries: 4, corrections: 1, minutes: 42, basis: 'observed' },
+  revenue: {
+    paid_orders: 2,
+    gross_micro_usd: 398000000,
+    refund_count: 1,
+    refunds_micro_usd: 20000000,
+    net_micro_usd: 378000000,
     basis: 'observed',
-    gross_revenue_usd: 398,
-    refunds_usd: 20,
-    net_revenue_usd: 378,
-    variable_costs_micro_usd: 1503701,
-    margin_micro_usd: 376462299,
-    margin_per_gross_revenue_ppm: 945885,
-    estimate_excluded: true,
   },
-  intent: { counted_as_revenue: false, counted_usd: 0 },
+  recurring_attachment: {
+    attached: 1,
+    attached_orders: 1,
+    attached_prior_orders: 0,
+    paid_orders: 2,
+    attachment_rate_permyriad: 5000,
+    basis: 'observed',
+  },
+  estimates: {
+    assumptions_version: 'pilot-2026-12',
+    declared_at: '2026-11-01T08:00:00.000Z',
+    support_cost_micro_usd: {
+      minutes: 42,
+      rate_micro_usd_per_minute: 125000,
+      amount_micro_usd: 5250000,
+      basis: 'estimate',
+    },
+    outreach_cost_micro_usd: {
+      messages: 9,
+      rate_micro_usd_per_message: 300000,
+      amount_micro_usd: 2700000,
+      basis: 'estimate',
+    },
+  },
+  contribution_margin: {
+    net_revenue_micro_usd: 378000000,
+    generation_cost_micro_usd: 1234567,
+    outreach_cost_micro_usd: 234567,
+    support_cost_micro_usd: 5250000,
+    direct_costs_micro_usd: 6719124,
+    margin_micro_usd: 371280876,
+    margin_share_pct: 98,
+    basis: 'mixed',
+    estimated_components: ['support_cost_micro_usd'],
+  },
 };
 
 async function withDashboard(run, handler) {
@@ -91,7 +103,7 @@ async function withDashboard(run, handler) {
 
 const get = (base, path, headers = AUTH) => fetch(base + path, { headers, redirect: 'manual' });
 
-test('the report renders observed and estimate blocks and the API numbers verbatim', () =>
+test('the report renders observed, estimate and mixed-margin blocks with the API numbers verbatim', () =>
   withDashboard(async ({ base, api }) => {
     const response = await get(base, ROUTE);
     assert.equal(response.status, 200);
@@ -104,12 +116,16 @@ test('the report renders observed and estimate blocks and the API numbers verbat
     assert.match(html, /recurring attachment/i);
     assert.match(html, /refunds/i);
     assert.match(html, /intent/i);
+    assert.match(html, /mixed/i);
 
     assert.match(html, /1,234,567/, 'the observed generation cost is printed as sent');
-    assert.match(html, /999,999/, 'the estimate is printed beside it');
-    assert.match(html, /1,503,701/, 'the observed total is printed as sent');
-    assert.match(html, /945,885/, 'the API part-per-million is printed, not a rounded percentage');
-    assert.match(html, /376,462,299/, 'the margin is printed as sent');
+    assert.match(html, /234,567/, 'the observed outreach cost is printed as sent');
+    assert.match(html, /5,250,000/, 'the estimate is printed beside the observed blocks');
+    assert.match(html, /2,700,000/);
+    assert.match(html, /371,280,876/, 'the margin is printed as sent');
+    assert.match(html, /5,000/, 'the per-10,000 attachment rate is printed as sent');
+    assert.match(html, /support_cost_micro_usd/, 'the mixed margin names its estimated component');
+    assert.match(html, /pilot-2026-12/, 'the declared assumption set version is shown');
 
     for (const forbidden of ['expected conversion', 'assumed conversion', 'conversion rate', 'forecast', 'target rate']) {
       assert.ok(!new RegExp(forbidden, 'i').test(html), `the page never invents ${forbidden}`);
@@ -125,16 +141,38 @@ test('the report renders observed and estimate blocks and the API numbers verbat
     assert.equal(api.requests[0].token, 'test-admin-token');
   }));
 
+test('the page renders a different report verbatim rather than hardcoding the fixture', () =>
+  withDashboard(async ({ base, api }) => {
+    const response = await get(base, ROUTE);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /987,654/, 'the stub’s own generation cost is printed');
+    assert.match(html, /12,345/, 'the stub’s own attachment rate is printed');
+    const requests = api.requests.length;
+    assert.equal(requests, 1);
+  }, ({ path }) => (path === '/v1/reports/economics'
+    ? {
+      status: 200,
+      json: {
+        report: {
+          ...REPORT,
+          generation: { attempts: 1, cost_micro_usd: 987654, basis: 'observed' },
+          recurring_attachment: { ...REPORT.recurring_attachment, attachment_rate_permyriad: 12345 },
+        },
+      },
+    }
+    : null)));
+
 test('an API refusal is shown as the API’s own refusal, never recomputed or widened', () =>
   withDashboard(async ({ base, api }) => {
     const response = await get(base, ROUTE);
     assert.equal(response.status, 502);
     const html = await response.text();
-    assert.match(html, /report_window_malformed/);
+    assert.match(html, /rollup_malformed/);
     assert.match(html, /refused/i);
     assert.equal(api.requests.length, 1, 'a refusal is not retried');
   }, ({ path }) => (path === '/v1/reports/economics'
-    ? { status: 422, json: { error: 'report_window_malformed' } }
+    ? { status: 422, json: { error: 'rollup_malformed' } }
     : null)));
 
 test('an unauthenticated report request never reaches the API', () =>
