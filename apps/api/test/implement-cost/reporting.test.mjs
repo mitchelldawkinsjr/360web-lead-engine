@@ -20,7 +20,7 @@ import path from 'node:path';
 import { createApp } from '../../src/server.mjs';
 import { provisionWorkspace } from '../../src/store/db.mjs';
 import { ensureManualOrderSchema } from '../../src/implement-manual/schema.mjs';
-import { registerCostReportingRoutes, ROUTES, ROUTES_SURFACE } from '../../src/implement-cost/routes.mjs';
+import { ROUTES, ROUTES_SURFACE } from '../../src/implement-cost/routes.mjs';
 import { testConfig, TOKENS, WORKSPACE, OTHER_WORKSPACE } from '../helpers.mjs';
 import { CANONICAL_ORDER_OPEN, CANONICAL_ORDER_PAID } from '../../../../tests/helpers/m5-fixture.mjs';
 
@@ -53,7 +53,6 @@ async function withReportingApi(run, { databasePath } = {}) {
   const now = () => NOW;
   const app = createApp(config, { now });
   provisionWorkspace(app.db, { workspaceId: OTHER_WORKSPACE, slug: 'other-workspace', now: NOW });
-  registerCostReportingRoutes(app.router, { db: app.db, config, now });
   const address = await app.listen();
   const base = `http://${address.address}:${address.port}`;
   const call = async (method, route, { token, body } = {}) => {

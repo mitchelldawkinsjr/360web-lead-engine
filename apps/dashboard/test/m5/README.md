@@ -1,9 +1,10 @@
 # M5 acceptance tests — dashboard funnel (AC-002)
 
 This directory holds the dashboard's half of the M5 acceptance suite
-(workstream F, verification-first): the operator-facing proof that the funnel
-view renders the API's own projection, with the ten milestone names and the
-paid-assistance parallel branch, and never invents a conversion rate.
+(workstream F, enabled by wiring stream G): the operator-facing proof that the
+funnel view renders the API's own projection, with the ten milestone names
+and the paid-assistance parallel branch, and never invents a conversion
+rate.
 
 The API's half — the live SQLite projection and the frozen-fixture comparison
 — lives in `apps/api/test/m5/` (see its README for the full map). The
@@ -13,10 +14,10 @@ what the dashboard sends and what it renders.
 
 Run with `npm test` in `apps/dashboard`, or `npm --prefix apps/dashboard test`
 from the repo root: `node --test 'test/**/*.test.mjs'`. The CI `Apps` workflow
-and the milestone gate run exactly that. The runtime test lands with a `skip`
-option naming the dashboard funnel stream; the implementing stream removes it.
+and the milestone gate run exactly that. All runtime tests are enabled against
+the shipped `createApp` wiring.
 
-## Declared expectations (pending the dashboard funnel stream)
+## Declared expectations (shipped dashboard funnel route)
 
 - **Route**: `GET /funnel?cohort_from=<instant>&cohort_to=<instant>` with the
   existing HTTP Basic operator sign-in. The dashboard forwards the window to

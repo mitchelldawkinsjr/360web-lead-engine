@@ -18,5 +18,11 @@ caller is older.
 - `m3/` — the M3 acceptance suite: the follow-up priority queue over the
   API's own order, the engagement tier, and the unauthenticated refusal. See
   `m3/README.md` for the map and the declared queue surface.
+- `m5/` — the dashboard half of the M5 acceptance suite: the funnel view
+  renders the API projection verbatim over a recording stub API. See
+  `m5/README.md`.
+- `funnel-views/` and `implement-cost/` — the shipped M5 funnel and economics
+  dashboard routes over the recording stub API, linked from
+  [M5 revenue conversion and measured pilot surfaces](../../../docs/architecture/M5-REVENUE-CONVERSION-AND-MEASURED-PILOT-SURFACES.md).
 - `server.test.mjs` — `/healthz`, fail-closed sign-in, the 404 fallback.
 - `router.test.mjs`, `config.test.mjs` — matching and configuration.

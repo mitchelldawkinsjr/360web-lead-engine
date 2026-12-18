@@ -210,6 +210,18 @@ versioned contracts and examples that modules and products exchange.
   checkout integration only after owner approval — frozen by
   `node tests/orders-check.mjs`
   (`schema_version: 1`, signed off 2026-12-12)
+- [Funnel metrics](FUNNEL-METRICS.md) — the third M5 bullet: the nine stage
+  names (`discovered → qualified → generated → approved → contacted → engaged
+  → claimed → imported → published`) with `paid_assistance` as a parallel
+  branch, the cohort denominator and floored integer part-per-million ratios,
+  dedupe and distinct-order paid counts, per-source attribution and observed
+  cost divisions, with no assumed conversion rate — frozen by
+  `node tests/funnel-check.mjs` (`schema_version: 1`, signed off 2026-12-12)
+- [Unit economics](UNIT-ECONOMICS.md) — the fourth M5 bullet: observed versus
+  estimate record families for generation and outreach costs, support time,
+  revenue, refunds and recurring attachment, the versioned assumption set, and
+  the mixed contribution margin with its estimated component named — frozen by
+  `node tests/economics-check.mjs` (`schema_version: 1`, revision 1)
 - [Google Places discovery](PLACES-DISCOVERY.md) — the replacement for
   V1's Tavily news-search discovery in `01-discovery`: Google Places API
   (New) Text Search by business type and town across the same West
@@ -266,6 +278,15 @@ versioned contracts and examples that modules and products exchange.
   [`migrations/0002_owner_verification_claim_binding.sql`](../../migrations/0002_owner_verification_claim_binding.sql);
   the CTA, exchange and lifecycle slices provision their own append-only
   tables idempotently on registration, so they add no migration file.
+- **M5 runtime surfaces** — the routers, app config, migration or lazy schema
+  and test suites for every M5 contract are indexed in
+  [M5 revenue conversion and measured pilot surfaces](../architecture/M5-REVENUE-CONVERSION-AND-MEASURED-PILOT-SURFACES.md).
+  The guided intent stream's table is
+  [`migrations/0003_guided_service_intent.sql`](../../migrations/0003_guided_service_intent.sql);
+  the manual order, funnel and reporting slices provision their own append-only,
+  workspace-scoped tables idempotently on registration, reusing migration
+  0002's `claim_record` and migration 0001's lead store, so they add no
+  migration file.
 - V2 contracts land here as separate versioned files. Do not invent a contract
   in code before it is documented here
   ([V2 architecture rule](../architecture/V2-ARCHITECTURE.md)).
