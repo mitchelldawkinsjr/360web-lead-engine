@@ -70,8 +70,9 @@ repository — not a rewrite and not a second product in this checkout.
    `node tests/m2-acceptance-check.mjs`, and
    `node tests/m3-acceptance-check.mjs`, and
    `node tests/m4-acceptance-check.mjs`.
-   Run `npm --prefix apps/api test`, `npm --prefix apps/preview test` and
-   `npm --prefix apps/dashboard test` for the app suites. Report exact
+   Run `npm --prefix apps/api test`, `npm --prefix apps/preview test`,
+   `npm --prefix apps/dashboard test` and `npm --prefix apps/claim test` for
+   the app suites. Report exact
    commands and results. Never claim a live system or external account was
    validated from an offline test.
 5. **Request the right review.** Human gates in
@@ -92,6 +93,7 @@ node tests/check.mjs             # V1 workflow graphs, Code syntax, scoring, off
 npm --prefix apps/api test       # API: SQLite store, ingestion, operator routes and the M4 claim/L&O surfaces
 npm --prefix apps/preview test   # preview origin: opaque links, safe assets, M3/M4 acceptance
 npm --prefix apps/dashboard test # dashboard: sign-in, queues, lead page, forwarded actions
+npm --prefix apps/claim test     # claim origin: owner sign-in, claim page, ZIP download
 node tests/m4-acceptance-check.mjs # M4 acceptance wiring; preview M4 suite through the milestone gate
 node tests/discovery-check.mjs   # 01-discovery Places nodes; 30/day and 900/month cap, rotation, place-id dedupe, discovery priority, no keys
 node tests/docs-check.mjs        # required V2 docs, ADR format, relative links

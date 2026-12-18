@@ -184,7 +184,10 @@ export function createDirectDownloadHandler({ db, config = {}, claims, now = () 
       sendJson(res, 401, { error: 'unauthorized' });
       return;
     }
-    if (token.scope !== 'admin') {
+    // The operator reaches both steps; the claim origin's `claim` service
+    // identity reaches only the claim-bound ZIP, which re-checks the owner_ref
+    // binding below, so it can hand the owner their files and nothing else.
+    if (token.scope !== 'admin' && token.scope !== 'claim') {
       sendJson(res, 403, { error: 'forbidden' });
       return;
     }
@@ -192,6 +195,10 @@ export function createDirectDownloadHandler({ db, config = {}, claims, now = () 
     const parsed = claimIdFromPath(url.pathname);
     if (!parsed) {
       refuse(res, 'download_request_malformed');
+      return;
+    }
+    if (token.scope === 'claim' && parsed.operation !== 'zip') {
+      sendJson(res, 403, { error: 'forbidden' });
       return;
     }
     if (parsed.operation === 'download') {

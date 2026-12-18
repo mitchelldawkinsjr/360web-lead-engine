@@ -8,9 +8,10 @@ choice and a separate assistance request.
 This is the **claim origin's** chrome, not the untrusted preview origin's.
 [docs/contracts/ORIGIN-SEPARATION-AND-SERVE-SANDBOX.md](../../../../docs/contracts/ORIGIN-SEPARATION-AND-SERVE-SANDBOX.md)
 §1/§6 forbids a claim route, form or anchor on the preview host. The surface
-here is therefore mounted only on the claim host by the wiring stream; it must
-never be added to `apps/preview/src/server.mjs`'s preview router. Its tests
-start it on its own listener and assert that `/p/...` is not intercepted.
+here is mounted only by the claim origin, `apps/claim/src/server.mjs`; it must
+never be added to `apps/preview/src/server.mjs`'s preview router. Its slice
+tests start it on its own listener and assert that `/p/...` is not
+intercepted.
 
 ## Files
 
@@ -48,29 +49,30 @@ renders nothing. The free route is shown as verification → choice → download
 with no payment or call step. Prices are whatever the API's configured CTA
 carries; this module contains no price table.
 
-## Wiring (owned by the wiring stream) — not mounted yet
+## Wiring
 
-**Status: not mounted.** No server entry point imports this surface. The
-claim host process and the owner-claim session it needs do not exist yet, and
-the wiring stream will not stand in a fake session. The deferral is recorded
-in [the M4 surfaces index](../../../../docs/architecture/M4-CLAIM-AND-LO-SURFACES.md)
-and needs owner acceptance. When a claim host exists, it supplies the owner-claim session and the server-to-server
-calls to `apps/api` (apps talk over HTTP, never by import):
+`apps/claim/src/server.mjs` mounts it with the owner-claim session from
+[`owner-session`](../owner-session/session.mjs) and the API client
+([`api-client.mjs`](../api-client.mjs)), which calls `apps/api` over HTTP as
+the claim origin's own `claim` service identity (apps talk over HTTP, never by
+import):
 
 ```js
 import { registerClaimCtaRoutes } from './serve-claim/surface.mjs';
 
 registerClaimCtaRoutes({
   add: router.add.bind(router),
-  authorize: (req) => ownerClaimSession(req),          // platform session
-  loadCta: ({ session }) => apiGetCta(session),        // GET /v1/claim-cta
-  recordTierChoice: ({ session, choice }) => apiPostTierChoice(session, choice),
-  recordAssistance: ({ session, record }) => apiPostAssistance(session, record),
+  authorize: (req) => sessions.read(req),               // sealed owner-claim cookie
+  loadCta: ({ session }) => api.readCta(session),       // GET /v1/claim-origin/cta
+  recordTierChoice: ({ session, choice }) => api.recordTierChoice(session, choice),
+  recordAssistance: ({ session, record }) => api.recordAssistance(session, record),
+  pageOptions: ({ session }) => ({ businessName, downloadPath, signOutPath }),
+  renderResult: ({ act, status, body }) => htmlPage,    // for browser form posts
 });
 ```
 
-The API calls authenticate as the claim origin's own service identity; no
-session key or credential lives in this module.
+Browser form posts (`Accept: text/html`) get a short HTML page back; other
+callers get the JSON body. No session key or credential lives in this module.
 
 ## Invariants
 

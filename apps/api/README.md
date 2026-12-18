@@ -105,7 +105,13 @@ non-applicable surfaces) is
 | `POST /v1/claims/verifications` `{verification}` | `admin` | owner verification §1 | `implement-owner` |
 | `POST /v1/claims/authorize` `{attempt}` | `admin` | owner verification §4 | `implement-owner` |
 | `GET /v1/claims/{claim_id}/download` | `admin` | direct download §3–§5 | [`implement-direct`](src/implement-direct/README.md) |
-| `GET /v1/claims/{claim_id}/zip` | `admin` | direct download §1–§2 | `implement-direct` |
+| `GET /v1/claims/{claim_id}/zip` | `admin` or `claim` | direct download §1–§2 | `implement-direct` |
+| `POST /v1/claims/invites` `{invite}` | `admin` | owner verification §1–§3; prepares the invite email, never sends it | [`claim-origin`](src/claim-origin/README.md) |
+| `POST /v1/claim-origin/entries/resolve` `{entry_token}` | `claim` | owner verification §3 | `claim-origin` |
+| `POST /v1/claim-origin/entries/complete` `{entry_token, code}` | `claim` | owner verification §1–§4 | `claim-origin` |
+| `GET /v1/claim-origin/cta?claim_id=&owner_ref=` | `claim` | claim CTA §1–§3 for a held claim | `claim-origin` |
+| `POST /v1/claim-origin/tier-choice` `{claim_id, owner_ref, choice}` | `claim` | claim CTA §3 | `claim-origin` |
+| `POST /v1/claim-origin/assistance` `{claim_id, owner_ref, assistance}` | `claim` | claim CTA §3 | `claim-origin` |
 | `POST /v1/claim-exchange/mint` `{request}` | sealed request | claim exchange §3 | [`implement-versioned`](src/implement-versioned/README.md) |
 | `POST /v1/claim-exchange/redeem` `{token}` | sealed token | claim exchange §4 | `implement-versioned` |
 | `POST /v1/launch-and-own/imports` `{attempt}` | `admin` | L&O import §1–§3 | [`implement-l`](src/implement-l/README.md) |
@@ -139,7 +145,7 @@ npm --prefix apps/api test     # tests/app-test-runner.mjs, Node >=22.13 (node:s
 | `PORT` | `8787` | Listen port. |
 | `DATABASE_PATH` | `data/lead-engine.sqlite` | SQLite file (git-ignored). Migrations apply on start, forward-only. |
 | `WORKSPACE_ID`, `WORKSPACE_SLUG` | unset | The workspace provisioned at startup. |
-| `API_TOKENS` | `[]` | JSON array of `{sha256, scope, actor, workspace_id}`. Only token hashes are configured; with none, every business route answers 401. |
+| `API_TOKENS` | `[]` | JSON array of `{sha256, scope, actor, workspace_id}`; `scope` is `ingest`, `admin` or `claim` (the claim origin's service token, which reaches only the claim-origin routes and the bound ZIP). Only token hashes are configured; with none, every business route answers 401. |
 | `ARTIFACTS_DIR` (or `ARTIFACT_ROOT`) | unset | Private artifact root: `<root>/<workspace_id>/<artifact_id>/{files/, manifest.json, asset-licenses.json, generation.json, bundle.zip}`. Unset makes generation and every claim/CTA/import/artifact route fail closed. The portable export stage uses `<root>/portable-exports/` unless `portableExportsDir` is set in-process. |
 | `RENDER_COPY_ADAPTER` | `ollama` | `ollama` (private VPS model) or `template-default` (deterministic pack copy, no model). |
 | `RENDER_OLLAMA_URL` | `http://ollama:11434` | Private Docker-network Ollama base URL; never a public host. |
@@ -152,6 +158,8 @@ npm --prefix apps/api test     # tests/app-test-runner.mjs, Node >=22.13 (node:s
 | `LAUNCH_HANDOFF_KEY_HEX` | unset | Optional 64-hex handoff key for a real adapter integration. |
 | `LIFECYCLE_CREDENTIALS` | `[]` | JSON array of per-workspace, per-direction delivery credentials; each `key` and optional `token_sha256` is 64 lowercase hex. |
 | `OWNER_VERIFICATION_TTL_SECONDS`, `OWNER_VERIFICATION_MAX_ATTEMPTS` | `900`, `5` | Email-challenge lifetime and wrong-code cap. The challenge is prepared for manual sending, never sent here. |
+| `CLAIM_ORIGIN` | unset | The claim host's origin (`https://...`, or `http://localhost` for local runs), used to build invite links. Unset makes `POST /v1/claims/invites` answer 503 `claim_origin_unconfigured`. |
+| `CLAIM_INVITE_TTL_SECONDS` | `604800` | How long an invite link and its code stay open (7 days). |
 | `RIGHTS_NOTICE_STATEMENT` | frozen default | Optional owner wording for the download rights notice; every frozen marker is still required. |
 
 Invalid input fails closed at startup.
