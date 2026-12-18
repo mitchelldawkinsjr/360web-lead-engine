@@ -133,7 +133,7 @@ publishes a site or authorizes a deployment.
 
 ```bash
 npm --prefix apps/api start    # node --env-file=.env works too (Node 22)
-curl http://127.0.0.1:8787/healthz
+curl http://127.0.0.1:8781/healthz
 npm --prefix apps/api test     # tests/app-test-runner.mjs, Node >=22.13 (node:sqlite)
 ```
 
@@ -142,7 +142,7 @@ npm --prefix apps/api test     # tests/app-test-runner.mjs, Node >=22.13 (node:s
 | Variable | Default | Meaning |
 |---|---|---|
 | `HOST` | `127.0.0.1` | Bind address. Keep it private; a reverse proxy fronts the admin host. |
-| `PORT` | `8787` | Listen port. |
+| `PORT` | `8781` | Listen port. |
 | `DATABASE_PATH` | `data/lead-engine.sqlite` | SQLite file (git-ignored). Migrations apply on start, forward-only. |
 | `WORKSPACE_ID`, `WORKSPACE_SLUG` | unset | The workspace provisioned at startup. |
 | `API_TOKENS` | `[]` | JSON array of `{sha256, scope, actor, workspace_id}`; `scope` is `ingest`, `admin` or `claim` (the claim origin's service token, which reaches only the claim-origin routes and the bound ZIP). Only token hashes are configured; with none, every business route answers 401. |

@@ -22,7 +22,7 @@ jobs:
           trap 'kill $pid 2>/dev/null || true' EXIT
           healthy=0
           for _ in $(seq 1 50); do
-            if curl -fsS http://127.0.0.1:8787/healthz; then healthy=1; break; fi
+            if curl -fsS http://127.0.0.1:8781/healthz; then healthy=1; break; fi
             sleep 0.2
           done
           test "$healthy" -eq 1
@@ -97,11 +97,11 @@ jobs:
           trap 'kill $pid 2>/dev/null || true' EXIT
           healthy=0
           for _ in $(seq 1 50); do
-            if curl -fsS http://127.0.0.1:8791/healthz >/dev/null; then healthy=1; break; fi
+            if curl -fsS http://127.0.0.1:8782/healthz >/dev/null; then healthy=1; break; fi
             sleep 0.2
           done
           test "$healthy" -eq 1
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8791/claim)" = 404
-          test -z "$(curl -s -D - -o /dev/null http://127.0.0.1:8791/healthz | tr -d '\r' | grep -i '^set-cookie:')"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8782/claim)" = 404
+          test -z "$(curl -s -D - -o /dev/null http://127.0.0.1:8782/healthz | tr -d '\r' | grep -i '^set-cookie:')"
       - name: Test
         run: npm --prefix apps/claim test

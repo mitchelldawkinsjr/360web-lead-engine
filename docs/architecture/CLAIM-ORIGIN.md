@@ -116,7 +116,7 @@ owner slice's own records (migration 0002).
 | `API_ORIGIN` | claim | where the API listens (loopback or the private network) |
 | `CLAIM_API_TOKEN` | claim | the claim origin's service token (the clear value of the `claim` entry) |
 | `CLAIM_SESSION_KEY_HEX` | claim | 64 hex characters; the session sealing and CSRF master key |
-| `HOST`, `PORT` | claim | default `127.0.0.1:8791` |
+| `HOST`, `PORT` | claim | default `127.0.0.1:8782` |
 
 The claim app needs all four of `CLAIM_ORIGIN`, `API_ORIGIN`,
 `CLAIM_API_TOKEN` and `CLAIM_SESSION_KEY_HEX`, or none: a bare process serves
