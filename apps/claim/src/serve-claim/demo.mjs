@@ -7,7 +7,7 @@
 // chrome serve — the milestone requirement names something that must run.
 //
 //   CLAIM_CTA_FILE=<composed-claim-cta.json> \
-//     node apps/preview/src/serve-claim/demo.mjs
+//     node apps/claim/src/serve-claim/demo.mjs
 //
 // The file is a composed `claim-cta` record (the API's `{ cta }` body). The
 // session and the record callbacks are fictional in-memory ones for local

@@ -47,6 +47,25 @@ const escapeHtml = (value) => String(value ?? '')
 
 const money = (value) => (value === 0 ? '$0' : `$${value}`);
 
+// Inline, self-contained styling (the CSP allows inline style and nothing
+// else): readable on a phone, no web font, image or external asset.
+export const PAGE_STYLE = [
+  'body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d2433;background:#f6f7f9}',
+  'main{max-width:40rem;margin:0 auto;padding:1.5rem 1rem 3rem}',
+  'h1{font-size:1.6rem;line-height:1.25;margin:.5rem 0}',
+  'h2{font-size:1.15rem;margin:0 0 .5rem}',
+  'section,header{background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:1rem 1.1rem;margin:1rem 0}',
+  'ul,ol{padding-left:1.2rem}',
+  '.business{font-weight:600;margin:0}',
+  '.offer{list-style:none;margin:0 0 .75rem;padding:.75rem;border:1px solid #dde1e8;border-radius:8px}',
+  '.offer h3{margin:0 0 .25rem;font-size:1rem}',
+  'button,a[download],.button{display:inline-block;font:inherit;padding:.55rem 1rem;border-radius:8px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;text-decoration:none;cursor:pointer}',
+  '.sign-out button,.assistance-request button{background:#fff;color:#1d4ed8}',
+  'input[type=text]{font:inherit;font-size:1.3rem;letter-spacing:.2em;padding:.5rem;width:9ch;border:1px solid #9aa3b2;border-radius:8px}',
+  '.notice{border-left:4px solid #1d4ed8}',
+  '.error{border-left:4px solid #b42318}',
+].join('');
+
 /**
  * Validate an externally composed CTA against the frozen contract before it
  * is rendered. Returns `{ ok: true, cta }` or `{ ok: false, refusal }`.
@@ -108,7 +127,13 @@ function renderTierForm(offer, { actionPrefix, csrfToken }) {
  * leaves the origin, no script or tracking element is emitted, and no preview
  * chrome anchor appears.
  */
-export function renderClaimCta(cta, { actionPrefix = '/claim', csrfToken = '' } = {}) {
+export function renderClaimCta(cta, {
+  actionPrefix = '/claim',
+  csrfToken = '',
+  businessName = '',
+  downloadPath = null,
+  signOutPath = null,
+} = {}) {
   const verdict = validateClaimCta(cta);
   if (!verdict.ok) return verdict;
   const page = verdict.cta;
@@ -121,20 +146,46 @@ export function renderClaimCta(cta, { actionPrefix = '/claim', csrfToken = '' } 
     .map((step) => `<li data-step="${escapeHtml(step.kind)}">${STEP_LABELS[step.kind] ?? escapeHtml(step.kind)}</li>`)
     .join('\n');
   const freeOffer = page.offers.find((offer) => offer.tier === 'free');
+  const titleName = businessName || page.lead_ref;
+  // The download is a plain same-origin link: the claim origin streams the
+  // bound ZIP for this session's claim, so the page names no artifact path,
+  // digest query or API address.
+  const download = downloadPath
+    ? `
+  <section id="claim-download" aria-labelledby="claim-download-heading">
+    <h2 id="claim-download-heading">Download your website</h2>
+    <p>The ZIP holds every file of the website shown in your preview. It is yours to keep, change and host anywhere.</p>
+    <p><a href="${escapeHtml(downloadPath)}" download>Download the website ZIP</a></p>
+  </section>
+`
+    : '';
+  const signOut = signOutPath
+    ? `
+  <footer>
+    <form method="post" action="${escapeHtml(signOutPath)}" class="sign-out">
+      <input type="hidden" name="csrf_token" value="${escapeHtml(csrfToken)}">
+      <button type="submit">Sign out</button>
+    </form>
+  </footer>
+`
+    : '';
   const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claim your website — ${escapeHtml(page.lead_ref)}</title>
+<title>Claim your website — ${escapeHtml(titleName)}</title>
+<style>${PAGE_STYLE}</style>
 </head>
 <body>
 <main id="${CLAIM_CHROME_ID}" data-workspace="${escapeHtml(page.workspace_id)}" data-artifact="${escapeHtml(page.artifact_id)}" data-bundle-sha256="${escapeHtml(page.bundle_sha256)}" data-pricing-config-version="${escapeHtml(page.pricing_config_version)}">
   <header>
     <h1>Claim your completed website</h1>
+    ${businessName ? `<p class="business">${escapeHtml(businessName)}</p>` : ''}
     <p>This is the owner claim portal. It is separate from the public preview and asks for no payment and no call to deliver your website ZIP.</p>
   </header>
 
+${download}
   <section id="claim-offers" aria-labelledby="claim-offers-heading">
     <h2 id="claim-offers-heading">Choose one offer</h2>
     <p>Every offer includes the same completed website ZIP. The free claim is first and is never gated.</p>
@@ -159,7 +210,7 @@ ${steps}
       <button type="submit">Ask for help with my claim or launch</button>
     </form>
   </section>
-</main>
+${signOut}</main>
 </body>
 </html>
 `;

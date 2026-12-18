@@ -37,6 +37,16 @@
         "migrations/**"
       ],
       "message": "The dashboard calls the API over HTTP; share types through packages/, not by importing API or migration code."
+    },
+    {
+      "id": "claim-origin-talks-over-http",
+      "from": "apps/claim/src/**",
+      "deny": [
+        "apps/api/**",
+        "apps/preview/**",
+        "migrations/**"
+      ],
+      "message": "The claim origin calls the API over HTTP and shares nothing with the preview origin; do not import API, preview or migration code."
     }
   ],
   "comments": {

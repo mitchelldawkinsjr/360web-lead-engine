@@ -79,3 +79,29 @@ jobs:
           test -z "$(curl -s -D - -o /dev/null http://127.0.0.1:8789/healthz | tr -d '\r' | grep -i '^set-cookie:')"
       - name: Test
         run: npm --prefix apps/preview test
+
+  claim:
+    name: claim origin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start unconfigured, probe /healthz, and check /claim is not served with no cookie
+        working-directory: apps/claim
+        run: |
+          set -e
+          node src/server.mjs &
+          pid=$!
+          trap 'kill $pid 2>/dev/null || true' EXIT
+          healthy=0
+          for _ in $(seq 1 50); do
+            if curl -fsS http://127.0.0.1:8790/healthz >/dev/null; then healthy=1; break; fi
+            sleep 0.2
+          done
+          test "$healthy" -eq 1
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8790/claim)" = 404
+          test -z "$(curl -s -D - -o /dev/null http://127.0.0.1:8790/healthz | tr -d '\r' | grep -i '^set-cookie:')"
+      - name: Test
+        run: npm --prefix apps/claim test

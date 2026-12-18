@@ -15,6 +15,7 @@ import { createApprovalService } from './g3-approve/service.mjs';
 import { registerClaimCtaRoutes } from './serve-claim/routes.mjs';
 import { registerOwnerClaimRoutes } from './implement-owner/routes.mjs';
 import { registerDirectDownloadRoutes } from './implement-direct/routes.mjs';
+import { registerClaimOriginRoutes } from './claim-origin/routes.mjs';
 import { registerVersionedClaimExchangeRoutes } from './implement-versioned/routes.mjs';
 import { registerLaunchAndOwnRoutes } from './implement-l/routes.mjs';
 import { registerConsentedLifecycleRoutes } from './implement-consented/routes.mjs';
@@ -174,7 +175,7 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
   registerPortableExportRoutes({ add, scoped, withJson, config });
   registerG3ApproveRoutes({ router, add, config, now, service: approval });
 
-  registerClaimCtaRoutes({ add, scoped, withJson, db, config });
+  const claimCta = registerClaimCtaRoutes({ add, scoped, withJson, db, config });
 
   const recordedTier = ({ workspaceId, leadRef } = {}) => {
     if (!workspaceId || !leadRef) return undefined;
@@ -190,6 +191,22 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
     ? config.claimTierChoice
     : recordedTier;
   registerOwnerClaimRoutes({ add, scoped, withJson, db, config, tierChoice: claimTierChoice });
+
+  // Claim invites and the claim origin's own edge. They reuse the CTA service
+  // (one tier-choice log) and the G3 service (only an outreach-eligible
+  // version can be invited); the owner slice does the verification and claim.
+  const versionEligible = typeof config.claimInviteEligibility === 'function'
+    ? config.claimInviteEligibility
+    : (workspaceId, leadRef, artifactId) => {
+      const listed = approval.listArtifacts(workspaceId);
+      if (!listed.ok) return false;
+      return listed.artifacts.some((record) => record.lead_ref === leadRef
+        && record.artifact_id === artifactId && record.outreach_eligible === true);
+    };
+  registerClaimOriginRoutes({
+    add, scoped, withJson, db, config, now,
+    ctaService: claimCta, artifactEligible: versionEligible, tierChoice: claimTierChoice,
+  });
 
   registerDirectDownloadRoutes({ router, db, config, now });
   registerVersionedClaimExchangeRoutes({ add, db, config, now });
