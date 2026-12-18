@@ -7,7 +7,7 @@ import { loadClaimPricingConfig } from './serve-claim/pricing-config.mjs';
 import { loadLaunchAdapterConfig } from './implement-l/adapter-registry.mjs';
 
 const DEFAULT_HOST = '127.0.0.1'; // loopback: the VPS reverse proxy or n8n's private network reaches it
-const DEFAULT_PORT = 8787;
+const DEFAULT_PORT = 8781;
 const DEFAULT_DATABASE_PATH = 'data/lead-engine.sqlite';
 // `claim` is the claim origin's service identity (docs/architecture/CLAIM-ORIGIN.md).
 const SCOPES = new Set(['ingest', 'admin', 'claim']);

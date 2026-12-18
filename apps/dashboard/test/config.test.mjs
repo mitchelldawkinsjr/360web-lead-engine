@@ -6,7 +6,7 @@ test('defaults bind loopback, point at the default API origin, and hold no crede
   assert.deepEqual(loadConfig({}), {
     host: '127.0.0.1',
     port: 8788,
-    apiOrigin: 'http://127.0.0.1:8787',
+    apiOrigin: 'http://127.0.0.1:8781',
     apiToken: '',
     user: '',
     password: '',

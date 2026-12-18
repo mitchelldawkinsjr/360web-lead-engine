@@ -57,6 +57,6 @@ npm --prefix apps/dashboard test   # tests/app-test-runner.mjs, Node >=22.13
 |---|---|---|
 | `HOST` | `127.0.0.1` | Bind address. |
 | `PORT` | `8788` | Listen port. |
-| `API_ORIGIN` | `http://127.0.0.1:8787` | Where the API is reached. |
+| `API_ORIGIN` | `http://127.0.0.1:8781` | Where the API is reached. |
 | `API_TOKEN` | empty | Admin-scoped API token; its hash is in the API's `API_TOKENS`. |
 | `DASHBOARD_USER`, `DASHBOARD_PASSWORD` | empty | Operator sign-in. |

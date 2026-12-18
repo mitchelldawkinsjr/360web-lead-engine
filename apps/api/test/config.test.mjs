@@ -7,7 +7,7 @@ const token = (o = {}) => JSON.stringify([{ sha256: 'a'.repeat(64), scope: 'inge
 
 test('defaults bind loopback with a local store and no tokens', () => {
   assert.deepEqual(loadConfig({}), {
-    host: '127.0.0.1', port: 8787, databasePath: 'data/lead-engine.sqlite', workspace: null, tokens: [],
+    host: '127.0.0.1', port: 8781, databasePath: 'data/lead-engine.sqlite', workspace: null, tokens: [],
   });
 });
 
@@ -84,7 +84,7 @@ test('claim origin knobs and the claim token scope are read from the environment
   assert.equal(config.tokens[0].scope, 'claim');
   assert.equal(config.claimOrigin, 'https://claim.example.com');
   assert.equal(config.claimInviteTtlSeconds, 86400);
-  assert.equal(loadConfig({ CLAIM_ORIGIN: 'http://localhost:8791' }).claimOrigin, 'http://localhost:8791');
+  assert.equal(loadConfig({ CLAIM_ORIGIN: 'http://localhost:8782' }).claimOrigin, 'http://localhost:8782');
 });
 
 test('claim origin configuration fails closed', () => {

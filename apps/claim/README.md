@@ -26,9 +26,9 @@ migration code.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `HOST`, `PORT` | `127.0.0.1`, `8791` | Bind address; a reverse proxy fronts the claim host over TLS. |
+| `HOST`, `PORT` | `127.0.0.1`, `8782` | Bind address; a reverse proxy fronts the claim host over TLS. |
 | `CLAIM_ORIGIN` | unset | This host's public origin, e.g. `https://claim.example.com`. |
-| `API_ORIGIN` | unset | Where the API listens, e.g. `http://127.0.0.1:8787`. |
+| `API_ORIGIN` | unset | Where the API listens, e.g. `http://127.0.0.1:8781`. |
 | `CLAIM_API_TOKEN` | unset | The clear token whose hash is the API's `claim` scope entry. |
 | `CLAIM_SESSION_KEY_HEX` | unset | 64 hex characters for sealing the session cookie and CSRF tokens. |
 
