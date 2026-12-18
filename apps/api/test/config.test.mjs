@@ -84,7 +84,7 @@ test('claim origin knobs and the claim token scope are read from the environment
   assert.equal(config.tokens[0].scope, 'claim');
   assert.equal(config.claimOrigin, 'https://claim.example.com');
   assert.equal(config.claimInviteTtlSeconds, 86400);
-  assert.equal(loadConfig({ CLAIM_ORIGIN: 'http://localhost:8790' }).claimOrigin, 'http://localhost:8790');
+  assert.equal(loadConfig({ CLAIM_ORIGIN: 'http://localhost:8791' }).claimOrigin, 'http://localhost:8791');
 });
 
 test('claim origin configuration fails closed', () => {

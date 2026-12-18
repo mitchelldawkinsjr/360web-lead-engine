@@ -14,7 +14,7 @@ const FULL = {
 test('a bare process starts on loopback with no owner surface', () => {
   const config = loadConfig({});
   assert.equal(config.host, '127.0.0.1');
-  assert.equal(config.port, 8790);
+  assert.equal(config.port, 8791);
   assert.equal(config.claim, undefined);
 });
 
@@ -31,5 +31,5 @@ test('the owner surface needs all four knobs, an https claim origin and a 32-byt
   assert.throws(() => loadConfig({ ...FULL, CLAIM_ORIGIN: 'https://claim.fixture.invalid/path' }), /no path/);
   assert.throws(() => loadConfig({ ...FULL, CLAIM_SESSION_KEY_HEX: 'short' }), /64 lowercase hex/);
   assert.throws(() => loadConfig({ ...FULL, PORT: 'x' }), /PORT/);
-  assert.equal(loadConfig({ ...FULL, CLAIM_ORIGIN: 'http://localhost:8790' }).claim.origin, 'http://localhost:8790');
+  assert.equal(loadConfig({ ...FULL, CLAIM_ORIGIN: 'http://localhost:8791' }).claim.origin, 'http://localhost:8791');
 });

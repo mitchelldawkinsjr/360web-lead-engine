@@ -9,7 +9,7 @@
 // a host, cookie or key with the preview, dashboard or API origins.
 
 const DEFAULT_HOST = '127.0.0.1'; // loopback: the VPS reverse proxy is the only public edge
-const DEFAULT_PORT = 8790;
+const DEFAULT_PORT = 8791;
 const HEX64 = /^[0-9a-f]{64}$/;
 
 // The four knobs the owner surface needs. All or none: a bare process starts
