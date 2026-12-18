@@ -10,7 +10,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createApp } from '../../src/server.mjs';
-import { createEconomicsRoute } from '../../src/implement-cost/report-view.mjs';
 import { startRecordingApi, WORKSPACE_A } from '../../../../tests/helpers/m5-fixture.mjs';
 
 const AUTH = { authorization: `Basic ${Buffer.from('op:test-password').toString('base64')}` };
@@ -82,15 +81,8 @@ async function withDashboard(run, handler) {
     user: 'op',
     password: 'test-password',
   });
-  // The wiring stream mounts this one route with the dashboard's own api
-  // helper; the test reproduces that helper over the recording stub.
-  app.router.add('GET', '/reports/economics', createEconomicsRoute(async (method, path) => {
-    const res = await fetch(api.base + path, {
-      method,
-      headers: { authorization: 'Bearer test-admin-token' },
-    });
-    return { status: res.status, body: await res.json() };
-  }));
+  // The shipped dashboard server mounts GET /reports/economics over its own
+  // HTTP api helper; createApp above already registered it.
   const address = await app.listen();
   const base = `http://${address.address}:${address.port}`;
   try {

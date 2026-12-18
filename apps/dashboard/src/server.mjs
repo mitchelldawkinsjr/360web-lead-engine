@@ -6,6 +6,8 @@ import { createRouter } from './router.mjs';
 import { QUEUES, page, esc, queueView, leadView } from './leads/views.mjs';
 import { registerG3ApproveRoutes } from './g3-approve/routes.mjs';
 import { followUpQueueView, registerFollowUpQueueRoutes } from './implement-notifications/follow-up-queue.mjs';
+import { registerFunnelViews } from './funnel-views/funnel-views.mjs';
+import { createEconomicsRoute } from './implement-cost/report-view.mjs';
 
 // Entry point of the operator dashboard (ADR 0006: a plain Node process on
 // the VPS, on its own admin subdomain). It renders server-side HTML over the
@@ -140,6 +142,10 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
     config,
     now,
   });
+  // M5 funnel and unit-economics views. Both read the API over the existing
+  // authenticated HTTP client and render the API's projection verbatim.
+  registerFunnelViews({ router, config });
+  router.add('GET', '/reports/economics', createEconomicsRoute(api));
 
   const server = http.createServer((req, res) => {
     // An unparseable target (e.g. `//[`) must 404 like any unmatched path, not throw.

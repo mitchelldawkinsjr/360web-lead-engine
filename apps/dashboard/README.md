@@ -1,4 +1,4 @@
-# Dashboard app — M1 operator views, M2 G3 gate and M3 follow-up queue
+# Dashboard app — M1 operator views, M2 G3 gate, M3 follow-up queue, M5 funnel and economics
 
 Server-rendered operator views over the API: the `needs_review`, `review`,
 `hold` and M3 `follow_up` queues, a lead page (facts, both scores, timeline,
@@ -25,6 +25,20 @@ ignored. Cross-origin decisions are refused before the API is called, and a
 rejected or QA-failed version offers no approve or contact control. The runtime
 index is
 [docs/architecture/M2-GENERATION-AND-ARTIFACT-SURFACES.md](../../docs/architecture/M2-GENERATION-AND-ARTIFACT-SURFACES.md).
+
+## M5 funnel and unit-economics views
+
+The M5 operator views are registered in `src/server.mjs` over the existing
+authenticated API client; the runtime index is
+[docs/architecture/M5-REVENUE-CONVERSION-AND-MEASURED-PILOT-SURFACES.md](../../docs/architecture/M5-REVENUE-CONVERSION-AND-MEASURED-PILOT-SURFACES.md).
+
+| Route | Purpose |
+|---|---|
+| `GET /funnel?cohort_from=&cohort_to=` | render the API's funnel projection verbatim: nine stages, paid-assistance branch, attribution and observed costs; no recomputed rate |
+| `GET /reports/economics?period_from=&period_to=&assumptions_version=` | render the API's labelled observed, estimate and mixed-margin rollup; no revenue write control |
+
+Both routes use the existing `API_ORIGIN`, `API_TOKEN`, `DASHBOARD_USER` and
+`DASHBOARD_PASSWORD` bindings; M5 adds no dashboard config or migration.
 
 Runtime per [ADR 0006](../../docs/adr/0006-vps-node-sqlite-stack.md): a plain
 Node process on the owner's VPS, on its own admin subdomain apart from public

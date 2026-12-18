@@ -64,6 +64,23 @@ origin).
 | Consented lifecycle events | [`apps/api/src/implement-consented/README.md`](../apps/api/src/implement-consented/README.md) | [lifecycle events](contracts/CONSENTED-LIFECYCLE-EVENTS.md) |
 | Preview bytes the claim matches | [`apps/preview/src/apps-preview/README.md`](../apps/preview/src/apps-preview/README.md) | [preview links](contracts/PREVIEW-LINKS-AND-SAFETY.md), [origin separation](contracts/ORIGIN-SEPARATION-AND-SERVE-SANDBOX.md) |
 
+## M5 revenue conversion and measured pilot surfaces
+
+The guided intent log, manual order/payment/fulfilment tracks, funnel views
+and cost/revenue reporting are wired in `apps/api` and `apps/dashboard`. The
+[M5 surface index](architecture/M5-REVENUE-CONVERSION-AND-MEASURED-PILOT-SURFACES.md)
+names each stream's router, config knob, migration or lazy schema and test
+suite; it also records the surfaces that do not apply (no n8n workflow change,
+no new migration beyond `0003`, no checkout/card/provider surface or export, and
+no new environment configuration).
+
+| Surface | Code | Contract |
+|---|---|---|
+| Guided requests and consultations | [`apps/api/src/implement-guided/guided.mjs`](../apps/api/src/implement-guided/guided.mjs) | [service orders §1–§2](contracts/SERVICE-ORDERS-AND-PAID-TRACKING.md) |
+| Manual orders, payments, fulfilment and price history | [`apps/api/src/implement-manual/README.md`](../apps/api/src/implement-manual/README.md), [`migrations/0003_guided_service_intent.sql`](../migrations/0003_guided_service_intent.sql) | [service orders §3–§6](contracts/SERVICE-ORDERS-AND-PAID-TRACKING.md) |
+| Funnel views | [`apps/api/src/funnel-views/README.md`](../apps/api/src/funnel-views/README.md), [`apps/dashboard/src/funnel-views/README.md`](../apps/dashboard/src/funnel-views/README.md) | [funnel metrics](contracts/FUNNEL-METRICS.md) |
+| Cost and revenue reporting | [`apps/api/src/implement-cost/README.md`](../apps/api/src/implement-cost/README.md), [`apps/dashboard/src/implement-cost/README.md`](../apps/dashboard/src/implement-cost/README.md) | [unit economics](contracts/UNIT-ECONOMICS.md) |
+
 ## Decision records
 
 | ADR | Decision |

@@ -66,10 +66,12 @@ repository — not a rewrite and not a second product in this checkout.
    `node tests/claim-exchange-check.mjs`, and
    `node tests/lo-import-check.mjs`, and
    `node tests/lifecycle-events-check.mjs`, and
-   `node tests/orders-check.mjs`, and
+   `node tests/orders-check.mjs`, `node tests/funnel-check.mjs`,
+   `node tests/economics-check.mjs`, and
    `node tests/m2-acceptance-check.mjs`, and
    `node tests/m3-acceptance-check.mjs`, and
-   `node tests/m4-acceptance-check.mjs`.
+   `node tests/m4-acceptance-check.mjs`, and
+   `node tests/m5-acceptance-check.mjs`.
    Run `npm --prefix apps/api test`, `npm --prefix apps/preview test`,
    `npm --prefix apps/dashboard test` and `npm --prefix apps/claim test` for
    the app suites. Report exact
@@ -90,11 +92,12 @@ and required evidence are in
 
 ```bash
 node tests/check.mjs             # V1 workflow graphs, Code syntax, scoring, offline demo
-npm --prefix apps/api test       # API: SQLite store, ingestion, operator routes and the M4 claim/L&O surfaces
+npm --prefix apps/api test       # API: SQLite store, ingestion, operator routes, M4 claim/L&O and M5 orders/funnel/reporting surfaces
 npm --prefix apps/preview test   # preview origin: opaque links, safe assets, M3/M4 acceptance
-npm --prefix apps/dashboard test # dashboard: sign-in, queues, lead page, forwarded actions
+npm --prefix apps/dashboard test # dashboard: sign-in, queues, lead page, forwarded actions, M5 funnel and economics views
 npm --prefix apps/claim test     # claim origin: owner sign-in, claim page, ZIP download
 node tests/m4-acceptance-check.mjs # M4 acceptance wiring; preview M4 suite through the milestone gate
+node tests/m5-acceptance-check.mjs # M5 acceptance wiring; AC-001..AC-002 named and enabled, M5 index links resolve, shipped servers mount the slices, CI carries the suites
 node tests/discovery-check.mjs   # 01-discovery Places nodes; 30/day and 900/month cap, rotation, place-id dedupe, discovery priority, no keys
 node tests/docs-check.mjs        # required V2 docs, ADR format, relative links
 node tests/fixtures-check.mjs    # frozen scoring fixture; embedded rule copies in sync
@@ -125,11 +128,18 @@ node tests/lifecycle-events-check.mjs  # frozen lifecycle-events fixture; the se
 node tests/orders-check.mjs  # frozen orders fixture; guided/done-for-you requests as intent-only records, consultation tracking on the closed status table, the three manual order/payment/fulfilment tracks with one act per update, the mandatory acceptance gate that births the initial unpaid snapshot only against the workspace's own attributed price history, append-only price history with per-order attribution bound to the order's own workspace and re-verified on the money path (a typed-in price is never born, never paid, never projected), the named-operator payment transaction as the only thing that marks an order paid, its actual paid moment kept distinct from the operator's entry (the transition freezing the transaction's id and paid moment onto the snapshot, the projection reading those frozen facts only — a doctored copy under the same id with a shifted moment cannot move the reported paid instant), the purchase projected from the paid moment only (the events contract's own root and emission gate cross-validated), and no checkout-shaped field or export at all — paid checkout integration only after owner approval
 node tests/m2-acceptance-check.mjs  # M2 acceptance wiring; AC ids named and enabled, M2 index links resolve, shipped servers mount the M2 slices, CI carries the new suites
 node tests/m3-acceptance-check.mjs  # M3 acceptance wiring; AC-001..AC-003 named and enabled, the M3 index links resolve, the shipped servers mount the slices, CI carries the suites, and apps/preview (AC-001) runs under the milestone gate
+node tests/funnel-check.mjs   # frozen funnel fixture; nine stages plus paid_assistance parallel branch, dedupe, floored integer denominators, observed-only cost divisions
+node tests/economics-check.mjs # frozen unit-economics fixture; observed vs estimate bases, assumption sets, refunds, recurring attachment and mixed contribution margin
+node tests/m5-acceptance-check.mjs # M5 acceptance wiring; AC-001..AC-002 named and enabled, the M5 index links resolve, shipped servers mount the orders/funnel/reporting slices, CI carries the suites
 ```
 
 M3's runtime surfaces — preview links, origin separation, activity events,
 notifications/follow-up and outreach drafts — are indexed in
 [`docs/architecture/M3-PREVIEW-ENGAGEMENT-AND-OUTREACH-SURFACES.md`](docs/architecture/M3-PREVIEW-ENGAGEMENT-AND-OUTREACH-SURFACES.md).
+
+M5's runtime surfaces — guided intent and consultations, manual orders and
+payments, funnel views and cost/revenue reporting — are indexed in
+[`docs/architecture/M5-REVENUE-CONVERSION-AND-MEASURED-PILOT-SURFACES.md`](docs/architecture/M5-REVENUE-CONVERSION-AND-MEASURED-PILOT-SURFACES.md).
 
 When `git merge origin/main` conflicts in an index file (`AGENTS.md`, `README.md`,
 `docs/README.md`, `docs/contracts/README.md`, or `.github/workflows/validate.yml`),

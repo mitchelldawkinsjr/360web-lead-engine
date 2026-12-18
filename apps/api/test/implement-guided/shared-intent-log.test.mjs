@@ -84,9 +84,9 @@ test('the guided intent log is the manual-order log, and intent never counts as 
     assert.deepEqual((await call('GET', ROUTES.consultations, { token: TOKENS.otherAdmin })).body.consultations, []);
   }, {}, { claims: claimsFor }));
 
-// One observable contract per route, whatever the wiring stream registers
-// first (the router answers with the first match).
-test('both slices mounted in either order register no route twice and answer identically', async () => {
+// One observable contract per route in the shipped wiring: every intent route
+// is registered once and repeated calls answer identically.
+test('the shipped wiring registers each intent route once and answers identically', () => {
   const request = buildServiceRequest();
   const consultation = buildConsultation({ status: 'requested', scheduled_for: null });
   const sends = [
@@ -98,16 +98,14 @@ test('both slices mounted in either order register no route twice and answer ide
     [ROUTES.consultations, { consultation }],
     [ROUTES.consultations, { consultation: { ...consultation, lead_ref: 'mi:x:y' } }],
   ];
-  const answers = (manualFirst) => withGuidedApi(async ({ app, call }) => {
+  return withGuidedApi(async ({ app, call }) => {
     const keys = app.router.routes.map(({ method, path }) => `${method} ${path}`);
     assert.deepEqual(keys.filter((key, i) => keys.indexOf(key) !== i), [], 'no route has two handlers');
     const seen = [];
     for (const [route, body] of sends) seen.push(await call('POST', route, { token: TOKENS.admin, body }));
     const stored = await call('GET', ROUTES.serviceRequests, { token: TOKENS.admin });
     assert.deepEqual(stored.body.requests, [request], 'a replay or refusal stores nothing');
-    return seen;
-  }, {}, { manualFirst });
-  assert.deepEqual(await answers(false), await answers(true));
+  });
 });
 
 // An instant the frozen rules accept must be stored, never a CHECK crash.

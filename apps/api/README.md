@@ -1,4 +1,4 @@
-# API app — M1 lead platform, M2 generation pipeline, M3 engagement and M4 claim/L&O surfaces
+# API app — M1 lead platform, M2 generation pipeline, M3 engagement, M4 claim/L&O and M5 orders/funnel/reporting surfaces
 
 The authenticated API of the V2 lead platform: the workspace-scoped SQLite
 lead store, the n8n ingestion endpoint, and the operator routes the dashboard
@@ -128,6 +128,43 @@ migration file. The guided-intent tables in
 [`migrations/0003_guided_service_intent.sql`](../../migrations/0003_guided_service_intent.sql)
 belong to the M5 order slice, not M4. Nothing here sends email, fetches a URL,
 publishes a site or authorizes a deployment.
+
+## M5 revenue conversion and measured pilot routes
+
+These are registered beside the M1 routes in `src/server.mjs`; the full
+stream-by-stream index (router, config, migration or lazy schema, tests and
+non-applicable surfaces) is
+[M5 revenue conversion and measured pilot surfaces](../../docs/architecture/M5-REVENUE-CONVERSION-AND-MEASURED-PILOT-SURFACES.md).
+
+| Route | Token scope | Contract | Slice |
+|---|---|---|---|
+| `GET /v1/orders/requests` | `admin` | service orders §1 | [`implement-guided`](src/implement-guided/guided.mjs) |
+| `GET /v1/orders/consultations` | `admin` | service orders §2 | `implement-guided` |
+| `POST /v1/pricing/history` `{row}` | `admin` | service orders §4 | [`implement-manual`](src/implement-manual/README.md) |
+| `POST /v1/orders/requests` `{request}` | `admin` | service orders §1 | `implement-manual` |
+| `POST /v1/orders/consultations` `{consultation}` | `admin` | service orders §2 | `implement-manual` |
+| `POST /v1/orders` `{order}` | `admin` | service orders §3 | `implement-manual` |
+| `POST /v1/orders/payments` `{transaction}` | `admin` | service orders §5 | `implement-manual` |
+| `POST /v1/orders/transitions` `{order, transaction?}` | `admin` | service orders §3 | `implement-manual` |
+| `GET /v1/orders?order_id=` | `admin` | service orders §3 | `implement-manual` |
+| `GET /v1/revenue` | `admin` | service orders §5: paid orders only, intent reported apart | `implement-manual` |
+| `GET /v1/funnel?cohort_from=&cohort_to=` | `admin` | funnel metrics §1–§5 | [`funnel-views`](src/funnel-views/README.md) |
+| `POST /v1/reports/generation-costs` `{generation}` | `admin` | unit economics §2 | [`implement-cost`](src/implement-cost/README.md) |
+| `POST /v1/reports/outreach-costs` `{outreach}` | `admin` | unit economics §2 | `implement-cost` |
+| `POST /v1/reports/support-time` `{support}` | `admin` | unit economics §2 | `implement-cost` |
+| `POST /v1/reports/refunds` `{refund}` | `admin` | unit economics §2 | `implement-cost` |
+| `POST /v1/reports/recurring-attachments` `{attachment}` | `admin` | unit economics §2 | `implement-cost` |
+| `POST /v1/reports/assumption-sets` `{assumption_set}` | `admin` | unit economics §3 | `implement-cost` |
+| `GET /v1/reports/economics?period_from=&period_to=&assumptions_version=` | `admin` | unit economics §4 | `implement-cost` |
+
+The guided-intent tables use
+[`migrations/0003_guided_service_intent.sql`](../../migrations/0003_guided_service_intent.sql).
+The manual-order, funnel and reporting slices provision their own workspace-scoped
+append-only tables idempotently on registration; the order acceptance gate reads
+claim references through M4's `listClaimRecords` over `claim_record`, and the
+reporting rollup reads paid `service_order` snapshots rather than a second
+revenue write path. No M5 slice adds an environment knob, checkout field or
+export; existing token, store and artifact bindings are unchanged.
 
 ## Commands
 

@@ -17,6 +17,13 @@ an in-memory or temporary SQLite file.
 - `m3/` — the M3 acceptance suite: scanner-like GET, repeat-event dedupe,
   qualifying-engagement notifications and opt-out follow-up refusal. See
   `m3/README.md` for the map and the declared activity/notification surfaces.
+- `m5/` — the M5 acceptance suite: AC-001 paid-state/named-operator/intent
+  separation over the orders surface and AC-002 live-SQLite funnel projection
+  against the frozen fixture. See `m5/README.md`.
+- `implement-guided/`, `implement-manual/`, `funnel-views/` and
+  `implement-cost/` — each M5 stream's runtime suite through the shipped app
+  and store, linked from
+  [M5 revenue conversion and measured pilot surfaces](../../../docs/architecture/M5-REVENUE-CONVERSION-AND-MEASURED-PILOT-SURFACES.md).
 - `ingestion/` — every case of `tests/fixtures/n8n-ingestion.json` replayed
   over HTTP (plus replay and dry-run no-write checks), token scoping, the
   prohibited-kind refusal, and the adapted `02-research` dry-run branch.

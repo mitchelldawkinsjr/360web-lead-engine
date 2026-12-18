@@ -14,6 +14,7 @@ import { registerG3ApproveRoutes } from './g3-approve/routes.mjs';
 import { createApprovalService } from './g3-approve/service.mjs';
 import { registerClaimCtaRoutes } from './serve-claim/routes.mjs';
 import { registerOwnerClaimRoutes } from './implement-owner/routes.mjs';
+import { listClaimRecords } from './implement-owner/owner-verification.mjs';
 import { registerDirectDownloadRoutes } from './implement-direct/routes.mjs';
 import { registerClaimOriginRoutes } from './claim-origin/routes.mjs';
 import { registerVersionedClaimExchangeRoutes } from './implement-versioned/routes.mjs';
@@ -27,6 +28,10 @@ import { registerNotificationRoutes } from './implement-notifications/routes.mjs
 import { followUpPriority } from '../../../src/notifications/notification-rules.mjs';
 import { createQaService } from './implement-qa/qa-service.mjs';
 import { createSandboxBrowserPort } from './implement-qa/browser-port.mjs';
+import { registerGuidedRoutes } from './implement-guided/guided.mjs';
+import { registerManualOrderRoutes } from './implement-manual/routes.mjs';
+import { registerFunnelViews } from './funnel-views/funnel-views.mjs';
+import { registerCostReportingRoutes } from './implement-cost/routes.mjs';
 
 // The renderer's default `qaWorker` (stream D): the isolated QA job with the
 // sandbox Chromium port. Its `{ code, verdict }` checks map to the renderer's
@@ -219,6 +224,22 @@ export function createApp(config = loadConfig(), { now = () => new Date().toISOS
     adapter: config.lifecycleAdapter,
     now,
   });
+
+  // M5 revenue conversion and measured pilot surfaces. The manual-order slice
+  // owns the shared intent writes and reads its claim references through the
+  // M4 claim log; the guided slice adds the read routes over that same log,
+  // the funnel route projects the workspace's cohort read-only, and the
+  // reporting routes serve the labelled unit-economics rollup.
+  registerManualOrderRoutes({
+    add,
+    scoped,
+    withJson,
+    db,
+    claims: (workspaceId) => listClaimRecords(db, workspaceId),
+  });
+  registerGuidedRoutes(router, { scoped, db });
+  registerFunnelViews({ router, db, config });
+  registerCostReportingRoutes(router, { db, config, now });
 
   const server = http.createServer((req, res) => {
     // Match the raw path: new URL() throws on '//' and reads '//host/x' as '/x'.

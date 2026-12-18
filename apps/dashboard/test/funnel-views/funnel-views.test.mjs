@@ -10,7 +10,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createApp } from '../../src/server.mjs';
-import { registerFunnelViews } from '../../src/funnel-views/funnel-views.mjs';
 import {
   ROUTES,
   expectedFunnel,
@@ -35,7 +34,6 @@ async function withDashboard(run, handler) {
     password: 'test-password',
   };
   const app = createApp(config);
-  registerFunnelViews({ router: app.router, config });
   const address = await app.listen();
   const base = `http://${address.address}:${address.port}`;
   try {

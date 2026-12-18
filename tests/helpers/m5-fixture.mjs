@@ -164,6 +164,20 @@ export function buildCostObservation(overrides = {}) {
 }
 
 // --- fixture seeding for the live-store suites ----------------------------
+export function seedClaimStore(db, claim = buildClaim()) {
+  db.prepare(`
+    INSERT OR REPLACE INTO claim_record
+      (workspace_id, claim_id, lead_ref, owner_ref, tier, artifact_id,
+       bundle_sha256, iat, exp, state, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    claim.workspace_id, claim.claim_id, claim.lead_ref, claim.owner_ref,
+    claim.tier, claim.artifact_id, claim.bundle_sha256, claim.iat, claim.exp,
+    claim.state, claim.created_at ?? new Date(claim.iat * 1000).toISOString(),
+  );
+  return claim;
+}
+
 
 /**
  * Declared persistence surface for the live-store funnel rehearsal.
@@ -351,6 +365,7 @@ export default {
   expectedFunnel,
   buildFunnelEntry,
   buildCostObservation,
+  seedClaimStore,
   seedFunnelStore,
   startRecordingApi,
   checkoutShapedKeys,

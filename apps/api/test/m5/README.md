@@ -1,10 +1,11 @@
 # M5 acceptance tests (AC-001, AC-002) — API surface
 
 This directory is the M5 acceptance suite for the API app: the tests that
-prove the milestone's two acceptance lines, written before the features exist
-(workstream F, verification-first). Every test is named with its AC id, and
-every fixture is fictional (`AGENTS.md`: no real lead, contact, token or
-credential ever appears; hosts use the reserved `.invalid` TLD, RFC 2606).
+prove the milestone's two acceptance lines, written by workstream F and
+enabled by the wiring stream G once the slices mounted in the shipped app.
+Every test is named with its AC id, and every fixture is fictional
+(`AGENTS.md`: no real lead, contact, token or credential ever appears; hosts
+use the reserved `.invalid` TLD, RFC 2606).
 
 The acceptance lines (milestone M5):
 
@@ -16,49 +17,47 @@ The acceptance lines (milestone M5):
 
 Run with `npm test` in `apps/api`, or `npm --prefix apps/api test` from the
 repo root: `node --test 'test/**/*.test.mjs'`. The CI `Apps` workflow and the
-milestone gate run exactly that, so this suite must stay green. Each runtime
-test lands with a `skip` option naming the stream that turns it on; the
-foundation property tests run today against the already-frozen pure rules.
+milestone gate run exactly that, so this suite must stay green. All runtime
+and foundation property tests are enabled: the wiring stream removed every
+`skip` option once the shipped API mounted the orders, funnel and claim
+surfaces.
 
 ## The map: clause → file → status
 
-| AC clause | File | Status today |
+| AC clause | File | Status |
 |---|---|---|
-| AC-001 — a paid state only through a named-operator payment transaction; intent is never revenue | `ac-001.orders.test.mjs` | awaiting the M5 orders/payment/revenue routes |
-| AC-001 foundation — intent/money separation, named operator, frozen paid moment, attribution, one-act tracks, acceptance gate | `ac-001.orders.property.test.mjs` | **live today** |
-| AC-002 — funnel counts and cohort denominators reproduce the frozen fixture against the live SQLite store | `ac-002.funnel.test.mjs` | awaiting `GET /v1/funnel` and the SQLite stage/cost tables |
-| AC-002 foundation — fixture-exact projection, dedupe, distinct-order paid counts, integer-floored denominators and cost divisions | `ac-002.funnel.property.test.mjs` | **live today** |
+| AC-001 — a paid state only through a named-operator payment transaction; intent is never revenue | `ac-001.orders.test.mjs` | enabled against the shipped orders/payment/revenue routes |
+| AC-001 foundation — intent/money separation, named operator, frozen paid moment, attribution, one-act tracks, acceptance gate | `ac-001.orders.property.test.mjs` | live |
+| AC-002 — funnel counts and cohort denominators reproduce the frozen fixture against the live SQLite store | `ac-002.funnel.test.mjs` | enabled against the shipped `GET /v1/funnel` and SQLite stage/cost tables |
+| AC-002 foundation — fixture-exact projection, dedupe, distinct-order paid counts, integer-floored denominators and cost divisions | `ac-002.funnel.property.test.mjs` | live |
 
-The live files run now because their targets already exist: the pure orders
-rules in `src/orders/orders-rules.mjs` and the pure funnel rules in
-`src/funnel/funnel-rules.mjs`, both already frozen by their contracts. They
-are the foundation the skipped HTTP/live-store suites stand on and stay valid
-as the M5 streams land.
+The runtime files exercise the shipped `createApp` wiring over the live
+file-backed SQLite store; the property files stand on the already-frozen pure
+rules in `src/orders/orders-rules.mjs` and `src/funnel/funnel-rules.mjs`. All
+of them run through `npm --prefix apps/api test` and are required green by
+`tests/m5-acceptance-check.mjs`.
 
 The operator-facing half — the dashboard funnel view — lives in
 `apps/dashboard/test/m5/` with its own README.
 
-## Enablement protocol
+## Enablement status
 
-Each skipped test carries a `skip` option naming the stream that turns it on.
-When the enabling stream lands:
+The wiring stream removed every `skip` option from this suite and enabled the
+dashboard half once the shipped servers mounted the M5 slices. The landed
+surface differs from the original draft in one place: M4 owns claim binding
+through `POST /v1/claims/authorize`, so there is no bare `POST /v1/claims`
+write route. The acceptance test seeds the frozen fixture's claim row into
+M4's `claim_record` table through `seedClaimStore` — fixture setup, not a new
+claim path — and the order gate still resolves `claim_ref` from the
+workspace's own claim log. Contracted behavior remains asserted as written:
+the intent/money allowlists, the named-operator requirement, the
+transaction’s actual `paid_at` kept distinct from its `recorded_at`, the
+frozen `paid_transaction_ref`/`paid_at` pair, the acceptance gate’s
+attribution and reference resolution, one track per recorded act, the frozen
+funnel stage vocabulary, floored integer denominators and the observed-only
+cost division.
 
-1. If the landed surface matches the declared expectations below, remove the
-   file's `skip` options — nothing else should need to change.
-2. If the landed surface differs, adjust the **declared** surface here first,
-   then enable. Contracted behavior is asserted as written and is not
-   adjustable here: the intent/money allowlists, the named-operator
-   requirement, the transaction’s actual `paid_at` kept distinct from its
-   `recorded_at`, the frozen `paid_transaction_ref`/`paid_at` pair, the
-   acceptance gate’s attribution and reference resolution, one track per
-   recorded act, the frozen funnel stage vocabulary, floored integer
-   denominators and the observed-only cost division. A contract change goes
-   through the owning contract’s review and re-freeze first.
-
-Never delete a skipped test to make a stream land green: the acceptance suite
-is the milestone's proof.
-
-## Declared expectations (pending the M5 routes)
+## Declared expectations (shipped M5 surface)
 
 The suites drive the shipped app through the existing `withApi` helper
 (`createApp(testConfig(overrides))` in `apps/api/test/helpers.mjs`) on an
@@ -78,7 +77,8 @@ The contracts are
 
 | Route | Body | Behavior |
 |---|---|---|
-| `POST /v1/claims` | `{ claim }` | Seeds the claimed artifact the order must bind (the M4 verification/direct-download record). The order module resolves `claim_ref` and `request_ref` against the workspace’s own logs; a well-formed id that names nothing refuses `order_reference_unresolved`. |
+The claim fixture is seeded into M4's `claim_record` table by `seedClaimStore` (see below); M5 adds no claim write route. The order module resolves `claim_ref` and `request_ref` against the workspace's own logs; a well-formed id that names nothing refuses `order_reference_unresolved`.
+
 | `POST /v1/pricing/history` | `{ row }` | Appends the pricing config’s own `price-history-record`; append-only, one workspace, one row per service/effective instant. A conflict refuses `price_history_conflict`. |
 | `POST /v1/orders/requests` | `{ request }` | Records the intent-only `service-request-record` (`guided` \| `done_for_you`). A price, payment, checkout URL or contact field refuses `service_request_overprivileged`. |
 | `POST /v1/orders/consultations` | `{ consultation }` | Records a consultation snapshot; the closed status table and immutable link fields are re-asserted. |
@@ -106,7 +106,7 @@ The contract is
 |---|---|
 | `GET /v1/funnel?cohort_from=&cohort_to=` | Projects the workspace’s cohort over the live SQLite store: the ten milestone names (`discovered → qualified → generated → approved → contacted → engaged → claimed → imported → published`, with `paid_assistance` as a parallel branch), the in-window discovered denominator, each stage’s `lead_count`/`entry_count`/first instants/median, `of_denominator_ppm` and `of_previous_ppm` as floored integer parts-per-million, the paid branch’s distinct `order_count`, `free_publications`, `paid_without_publication`, per-source attribution and observed-only cost divisions. |
 
-The skipped live-store suite seeds the frozen fixture’s own stage entries and
+The live-store suite seeds the frozen fixture’s own stage entries and
 cost observations through the declared helper `seedFunnelStore(db, input)` in
 `tests/helpers/m5-fixture.mjs`. The helper owns the two declared persistence
 tables (`funnel_stage_entry`, `funnel_cost_observation`) because the funnel
@@ -136,7 +136,7 @@ target.
   `buildPaidOrder`, `buildTransaction`, `buildPriceHistory`,
   `buildRepricedHistory`, `buildAcceptanceRecords`, `canonicalPurchaseRoot`,
   `buildFunnelInput`, `expectedFunnel`, `buildFunnelEntry`,
-  `buildCostObservation`), `seedFunnelStore` for the live-store rehearsal,
+  `buildCostObservation`), `seedClaimStore` for the claim fixture setup and `seedFunnelStore` for the live-store rehearsal,
   `startRecordingApi` for dashboard tests, and `checkoutShapedKeys` — the
   independent check that no checkout/card/provider-shaped field rides a
   response.

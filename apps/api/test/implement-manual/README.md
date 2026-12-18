@@ -1,10 +1,10 @@
 # Manual order slice tests (M5 workstream B)
 
 This slice's own regression suite for the manual order, payment and
-fulfilment tracks. It complements — never replaces — the milestone
-acceptance suite in `test/m5/`, which stays skipped until the M4 claim route
-(`POST /v1/claims`, AC-001's seed) exists and the wiring stream registers
-these routes in `src/server.mjs`.
+fulfilment tracks. It complements — never replaces — the milestone acceptance
+suite in `test/m5/`, which runs enabled through the shipped `src/server.mjs`
+wiring. The harness seeds the frozen claim fixture into M4's `claim_record`
+table; M5 adds no claim write route.
 
 - `orders-http.test.mjs` — AC-001's behavior over HTTP against the live
   file-backed SQLite store: the canonical birth → named-operator payment →
@@ -26,8 +26,8 @@ these routes in `src/server.mjs`.
   `service_*` row stores the bearer token's actor apart from `recorded_by`,
   and a write with no actor is refused with nothing stored.
 - `support.mjs` — the harness: a real `createApp` instance on an ephemeral
-  port, a temporary file-backed store, the fixture's frozen clock, and a
-  claims reader injected the way wiring will inject the M4 store.
+  port, a temporary file-backed store, the fixture's frozen clock, and seeded
+  `claim_record` rows the shipped `listClaimRecords` reader resolves.
 
 Run with `npm --prefix apps/api test` from the repo root, or
 `node --test 'test/implement-manual/*.test.mjs'` from `apps/api`. Every

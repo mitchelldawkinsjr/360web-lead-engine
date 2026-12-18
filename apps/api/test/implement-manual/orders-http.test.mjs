@@ -2,11 +2,9 @@
 // the manual order, payment and fulfilment tracks.
 //
 // These are this slice's own regression tests, not the milestone's acceptance
-// suite. The acceptance suite in test/m5 stays skipped until the M4 claim
-// route exists (AC-001's seed posts /v1/claims) and the wiring stream
-// registers these routes in src/server.mjs; every behavior asserted there is
-// asserted here over the same HTTP surface and the same file-backed store,
-// with the fixture builders and instants so the two cannot drift.
+// suite. Both run over the shipped app wiring and the same file-backed store,
+// with the fixture builders and instants so the two cannot drift; the claim
+// fixture is seeded into M4's claim_record table by the harness.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

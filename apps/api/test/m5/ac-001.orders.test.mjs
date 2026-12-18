@@ -4,9 +4,8 @@
 // Acceptance line (milestone M5): "a paid state is reachable only through a
 // named-operator payment transaction, and intent never counts as revenue."
 //
-// These tests are written ahead of the orders feature. Every test carries a
-// `skip` option naming what it waits for; the implementing stream removes the
-// option when the routes exist. The behavior under test is contract data:
+// These tests run enabled against the shipped app after wiring stream G
+// mounted the routes. The behavior under test is contract data:
 // docs/contracts/SERVICE-ORDERS-AND-PAID-TRACKING.md §1–§6. The declared
 // route surface and request bodies are listed in `test/m5/README.md`; adjust
 // them there first if the landed surface differs, then enable.
@@ -38,13 +37,8 @@ import {
   buildServiceRequest,
   buildTransaction,
   checkoutShapedKeys,
+  seedClaimStore,
 } from '../../../../tests/helpers/m5-fixture.mjs';
-
-const SKIP_ORDERS =
-  'AC-001 awaits the M5 orders feature: the authenticated orders/payment/revenue routes and '
-  + 'the SQLite order, transaction and price-history tables are not implemented yet. '
-  + 'Enable by removing this skip once the surface in test/m5/README.md exists; adjust the '
-  + 'declared surface there first if it differs.';
 
 const okStatus = (status) => status === 200 || status === 201;
 const refusalStatus = (status) => status === 400 || status === 403 || status === 404 || status === 409 || status === 422;
@@ -57,13 +51,13 @@ function withOrderApi(run) {
   });
 }
 
-async function seedOrderWorld(call) {
+async function seedOrderWorld(call, db) {
+  // M4 owns claim binding through /v1/claims/authorize; the frozen order
+  // fixture's claim is seeded directly into the claim log it binds, the same
+  // way the M4 adversarial suites seed stored claim rows. The order routes
+  // still resolve the reference from the workspace's own claim_record table.
   const claim = buildClaim();
-  const claimResponse = await call('POST', ROUTES.claims, {
-    token: TOKENS.admin,
-    body: { claim },
-  });
-  assert.ok(okStatus(claimResponse.status), `claim seed failed: ${JSON.stringify(claimResponse.body)}`);
+  seedClaimStore(db, claim);
 
   for (const row of buildPriceHistory()) {
     const priceResponse = await call('POST', ROUTES.pricingHistory, {
@@ -110,9 +104,9 @@ const paidOrdersOf = (body) => body.paid_orders ?? body.paid_order_count ?? body
 const revenueUsdOf = (body) => body.revenue_usd ?? body.revenue?.observed_usd ?? body.revenue?.total_usd ?? 0;
 const intentRequestsOf = (body) => body.intent_requests ?? body.intents?.requests ?? body.service_requests ?? 0;
 
-test('AC-001: a paid state is reachable only through a named-operator payment transaction', { skip: SKIP_ORDERS }, () =>
-  withOrderApi(async ({ call }) => {
-    await seedOrderWorld(call);
+test('AC-001: a paid state is reachable only through a named-operator payment transaction', () =>
+  withOrderApi(async ({ call, db }) => {
+    await seedOrderWorld(call, db);
     assert.ok(okStatus((await acceptOrder(call)).status), 'the acceptance gate births the unpaid order');
 
     let order = await readOrder(call);
@@ -161,9 +155,9 @@ test('AC-001: a paid state is reachable only through a named-operator payment tr
     assert.equal(intentRequestsOf(report.body), 1, 'the intent is still intent, never counted as revenue');
   }));
 
-test('AC-001: a service request or consultation is tracked but never counted as revenue', { skip: SKIP_ORDERS }, () =>
-  withOrderApi(async ({ call }) => {
-    await seedOrderWorld(call);
+test('AC-001: a service request or consultation is tracked but never counted as revenue', () =>
+  withOrderApi(async ({ call, db }) => {
+    await seedOrderWorld(call, db);
     const consultation = await call('POST', ROUTES.consultations, {
       token: TOKENS.admin,
       body: { consultation: buildConsultation() },
@@ -184,9 +178,9 @@ test('AC-001: a service request or consultation is tracked but never counted as 
     assert.equal(paidOrdersOf((await revenue(call)).body), 0);
   }));
 
-test('AC-001: a payment nobody named is not a payment, and an unauthenticated or cross-tenant caller cannot pay', { skip: SKIP_ORDERS }, () =>
-  withOrderApi(async ({ call }) => {
-    await seedOrderWorld(call);
+test('AC-001: a payment nobody named is not a payment, and an unauthenticated or cross-tenant caller cannot pay', () =>
+  withOrderApi(async ({ call, db }) => {
+    await seedOrderWorld(call, db);
     assert.ok(okStatus((await acceptOrder(call)).status));
 
     const unnamed = await recordTransaction(call, buildTransaction({ recorded_by: '' }));
@@ -215,9 +209,9 @@ function assertRefusedWith(response, code, message) {
   assert.match(JSON.stringify(response.body), new RegExp(`"${code}"|${code}`), message);
 }
 
-test('AC-001: transition to paid with an unrecorded transaction_id is refused and payment_status stays unpaid', { skip: SKIP_ORDERS }, () =>
-  withOrderApi(async ({ call }) => {
-    await seedOrderWorld(call);
+test('AC-001: transition to paid with an unrecorded transaction_id is refused and payment_status stays unpaid', () =>
+  withOrderApi(async ({ call, db }) => {
+    await seedOrderWorld(call, db);
     assert.ok(okStatus((await acceptOrder(call)).status));
     const transaction = buildTransaction();
 
@@ -257,9 +251,9 @@ test('AC-001: transition to paid with an unrecorded transaction_id is refused an
     assert.equal(paidOrdersOf((await revenue(call)).body), 1);
   }));
 
-test('AC-001: stale, substituted or doctored payment evidence never moves the reported paid instant', { skip: SKIP_ORDERS }, () =>
-  withOrderApi(async ({ call }) => {
-    await seedOrderWorld(call);
+test('AC-001: stale, substituted or doctored payment evidence never moves the reported paid instant', () =>
+  withOrderApi(async ({ call, db }) => {
+    await seedOrderWorld(call, db);
     assert.ok(okStatus((await acceptOrder(call)).status));
     const transaction = buildTransaction();
     assert.ok(okStatus((await recordTransaction(call, transaction)).status));
@@ -298,9 +292,9 @@ test('AC-001: stale, substituted or doctored payment evidence never moves the re
     assert.equal(revenueUsdOf((await revenue(call)).body), buildOrder().accepted_price_usd);
   }));
 
-test('AC-001: a typed-in price is never born, even with a matching transaction', { skip: SKIP_ORDERS }, () =>
-  withOrderApi(async ({ call }) => {
-    await seedOrderWorld(call);
+test('AC-001: a typed-in price is never born, even with a matching transaction', () =>
+  withOrderApi(async ({ call, db }) => {
+    await seedOrderWorld(call, db);
     const typedInOrder = buildOrder({
       order_id: `ord_${'1'.repeat(20)}`,
       accepted_price_usd: 1,
@@ -313,9 +307,9 @@ test('AC-001: a typed-in price is never born, even with a matching transaction',
     assert.equal(paidOrdersOf((await revenue(call)).body), 0);
   }));
 
-test('AC-001: duplicate and concurrent payment retries leave exactly one durable payment and one revenue row', { skip: SKIP_ORDERS }, () =>
-  withOrderApi(async ({ call }) => {
-    await seedOrderWorld(call);
+test('AC-001: duplicate and concurrent payment retries leave exactly one durable payment and one revenue row', () =>
+  withOrderApi(async ({ call, db }) => {
+    await seedOrderWorld(call, db);
     assert.ok(okStatus((await acceptOrder(call)).status));
     const transaction = buildTransaction();
 
@@ -338,9 +332,9 @@ test('AC-001: duplicate and concurrent payment retries leave exactly one durable
     assert.equal(revenueUsdOf((await revenue(call)).body), buildOrder().accepted_price_usd);
   }));
 
-test('AC-001: a partial or mismatched payment leaves no paid state and no revenue', { skip: SKIP_ORDERS }, () =>
-  withOrderApi(async ({ call }) => {
-    await seedOrderWorld(call);
+test('AC-001: a partial or mismatched payment leaves no paid state and no revenue', () =>
+  withOrderApi(async ({ call, db }) => {
+    await seedOrderWorld(call, db);
     assert.ok(okStatus((await acceptOrder(call)).status));
 
     // Each mismatched transaction is recorded first (the transition reads
@@ -378,9 +372,9 @@ test('AC-001: a partial or mismatched payment leaves no paid state and no revenu
     assert.equal(revenueUsdOf((await revenue(call)).body), 0);
   }));
 
-test('AC-001: no checkout-shaped field or reference is accepted anywhere on the money path', { skip: SKIP_ORDERS }, () =>
-  withOrderApi(async ({ call }) => {
-    await seedOrderWorld(call);
+test('AC-001: no checkout-shaped field or reference is accepted anywhere on the money path', () =>
+  withOrderApi(async ({ call, db }) => {
+    await seedOrderWorld(call, db);
     assert.ok(okStatus((await acceptOrder(call)).status));
 
     const urlReference = await recordTransaction(call, buildTransaction({

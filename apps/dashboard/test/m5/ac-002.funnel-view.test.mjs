@@ -22,11 +22,6 @@ import {
   startRecordingApi,
 } from '../../../../tests/helpers/m5-fixture.mjs';
 
-const SKIP_DASHBOARD_FUNNEL =
-  'AC-002 awaits the M5 dashboard funnel view: GET /funnel is not implemented yet. '
-  + 'Enable by removing this skip once the route renders the API projection declared in '
-  + 'test/m5/README.md.';
-
 const AUTH = { authorization: `Basic ${Buffer.from('op:test-password').toString('base64')}` };
 const STAGES = ['discovered', 'qualified', 'generated', 'approved', 'contacted', 'engaged', 'claimed', 'imported', 'published'];
 const M5_ROUTE = ROUTES.dashboardFunnel();
@@ -55,7 +50,7 @@ async function withDashboard(run, handler) {
 
 const get = (base, path, headers = AUTH) => fetch(base + path, { headers, redirect: 'manual' });
 
-test('AC-002: the dashboard renders the API’s nine stages and the paid-assistance branch', { skip: SKIP_DASHBOARD_FUNNEL }, () =>
+test('AC-002: the dashboard renders the API’s nine stages and the paid-assistance branch', () =>
   withDashboard(async ({ base, api }) => {
     const response = await get(base, M5_ROUTE);
     assert.equal(response.status, 200);
@@ -91,7 +86,7 @@ test('AC-002: the dashboard renders the API’s nine stages and the paid-assista
     assert.equal(api.requests[0].token, 'test-admin-token');
   }));
 
-test('AC-002: the dashboard renders the API’s counts verbatim rather than recomputing or hardcoding the fixture', { skip: SKIP_DASHBOARD_FUNNEL }, async () => {
+test('AC-002: the dashboard renders the API’s counts verbatim rather than recomputing or hardcoding the fixture', async () => {
   const unusual = expectedFunnel();
   unusual.stages.qualified.lead_count = 7;
   unusual.stages.qualified.entry_count = 7;
@@ -107,7 +102,7 @@ test('AC-002: the dashboard renders the API’s counts verbatim rather than reco
   }, ({ path }) => (path === '/v1/funnel' ? { status: 200, json: { funnel: unusual } } : null));
 });
 
-test('AC-002: an API cohort refusal is shown as a notice, not swallowed into an empty funnel', { skip: SKIP_DASHBOARD_FUNNEL }, () =>
+test('AC-002: an API cohort refusal is shown as a notice, not swallowed into an empty funnel', () =>
   withDashboard(async ({ base, api }) => {
     const response = await get(base, M5_ROUTE);
     assert.equal(response.status, 200);
@@ -119,7 +114,7 @@ test('AC-002: an API cohort refusal is shown as a notice, not swallowed into an 
     ? { status: 422, json: { error: 'entry_window_mismatch' } }
     : null)));
 
-test('AC-002: an unauthenticated funnel request never reaches the API', { skip: SKIP_DASHBOARD_FUNNEL }, () =>
+test('AC-002: an unauthenticated funnel request never reaches the API', () =>
   withDashboard(async ({ base, api }) => {
     const response = await get(base, M5_ROUTE, {});
     assert.equal(response.status, 401, 'the funnel is an authenticated operator view');

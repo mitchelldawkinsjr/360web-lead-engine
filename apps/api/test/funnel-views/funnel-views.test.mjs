@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { FIXTURE, TOKENS, testConfig, withApi } from '../helpers.mjs';
+import { FIXTURE, TOKENS, withApi } from '../helpers.mjs';
 import { projectCohort } from '../../../../src/funnel/funnel-rules.mjs';
 import {
   COHORT_FROM,
@@ -23,7 +23,6 @@ import {
   expectedFunnel,
   seedFunnelStore,
 } from '../../../../tests/helpers/m5-fixture.mjs';
-import { registerFunnelViews } from '../../src/funnel-views/funnel-views.mjs';
 
 const FLOOR = 1000000;
 const ppm = (count, denominator) => (denominator === 0 ? null : Math.floor((count * FLOOR) / denominator));
@@ -45,10 +44,7 @@ function assertNoAssumedRates(funnel) {
 }
 
 function withWiredApi(run, overrides) {
-  return withApi(async (context) => {
-    registerFunnelViews({ router: context.app.router, db: context.app.db, config: testConfig(overrides) });
-    return run(context);
-  }, overrides);
+  return withApi(run, overrides);
 }
 
 function withTempStore(run) {

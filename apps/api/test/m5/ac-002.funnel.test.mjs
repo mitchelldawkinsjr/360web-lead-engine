@@ -5,9 +5,8 @@
 // reproduce the frozen funnel fixture against the live SQLite store, with no
 // assumed conversion rates."
 //
-// These tests are written ahead of the funnel feature. Every test carries a
-// `skip` option naming what it waits for; the implementing stream removes the
-// option when the route exists. The behavior under test is contract data:
+// These tests run enabled against the shipped app after wiring stream G
+// mounted the route. The behavior under test is contract data:
 // docs/contracts/FUNNEL-METRICS.md §1–§5. The declared route surface and the
 // fixture-seeding helper are listed in `test/m5/README.md`; adjust them there
 // first if the landed surface differs, then enable.
@@ -35,11 +34,6 @@ import {
   expectedFunnel,
   seedFunnelStore,
 } from '../../../../tests/helpers/m5-fixture.mjs';
-
-const SKIP_FUNNEL =
-  'AC-002 awaits the M5 funnel feature: GET /v1/funnel and the SQLite stage-entry/cost '
-  + 'tables are not implemented yet. Enable by removing this skip once the surface in '
-  + 'test/m5/README.md exists; adjust the declared surface there first if it differs.';
 
 const FLOOR = 1000000;
 const ppm = (count, denominator) => (denominator === 0 ? null : Math.floor((count * FLOOR) / denominator));
@@ -71,7 +65,7 @@ function withTempStore(run) {
 const getFunnel = (call, { from = COHORT_FROM, to = COHORT_TO, token = TOKENS.admin } = {}) =>
   call('GET', ROUTES.funnelCohort({ from, to }), { token });
 
-test('AC-002: funnel counts and cohort denominators reproduce the frozen funnel fixture against the live SQLite store', { skip: SKIP_FUNNEL }, () =>
+test('AC-002: funnel counts and cohort denominators reproduce the frozen funnel fixture against the live SQLite store', () =>
   withTempStore(async ({ call, db }) => {
     seedFunnelStore(db, buildFunnelInput());
     const response = await getFunnel(call);
@@ -90,7 +84,7 @@ test('AC-002: funnel counts and cohort denominators reproduce the frozen funnel 
     assert.equal(funnel.parallel.paid_without_publication, 1, 'assistance mid-journey is a row, not an error');
   }));
 
-test('AC-002: the projection survives a restart of the same SQLite file and still reproduces the frozen fixture', { skip: SKIP_FUNNEL }, async () => {
+test('AC-002: the projection survives a restart of the same SQLite file and still reproduces the frozen fixture', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'm5-funnel-restart-'));
   const databasePath = path.join(dir, 'store.sqlite');
   try {
@@ -136,7 +130,7 @@ function expectedForWindow(from, to) {
   };
 }
 
-test('AC-002: two cohorts in one workspace — each window returns 200 with only its own leads, rows and discovery spend', { skip: SKIP_FUNNEL }, () =>
+test('AC-002: two cohorts in one workspace — each window returns 200 with only its own leads, rows and discovery spend', () =>
   withTempStore(async ({ call, db }) => {
     seedFunnelStore(db, buildFunnelInput());
     const windows = [
@@ -160,7 +154,7 @@ test('AC-002: two cohorts in one workspace — each window returns 200 with only
     assert.deepEqual(frozen.body.funnel ?? frozen.body, expectedFunnel());
   }));
 
-test('AC-002: another workspace’s token can never read this cohort', { skip: SKIP_FUNNEL }, () =>
+test('AC-002: another workspace’s token can never read this cohort', () =>
   withTempStore(async ({ call, db }) => {
     seedFunnelStore(db, buildFunnelInput());
     const response = await getFunnel(call, { token: TOKENS.otherAdmin });
@@ -173,7 +167,7 @@ test('AC-002: another workspace’s token can never read this cohort', { skip: S
     }
   }));
 
-test('AC-002: an estimated observation never divides the cohort', { skip: SKIP_FUNNEL }, () =>
+test('AC-002: an estimated observation never divides the cohort', () =>
   withTempStore(async ({ call, db }) => {
     const estimated = buildCostObservation({ basis: 'estimated', observation_id: 'fco_estimate_live' });
     seedFunnelStore(db, buildFunnelInput({
@@ -184,7 +178,7 @@ test('AC-002: an estimated observation never divides the cohort', { skip: SKIP_F
     assert.match(JSON.stringify(response.body), /cost_basis_estimated/);
   }));
 
-test('AC-002: a cohort lead’s trailing outreach spend counts, while discovery spend outside the window refuses', { skip: SKIP_FUNNEL }, () =>
+test('AC-002: a cohort lead’s trailing outreach spend counts, while discovery spend outside the window refuses', () =>
   withTempStore(async ({ call, db }) => {
     const canonical = buildFunnelInput();
     const trailing = buildCostObservation({
@@ -205,7 +199,7 @@ test('AC-002: a cohort lead’s trailing outreach spend counts, while discovery 
     );
   }));
 
-test('AC-002: every stage ratio is a floored part-per-million of observed rows, never a rounded percentage or target', { skip: SKIP_FUNNEL }, () =>
+test('AC-002: every stage ratio is a floored part-per-million of observed rows, never a rounded percentage or target', () =>
   withTempStore(async ({ call, db }) => {
     seedFunnelStore(db, buildFunnelInput());
     const response = await getFunnel(call);
