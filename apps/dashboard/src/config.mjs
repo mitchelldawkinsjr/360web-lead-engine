@@ -11,7 +11,7 @@
 
 const DEFAULT_HOST = '127.0.0.1'; // loopback: the VPS reverse proxy terminates TLS in front of it
 const DEFAULT_PORT = 8788;
-const DEFAULT_API_ORIGIN = 'http://127.0.0.1:8787'; // the API's default listener
+const DEFAULT_API_ORIGIN = 'http://127.0.0.1:8781'; // the API's default listener
 
 export function loadConfig(env = process.env) {
   const host = env.HOST ?? DEFAULT_HOST;

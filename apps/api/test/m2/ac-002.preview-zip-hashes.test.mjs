@@ -8,10 +8,12 @@
 // entry and the archive hash is compared with the stored
 // bundle_zip_sha256.
 //
-// The tests are written ahead of the M2 artifact stream, so each one lands
-// with a skip option naming that stream. Enable by removing the option when
-// the routes exist. The storage contract's single-bytes guarantee and the
-// approval contract's eligibility derivation are not adjustable here.
+// The tests run against the shipped server, which registers the generation,
+// artifact-read and G3 routes. The QA browser worker is injected through the
+// renderer's declared `config.qaWorker` port and renders use template-default
+// copy, keeping the byte assertions offline and deterministic. The storage
+// contract's single-bytes guarantee and the approval contract's eligibility
+// derivation are not adjustable here.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,13 +29,18 @@ import {
 } from '../../../../tests/helpers/m2-fixture.mjs';
 import { parseDeterministicZip } from '../../../../tests/artifact-check.mjs';
 
-const SKIP_ARTIFACTS =
-  'AC-002 awaits the M2 artifact stream: the generation, approval, preview-file and bundle.zip routes are not implemented yet. '
-  + 'Enable by removing this skip option when a version serves the same bytes for preview and ZIP.';
+// The browser verdicts come from the QA stream's isolated worker. The suite
+// passes an explicit stub through the renderer's declared `config.qaWorker`
+// seam (the real worker is covered in apps/api/test/implement-qa), and uses
+// template-default copy so the hash assertions stay offline and deterministic.
+const qaWorker = async () => [
+  { id: 'responsiveness', result: 'pass' },
+  { id: 'screenshot_quality', result: 'pass' },
+];
 
 const withArtifactApi = (run) => {
   const artifactsDir = createTempDir('m2-ac-002-');
-  return withApi(run, { artifactsDir }).finally(() => removeTempDir(artifactsDir));
+  return withApi(run, { artifactsDir, qaWorker, copyAdapter: null }).finally(() => removeTempDir(artifactsDir));
 };
 
 async function generate(call, brief, token = TOKENS.admin) {
@@ -80,7 +87,7 @@ function manifestFiles(record) {
   return [];
 }
 
-test('AC-002: preview file bytes and ZIP entry bytes hash-match the manifest for all three templates', { skip: SKIP_ARTIFACTS }, () => withArtifactApi(async ({ call, base }) => {
+test('AC-002: preview file bytes and ZIP entry bytes hash-match the manifest for all three templates', () => withArtifactApi(async ({ call, base }) => {
   for (const templateId of ['landscaping', 'cleaning', 'auto-detailing']) {
     const generated = await generate(call, buildBrief(templateId));
     assert.equal(generated.status, 200, `${templateId} generation failed: ${JSON.stringify(generated.body)}`);
@@ -146,7 +153,7 @@ test('AC-002: preview file bytes and ZIP entry bytes hash-match the manifest for
   }
 }));
 
-test('AC-002: an approval that pins different bytes is refused and the version never serves', { skip: SKIP_ARTIFACTS }, () => withArtifactApi(async ({ call, base }) => {
+test('AC-002: an approval that pins different bytes is refused and the version never serves', () => withArtifactApi(async ({ call, base }) => {
   const generated = await generate(call, buildBrief('landscaping'));
   assert.equal(generated.status, 200);
   const artifactId = generated.body.artifact_id;
@@ -174,7 +181,7 @@ test('AC-002: an approval that pins different bytes is refused and the version n
   assert.equal(await eligibleOf(call, artifactId), true);
 }));
 
-test('AC-002: a revoked or replaced approval stops serving the old bytes', { skip: SKIP_ARTIFACTS }, () => withArtifactApi(async ({ call, base }) => {
+test('AC-002: a revoked or replaced approval stops serving the old bytes', () => withArtifactApi(async ({ call, base }) => {
   const generated = await generate(call, buildBrief('cleaning'));
   assert.equal(generated.status, 200);
   const artifactId = generated.body.artifact_id;
@@ -199,7 +206,7 @@ test('AC-002: a revoked or replaced approval stops serving the old bytes', { ski
   assert.equal(await eligibleOf(call, newer.body.artifact_id), false);
 }));
 
-test('AC-002: unknown, cross-tenant and traversal requests never serve a byte', { skip: SKIP_ARTIFACTS }, () => withArtifactApi(async ({ call, base }) => {
+test('AC-002: unknown, cross-tenant and traversal requests never serve a byte', () => withArtifactApi(async ({ call, base }) => {
   const generated = await generate(call, buildBrief('auto-detailing'));
   assert.equal(generated.status, 200);
   const artifactId = generated.body.artifact_id;

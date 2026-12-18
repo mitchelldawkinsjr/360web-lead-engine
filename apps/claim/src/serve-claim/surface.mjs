@@ -165,6 +165,8 @@ export function createClaimCtaSurface({
   recordAssistance,
   now = () => new Date().toISOString(),
   actionPrefix = CLAIM_CTA_PAGE_PATH,
+  pageOptions = () => ({}),
+  renderResult = null,
 } = {}) {
   for (const [name, value] of Object.entries({ authorize, loadCta, recordChoice, recordAssistance })) {
     if (typeof value !== 'function') throw new Error(`createClaimCtaSurface needs ${name}()`);
@@ -179,8 +181,12 @@ export function createClaimCtaSurface({
 
   async function servePage(req, res) {
     const session = await sessionOf(req);
-    if (!session) return sendJson(res, 401, { error: 'claim_session_required' });
+    if (!session) return reply(req, res, 'page', 401, { error: 'claim_session_required' });
     const loaded = await loadCta({ session });
+    // An API refusal (an expired or revoked claim) keeps its own status.
+    if (isPlainObject(loaded) && Number.isInteger(loaded.status) && loaded.status !== 200) {
+      return reply(req, res, 'page', loaded.status, loaded.body ?? { error: 'claim_cta_unavailable' }, session);
+    }
     const cta = isPlainObject(loaded) && loaded.cta !== undefined ? loaded.cta : loaded;
     if (!isPlainObject(cta)) return sendJson(res, 502, { error: 'claim_cta_unavailable' });
     // The CTA must be the one this session is bound to. A substituted
@@ -192,11 +198,26 @@ export function createClaimCtaSurface({
       return sendJson(res, 409, { error: 'claim_cta_mismatch' });
     }
     const rendered = renderClaimCta(cta, {
+      ...pageOptions({ session }),
       actionPrefix: prefix,
       csrfToken: typeof session.csrf_token === 'string' ? session.csrf_token : '',
     });
     if (!rendered.ok) return sendJson(res, 422, { error: rendered.refusal });
     return sendHtml(res, 200, rendered.html);
+  }
+
+  // A browser form post (Accept: text/html) gets a page back when the claim
+  // origin supplies `renderResult`; any other caller keeps the JSON answer.
+  // The status is the same either way, so a refusal is never softened.
+  const wantsHtml = (req) => typeof renderResult === 'function'
+    && /\btext\/html\b/i.test(String(req.headers.accept ?? ''));
+
+  function reply(req, res, act, status, body, session = null) {
+    if (wantsHtml(req)) {
+      const html = renderResult({ act, status, body, session });
+      if (typeof html === 'string') return sendHtml(res, status, html);
+    }
+    return sendJson(res, status, body);
   }
 
   async function handleForm(req, res, { allowed, refusal }) {
@@ -220,10 +241,10 @@ export function createClaimCtaSurface({
       allowed: TIER_FORM_FIELDS,
       refusal: 'claim_bundles_assistance',
     });
-    if (!form.session) return sendJson(res, form.status, form.body);
+    if (!form.session) return reply(req, res, 'tier-choice', form.status, form.body);
     const tier = form.fields.tier;
     if (!CLAIM_TIERS.includes(tier)) {
-      return sendJson(res, 422, { error: 'tier_choice_malformed' });
+      return reply(req, res, 'tier-choice', 422, { error: 'tier_choice_malformed' });
     }
     const choice = {
       workspace_id: form.session.workspace_id,
@@ -232,9 +253,9 @@ export function createClaimCtaSurface({
       chosen_at: now(),
     };
     const verdict = recordTierChoice(choice);
-    if (!verdict.ok) return sendJson(res, 422, { error: verdict.refusal });
+    if (!verdict.ok) return reply(req, res, 'tier-choice', 422, { error: verdict.refusal });
     const result = normalizeApiResult(await recordChoice({ session: form.session, choice }), 'choice');
-    return sendJson(res, result.status, result.body);
+    return reply(req, res, 'tier-choice', result.status, result.body, form.session);
   }
 
   async function postAssistance(req, res) {
@@ -242,7 +263,7 @@ export function createClaimCtaSurface({
       allowed: ASSISTANCE_FORM_FIELDS,
       refusal: 'assistance_request_overprivileged',
     });
-    if (!form.session) return sendJson(res, form.status, form.body);
+    if (!form.session) return reply(req, res, 'assistance', form.status, form.body);
     const record = {
       schema_version: 1,
       kind: 'assistance-request-record',
@@ -253,9 +274,9 @@ export function createClaimCtaSurface({
       claim_ref: typeof form.session.claim_id === 'string' ? form.session.claim_id : null,
     };
     const verdict = recordAssistanceRequest(record);
-    if (!verdict.ok) return sendJson(res, 422, { error: verdict.refusal });
+    if (!verdict.ok) return reply(req, res, 'assistance', 422, { error: verdict.refusal });
     const result = normalizeApiResult(await recordAssistance({ session: form.session, record: verdict.record }), 'record');
-    return sendJson(res, result.status, result.body);
+    return reply(req, res, 'assistance', result.status, result.body, form.session);
   }
 
   /**

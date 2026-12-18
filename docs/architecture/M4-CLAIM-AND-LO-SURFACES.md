@@ -7,15 +7,17 @@ streams add or reuse so an index link resolves to the code that runs them.
 M4 is the free claim and Launch & Own (L&O) handoff milestone. The API is the
 authenticated control plane; `apps/preview` is the untrusted public origin.
 The claim chrome belongs to the claim origin only — the preview origin never
-carries a claim route, form or session cookie. No claim origin is running yet:
-see "Claim chrome: not mounted" below.
+carries a claim route, form or session cookie. The claim origin is its own
+app, `apps/claim`: see [the claim origin](CLAIM-ORIGIN.md) for the owner's
+journey, its routes and its session.
 
 ## Wiring matrix
 
 | M4 stream | Contract | Router and registration | App config | Migration or lazy schema |
 |---|---|---|---|---|
-| Claim CTA and three tier offers | [claim CTA](../contracts/CLAIM-CTA-AND-TIER-OFFERS.md) | [`apps/api/src/serve-claim/routes.mjs`](../../apps/api/src/serve-claim/routes.mjs), registered in [`apps/api/src/server.mjs`](../../apps/api/src/server.mjs); claim-origin chrome in [`apps/preview/src/serve-claim/README.md`](../../apps/preview/src/serve-claim/README.md) — **not mounted**: no claim host or owner-claim session exists yet (see below) | `CLAIM_CTA_PRICING_CONFIG` or `CLAIM_CTA_PRICING_FILE` → `claimCtaPricing` | [`apps/api/src/serve-claim/schema.mjs`](../../apps/api/src/serve-claim/schema.mjs) — idempotent lazy tables, no migration file |
+| Claim CTA and three tier offers | [claim CTA](../contracts/CLAIM-CTA-AND-TIER-OFFERS.md) | [`apps/api/src/serve-claim/routes.mjs`](../../apps/api/src/serve-claim/routes.mjs), registered in [`apps/api/src/server.mjs`](../../apps/api/src/server.mjs); claim-origin chrome [`apps/claim/src/serve-claim/surface.mjs`](../../apps/claim/src/serve-claim/surface.mjs), registered in [`apps/claim/src/server.mjs`](../../apps/claim/src/server.mjs) | `CLAIM_CTA_PRICING_CONFIG` or `CLAIM_CTA_PRICING_FILE` → `claimCtaPricing` | [`apps/api/src/serve-claim/schema.mjs`](../../apps/api/src/serve-claim/schema.mjs) — idempotent lazy tables, no migration file |
 | Owner verification and claim binding | [owner verification](../contracts/OWNER-VERIFICATION-AND-CLAIM-BINDING.md) | [`apps/api/src/implement-owner/routes.mjs`](../../apps/api/src/implement-owner/routes.mjs), registered in `server.mjs` | `ARTIFACTS_DIR`, `OWNER_VERIFICATION_TTL_SECONDS`, `OWNER_VERIFICATION_MAX_ATTEMPTS` | [`migrations/0002_owner_verification_claim_binding.sql`](../../migrations/0002_owner_verification_claim_binding.sql) plus the same idempotent DDL in `implement-owner/schema.mjs` |
+| Claim origin: invite, owner sign-in and session | [owner verification](../contracts/OWNER-VERIFICATION-AND-CLAIM-BINDING.md) §3, [origin separation](../contracts/ORIGIN-SEPARATION-AND-SERVE-SANDBOX.md) §5 | [`apps/api/src/claim-origin/routes.mjs`](../../apps/api/src/claim-origin/routes.mjs), registered in `server.mjs`; [`apps/claim/src/owner-session/entry.mjs`](../../apps/claim/src/owner-session/entry.mjs), registered in `apps/claim/src/server.mjs` | API: `CLAIM_ORIGIN`, `CLAIM_INVITE_TTL_SECONDS`, an `API_TOKENS` entry with scope `claim`; claim app: `CLAIM_ORIGIN`, `API_ORIGIN`, `CLAIM_API_TOKEN`, `CLAIM_SESSION_KEY_HEX` | [`apps/api/src/claim-origin/schema.mjs`](../../apps/api/src/claim-origin/schema.mjs) — idempotent lazy `claim_invite` table, no migration file; the session is a sealed cookie with no store |
 | Direct authorized ZIP download and rights | [direct ZIP download](../contracts/DIRECT-ZIP-DOWNLOAD-AND-RIGHTS.md) | [`apps/api/src/implement-direct/routes.mjs`](../../apps/api/src/implement-direct/routes.mjs), registered in `server.mjs` | `ARTIFACTS_DIR`, `RIGHTS_NOTICE_STATEMENT`, `LAUNCH_ADAPTER_MODE` | Reuses `claim_record` from migration 0002; no table of its own |
 | Versioned claim exchange | [versioned claim exchange](../contracts/VERSIONED-CLAIM-EXCHANGE.md) | [`apps/api/src/implement-versioned/routes.mjs`](../../apps/api/src/implement-versioned/routes.mjs), registered in `server.mjs` | `CLAIM_EXCHANGE_KEY_HEX`, `ARTIFACTS_DIR` | [`apps/api/src/implement-versioned/schema.mjs`](../../apps/api/src/implement-versioned/schema.mjs) — idempotent lazy `claim_exchange` ledger, no migration file |
 | L&O adapter port and manual upload fallback | [L&O import, preview and publication gates](../contracts/LO-IMPORT-PREVIEW-AND-PUBLICATION-GATES.md) | [`apps/api/src/implement-l/routes.mjs`](../../apps/api/src/implement-l/routes.mjs), registered in `server.mjs` | `LAUNCH_ADAPTER_MODE` (`mock` initially), `LAUNCH_HANDOFF_KEY_HEX` | None; the mock adapter holds no table and the claim/artifact records are reused |
@@ -34,13 +36,16 @@ and actor identity come from the credential, never from a body, path or query.
 - Preview acceptance: [`apps/preview/test/m4/README.md`](../../apps/preview/test/m4/README.md)
   runs inside `npm --prefix apps/preview test` and through
   [`tests/m4-acceptance-check.mjs`](../../tests/m4-acceptance-check.mjs).
+- Claim origin: [`apps/claim/test/`](../../apps/claim/test) runs inside
+  `npm --prefix apps/claim test`, including the API and claim app end to end;
+  the API half runs in `apps/api/test/claim-origin`.
 - Offline contract checks: `claim-cta-check`, `owner-verification-check`,
   `direct-download-check`, `claim-exchange-check`, `lo-import-check`,
   `lifecycle-events-check`, and the M4 acceptance check.
 - CI entry point: [`.github/workflows/validate.yml`](../../.github/workflows/validate.yml)
   runs the offline checks including `node tests/m4-acceptance-check.mjs`, and
   [`.github/workflows/apps.yml`](../../.github/workflows/apps.yml) runs the API,
-  preview and dashboard suites.
+  preview, dashboard and claim suites.
 
 ## Surfaces that do not apply
 
@@ -56,23 +61,14 @@ and actor identity come from the credential, never from a body, path or query.
 - **The preview origin's claim control** — not applicable and forbidden:
   `apps/preview` serves no `/claim`, tier form, purchase or session route.
 
-## Claim chrome: not mounted (deferral awaiting owner acceptance)
+## Claim chrome: mounted on the claim origin
 
-[`apps/preview/src/serve-claim/surface.mjs`](../../apps/preview/src/serve-claim/surface.mjs)
-(`registerClaimCtaRoutes`) is **not mounted by any server entry point**. Its
-own tests and `demo.mjs` start it on a test-only listener. Mounting it needs a
-claim host process and an owner-claim session
-([origin separation §1/§6](../contracts/ORIGIN-SEPARATION-AND-SERVE-SANDBOX.md)),
-and neither exists in this repository. The wiring stream does not invent a
-session to stand in for one.
-
-What runs today: the API half (`GET /v1/claim-cta`, tier choice, assistance)
-behind the bearer-token edge, and the owner verification, direct download and
-L&O routes that AC-003's free launch goes through. What does not run: a
-customer-facing claim page. Against the milestone bullet "serve the claim CTA
-from `apps/preview` chrome" and AC-003, this is an open deferral. **The owner
-has to accept it** (or require a claim host) before M4 is marked done; an
-agent cannot accept it.
+The CTA chrome moved from `apps/preview` to `apps/claim`, the claim origin's
+own process, so the preview origin carries no claim code at all. The owner
+reaches it through an emailed link and a 6-digit code: the link alone opens
+nothing, and the claim exists only after the `email_challenge` verification
+record does. The operator still sends the invite email by hand. Details,
+defaults and what is not in this slice: [the claim origin](CLAIM-ORIGIN.md).
 
 `tests/m4-acceptance-check.mjs` enforces this index: every runtime module
 linked in the matrix's router column has to be imported by its app's

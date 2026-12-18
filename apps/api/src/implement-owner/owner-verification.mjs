@@ -233,6 +233,35 @@ export function prepareOwnerChallenge(db, ctx, body, { ttlSeconds = CHALLENGE_TT
   const leadRef = top.value.lead_ref;
   if (!isNonEmptyString(leadRef)) return refused(400, 'challenge_malformed');
 
+  const issued = issueOwnerChallenge(db, ctx, leadRef, { ttlSeconds, maxAttempts });
+  if (!issued.ok) return issued;
+  const { challenge, code, channel, expiresAt } = issued;
+
+  return accepted(201, {
+    challenge,
+    // Prepared, not sent: ADR 0004's manual-send discipline. The code lives
+    // only in this operator response; the database holds its digest.
+    prepared_message: {
+      schema_version: 1,
+      kind: 'owner-verification-challenge-message',
+      channel_kind: 'public_email',
+      to: channel.publicEmail,
+      subject: `Verification code for ${channel.businessName}`,
+      body: `Your single-use verification code is ${code}. It expires at ${expiresAt}. `
+        + 'Enter it in the claim window to verify control of this business email. '
+        + 'If you did not request it, ignore this message. No link or attachment is required.',
+      expires_at: expiresAt,
+    },
+  });
+}
+
+/**
+ * Issue one single-use challenge for `leadRef` and return the clear code with
+ * it, for a caller that composes its own operator message (the claim invite).
+ * Shared by `prepareOwnerChallenge`; the store keeps only the code's digest,
+ * and nothing here sends.
+ */
+export function issueOwnerChallenge(db, ctx, leadRef, { ttlSeconds = CHALLENGE_TTL_SECONDS, maxAttempts = CHALLENGE_MAX_ATTEMPTS } = {}) {
   const channel = leadChannel(db, ctx.workspaceId, leadRef);
   if (!channel.ok) return channel;
 
@@ -260,22 +289,13 @@ export function prepareOwnerChallenge(db, ctx, body, { ttlSeconds = CHALLENGE_TT
     `SELECT * FROM ${CHALLENGE_TABLE} WHERE workspace_id = ? AND challenge_id = ?`,
   ).get(ctx.workspaceId, challengeId);
 
-  return accepted(201, {
+  return {
+    ok: true,
     challenge: projectChallenge(row, issuedAtMs),
-    // Prepared, not sent: ADR 0004's manual-send discipline. The code lives
-    // only in this operator response; the database holds its digest.
-    prepared_message: {
-      schema_version: 1,
-      kind: 'owner-verification-challenge-message',
-      channel_kind: 'public_email',
-      to: channel.channel.publicEmail,
-      subject: `Verification code for ${channel.channel.businessName}`,
-      body: `Your single-use verification code is ${code}. It expires at ${new Date(expiresAtMs).toISOString()}. `
-        + 'Enter it in the claim window to verify control of this business email. '
-        + 'If you did not request it, ignore this message. No link or attachment is required.',
-      expires_at: new Date(expiresAtMs).toISOString(),
-    },
-  });
+    code,
+    channel: channel.channel,
+    expiresAt: new Date(expiresAtMs).toISOString(),
+  };
 }
 
 /**

@@ -36,13 +36,13 @@ export const PREVIEW_ACTIVITY_ROUTES = Object.freeze([
  * in by src/server.mjs, so authentication and workspace scoping are not
  * re-implemented here.
  */
-export function registerPreviewActivityRoutes({ add, scoped, withJson, db } = {}) {
+export function registerPreviewActivityRoutes({ add, scoped, withJson, db, store: providedStore = null } = {}) {
   if (typeof add !== 'function' || typeof scoped !== 'function' || typeof withJson !== 'function') {
     throw new Error('registerPreviewActivityRoutes needs the scaffold edge: add, scoped, withJson');
   }
   if (!db) throw new Error('registerPreviewActivityRoutes needs the live SQLite store');
 
-  const store = createPreviewActivityStore(db);
+  const store = providedStore ?? createPreviewActivityStore(db);
 
   add('POST', PREVIEW_ACTIVITY_PATHS.activity,
     scoped('ingest', withJson((ctx, body) => ingestPreviewActivity(store, ctx, body))));

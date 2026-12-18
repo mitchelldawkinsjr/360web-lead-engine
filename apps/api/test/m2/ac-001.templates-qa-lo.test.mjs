@@ -6,12 +6,13 @@
 // export and QA smoke rules, and the mock Launch & Own importer in
 // tests/helpers/m2-fixture.mjs.
 //
-// The tests are written ahead of the M2 generation stream, so each one lands
-// with a skip option naming that stream. The implementing stream removes the
-// option when the route exists; if the landed surface differs, the declared
-// expectations in test/m2/README.md and this file are adjusted first, then
-// the test is enabled. Contracted behavior (template inputs, export rules,
-// QA floor, L&O import rules, fail-closed rejection) is not adjustable here.
+// The tests are the M2 acceptance suite. The shipped server now registers the
+// renderer and G3 routes; the suite drives them through the authenticated
+// entry point. The QA browser worker is injected through the renderer's
+// declared `config.qaWorker` port, and copy-heavy renders use template-default
+// copy so the assertions are offline and deterministic. Contracted behavior
+// (template inputs, export rules, QA floor, L&O import rules, fail-closed
+// rejection) is not adjustable here.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -34,15 +35,22 @@ import {
 import { validateExport } from '../../../../src/export/portable-rules.mjs';
 import { validateSiteSmoke } from '../../../../src/qa/qa-rules.mjs';
 
-const SKIP_GENERATION =
-  'AC-001 awaits the M2 generation stream: POST /v1/generation/drafts is not implemented yet. '
-  + 'Enable by removing this skip option when the route renders the three template packs and records QA.';
-
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+
+// The isolated browser worker is the QA stream's. The acceptance suite
+// supplies an explicit verdict stub through the renderer's declared
+// `config.qaWorker` port (the same seam the renderer tests use) so the route's
+// QA-pass path is exercised; the real sandbox worker is tested in
+// apps/api/test/implement-qa. `copyAdapter: null` is the declared
+// template-default mode, keeping this suite offline and deterministic.
+const qaWorker = async () => [
+  { id: 'responsiveness', result: 'pass' },
+  { id: 'screenshot_quality', result: 'pass' },
+];
 
 const withGenerationApi = (run) => {
   const artifactsDir = createTempDir('m2-ac-001-');
-  return withApi(run, { artifactsDir }).finally(() => removeTempDir(artifactsDir));
+  return withApi(run, { artifactsDir, qaWorker, copyAdapter: null }).finally(() => removeTempDir(artifactsDir));
 };
 
 async function generate(call, brief, token = TOKENS.admin) {
@@ -65,7 +73,7 @@ function filesWithContent(record) {
 
 const qaOf = (record) => record?.qa ?? record?.generation?.qa ?? null;
 
-test('AC-001: landscaping, cleaning and auto-detailing briefs render, pass QA, and pass the L&O mock import', { skip: SKIP_GENERATION }, () => withGenerationApi(async ({ call }) => {
+test('AC-001: landscaping, cleaning and auto-detailing briefs render, pass QA, and pass the L&O mock import', () => withGenerationApi(async ({ call }) => {
   for (const templateId of TEMPLATE_IDS) {
     const brief = buildBrief(templateId);
     const generated = await generate(call, brief);
@@ -97,7 +105,7 @@ test('AC-001: landscaping, cleaning and auto-detailing briefs render, pass QA, a
   }
 }));
 
-test('AC-001: the same brief renders byte-identical files and ZIP bytes on every attempt', { skip: SKIP_GENERATION }, () => withGenerationApi(async ({ call }) => {
+test('AC-001: the same brief renders byte-identical files and ZIP bytes on every attempt', () => withGenerationApi(async ({ call }) => {
   const brief = buildBrief('landscaping');
   const first = await generate(call, brief);
   const second = await generate(call, brief);
@@ -115,7 +123,7 @@ test('AC-001: the same brief renders byte-identical files and ZIP bytes on every
   assert.equal(second.body.bundle_zip_sha256, first.body.bundle_zip_sha256, 'the deterministic ZIP is stable');
 }));
 
-test('AC-001: a brief carrying a fake review is refused fail-closed and creates no artifact', { skip: SKIP_GENERATION }, () => withGenerationApi(async ({ call }) => {
+test('AC-001: a brief carrying a fake review is refused fail-closed and creates no artifact', () => withGenerationApi(async ({ call }) => {
   const before = await call('GET', ROUTES.artifacts, { token: TOKENS.admin });
   assert.equal(before.status, 200);
 
@@ -130,7 +138,7 @@ test('AC-001: a brief carrying a fake review is refused fail-closed and creates 
   assert.equal(list(after.body).length, list(before.body).length, 'a refused render leaves no partial version');
 }));
 
-test('AC-001: an unknown template id is refused without writing anything', { skip: SKIP_GENERATION }, () => withGenerationApi(async ({ call }) => {
+test('AC-001: an unknown template id is refused without writing anything', () => withGenerationApi(async ({ call }) => {
   const brief = buildBrief('landscaping');
   brief.template_id = 'roofing';
   const refused = await generate(call, brief);
@@ -139,7 +147,7 @@ test('AC-001: an unknown template id is refused without writing anything', { ski
   assert.equal(refused.body.artifact_id, undefined);
 }));
 
-test('AC-001: generation is workspace-scoped from the token, not the brief body', { skip: SKIP_GENERATION }, () => withGenerationApi(async ({ call }) => {
+test('AC-001: generation is workspace-scoped from the token, not the brief body', () => withGenerationApi(async ({ call }) => {
   const listOf = (body) => body.artifacts ?? body.results ?? body.rows ?? [];
   assert.notEqual(WORKSPACE_B, WORKSPACE, 'the forged body workspace really differs from the token workspace');
 
@@ -170,7 +178,7 @@ test('AC-001: generation is workspace-scoped from the token, not the brief body'
   assert.ok(!ownList.some((row) => row.artifact_id === own.body.artifact_id), 'workspace A never lists B art');
 }));
 
-test('AC-001: an unauthenticated or ingest-scoped generation request is refused', { skip: SKIP_GENERATION }, () => withGenerationApi(async ({ call }) => {
+test('AC-001: an unauthenticated or ingest-scoped generation request is refused', () => withGenerationApi(async ({ call }) => {
   const brief = buildBrief('auto-detailing');
   const anonymous = await call('POST', ROUTES.generation, { body: brief });
   assert.equal(anonymous.status, 401);

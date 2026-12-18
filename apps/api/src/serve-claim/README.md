@@ -75,8 +75,9 @@ registerClaimCtaRoutes({ add: router.add.bind(router), scoped, withJson, db, con
 ```
 
 `config` must carry the artifact root (`artifactsDir`) and one pricing source.
-The claim-origin chrome (`apps/preview/src/serve-claim`) calls this API over
-HTTP; it does not import this app.
+The claim origin (`apps/claim`) calls the held-claim versions of these routes
+(`/v1/claim-origin/...`, [`claim-origin`](../claim-origin/README.md)) over HTTP
+under its own `claim` token; it does not import this app.
 
 ## Records
 

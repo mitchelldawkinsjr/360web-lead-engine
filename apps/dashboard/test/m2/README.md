@@ -24,8 +24,8 @@ reviewer — plus that nothing reaches the API on a refused request.
 Run with `npm test` in `apps/dashboard`, or `npm --prefix apps/dashboard
 test` from the repo root: `node --test 'test/**/*.test.mjs'`. The CI `Apps`
 workflow and the milestone gate run exactly that, so this suite must stay
-green. The runtime tests are live; they mount the G3 slice on the app until
-`server.mjs` registers it.
+green. The runtime tests are live against the shipped `src/server.mjs`, which
+registers the G3 routes.
 
 ## Declared expectations
 

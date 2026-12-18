@@ -7,9 +7,10 @@ import { loadClaimPricingConfig } from './serve-claim/pricing-config.mjs';
 import { loadLaunchAdapterConfig } from './implement-l/adapter-registry.mjs';
 
 const DEFAULT_HOST = '127.0.0.1'; // loopback: the VPS reverse proxy or n8n's private network reaches it
-const DEFAULT_PORT = 8787;
+const DEFAULT_PORT = 8781;
 const DEFAULT_DATABASE_PATH = 'data/lead-engine.sqlite';
-const SCOPES = new Set(['ingest', 'admin']);
+// `claim` is the claim origin's service identity (docs/architecture/CLAIM-ORIGIN.md).
+const SCOPES = new Set(['ingest', 'admin', 'claim']);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 
@@ -50,7 +51,7 @@ export function loadConfig(env = process.env) {
     if (!Array.isArray(tokens)) throw new Error('API_TOKENS must be a JSON array');
     for (const t of tokens) {
       if (!/^[0-9a-f]{64}$/.test(t?.sha256 ?? '')) throw new Error('API_TOKENS: sha256 must be 64 lowercase hex chars');
-      if (!SCOPES.has(t.scope)) throw new Error('API_TOKENS: scope must be ingest or admin');
+      if (!SCOPES.has(t.scope)) throw new Error('API_TOKENS: scope must be ingest, admin or claim');
       if (!String(t.actor ?? '').trim()) throw new Error('API_TOKENS: actor is required');
       if (!UUID.test(t.workspace_id ?? '')) throw new Error('API_TOKENS: workspace_id must be a lowercase UUID');
     }
@@ -105,6 +106,25 @@ export function loadConfig(env = process.env) {
         ? { maxAttempts: positiveInteger(challengeAttempts, 'OWNER_VERIFICATION_MAX_ATTEMPTS') }
         : {}),
     };
+  }
+  // The claim origin (docs/architecture/CLAIM-ORIGIN.md). Absent, invites are
+  // refused, because the prepared email would have no link to carry.
+  if (env.CLAIM_ORIGIN !== undefined) {
+    let origin;
+    try {
+      origin = new URL(env.CLAIM_ORIGIN);
+    } catch {
+      throw new Error('CLAIM_ORIGIN must be an absolute https origin');
+    }
+    const local = origin.hostname === 'localhost' || origin.hostname === '127.0.0.1';
+    if ((origin.protocol !== 'https:' && !(local && origin.protocol === 'http:'))
+      || origin.origin !== env.CLAIM_ORIGIN.replace(/\/$/, '')) {
+      throw new Error('CLAIM_ORIGIN must be an absolute https origin with no path');
+    }
+    m4.claimOrigin = origin.origin;
+  }
+  if (env.CLAIM_INVITE_TTL_SECONDS !== undefined) {
+    m4.claimInviteTtlSeconds = positiveInteger(env.CLAIM_INVITE_TTL_SECONDS, 'CLAIM_INVITE_TTL_SECONDS');
   }
   if (env.RIGHTS_NOTICE_STATEMENT !== undefined) {
     if (typeof env.RIGHTS_NOTICE_STATEMENT !== 'string' || env.RIGHTS_NOTICE_STATEMENT.trim() === '') {

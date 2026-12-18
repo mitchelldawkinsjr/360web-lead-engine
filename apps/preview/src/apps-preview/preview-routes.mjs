@@ -41,6 +41,7 @@ import {
   checkActivityNotice,
   wrapWithActivityNotice,
 } from '../../../../src/events/preview-activity-rules.mjs';
+import { appendActivityLog } from '../implement-preview/activity.mjs';
 import { readResolutionProjection } from './projection.mjs';
 
 export const PREVIEW_ROBOTS_PATH = '/robots.txt';
@@ -181,13 +182,14 @@ function readPreviewSettings(config, explicitNow) {
     : (config && typeof config === 'object' ? config : {});
   const projectionFile = source.projectionFile ?? source.previewProjectionFile ?? null;
   const artifactRoot = source.artifactRoot ?? source.previewArtifactRoot ?? null;
+  const activityLogDir = source.activityLogDir ?? source.previewActivityLogDir ?? null;
   const clockValue = explicitNow ?? source.now ?? null;
   const clock = typeof clockValue === 'function'
     ? clockValue
     : typeof clockValue === 'string' && clockValue !== ''
       ? () => clockValue
       : () => new Date().toISOString();
-  return { projectionFile, artifactRoot, clock };
+  return { projectionFile, artifactRoot, activityLogDir, clock };
 }
 
 /**
@@ -213,6 +215,29 @@ export function createPreviewHost({ config, log = console.error, now } = {}) {
   const refuse = (res, code) => {
     note(code);
     sendSafeFailure(null, res);
+  };
+
+  // The origin's only visit signal: one minimized local line per request that
+  // carries a token, written on response finish so the status is the one the
+  // client received. The control-plane collector ships the bounded window
+  // out-of-band; this process never calls the API (origin separation §2).
+  const recordRequest = (req, res, token, path) => {
+    if (!settings.activityLogDir || typeof token !== 'string' || token === '') return;
+    res.once('finish', () => {
+      try {
+        appendActivityLog({
+          at: settings.clock(),
+          method: req.method,
+          token,
+          path,
+          status: res.statusCode,
+          user_agent: req.headers['user-agent'] ?? '',
+        }, { dir: settings.activityLogDir });
+      } catch {
+        // The log is evidence, not a gate: a full disk must not turn a served
+        // preview into a refusal. The deployment's own monitoring owns it.
+      }
+    });
   };
 
   async function serveLink(req, res, token, assetPath = null) {
@@ -288,6 +313,7 @@ export function createPreviewHost({ config, log = console.error, now } = {}) {
     const slash = rest.indexOf('/');
     const token = slash === -1 ? rest : rest.slice(0, slash);
     const assetPath = slash === -1 ? null : rest.slice(slash + 1);
+    recordRequest(req, res, token, assetPath === null || assetPath === '' ? PREVIEW_ENTRY_PATH : assetPath);
     if (token === '' || token.includes('/')) return refuse(res, 'malformed_path');
     // The issued `/p/{token}` redirects to `/p/{token}/`, where the entry is
     // served, so the page's relative css/js/img/page references resolve under

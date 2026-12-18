@@ -102,6 +102,10 @@ export function ingestPreviewActivity(store, ctx, body) {
   }
 
   const created = store.appendEvents(workspaceId, history);
+  // The notification slice is derived from the same classified records. A
+  // replay re-runs the frozen decisions, whose deterministic trigger ids make
+  // the second pass decide nothing; the event write above is unaffected.
+  store.notifyEvents(workspaceId, history);
   return {
     status: 200,
     body: {

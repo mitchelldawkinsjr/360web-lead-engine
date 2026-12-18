@@ -9,9 +9,12 @@ caller is older.
 - `leads/` — queue and lead pages against a stub API (the dashboard never
   imports API code): escaping, allowed transitions only, forwarded actions,
   refusal notices, and the cross-origin post guard.
-- `m2/` — the dashboard half of the M2 acceptance suite (workstream H): the
-  G3 approve / reject / regenerate surface, the session reviewer, and the
-  no-contact guarantee for a rejected version. See `m2/README.md`.
+- `m2/` — the dashboard half of the M2 acceptance suite: the G3 approve /
+  reject / regenerate surface, the session reviewer, and the no-contact
+  guarantee for a rejected version. See `m2/README.md`.
+- `g3-approve/` — the shipped G3 dashboard routes over a recording stub API;
+  queue, detail, preview, decision relay, cross-origin refusal. See
+  [`../src/g3-approve/README.md`](../src/g3-approve/README.md).
 - `m3/` — the M3 acceptance suite: the follow-up priority queue over the
   API's own order, the engagement tier, and the unauthenticated refusal. See
   `m3/README.md` for the map and the declared queue surface.

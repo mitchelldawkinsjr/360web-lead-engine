@@ -33,6 +33,17 @@ else, including `hold`, `suppressed` and `opted_out`, answers 409
 vocabulary has no code of its own for this). A stored lifecycle state is a
 human judgment: no request field bridges it.
 
+G3 is re-read too ([generation approval](../../../../docs/contracts/GENERATION-APPROVAL.md)
+§4; the outreach contract's "a draft presupposes a G3-approved artifact").
+The server injects the shared G3 approval service's derived view as
+`artifactEligibility(workspaceId, leadRef)`. A lead with artifact versions,
+none of them outreach-eligible (`approved` with QA `pass`), answers 409
+`suppressed_no_draft` with `reason: "no_outreach_eligible_artifact"`. This
+applies at preparation (dry run included) and again at G4, so a version
+rejected or revoked after preparation closes G4 and nothing is stored. A lead
+with no version keeps the V1 path unchanged. A gate that throws or answers
+malformed refuses.
+
 ## The Sheets bridge (before cutover)
 
 Ingestion contract §5/§6 keeps the Leads sheet as the record until a reviewed

@@ -10,10 +10,10 @@ an in-memory or temporary SQLite file.
 
 - `store/` — migration 0001 is the frozen fixture DDL; the rule seed matches
   the fixture; migrations and provisioning are idempotent; store triggers hold.
-- `m2/` — the M2 acceptance suite (workstream H): three template types through
+- `m2/` — the M2 acceptance suite: three template types through
   export/QA/L&O mock import, exact preview-to-ZIP hashes, and rejected output
-  that cannot be contacted. Runtime tests land skipped with their enabling
-  stream; the pure-rule property foundations run now. See `m2/README.md`.
+  that cannot be contacted. Runtime tests run against the shipped
+  `src/server.mjs` wiring. See `m2/README.md`.
 - `m3/` — the M3 acceptance suite: scanner-like GET, repeat-event dedupe,
   qualifying-engagement notifications and opt-out follow-up refusal. See
   `m3/README.md` for the map and the declared activity/notification surfaces.
@@ -23,3 +23,7 @@ an in-memory or temporary SQLite file.
 - `leads/` — manual qualification with audit, rule refusals, suppression
   before a lead exists and across restarts, workspace isolation.
 - `server.test.mjs`, `router.test.mjs`, `config.test.mjs` — the HTTP edge.
+- `implement-renderer/`, `implement-verified/`, `implement-portable/`,
+  `implement-qa/`, `implement-immutable/` and `g3-approve/` — each M2 stream's
+  runtime suite over the real app and store, linked from
+  [M2 website generation and artifact surfaces](../../../docs/architecture/M2-GENERATION-AND-ARTIFACT-SURFACES.md).

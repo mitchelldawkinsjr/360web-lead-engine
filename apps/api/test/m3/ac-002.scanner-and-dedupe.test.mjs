@@ -13,8 +13,8 @@
 // live in ./m3-api.mjs; adjust them there and in test/m3/README.md first if
 // the landed shape differs, then enable.
 //
-// SKIP option: awaiting the M3 preview-link issuance, preview-activity and
-// notification streams.
+// The wiring stream (H) mounted the issuance, activity and notification
+// routes; the suite runs unskipped.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -41,10 +41,6 @@ import {
   seedOtherWorkspaceLead,
 } from './m3-api.mjs';
 
-const SKIP_ACTIVITY_API =
-  'AC-002 awaits the M3 preview-link issuance, preview-activity and notification streams: the API has no '
-  + 'preview-links or preview-activity route yet. Enable by removing this skip option once they land; adjust the '
-  + 'declared routes and response fields in ./m3-api.mjs first if the events contract differs.';
 
 const withM3Api = (run) => withApi(run, M3_API_CONFIG);
 
@@ -64,7 +60,7 @@ async function assertUntouched(call, leadId, label, token = TOKENS.admin) {
   assert.equal(detail.body.lead.follow_up_tier ?? 'none', 'none', `${label}: no follow-up tier`);
 }
 
-test('AC-002: a declared scanner GET produces no event, no notification and no follow-up tier', { skip: SKIP_ACTIVITY_API }, () =>
+test('AC-002: a declared scanner GET produces no event, no notification and no follow-up tier', () =>
   withM3Api(async ({ call }) => {
     const { leadId, token } = await seedLinkedLead(call);
     const response = await postActivity(call, buildActivityBatch(buildScannerActivityLog({ token })));
@@ -78,7 +74,7 @@ test('AC-002: a declared scanner GET produces no event, no notification and no f
     await assertUntouched(call, leadId, 'scanner-like GET');
   }));
 
-test('AC-002: one unverified raw visit is recorded but never notifies or promotes the lead', { skip: SKIP_ACTIVITY_API }, () =>
+test('AC-002: one unverified raw visit is recorded but never notifies or promotes the lead', () =>
   withM3Api(async ({ call }) => {
     const { leadId, token } = await seedLinkedLead(call);
     const response = await postActivity(call, buildActivityBatch(buildSingleGetLog({ token })));
@@ -97,7 +93,7 @@ test('AC-002: one unverified raw visit is recorded but never notifies or promote
     assert.equal(detail.body.lead.follow_up_tier ?? 'none', 'none');
   }));
 
-test('AC-002: non-GET and refused requests are not activity', { skip: SKIP_ACTIVITY_API }, () =>
+test('AC-002: non-GET and refused requests are not activity', () =>
   withM3Api(async ({ call }) => {
     const { leadId, token } = await seedLinkedLead(call);
     const response = await postActivity(call, buildActivityBatch(buildNonActivityLog({ token })));
@@ -109,7 +105,7 @@ test('AC-002: non-GET and refused requests are not activity', { skip: SKIP_ACTIV
     await assertUntouched(call, leadId, 'non-GET / refused');
   }));
 
-test('AC-002: replaying the same human log dedupes events and notifications', { skip: SKIP_ACTIVITY_API }, () =>
+test('AC-002: replaying the same human log dedupes events and notifications', () =>
   withM3Api(async ({ call }) => {
     const { leadId, token } = await seedLinkedLead(call);
     const batch = buildActivityBatch(buildHumanActivityLog({ token }));
@@ -136,7 +132,7 @@ test('AC-002: replaying the same human log dedupes events and notifications', { 
     assert.equal(Number((await readLead(call, leadId)).body.lead.engagement_score ?? 0), firstScore, 'a replay does not inflate the score');
   }));
 
-test('AC-002: two concurrent identical posts cannot duplicate events or notifications', { skip: SKIP_ACTIVITY_API }, async () => {
+test('AC-002: two concurrent identical posts cannot duplicate events or notifications', async () => {
   // Independent expectation: the same batch posted ONCE into a fresh store.
   let baseline;
   await withM3Api(async ({ call }) => {
@@ -174,7 +170,7 @@ test('AC-002: two concurrent identical posts cannot duplicate events or notifica
   });
 });
 
-test('AC-002: the workspace comes from the token, never from the activity body', { skip: SKIP_ACTIVITY_API }, () =>
+test('AC-002: the workspace comes from the token, never from the activity body', () =>
   withM3Api(async ({ call }) => {
     const { leadId, token } = await seedLinkedLead(call);
     const body = buildActivityBatch(buildSingleGetLog({ token }), { forgedWorkspaceId: OTHER_WORKSPACE });
@@ -188,7 +184,7 @@ test('AC-002: the workspace comes from the token, never from the activity body',
     assert.equal(detail.status, 200, 'the lead remains readable in its own workspace');
   }));
 
-test('AC-002: attribution comes from the link, never from a lead the body names', { skip: SKIP_ACTIVITY_API }, () =>
+test('AC-002: attribution comes from the link, never from a lead the body names', () =>
   withM3Api(async ({ call }) => {
     const { leadId, token } = await seedLinkedLead(call);
     const otherLeadId = await seedLead(call, { item: secondLeadItem() });
@@ -212,7 +208,7 @@ test('AC-002: attribution comes from the link, never from a lead the body names'
     }
   }));
 
-test('AC-002: a token issued in another workspace attributes nothing in either workspace', { skip: SKIP_ACTIVITY_API }, () =>
+test('AC-002: a token issued in another workspace attributes nothing in either workspace', () =>
   withM3Api(async ({ call, db }) => {
     const leadId = await seedLead(call);
     await issuePreviewLink(call, leadId);
@@ -233,7 +229,7 @@ test('AC-002: a token issued in another workspace attributes nothing in either w
     await assertUntouched(call, foreignLeadId, 'the token\'s own workspace', TOKENS.otherAdmin);
   }));
 
-test('AC-002: a token no link was issued for attributes nothing', { skip: SKIP_ACTIVITY_API }, () =>
+test('AC-002: a token no link was issued for attributes nothing', () =>
   withM3Api(async ({ call }) => {
     const leadId = await seedLead(call);
     await issuePreviewLink(call, leadId);

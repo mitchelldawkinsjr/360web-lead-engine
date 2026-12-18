@@ -7,7 +7,7 @@ const token = (o = {}) => JSON.stringify([{ sha256: 'a'.repeat(64), scope: 'inge
 
 test('defaults bind loopback with a local store and no tokens', () => {
   assert.deepEqual(loadConfig({}), {
-    host: '127.0.0.1', port: 8787, databasePath: 'data/lead-engine.sqlite', workspace: null, tokens: [],
+    host: '127.0.0.1', port: 8781, databasePath: 'data/lead-engine.sqlite', workspace: null, tokens: [],
   });
 });
 
@@ -73,4 +73,23 @@ test('M4 configuration fails closed on an invalid key, credentials or adapter mo
   assert.throws(() => loadConfig({ OWNER_VERIFICATION_TTL_SECONDS: '0' }), /OWNER_VERIFICATION_TTL_SECONDS/);
   assert.throws(() => loadConfig({ LAUNCH_ADAPTER_MODE: 'live' }), /LAUNCH_ADAPTER_MODE/);
   assert.throws(() => loadConfig({ ARTIFACTS_DIR: '' }), /ARTIFACTS_DIR/);
+});
+
+test('claim origin knobs and the claim token scope are read from the environment', () => {
+  const config = loadConfig({
+    API_TOKENS: token({ scope: 'claim', actor: 'service:claim-origin' }),
+    CLAIM_ORIGIN: 'https://claim.example.com',
+    CLAIM_INVITE_TTL_SECONDS: '86400',
+  });
+  assert.equal(config.tokens[0].scope, 'claim');
+  assert.equal(config.claimOrigin, 'https://claim.example.com');
+  assert.equal(config.claimInviteTtlSeconds, 86400);
+  assert.equal(loadConfig({ CLAIM_ORIGIN: 'http://localhost:8782' }).claimOrigin, 'http://localhost:8782');
+});
+
+test('claim origin configuration fails closed', () => {
+  assert.throws(() => loadConfig({ CLAIM_ORIGIN: 'http://claim.example.com' }), /CLAIM_ORIGIN/);
+  assert.throws(() => loadConfig({ CLAIM_ORIGIN: 'https://claim.example.com/c' }), /CLAIM_ORIGIN/);
+  assert.throws(() => loadConfig({ CLAIM_ORIGIN: 'not a url' }), /CLAIM_ORIGIN/);
+  assert.throws(() => loadConfig({ CLAIM_INVITE_TTL_SECONDS: '0' }), /CLAIM_INVITE_TTL_SECONDS/);
 });

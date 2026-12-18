@@ -217,6 +217,48 @@ versioned contracts and examples that modules and products exchange.
   discovery priority, and the 30-a-day / 900-a-month request cap with its
   Cloud Console quota backstop, checked by
   `node tests/discovery-check.mjs` (accepted 2026-12-12)
+- **M3 runtime surfaces** — the routers, app config knobs, lazy schema and
+  test suites for every M3 contract are indexed in
+  [M3 preview, engagement and outreach surfaces](../architecture/M3-PREVIEW-ENGAGEMENT-AND-OUTREACH-SURFACES.md).
+  No M3 stream adds a migration: the lead, suppression and lifecycle tables
+  are the existing
+  [`migrations/0001_lead_store.sql`](../../migrations/0001_lead_store.sql), and
+  the preview-link/activity, notification and outreach tables are provisioned
+  idempotently on registration.
+- [Site templates and renderer](SITE-TEMPLATES-AND-RENDERER.md) — the first
+  M2 bullet: one structured business brief, the landscaping, cleaning and
+  auto-detailing packs, the deterministic renderer, the configurable
+  copy/model adapter (Ollama on the VPS private network by default), and
+  recorded copy provenance, frozen by `node tests/render-check.mjs`
+  (`schema_version: 1`, signed off 2026-12-12)
+- [Business facts and assets](BUSINESS-FACTS-AND-ASSETS.md) — the second M2
+  bullet: verified facts with provenance, unknowns omitted rather than
+  invented, and licensed, attributed assets only; prohibited review, rating,
+  claim, award or credential kinds refuse the whole brief, frozen by
+  `node tests/facts-check.mjs` (`schema_version: 1`, signed off 2026-12-12)
+- [Portable site export](PORTABLE-SITE-EXPORT.md) — the third M2 bullet: a
+  root `index.html`, relative references only, no proprietary runtime,
+  unbuilt SPA or project markers, and no secret-bearing files, frozen by
+  `node tests/export-check.mjs` (`schema_version: 1`, signed off 2026-12-12)
+- [Site QA and ZIP safety](SITE-QA-AND-ZIP-SAFETY.md) — the fourth M2 bullet:
+  the isolated, resource-limited QA job called by `apps/api`, the seven gate
+  checks, the ZIP and Launch & Own compatibility limits, and the rule that no
+  untrusted code runs in a privileged runtime, frozen by
+  `node tests/qa-check.mjs` (`schema_version: 1`, signed off 2026-12-12)
+- [Artifact versions and storage](ARTIFACT-VERSIONS-AND-STORAGE.md) — the
+  fifth M2 bullet: immutable versions in private VPS storage with the
+  `migrations/0005_artifact_versions.sql` index, per-file SHA-256 and
+  manifest, asset licenses, generation model/cost/template version and QA
+  result, and one validated byte set behind both preview and ZIP, frozen by
+  `node tests/artifact-check.mjs` (`schema_version: 1`, signed off 2026-12-12)
+- **M2 runtime surfaces** — the routers, app config knobs, migration or lazy
+  schema and test suites for every M2 contract are indexed in
+  [M2 website generation and artifact surfaces](../architecture/M2-GENERATION-AND-ARTIFACT-SURFACES.md).
+  The verified-facts stream's table is
+  [`migrations/0004_business_facts_and_assets.sql`](../../migrations/0004_business_facts_and_assets.sql);
+  the immutable artifact index is
+  [`migrations/0005_artifact_versions.sql`](../../migrations/0005_artifact_versions.sql).
+  The QA job has no HTTP route, and only the G3 stream adds a dashboard view.
 - **M4 runtime surfaces** — the routers, app config knobs, migration or lazy
   schema and test suites for every M4 contract are indexed in
   [M4 claim and L&O surfaces](../architecture/M4-CLAIM-AND-LO-SURFACES.md).
